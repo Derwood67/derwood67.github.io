@@ -104,6 +104,21 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
       <div class="links"><a class="btn gh" href="/control/assign/">Class list, blocked names & GitHub key</a><a class="btn gh" href="/portfolio/" target="_blank" rel="noopener">Portfolio ↗</a></div>
       <p class="note" style="margin:0">Post <b>My Apps</b> in Google Classroom once. Students see only the apps you open or assign to them.</p>
     </section>
+    <section class="panel" aria-label="Reading and hearing supports" id="supports" style="grid-column:1/-1">
+      <h2>Reading &amp; hearing supports</h2>
+      <p class="note" style="margin:0 0 8px">Every student app has a <b>🔊 Aa</b> button in the top bar. Students can turn tools on themselves, or send a student this link once: it switches their tools on and they stay on in every app on that Chromebook.</p>
+      <div class="links" id="supPick" style="flex-wrap:wrap;gap:6px">
+        <label class="chk"><input type="checkbox" value="read"> Read to me</label>
+        <label class="chk"><input type="checkbox" value="captions"> Captions</label>
+        <label class="chk"><input type="checkbox" value="alerts"> Sound alerts</label>
+        <label class="chk"><input type="checkbox" value="font"> Easy-read font</label>
+        <label class="chk"><input type="checkbox" value="space"> More space</label>
+        <label class="chk"><input type="checkbox" value="big"> Bigger text</label>
+        <label class="chk"><input type="checkbox" value="ruler"> Reading ruler</label>
+      </div>
+      <div class="links"><button class="btn gh" type="button" data-sup="captions,alerts">Deaf / hard of hearing</button><button class="btn gh" type="button" data-sup="read,font,space,ruler">Dyslexia</button><button class="btn pri" type="button" id="copySup">Copy student link</button><button class="btn gh" type="button" data-sup="off" title="A link that turns every tool back off">Turn-off link</button></div>
+      <p class="note" style="margin:0;word-break:break-all" id="supUrl"></p>
+    </section>
   </div>
   <div class="stats" id="stats"></div>
   <div class="controls">
@@ -261,6 +276,18 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
   window.addEventListener("beforeunload",function(e){if(dirty()){e.preventDefault();e.returnValue=""}});
   render();load();
 })();
+</script>
+<script>
+/* Reading & hearing supports: build a My Apps link with ?access=... */
+(function(){var box=document.getElementById("supports");if(!box)return;var out=document.getElementById("supUrl"),off=false;
+  function picks(){return [].slice.call(box.querySelectorAll("#supPick input:checked")).map(function(i){return i.value})}
+  function url(){var p=off?["off"]:picks();return location.origin+"/my-apps/"+(p.length?"?access="+p.join(","):"")}
+  function show(){out.textContent=url()}
+  box.addEventListener("change",function(){off=false;show()});
+  [].forEach.call(box.querySelectorAll("[data-sup]"),function(b){b.onclick=function(){var v=b.getAttribute("data-sup").split(",");off=v[0]==="off";
+    [].forEach.call(box.querySelectorAll("#supPick input"),function(i){i.checked=!off&&v.indexOf(i.value)>-1});show()}});
+  document.getElementById("copySup").onclick=function(){var u=url();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){var t=document.getElementById("toast");if(t){t.textContent="Student link copied";t.classList.add("on");setTimeout(function(){t.classList.remove("on")},1800)}},function(){prompt("Copy this link:",u)})};
+  show()})();
 </script>
 </body>
 </html>

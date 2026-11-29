@@ -172,8 +172,9 @@
     if(b&&back&&b.parentNode!==back.parentNode)back.parentNode.insertBefore(b,back);
   }
   function loadDemo(){if(window.ECDemo||document.querySelector('script[src*="/shared/demo.js"]'))return;var d=document.createElement("script");d.src="/shared/demo.js";document.head.appendChild(d)}
+  function loadAccess(){if(window.ECAccess||document.querySelector('script[src*="/shared/access.js"]'))return;var d=document.createElement("script");d.src="/shared/access.js";document.head.appendChild(d)}
   function start(){
-    loadDemo();bar();dressGate();dressAppSignin();dockBadge();swapIn(document.body);
+    loadAccess();loadDemo();bar();dressGate();dressAppSignin();dockBadge();swapIn(document.body);
     new MutationObserver(function(recs){dressGate();dressAppSignin();dockBadge();stripGone();
       recs.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1)swapIn(n);else if(n.nodeType===3&&n.parentNode)swapIn(n.parentNode)})})
     }).observe(document.body,{childList:true,subtree:true,characterData:false});

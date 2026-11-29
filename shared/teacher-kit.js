@@ -438,6 +438,21 @@
     if (FEATURES.dashboard) { var h = el("div"); body.appendChild(h); drawDash(h, demoStudents(), { demo: true, note: "Sample students and scores, so you can see how the dashboard works before your class joins." }); }
   }
   var tourIdx = 0, spot = null, tip = null, banner = null;
+  /* the tour reads each step out loud; the Voice button turns it off (same setting as the other demos) */
+  var tkSynth = window.speechSynthesis || null, tkVoice = null;
+  function tkMuted() { try { return localStorage.getItem("ec-demo-muted") === "1"; } catch (e) { return false; } }
+  function tkMute(m) { try { if (m) localStorage.setItem("ec-demo-muted", "1"); else localStorage.removeItem("ec-demo-muted"); } catch (e) {} }
+  function tkPick() { if (!tkSynth) return; var vs = tkSynth.getVoices() || []; if (!vs.length) return;
+    var want = ["Google US English", "Samantha", "Microsoft Aria", "Microsoft Jenny", "Microsoft Zira", "Karen", "Google UK English Female"];
+    for (var i = 0; i < want.length; i++) for (var j = 0; j < vs.length; j++) if (vs[j].name.indexOf(want[i]) === 0) { tkVoice = vs[j]; return; }
+    for (j = 0; j < vs.length; j++) if (/^en[-_]US/i.test(vs[j].lang)) { tkVoice = vs[j]; return; } }
+  if (tkSynth) { tkPick(); try { tkSynth.addEventListener("voiceschanged", tkPick); } catch (e) {} }
+  function tkHush() { try { tkSynth && tkSynth.cancel(); } catch (e) {} }
+  function tkSay(text) { tkHush(); if (!tkSynth || tkMuted() || !text) return;
+    var parts = String(text).match(/[^.!?]+[.!?]*\s*/g) || [text];
+    parts.forEach(function (p) { if (!p.trim()) return; var u = new SpeechSynthesisUtterance(p.trim()); u._ecaSelf = true;
+      if (tkVoice) { u.voice = tkVoice; u.lang = tkVoice.lang; } else u.lang = "en-US"; u.rate = 0.98; u.pitch = 1.05;
+      try { tkSynth.speak(u); } catch (e) {} }); }
   function defaultSteps() {
     var s = (CFG.demo && CFG.demo.steps) || [];
     var base = [{ title: "Welcome to " + NAME, text: (CFG.demo && CFG.demo.intro) || "This quick walkthrough shows how the app works. Tap Next to move through it." }];
@@ -456,6 +471,7 @@
   }
   function endTour() {
     state.demo = false;
+    tkHush();
     [spot, tip, banner].forEach(function (x) { if (x) x.remove(); }); spot = tip = banner = null;
     window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true);
     if (CFG.demo && typeof CFG.demo.onEnd === "function") { try { CFG.demo.onEnd(); } catch (e) {} }
@@ -472,11 +488,15 @@
       tip.innerHTML = "<p class='tk-kick'>Step " + (tourIdx + 1) + " of " + steps.length + "</p><h3>" + esc(st.title) + "</h3><p>" + esc(st.text) + "</p>";
       var row = el("div", "tk-row");
       var exit = el("button", "tk-btn sm", "End demo"); exit.type = "button"; exit.onclick = endTour;
+      var vb = el("button", "tk-btn sm", tkMuted() ? "&#128263; Voice off" : "&#128266; Voice on"); vb.type = "button"; vb.title = "Turn the demo voice on or off";
+      vb.onclick = function () { var m = !tkMuted(); tkMute(m); vb.innerHTML = m ? "&#128263; Voice off" : "&#128266; Voice on"; if (m) tkHush(); else tkSay(st.title + ". " + st.text); };
+      var left = el("div", "tk-row"); left.appendChild(exit); left.appendChild(vb);
       var nav = el("div", "tk-row");
       if (tourIdx > 0) { var back = el("button", "tk-btn sm", "Back"); back.type = "button"; back.onclick = function () { tourIdx--; showStep(); }; nav.appendChild(back); }
       var last = tourIdx === steps.length - 1;
       var next = el("button", "tk-btn sm acc", last ? "Finish" : "Next"); next.type = "button"; next.onclick = function () { if (last) endTour(); else { tourIdx++; showStep(); } }; nav.appendChild(next);
-      row.appendChild(exit); row.appendChild(nav); tip.appendChild(row);
+      row.appendChild(left); row.appendChild(nav); tip.appendChild(row);
+      tkSay(st.title + ". " + st.text);
       if (curTarget && curTarget.scrollIntoView) curTarget.scrollIntoView({ block: "center", behavior: "smooth" });
       place(); setTimeout(place, 350);
       window.addEventListener("resize", place); window.addEventListener("scroll", place, true);

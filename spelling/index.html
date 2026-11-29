@@ -336,6 +336,10 @@ function pickVoice(){if(!synth)return;const vs=synth.getVoices()||[];if(!vs.leng
   for(const w of want){const v=vs.find(x=>x.name.indexOf(w)===0);if(v){VOICE=v;return}}
   VOICE=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
 if(synth){pickVoice();try{synth.addEventListener("voiceschanged",pickVoice)}catch(e){synth.onvoiceschanged=pickVoice}}
+/* captions for deaf/hard-of-hearing students: hide the word being tested until it has been spelled */
+window.ECAccessMask=function(t){try{if(typeof R==="undefined"||!R||!R.cur||!R.cur.w||document.querySelector(".reveal"))return t;
+  const w=R.cur.w,re=new RegExp("\\b"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi");
+  return t.replace(re,"▁".repeat(Math.min(w.length,12))+" ("+w.length+" letters)")}catch(e){return t}};
 let talkId=0;
 function say(t,rate){if(!synth||!t)return Promise.resolve();const id=++talkId;return new Promise(res=>{try{synth.cancel();const u=new SpeechSynthesisUtterance(t);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang="en-US";
   u.rate=rate||.9;let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;synth.speak(u);setTimeout(fin,Math.max(2500,t.length*110))}catch(e){res()}}).then(()=>id)}

@@ -18,12 +18,12 @@
 (function(){
   if(window.ECDemo)return;
   var ME=document.currentScript;
-  var SLUG=(ME&&ME.getAttribute("data-demo"))||location.pathname.replace(/index\.html?$/,"").split("/").filter(Boolean).join("-")||"home";
+  var SLUG=(ME&&ME.getAttribute("data-demo"))||decodeURIComponent(location.pathname).replace(/index\.html?$/,"").replace(/\.html?$/,"").toLowerCase().replace(/\s+/g,"-").split("/").filter(Boolean).join("-")||"home";
   var HAS=["behavior-log","brain-blast","check-in-challenge","control","eog-road-trip","fluency-sprints","fraction-bingo","fraction-hacktion",
     "fraction-summit","frog-hop-fractions","landform-word-match","lemonade-war","love-amalia","minute-math-sprint","minute-reading-sprint",
     "note-taking-lab","novel-study","paragraph-quest","phonics-sprint","phonics-voice","research-lab","science-lab","science-lab-echols","spelling",
-    "standards","standards-explorer","story-trail","text-analyzer","water-cycle-games","word-parts"];
-  var RUN="ec-demo-run", SNAP="ec-demo-snap", KEEP=/^(ec-standards$|ec-demo-)/;
+    "standards","standards-explorer","story-trail","text-analyzer","water-cycle-games","word-parts","honeycomb-hustle","crack-the-code"];
+  var RUN="ec-demo-run", SNAP="ec-demo-snap", KEEP=/^(ec-standards$|ec-access$|ec-demo-)/;
   var LS=window.localStorage, SS=window.sessionStorage;
   var rawSet=Storage.prototype.setItem, rawRemove=Storage.prototype.removeItem, rawGet=Storage.prototype.getItem;
   function lget(k){try{return rawGet.call(LS,k)}catch(e){return null}}
@@ -250,6 +250,8 @@
     if(back)back.parentNode.insertBefore(b,back);else{b.classList.add("float");document.body.appendChild(b)}
   }
   function boot(){
+    /* reading tools (read aloud, captions, easier reading) on pages that don't load the shared frame */
+    if(!window.ECAccess&&!document.querySelector('script[src*="/shared/access.js"]')){var ax=document.createElement("script");ax.src="/shared/access.js";document.head.appendChild(ax)}
     css();
     var run=null;try{run=JSON.parse(lget(RUN))}catch(e){}
     if(run&&run.slug===SLUG&&!run.started&&Date.now()-run.t<60000){
