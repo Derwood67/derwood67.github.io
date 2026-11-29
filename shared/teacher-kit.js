@@ -139,8 +139,9 @@
 .tk-bar{height:8px;border-radius:99px;background:var(--tk-line);overflow:hidden;min-width:80px}.tk-bar i{display:block;height:100%;background:var(--tk-acc)}
 .tk-demo-banner{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));z-index:2147483002;background:#ffcc33;color:#1d2433;font:700 13px/1 system-ui,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .tk-spot{position:fixed;z-index:2147483002;border-radius:12px;box-shadow:0 0 0 4px #ffcc33,0 0 0 9999px rgba(10,14,25,.55);pointer-events:none;transition:all .25s}
-.tk-tip{position:fixed;z-index:2147483003;max-width:min(360px,calc(100vw - 32px));background:var(--tk-bg);border:2px solid var(--tk-acc);border-radius:14px;padding:14px 16px;display:grid;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.tk-tip h3{margin:0;font-size:17px}.tk-tip p{margin:0}
+.tk-tip{position:fixed;z-index:2147483003;max-width:min(320px,calc(100vw - 24px));background:var(--tk-bg);border:2px solid var(--tk-acc);border-radius:12px;padding:10px 12px;display:grid;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;line-height:1.4}
+.tk-tip h3{margin:0;font-size:15.5px}.tk-tip p{margin:0}.tk-tip .tk-kick{font-size:11px;margin:0}
+.tk-tip .tk-btn.sm{min-height:30px;padding:4px 9px;font-size:12.5px}.tk-tip .tk-row{gap:6px}
 .tk-tip .tk-row{justify-content:space-between;align-items:center}
 .tk-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(64px,env(safe-area-inset-bottom,0px));z-index:2147483002;background:var(--tk-ink);color:var(--tk-bg);padding:10px 14px;border-radius:12px;font-weight:600;font-size:14px;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px)}
 .tk-toast button{font:inherit;font-weight:700;background:var(--tk-bg);color:var(--tk-ink);border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
