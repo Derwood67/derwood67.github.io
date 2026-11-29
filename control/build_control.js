@@ -1,3 +1,5 @@
+// OUT OF DATE: the portfolio's list moved to portfolio/projects.js, and control/apps.js is now edited by hand.
+// Running this would fail (it looks for `const P = [` in portfolio/index.html) and would overwrite Control Center's descriptions.
 // Builds control/apps.js from the portfolio's app list so the Control Center always matches it.
 // Run from the site folder: node control/build_control.js
 const fs = require("fs");
