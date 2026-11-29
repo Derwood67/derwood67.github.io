@@ -205,6 +205,34 @@
   }
   function nudge() { if (nudged) return; nudged = true; toast("Saved on this device. Join your class to send scores to your teacher.", "Join class", openJoin); }
 
+  /* ---------- teacher lock: in student apps the Teacher panel and Demo open only with the teacher code ----------
+     Same code, salt and 3-tries-then-10-minutes rule as Control Center (shared/gate-admin.js). Once entered,
+     it stays open for this browser tab only. Teacher-only apps (no dashboard, worksheets or class codes) and
+     apps with TK_CONFIG.teacherApp = true skip the lock. */
+  var STUDENT_APP = !CFG.teacherApp && !!(FEATURES.dashboard || FEATURES.worksheets || FEATURES.classCode);
+  var T_HASH = "cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285", T_OK = "ec-assign-ok", T_TRY = "echols-classgate-tries";
+  function tOK() { try { return sessionStorage.getItem(T_OK) === "1"; } catch (e) { return false; } }
+  function needTeacher(then) {
+    if (!STUDENT_APP || tOK()) { then(); return; }
+    modal("Teacher only", function (c, close) {
+      c.appendChild(el("p", "tk-note", "This part is for your teacher. Type the teacher code to open it."));
+      var l = el("label", null, "Teacher code"); var inp = el("input", "tk-in"); inp.type = "password"; inp.autocomplete = "off"; inp.maxLength = 20; l.appendChild(inp); c.appendChild(l);
+      var row = el("div", "tk-row"); var go = el("button", "tk-btn acc", "Open"); go.type = "button"; var no = el("button", "tk-btn", "Back to the app"); no.type = "button";
+      row.appendChild(go); row.appendChild(no); c.appendChild(row);
+      var msg = el("p", "tk-msg"); c.appendChild(msg);
+      no.onclick = close;
+      go.onclick = async function () {
+        var t = ls(T_TRY) || {};
+        if (t.until && Date.now() < t.until) { msg.className = "tk-msg bad"; msg.textContent = "Too many tries. Wait 10 minutes."; return; }
+        var h = await hash("echols-room2:" + inp.value.trim());
+        if (h === T_HASH) { ls(T_TRY, null); try { sessionStorage.setItem(T_OK, "1"); } catch (e) {} close(); then(); return; }
+        t.n = (t.n || 0) + 1; if (t.n >= 3) t = { n: 0, until: Date.now() + 600000 }; ls(T_TRY, t);
+        inp.value = ""; msg.className = "tk-msg bad"; msg.textContent = t.until ? "Too many tries. Wait 10 minutes." : "That's not the teacher code.";
+      };
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); });
+    });
+  }
+
   /* ---------- student join ---------- */
   function modal(title, bodyBuilder) {
     var p = el("div", "tk-panel"); p.setAttribute("role", "dialog"); p.setAttribute("aria-label", title);
@@ -276,8 +304,8 @@
     ({ dash: renderDash, "class": renderClass, ws: renderWs, demo: renderDemoTab })[tab](body);
   }
   function closePanel() { if (panel) panel.remove(); panel = null; try { if (location.hash === "#teacher") history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
-  teachBtn.onclick = function () { openPanel(); };
-  function checkHash() { if (location.hash === "#teacher" && !panel) openPanel(); }
+  teachBtn.onclick = function () { needTeacher(function () { openPanel(); }); };
+  function checkHash() { if (location.hash === "#teacher" && !panel) needTeacher(function () { openPanel(); }); }
   window.addEventListener("hashchange", checkHash);
   setTimeout(checkHash, 50);
 
@@ -519,7 +547,7 @@
       tip.style.left = Math.max(8, (vw - tip.offsetWidth) / 2) + "px"; tip.style.top = Math.max(8, (vh - tip.offsetHeight) / 2) + "px";
     }
   }
-  demoBtn.onclick = function () { if (tip) endTour(); else startTour(); };
+  demoBtn.onclick = function () { if (tip) endTour(); else needTeacher(startTour); };
 
   /* --- worksheets --- */
   function renderWs(body) {
@@ -590,8 +618,8 @@
     isDemo: function () { return state.demo; },
     student: function () { return state.joined ? state.joined.name : ""; },
     classCode: function () { return state.joined ? state.joined.code : ""; },
-    openTeacher: function (t) { openPanel(t); },
-    startDemo: startTour,
+    openTeacher: function (t) { needTeacher(function () { openPanel(t); }); },
+    startDemo: function () { needTeacher(startTour); },
     rng: rng,
     shuffle: function (arr, r) { var a = arr.slice(); r = r || Math.random; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; },
     pick: function (arr, r) { return arr[Math.floor((r || Math.random)() * arr.length)]; },
