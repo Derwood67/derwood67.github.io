@@ -173,8 +173,10 @@
   }
   function loadDemo(){if(window.ECDemo||document.querySelector('script[src*="/shared/demo.js"]'))return;var d=document.createElement("script");d.src="/shared/demo.js";document.head.appendChild(d)}
   function loadAccess(){if(window.ECAccess||document.querySelector('script[src*="/shared/access.js"]'))return;var d=document.createElement("script");d.src="/shared/access.js";document.head.appendChild(d)}
+  /* fun layer for student apps: learning goal, doodles, bouncy buttons, confetti at the end of a round (shared/fun.js) */
+  function loadFun(){if(window.ECFun||document.querySelector('script[src*="/shared/fun.js"]'))return;var d=document.createElement("script");d.src="/shared/fun.js";document.head.appendChild(d)}
   function start(){
-    loadAccess();loadDemo();bar();dressGate();dressAppSignin();dockBadge();swapIn(document.body);
+    loadAccess();loadDemo();bar();loadFun();dressGate();dressAppSignin();dockBadge();swapIn(document.body);
     new MutationObserver(function(recs){dressGate();dressAppSignin();dockBadge();stripGone();
       recs.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1)swapIn(n);else if(n.nodeType===3&&n.parentNode)swapIn(n.parentNode)})})
     }).observe(document.body,{childList:true,subtree:true,characterData:false});
