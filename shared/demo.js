@@ -137,12 +137,12 @@
     "#ecd-cursor{position:fixed;left:50%;top:50%;width:30px;height:30px;transition:left .7s cubic-bezier(.4,.1,.2,1),top .7s cubic-bezier(.4,.1,.2,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}"+
     "#ecd-cursor.tap:after{content:'';position:absolute;left:-14px;top:-14px;width:30px;height:30px;border-radius:50%;border:3px solid #f5b301;animation:ecdtap .5s ease-out}"+
     "@keyframes ecdtap{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}"+
-    "#ecd-panel{position:fixed;right:12px;bottom:12px;width:min(360px,calc(100vw - 24px));background:#14213a;color:#fff;border-radius:12px;padding:8px 11px 8px;box-shadow:0 12px 40px rgba(0,0,0,.35);pointer-events:auto;cursor:default;border:2px solid #f5b301}"+
-    "#ecd-panel .h{display:flex;align-items:center;gap:8px;font:800 10px/1 inherit;letter-spacing:.07em;text-transform:uppercase;color:#f5b301;margin-bottom:5px}"+
+    "#ecd-panel{position:fixed;right:12px;bottom:12px;width:min(380px,calc(100vw - 24px));background:#14213a;color:#fff;border-radius:12px;padding:8px 11px 8px;box-shadow:0 12px 40px rgba(0,0,0,.35);pointer-events:auto;cursor:default;border:2px solid #f5b301}"+
+    "#ecd-panel .h{display:flex;align-items:center;gap:6px;white-space:nowrap;font:800 10px/1 inherit;letter-spacing:.07em;text-transform:uppercase;color:#f5b301;margin-bottom:5px}"+
     "#ecd-panel .h .n{margin-left:auto;color:#b9c3d6;letter-spacing:0;text-transform:none;font-weight:600}"+
     "#ecd-cap{font-size:14px;line-height:1.35;min-height:0}"+
-    "#ecd-panel .b{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}"+
-    "#ecd-panel button{font:700 12px inherit;border-radius:7px;padding:4px 8px;border:1.5px solid #5b6b8a;background:#1f3052;color:#fff;cursor:pointer}"+
+    "#ecd-panel .b{display:flex;gap:5px;margin-top:7px;flex-wrap:nowrap}#ecd-panel .b button{white-space:nowrap}"+
+    "#ecd-panel button{font:700 11.5px inherit;border-radius:7px;padding:4px 7px;border:1.5px solid #5b6b8a;background:#1f3052;color:#fff;cursor:pointer}"+
     "#ecd-clock{color:#f5b301;font-variant-numeric:tabular-nums}"+
     "#ecd-panel button:hover{background:#2b4170}#ecd-panel button.end{margin-left:auto;border-color:#f5b301;color:#f5b301}"+
     ".ecd-wave{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.ecd-wave i{width:3px;background:#f5b301;border-radius:2px;animation:ecdw 1s infinite ease-in-out}"+
@@ -153,7 +153,7 @@
     ""+
     "@media(max-width:700px){#ecd-cap{font-size:13.5px}#ecd-panel{right:10px;bottom:8px}}"+
     "html.ecd-tview .ec-cheer,html.ecd-tview .ec-confetti{display:none!important}"+
-    "#ecd-mode:not(:empty){background:#f5b301;color:#14213a;border-radius:999px;padding:3px 8px;letter-spacing:.04em}"+
+    "#ecd-mode:not(:empty){background:#f5b301;color:#14213a;border-radius:999px;padding:2px 7px;letter-spacing:.03em}"+
     "#ecd-dash{position:fixed;left:50%;top:84px;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 240px);overflow:auto;background:#fff;color:#14213a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:16px 18px;pointer-events:none;font-size:15px}"+
     "#ecd-dash h3{margin:0 0 2px;font-size:20px}#ecd-dash .eb{font:800 11px/1 inherit;letter-spacing:.1em;text-transform:uppercase;color:#7a5a00}"+
     "#ecd-dash .smp{display:inline-block;background:#fff4cc;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;margin:6px 0 10px}"+
@@ -167,8 +167,8 @@
     ui=document.createElement("div");ui.id="ecd-ui";ui.setAttribute("aria-live","polite");
     ui.innerHTML='<div id="ecd-shield" title="Demo is playing"></div><div id="ecd-spot"></div>'+
       '<svg id="ecd-cursor" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.4L21 11z" fill="#fff" stroke="#14213a" stroke-width="1.6" stroke-linejoin="round"/></svg>'+
-      '<div id="ecd-panel" role="dialog" aria-label="App demo"><div class="h"><span class="ecd-wave"><i></i><i></i><i></i></span> Demo guide <span id="ecd-mode"></span><span class="n"><span id="ecd-n"></span> <span id="ecd-clock"></span></span></div>'+
-      '<div id="ecd-cap"></div><div class="b"><button type="button" id="ecd-pause">⏸ Pause</button><button type="button" id="ecd-mute"></button><button type="button" id="ecd-next" title="Go to the next part now">⏭ Next</button><button type="button" class="end" id="ecd-end">✕ End demo</button></div></div>';
+      '<div id="ecd-panel" role="dialog" aria-label="App demo"><div class="h"><span class="ecd-wave"><i></i><i></i><i></i></span> Demo <span id="ecd-mode"></span><span class="n"><span id="ecd-n"></span> <span id="ecd-clock"></span></span></div>'+
+      '<div id="ecd-cap"></div><div class="b"><button type="button" id="ecd-pause">⏸ Pause</button><button type="button" id="ecd-mute"></button><button type="button" id="ecd-next" title="Go to the next part now">⏭ Next</button><button type="button" class="end" id="ecd-end" title="End the demo">✕ End</button></div></div>';
     document.body.appendChild(ui);
     cap=ui.querySelector("#ecd-cap");count=ui.querySelector("#ecd-n");cursor=ui.querySelector("#ecd-cursor");spot=ui.querySelector("#ecd-spot");shield=ui.querySelector("#ecd-shield");
     pauseBtn=ui.querySelector("#ecd-pause");var mb=ui.querySelector("#ecd-mute");
@@ -193,7 +193,7 @@
     if(!partStart||window.ECDemoFast){partStart=0;return}
     var left=PART_MS-(Date.now()-partStart),last=Date.now();
     while(left>0&&!skipPart&&!stopped){
-      if(clock)clock.textContent="· next in "+Math.ceil(left/1000)+"s";
+      if(clock)clock.textContent="· "+Math.ceil(left/1000)+"s";
       await sleep(250);var now=Date.now();if(!paused)left-=now-last;last=now}
     if(clock)clock.textContent="";partStart=0}
   function cursorTo(el){if(!el)return;var r=el.getBoundingClientRect();cursor.style.left=(r.left+Math.min(r.width/2,r.width-8))+"px";cursor.style.top=(r.top+Math.min(r.height/2,r.height-6))+"px"}
