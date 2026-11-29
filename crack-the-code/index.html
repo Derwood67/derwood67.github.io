@@ -125,6 +125,10 @@ button.ylw{background:var(--yel);border-color:var(--line);color:#16181c}
       t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
       lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
   var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
   var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
   var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
   function attr(a){return (me&&me.getAttribute(a))||""}
@@ -189,7 +193,7 @@ button.ylw{background:var(--yel);border-color:var(--line);color:#16181c}
     name:function(){return ssGet(NAME_KEY)||""},
     app:function(){return APP},
     /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
-    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
   };
   function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
     if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
@@ -216,7 +220,7 @@ button.ylw{background:var(--yel);border-color:var(--line);color:#16181c}
     if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
     var n=ssGet(NAME_KEY);
     if(n&&isBlocked(n)){lock();return}
-    if(needLogin&&!n)showLogin();else badge();
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
     if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
       document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
     sweep();refresh();setInterval(sweep,2000);setInterval(refresh,30000);
@@ -442,7 +446,7 @@ $('#grid').addEventListener('click',e=>{const b=e.target.closest('.digits b');if
 const KEY_HASH='cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285';
 function checkTeacher(code){
   if(window.ClassGate&&ClassGate.checkCode)return ClassGate.checkCode(code);
-  try{return crypto.subtle.digest('SHA-256',new TextEncoder().encode('echols-room2:'+String(code||'').trim())).then(b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')===KEY_HASH?'ok':'wrong',()=>'wrong')}catch(e){return Promise.resolve('wrong')}}
+  try{return crypto.subtle.digest('SHA-256',new TextEncoder().encode('echols-room2:'+String(code||'').trim())).then(b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')===KEY_HASH?'ok':'wrong',()=>'wrong').then(r=>{if(r!=='ok'){try{window.ClassGate&&ClassGate.watch&&ClassGate.watch(r)}catch(e){}}return r})}catch(e){return Promise.resolve('wrong')}}
 function showKey(on){$('#keybox').hidden=!on;$('#keylock').hidden=on;$('#kmsg').textContent='';try{on?sessionStorage.setItem('ctc-key','1'):sessionStorage.removeItem('ctc-key')}catch(e){}}
 $('#keylock').addEventListener('submit',e=>{e.preventDefault();const c=$('#tcode');checkTeacher(c.value).then(r=>{c.value='';if(r==='ok')showKey(true);else $('#kmsg').textContent=r==='wait'?'Too many tries. Wait 10 minutes and try again.':'That code is not right.'})});
 $('#hidekey').onclick=()=>showKey(false);

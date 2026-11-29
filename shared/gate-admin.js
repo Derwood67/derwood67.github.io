@@ -25,6 +25,7 @@ window.GateAdmin=(function(){
       .then(function(j){sha=j.sha;return JSON.parse(unb64(j.content))}).catch(function(){sha=null;return fromSite()})}
   /* tidy a settings object for saving */
   function clean(c){var o={blocked:(c.blocked||[]).map(first).filter(Boolean),lockAll:!!c.lockAll,roster:c.roster||[],apps:{},updated:new Date().toISOString()};
+    if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.watchUrl||""))o.watchUrl=c.watchUrl;  /* Teacher Watch sheet (shared/teacher-watch.js) */
     Object.keys(c.apps||{}).forEach(function(k){var s=c.apps[k]||{};o.apps[k]=s.mode==="assigned"?{mode:"assigned",students:(s.students||[]).map(first).filter(Boolean)}:{mode:s.mode==="locked"?"locked":"open"}});return o}
   /* resolves {stamp} when GitHub accepted it; rejects with "key" | "conflict" | "nokey" | "other" */
   function save(c){var o=clean(c),text=JSON.stringify(o,null,2)+"\n";

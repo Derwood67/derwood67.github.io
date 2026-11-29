@@ -160,7 +160,7 @@ tr.click:hover td{background:#FFFBE6}
 #cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
 </style>
-<script data-watch="#nm" data-session="s:lw-who">
+<script data-watch="#nm" data-session="s:lw-who" data-login>
 (function(){
   var BLOCKED=["james"];          /* fallback list; /classgate.json on the site replaces it when it loads */
   var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
@@ -175,6 +175,10 @@ tr.click:hover td{background:#FFFBE6}
       t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
       lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
   var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
   var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
   var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
   function attr(a){return (me&&me.getAttribute(a))||""}
@@ -239,7 +243,7 @@ tr.click:hover td{background:#FFFBE6}
     name:function(){return ssGet(NAME_KEY)||""},
     app:function(){return APP},
     /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
-    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
   };
   function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
     if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
@@ -266,7 +270,7 @@ tr.click:hover td{background:#FFFBE6}
     if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
     var n=ssGet(NAME_KEY);
     if(n&&isBlocked(n)){lock();return}
-    if(needLogin&&!n)showLogin();else badge();
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
     if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
       document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
     sweep();refresh();setInterval(sweep,2000);setInterval(refresh,30000);
@@ -413,12 +417,13 @@ const CODE_TRIES="echols-classgate-tries";
 /* Resolves true for the right code, otherwise a message. Three wrong tries pause code entry on this device for 10 minutes. */
 async function checkTeacherCode(v){let t={};try{t=JSON.parse(localStorage.getItem(CODE_TRIES))||{}}catch(e){}
   const wait="Too many tries. Wait 10 minutes and try again.";
-  if(t.until&&Date.now()<t.until)return wait;
+  if(t.until&&Date.now()<t.until){try{window.ClassGate&&ClassGate.watch&&ClassGate.watch("wait")}catch(e){}return wait}
   let h="";try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("echols-room2:"+String(v||"").trim()));h=Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){}
   const put=o=>{try{o?localStorage.setItem(CODE_TRIES,JSON.stringify(o)):localStorage.removeItem(CODE_TRIES)}catch(e){}};
   if(h===TEACHER_HASH){put(null);return true}
-  t.n=(t.n||0)+1;if(t.n>=3){put({n:0,until:Date.now()+600000});return wait}
-  put(t);return "That code is not correct."}
+  const w=r=>{try{window.ClassGate&&ClassGate.watch&&ClassGate.watch(r)}catch(e){}};
+  t.n=(t.n||0)+1;if(t.n>=3){put({n:0,until:Date.now()+600000});w("wait");return wait}
+  put(t);w("wrong");return "That code is not correct."}
 const QUIZ_LEN=10;         // questions per section mastery check
 const PASS=0.8;            // 80% = mastery
 const FINAL_LEN=12;        // questions on the final book quiz

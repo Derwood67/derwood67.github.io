@@ -212,6 +212,13 @@
   var STUDENT_APP = !CFG.teacherApp && !!(FEATURES.dashboard || FEATURES.worksheets || FEATURES.classCode);
   var T_HASH = "cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285", T_OK = "ec-assign-ok", T_TRY = "echols-classgate-tries";
   function tOK() { try { return sessionStorage.getItem(T_OK) === "1"; } catch (e) { return false; } }
+  /* a wrong code here warns the student out loud and tells Mr. Echols (shared/teacher-watch.js) */
+  function tWatch(r) {
+    try { if (window.ClassGate && ClassGate.watch) { ClassGate.watch(r); return; } } catch (e) {}
+    var go = function () { try { window.ECWatch.flag(APP, r === "wait" ? "teacher code (too many tries)" : "wrong teacher code"); } catch (e) {} };
+    if (window.ECWatch) { go(); return; }
+    var sc = document.createElement("script"); sc.src = "/shared/teacher-watch.js"; sc.onload = go; document.head.appendChild(sc);
+  }
   function needTeacher(then) {
     if (!STUDENT_APP || tOK()) { then(); return; }
     modal("Teacher only", function (c, close) {
@@ -223,10 +230,11 @@
       no.onclick = close;
       go.onclick = async function () {
         var t = ls(T_TRY) || {};
-        if (t.until && Date.now() < t.until) { msg.className = "tk-msg bad"; msg.textContent = "Too many tries. Wait 10 minutes."; return; }
+        if (t.until && Date.now() < t.until) { tWatch("wait"); msg.className = "tk-msg bad"; msg.textContent = "Too many tries. Wait 10 minutes."; return; }
         var h = await hash("echols-room2:" + inp.value.trim());
         if (h === T_HASH) { ls(T_TRY, null); try { sessionStorage.setItem(T_OK, "1"); } catch (e) {} close(); then(); return; }
         t.n = (t.n || 0) + 1; if (t.n >= 3) t = { n: 0, until: Date.now() + 600000 }; ls(T_TRY, t);
+        tWatch(t.until ? "wait" : "wrong");
         inp.value = ""; msg.className = "tk-msg bad"; msg.textContent = t.until ? "Too many tries. Wait 10 minutes." : "That's not the teacher code.";
       };
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); });

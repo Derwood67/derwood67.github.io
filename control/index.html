@@ -104,6 +104,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
       <div class="links"><a class="btn gh" href="/control/assign/">Class list, blocked names & GitHub key</a><a class="btn gh" href="/portfolio/" target="_blank" rel="noopener">Portfolio ↗</a></div>
       <p class="note" style="margin:0">Post <b>My Apps</b> in Google Classroom once. Students see only the apps you open or assign to them.</p>
     </section>
+    <section class="panel" aria-label="Teacher-code watch" id="watch" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Reading and hearing supports" id="supports" style="grid-column:1/-1">
       <h2>Reading &amp; hearing supports</h2>
       <p class="note" style="margin:0 0 8px">Every student app has a <b>🔊 Aa</b> button in the top bar. Students can turn tools on themselves, or send a student this link once: it switches their tools on and they stay on in every app on that Chromebook.</p>
@@ -151,15 +152,15 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
   function isPin(a){return pins.indexOf(a.t)>=0}
 
   /* ---------- student access (class gate) ---------- */
-  var GATE=null, SAVED="", editing=GA&&GA.teacher(), live="";
-  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:["james"],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};
+  var GATE=null, SAVED="", editing=GA&&GA.teacher(), live="", TCODE="";  /* TCODE: teacher code typed on this page, kept in memory only (reads the Teacher Watch list) */
+  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:["james"],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);
     Object.keys(j.apps||{}).forEach(function(k){var s=j.apps[k]||{};c.apps[k]={mode:/^(open|locked|assigned)$/.test(s.mode)?s.mode:"open",students:Array.isArray(s.students)?s.students.slice():[]}});return c}
   function sOf(id){return (GATE&&GATE.apps[id])||{mode:"open",students:[]}}
   function setS(id,s){GATE.apps[id]={mode:s.mode,students:s.students||[]}}
   function gid(a){if(a.where!=="site")return null;var m=SA.filter(function(x){return x.u===a.u||(a.u==="/science-lab/"&&x.id==="science-lab")})[0];return m?m.id:null}
   function modeOf(a){var id=gid(a);if(!id)return a.s==="tool"?"tool":"none";if(!GATE)return "";if(GATE.lockAll)return "locked";return sOf(id).mode}
   function dirty(){return GATE&&JSON.stringify(GATE)!==SAVED}
-  function load(){if(!GA)return;GA.load().then(function(j){GATE=norm(j);SAVED=JSON.stringify(GATE);render()})}
+  function load(){if(!GA)return;GA.load().then(function(j){GATE=norm(j);SAVED=JSON.stringify(GATE);render();watchPanel();if(TCODE&&GATE.watchUrl&&!W.rows)wfetch(false)})}
 
   function lockPanel(){var p=document.getElementById("lockpanel");if(!GATE){p.innerHTML='<h2>Student access</h2><p class="note">Loading…</p>';return}
     var c={open:0,locked:0,assigned:0,none:0};APPS.forEach(function(a){var m=modeOf(a);if(m&&m!=="tool")c[m]=(c[m]||0)+1});
@@ -254,7 +255,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
     if(e.target.id==="endEdit"){editing=false;GA.endTeacher();render()}};
   function needCode(){var c=document.getElementById("tcode"),m=document.getElementById("tmsg");if(c){c.focus();c.scrollIntoView({block:"center",behavior:"smooth"})}if(m)m.textContent="Type your teacher code, then press Edit locks.";toast("Enter your teacher code first.")}
   document.getElementById("lockpanel").onsubmit=function(e){if(e.target.id!=="tform")return;e.preventDefault();var c=document.getElementById("tcode");
-    GA.checkCode(c.value).then(function(r){if(r==="ok"){editing=true;load();render();toast("You can change app access now.")}else{c.value="";document.getElementById("tmsg").textContent=r==="wait"?"Too many tries. Wait 10 minutes.":"That code is not right."}})};
+    var typed=c.value;GA.checkCode(c.value).then(function(r){if(r==="ok"){TCODE=typed;editing=true;load();render();toast("You can change app access now.")}else{c.value="";document.getElementById("tmsg").textContent=r==="wait"?"Too many tries. Wait 10 minutes.":"That code is not right."}})};
   document.getElementById("out").onclick=function(e){
     var p=e.target.closest("[data-pin]");
     if(p){var t=p.dataset.pin,i=pins.indexOf(t);if(i>=0)pins.splice(i,1);else pins.push(t);ls("ec-control-pins",JSON.stringify(pins));render();return}
@@ -274,6 +275,59 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
   var q=document.getElementById("q");q.value=st.q;q.oninput=function(){st.q=q.value;render()};
   var d=document.getElementById("dashOnly");d.checked=st.dash;d.onchange=function(){st.dash=d.checked;render()};
   window.addEventListener("beforeunload",function(e){if(dirty()){e.preventDefault();e.returnValue=""}});
+
+  /* ---------- Teacher-code watch: students who typed a wrong teacher code in a student app ---------- */
+  var W={rows:null,err:"",busy:false,show:false};
+  var WURL=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+  function ago(t){var m=Math.round((Date.now()-t)/60000);if(m<1)return "just now";if(m<60)return m+" min ago";var h=Math.round(m/60);if(h<24)return h+" hr ago";
+    try{return new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return ""}}
+  function wfetch(clear){if(!GATE||!GATE.watchUrl||!TCODE||W.busy)return;W.busy=true;W.err="";watchPanel();
+    fetch(GATE.watchUrl+"?code="+encodeURIComponent(TCODE)+(clear?"&clear=1":"")+"&t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})
+      .then(function(j){W.busy=false;if(!j.ok){W.err=j.wait?"Too many wrong codes. Wait 10 minutes.":"The sheet did not accept that teacher code.";if(!j.wait)TCODE="";W.rows=null}else W.rows=j.rows||[];watchPanel()})
+      .catch(function(){W.busy=false;W.err="Could not reach the Teacher Watch sheet. Check the web app address, and that it was deployed with access for Anyone.";watchPanel()})}
+  function watchPanel(){var p=document.getElementById("watch");if(!p)return;
+    var h='<div class="mrow"><h2>Teacher-code watch</h2>'+(W.rows&&W.rows.length?'<span class="tag lk-locked">'+W.rows.length+' tries</span>':'')+'</div>'+
+      '<p class="note" style="margin:0">When a student types a wrong teacher code in a student app, the app says out loud: <b>&ldquo;You do not have access to the teacher code.&rdquo;</b> The same words show on screen. The student&rsquo;s name and the app are listed here. Teacher apps and dashboards never warn.</p>';
+    if(!GATE){p.innerHTML=h+'<p class="note">Loading…</p>';return}
+    if(!GATE.watchUrl){
+      h+='<p style="margin:10px 0 4px"><b>Set up once (about 5 minutes):</b></p><ol class="note" style="margin:0;padding-left:20px;font-size:14px;line-height:1.6">'+
+        '<li>Make a new Google Sheet named <b>Teacher Watch</b>.</li>'+
+        '<li>In the sheet: <b>Extensions → Apps Script</b>. Delete what is there, paste the script, and click Save. <button class="btn gh" type="button" id="wcopy" style="min-height:32px;padding:6px 10px">Copy the script</button> <a href="/control/teacher-watch/Code.gs" target="_blank" rel="noopener">view it</a></li>'+
+        '<li><b>Deploy → New deployment → Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Deploy, allow access, and copy the <b>Web app URL</b>.</li>'+
+        '<li>Paste it here and press Save.</li></ol>'+
+        (editing?'<form class="row" id="wform" style="margin-top:8px"><input id="wurl" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Web app URL" style="font:15px var(--ec-body);border:2px solid var(--line);border-radius:8px;padding:9px 10px;flex:1 1 320px;min-width:0"><button class="btn pri" type="submit">Save</button></form><p class="note" id="wmsg" style="margin:4px 0 0"></p>'
+          :'<p class="note" style="margin-top:8px">Type your teacher code in <b>Student access</b> above first, then paste the address here.</p>');
+      p.innerHTML=h;return}
+    if(!TCODE){h+='<form class="row" id="wcode" style="margin-top:8px"><input id="wc" type="password" inputmode="numeric" autocomplete="off" placeholder="Teacher code" aria-label="Teacher code" style="font:15px var(--ec-body);border:2px solid var(--line);border-radius:8px;padding:9px 10px;width:180px"><button class="btn pri" type="submit">Show who tried</button></form>'+(W.err?'<p class="note" style="color:#a83226;margin:4px 0 0">'+esc(W.err)+'</p>':'');p.innerHTML=h;return}
+    if(W.busy&&!W.rows){p.innerHTML=h+'<p class="note">Loading…</p>';return}
+    if(W.err){p.innerHTML=h+'<p class="note" style="color:#a83226">'+esc(W.err)+'</p><div class="links"><button class="btn gh" type="button" id="wre">Try again</button></div>';return}
+    var rows=(W.rows||[]).slice().sort(function(a,b){return b.at-a.at}),by={};
+    rows.forEach(function(r){var k=r.name||"(not signed in)";var o=by[k]||(by[k]={name:k,n:0,last:0,apps:{}});o.n++;if(r.at>o.last)o.last=r.at;o.apps[r.app]=1});
+    var who=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.n-a.n||b.last-a.last});
+    h+='<div class="links" style="margin-top:6px"><button class="btn gh" type="button" id="wre">'+(W.busy?'Refreshing…':'Refresh')+'</button><button class="btn gh" type="button" id="wall">'+(W.show?'Hide every try':'Show every try')+'</button>'+(rows.length?'<button class="btn gh" type="button" id="wclr">Clear the list</button>':'')+'</div>';
+    if(!rows.length){p.innerHTML=h+'<p class="note">No one has tried the teacher code yet.</p>';return}
+    h+='<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14.5px;margin-top:6px"><thead><tr style="text-align:left;border-bottom:2px solid var(--line)"><th style="padding:6px">Student</th><th style="padding:6px">Tries</th><th style="padding:6px">Last try</th><th style="padding:6px">Apps</th></tr></thead><tbody>'+
+      who.map(function(o){return '<tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>'+esc(o.name)+'</b></td><td style="padding:6px">'+o.n+'</td><td style="padding:6px">'+esc(ago(o.last))+'</td><td style="padding:6px">'+esc(Object.keys(o.apps).join(", "))+'</td></tr>'}).join("")+'</tbody></table></div>';
+    if(W.show)h+='<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px"><thead><tr style="text-align:left;border-bottom:2px solid var(--line)"><th style="padding:5px">When</th><th style="padding:5px">Student</th><th style="padding:5px">App</th><th style="padding:5px">What</th><th style="padding:5px">Chromebook</th></tr></thead><tbody>'+
+      rows.slice(0,200).map(function(r){return '<tr style="border-bottom:1px solid var(--line)"><td style="padding:5px">'+esc(ago(r.at))+'</td><td style="padding:5px">'+esc(r.name)+'</td><td style="padding:5px">'+esc(r.app)+'</td><td style="padding:5px">'+esc(r.what)+'</td><td style="padding:5px">'+esc(r.device||"")+'</td></tr>'}).join("")+'</tbody></table></div>';
+    p.innerHTML=h}
+  (function(){var p=document.getElementById("watch");if(!p)return;
+    p.onclick=function(e){var id=e.target.id;
+      if(id==="wre")wfetch(false);
+      if(id==="wall"){W.show=!W.show;watchPanel()}
+      if(id==="wclr"&&confirm("Clear every try from the Teacher Watch sheet? This cannot be undone."))wfetch(true);
+      if(id==="wcopy")fetch("/control/teacher-watch/Code.gs",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){toast("Script copied. Paste it into Apps Script.")},function(){window.open("/control/teacher-watch/Code.gs","_blank","noopener")})};
+    p.onsubmit=function(e){e.preventDefault();
+      if(e.target.id==="wcode"){var c=document.getElementById("wc"),v=c.value;GA.checkCode(v).then(function(r){if(r==="ok"){TCODE=v;W.err="";wfetch(false)}else{W.err=r==="wait"?"Too many tries. Wait 10 minutes.":"That code is not right.";watchPanel()}})}
+      if(e.target.id==="wform"){var u=document.getElementById("wurl").value.trim(),m=document.getElementById("wmsg");
+        if(!WURL.test(u)){m.textContent="That doesn't look right. It starts with https://script.google.com/macros/s/ and ends with /exec.";return}
+        if(!GA.hasKey()){m.innerHTML='This computer needs your GitHub key once. <a href="/control/assign/#key" target="_blank" rel="noopener">Add it</a>, then press Save again.';return}
+        m.textContent="Saving…";
+        /* save only the address on top of the live settings, so unsaved lock changes stay as they are */
+        GA.load().then(function(j){j=j||{};j.watchUrl=u;return GA.save(j)}).then(function(){GATE.watchUrl=u;var sv=JSON.parse(SAVED||"{}");sv.watchUrl=u;SAVED=JSON.stringify(sv);
+          toast("Saved. Student apps start reporting in about a minute.");watchPanel();if(TCODE)wfetch(false)},function(){m.textContent="Could not save. Check your GitHub key, then try again."})}};
+  })();
+  setInterval(function(){if(TCODE&&GATE&&GATE.watchUrl&&!document.hidden)wfetch(false)},60000);
   render();load();
 })();
 </script>
