@@ -16,8 +16,15 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
-body.easy{font-size:19px;line-height:1.95;letter-spacing:.04em;word-spacing:.14em}
-body.easy .passage{background:light-dark(#fff8e1,#2a2615)}
+/* dyslexia tools (shared/access.js): one sentence per line, warmer page, wider gaps between answers */
+html.eca-space .passage .sen,html.eca-font .passage .sen{display:block;margin-bottom:.45em}
+html.eca-font .passage,html.eca-space .passage{background:light-dark(#fff8e1,#2a2615)}
+html.eca-space .choices{gap:14px}
+.passage .sen{display:inline}
+.passage{max-width:68ch}
+.lt{display:inline-block;min-width:1.6em;font-weight:800;color:var(--soft)}
+.mark{font-weight:800;margin-left:.4em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 header{background:var(--band);color:#fff;padding:20px max(5vw,16px) 8px}
 header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
 header p{margin:4px 0 0;color:#cfdaf5;font-size:15px}
@@ -240,7 +247,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   </section>
 
   <section class="view card" id="v-q" hidden>
-    <div class="muted" id="q-count"></div>
+    <div class="muted" id="q-count" aria-live="polite"></div>
     <div class="meter"><i id="q-bar" style="width:0"></i></div>
     <div class="tools" id="q-tools"></div>
     <div class="passage"><h3 id="p-title"></h3><p id="p-text"></p></div>
@@ -373,7 +380,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let S=null, tools={};
+let S=null;
 
 function show(id){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id);window.scrollTo(0,0)}
 
@@ -392,9 +399,15 @@ function trail(visited,cur,flag){
   $('#trail').innerHTML=s;
 }
 
-function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* Read-aloud goes through the site's reading tools (shared/access.js), which also shows captions for students who are deaf or hard of hearing. */
+function speak(t){try{if(window.ECAccess){ECAccess.speak(t);return}const u=new SpeechSynthesisUtterance(t);u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function accessOn(){try{return window.ECAccess?ECAccess.get():{}}catch(e){return {}}}
 function toolBar(el,passage,question){
   el.innerHTML='';
+  if(!accessOn().read)return;
+  const b1=document.createElement('button');b1.className='alt';b1.type='button';b1.textContent='Read the passage to me';b1.onclick=()=>speak(passage);
+  const b2=document.createElement('button');b2.className='alt';b2.type='button';b2.textContent='Read the question and answers';b2.onclick=()=>speak(question);
+  el.append(b1,b2);
 }
 
 function validName(n){return /^[A-Za-z][A-Za-z' -]{1,19}$/.test(n)&&/[aeiouy]/i.test(n)&&!/(.)\1\1/i.test(n)}
@@ -417,6 +430,8 @@ function pick(dom,L){
   const any=items.filter(i=>!S.used.has(i.id));return any[0];
 }
 
+function sentences(el,t){const parts=t.match(/[^.!?]+[.!?]+["”]?\s*/g)||[t];el.innerHTML=parts.map(x=>'<span class="sen">'+esc(x.trim())+' </span>').join('')}
+const LET='ABCD';
 let sel=null, cur=null;
 function next(){
   if(S.n>=N)return finish();
@@ -426,10 +441,10 @@ function next(){
   $('#sub').textContent=S.name+', you are on level '+S.lv+' of the trail.';
   $('#q-count').textContent='Question '+(S.n+1)+' of '+N;
   $('#q-bar').style.width=(S.n/N*100)+'%';
-  $('#p-title').textContent=p.t;$('#p-text').textContent=p.x;$('#q-text').textContent=cur.q;
+  $('#p-title').textContent=p.t;sentences($('#p-text'),p.x);$('#q-text').textContent=cur.q;
   toolBar($('#q-tools'),p.t+'. '+p.x,cur.q+' '+cur.ch.join('. '));
   const order=shuffle(cur.ch.map((c,i)=>i));
-  $('#q-choices').innerHTML=order.map(i=>'<button type="button" class="choice" aria-pressed="false" data-i="'+i+'">'+esc(cur.ch[i])+'</button>').join('');
+  $('#q-choices').innerHTML=order.map((i,k)=>'<button type="button" class="choice" aria-pressed="false" data-i="'+i+'"><span class="lt">'+LET[k]+'</span>'+esc(cur.ch[i])+'</button>').join('');
   $('#b-next').disabled=true;$('#q-hint').textContent='Choose an answer.';
   show('v-q');
 }
@@ -471,7 +486,7 @@ function renderResults(){
   show('v-res');
 }
 $('#r-path').addEventListener('click',e=>{const b=e.target.closest('[data-prac]');if(b)startPrac(b.dataset.prac)});
-$('#b-done').addEventListener('click',()=>{S=null;tools={};document.body.classList.remove('easy');$('#i-name').value='';trail(new Set(),0,false);$('#sub').textContent='Answer 16 questions. The trail adjusts to you as you go.';show('v-start')});
+$('#b-done').addEventListener('click',()=>{S=null;$('#i-name').value='';trail(new Set(),0,false);$('#sub').textContent='Answer 16 questions. The trail adjusts to you as you go.';show('v-start')});
 
 let PR=null;
 function startPrac(d){
@@ -483,19 +498,19 @@ function startPrac(d){
 function pracQ(){
   const it=PR.pool[PR.k],p=P[it.pi];
   $('#pr-head').textContent=DOM[PR.d]+' practice · '+(PR.k+1)+' of '+PR.pool.length;
-  $('#pr-title').textContent=p.t;$('#pr-text').textContent=p.x;$('#pr-q').textContent=it.q;
+  $('#pr-title').textContent=p.t;sentences($('#pr-text'),p.x);$('#pr-q').textContent=it.q;
   toolBar($('#pr-tools'),p.t+'. '+p.x,it.q+' '+it.ch.join('. '));
-  $('#pr-choices').innerHTML=shuffle(it.ch.map((c,i)=>i)).map(i=>'<button type="button" class="choice" data-i="'+i+'">'+esc(it.ch[i])+'</button>').join('');
+  $('#pr-choices').innerHTML=shuffle(it.ch.map((c,i)=>i)).map((i,k)=>'<button type="button" class="choice" data-i="'+i+'"><span class="lt">'+LET[k]+'</span>'+esc(it.ch[i])+'</button>').join('');
   $('#pr-fb').textContent='';$('#pr-next').hidden=true;
   show('v-prac');
 }
 $('#pr-choices').addEventListener('click',e=>{
   const b=e.target.closest('.choice');if(!b||!$('#pr-next').hidden)return;
   const it=PR.pool[PR.k],i=+b.dataset.i,ok=i===it.a;
-  document.querySelectorAll('#pr-choices .choice').forEach(x=>{if(+x.dataset.i===it.a)x.classList.add('right');x.disabled=true});
-  if(!ok)b.classList.add('wrong');
+  document.querySelectorAll('#pr-choices .choice').forEach(x=>{if(+x.dataset.i===it.a){x.classList.add('right');x.insertAdjacentHTML('beforeend','<span class="mark" aria-hidden="true">✓</span><span class="sr"> correct answer</span>')}x.disabled=true});
+  if(!ok){b.classList.add('wrong');b.insertAdjacentHTML('beforeend','<span class="mark" aria-hidden="true">✗</span><span class="sr"> your answer</span>')}
   if(ok)PR.right++;
-  $('#pr-fb').textContent=ok?'Correct! You used the strategy.':'Not quite. The correct answer is highlighted. Reread the passage and see why it fits.';
+  $('#pr-fb').textContent=ok?'✓ Correct! You used the strategy.':'✗ Not quite. The correct answer has a check mark. Reread the passage and see why it fits.';
   const last=PR.k===PR.pool.length-1;
   $('#pr-next').textContent=last?'See my score':'Next';$('#pr-next').hidden=false;
 });
