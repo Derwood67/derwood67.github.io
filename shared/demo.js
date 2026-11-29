@@ -14,6 +14,8 @@
      need  true = skip this whole step (voice too) if "at" isn't on the screen
      wait  ms to pause after the step (default 600)
      run   function(h) for anything special; may return a promise
+   Timing: each spoken part stays on screen for 30 seconds (or until its voice and actions finish, if
+   that takes longer), then the tour moves on by itself. "Next" skips ahead; Pause stops the clock.
 */
 (function(){
   if(window.ECDemo)return;
@@ -22,7 +24,7 @@
   var HAS=["behavior-log","brain-blast","check-in-challenge","control","eog-road-trip","fluency-sprints","fraction-bingo","fraction-hacktion",
     "fraction-summit","frog-hop-fractions","landform-word-match","lemonade-war","love-amalia","minute-math-sprint","minute-reading-sprint",
     "note-taking-lab","novel-study","paragraph-quest","phonics-sprint","phonics-voice","research-lab","science-lab","science-lab-echols","spelling",
-    "standards","standards-explorer","story-trail","text-analyzer","water-cycle-games","word-parts","honeycomb-hustle","crack-the-code"];
+    "standards","standards-explorer","story-trail","text-analyzer","water-cycle-games","word-parts","honeycomb-hustle","crack-the-code","smart-grading-demo"];
   var RUN="ec-demo-run", SNAP="ec-demo-snap", KEEP=/^(ec-standards$|ec-access$|ec-demo-)/;
   var LS=window.localStorage, SS=window.sessionStorage;
   var rawSet=Storage.prototype.setItem, rawRemove=Storage.prototype.removeItem, rawGet=Storage.prototype.getItem;
@@ -126,6 +128,8 @@
 
   /* ---------- the guide on screen ---------- */
   var ui,cap,count,cursor,spot,shield,pauseBtn,paused=false,stopped=false,pauseWait=null;
+  /* every part of a tour lasts this long before it moves on by itself */
+  var PART_MS=window.ECDemoPartMs||30000,partStart=0,skipPart=false,clock=null;
   function css(){var s=document.createElement("style");s.textContent=
     "#ecd-ui{position:fixed;inset:0;z-index:2147483600;pointer-events:none;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}"+
     "#ecd-shield{position:fixed;inset:0;pointer-events:auto;cursor:not-allowed;background:transparent}"+
@@ -139,6 +143,7 @@
     "#ecd-cap{font-size:17px;line-height:1.45;min-height:50px}"+
     "#ecd-panel .b{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}"+
     "#ecd-panel button{font:700 14px inherit;border-radius:10px;padding:8px 13px;border:1.5px solid #5b6b8a;background:#1f3052;color:#fff;cursor:pointer}"+
+    "#ecd-clock{color:#f5b301;font-variant-numeric:tabular-nums}"+
     "#ecd-panel button:hover{background:#2b4170}#ecd-panel button.end{margin-left:auto;border-color:#f5b301;color:#f5b301}"+
     ".ecd-wave{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.ecd-wave i{width:3px;background:#f5b301;border-radius:2px;animation:ecdw 1s infinite ease-in-out}"+
     ".ecd-wave i:nth-child(2){animation-delay:.15s}.ecd-wave i:nth-child(3){animation-delay:.3s}@keyframes ecdw{0%,100%{height:3px}50%{height:12px}}"+
@@ -162,8 +167,8 @@
     ui=document.createElement("div");ui.id="ecd-ui";ui.setAttribute("aria-live","polite");
     ui.innerHTML='<div id="ecd-shield" title="Demo is playing"></div><div id="ecd-spot"></div>'+
       '<svg id="ecd-cursor" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.4L21 11z" fill="#fff" stroke="#14213a" stroke-width="1.6" stroke-linejoin="round"/></svg>'+
-      '<div id="ecd-panel" role="dialog" aria-label="App demo"><div class="h"><span class="ecd-wave"><i></i><i></i><i></i></span> Demo guide <span id="ecd-mode"></span><span class="n" id="ecd-n"></span></div>'+
-      '<div id="ecd-cap"></div><div class="b"><button type="button" id="ecd-pause">⏸ Pause</button><button type="button" id="ecd-mute"></button><button type="button" class="end" id="ecd-end">✕ End demo</button></div></div>';
+      '<div id="ecd-panel" role="dialog" aria-label="App demo"><div class="h"><span class="ecd-wave"><i></i><i></i><i></i></span> Demo guide <span id="ecd-mode"></span><span class="n"><span id="ecd-n"></span> <span id="ecd-clock"></span></span></div>'+
+      '<div id="ecd-cap"></div><div class="b"><button type="button" id="ecd-pause">⏸ Pause</button><button type="button" id="ecd-mute"></button><button type="button" id="ecd-next" title="Go to the next part now">⏭ Next</button><button type="button" class="end" id="ecd-end">✕ End demo</button></div></div>';
     document.body.appendChild(ui);
     cap=ui.querySelector("#ecd-cap");count=ui.querySelector("#ecd-n");cursor=ui.querySelector("#ecd-cursor");spot=ui.querySelector("#ecd-spot");shield=ui.querySelector("#ecd-shield");
     pauseBtn=ui.querySelector("#ecd-pause");var mb=ui.querySelector("#ecd-mute");
@@ -171,6 +176,8 @@
     mb.onclick=function(){muted=!muted;lset("ec-demo-muted",muted?"1":null);if(muted)hush();mlabel()};
     pauseBtn.onclick=function(){paused=!paused;pauseBtn.textContent=paused?"▶ Resume":"⏸ Pause";if(paused)hush();else if(pauseWait){var w=pauseWait;pauseWait=null;w()}};
     ui.querySelector("#ecd-end").onclick=function(){finish(true)};
+    clock=ui.querySelector("#ecd-clock");
+    ui.querySelector("#ecd-next").onclick=function(){skipPart=true;hush();if(paused){paused=false;pauseBtn.textContent="⏸ Pause"}if(pauseWait){var w=pauseWait;pauseWait=null;w()}};
     /* students can't type into or click the app while the demo plays */
     ["keydown","keypress","keyup"].forEach(function(t){window.addEventListener(t,function(e){if(!e.isTrusted||!ui.isConnected)return;
       if(e.target&&e.target.closest&&e.target.closest("#ecd-panel"))return;
@@ -181,6 +188,14 @@
   }
   function caption(t,i,n){cap.textContent=t;count.textContent=n?("Part "+i+" of "+n):""}
   async function hold(){while(paused&&!stopped){await new Promise(function(r){pauseWait=r})}}
+  /* keep the current part on screen until it has had its 30 seconds (Pause stops the clock, Next skips) */
+  async function restOfPart(){
+    if(!partStart||window.ECDemoFast){partStart=0;return}
+    var left=PART_MS-(Date.now()-partStart),last=Date.now();
+    while(left>0&&!skipPart&&!stopped){
+      if(clock)clock.textContent="· next in "+Math.ceil(left/1000)+"s";
+      await sleep(250);var now=Date.now();if(!paused)left-=now-last;last=now}
+    if(clock)clock.textContent="";partStart=0}
   function cursorTo(el){if(!el)return;var r=el.getBoundingClientRect();cursor.style.left=(r.left+Math.min(r.width/2,r.width-8))+"px";cursor.style.top=(r.top+Math.min(r.height/2,r.height-6))+"px"}
   function spotOn(el){if(!el){spot.style.opacity=0;return}var r=el.getBoundingClientRect(),p=6;
     spot.style.left=(r.left-p)+"px";spot.style.top=(r.top-p)+"px";spot.style.width=(r.width+p*2)+"px";spot.style.height=(r.height+p*2)+"px";spot.style.opacity=1}
@@ -263,7 +278,7 @@
         var el=s.at?(find(s.at)||(s.need?await waitFor(s.at,1500):null)):null;
         (window.ECDemoLog=window.ECDemoLog||[]).push([i,!!el,(s.say||s.do||"").slice(0,40)]);
         if(s.need&&s.at&&!el)continue;
-        if(s.say){k++;caption(s.say,k,spoken)}
+        if(s.say){await restOfPart();if(stopped)break;skipPart=false;partStart=Date.now();k++;caption(s.say,k,spoken)}
         var talk=s.say?speak(s.say):Promise.resolve();
         if(el)await focusOn(el);else spotOn(null);
         if(s.run){await s.run(helpers,el)}
@@ -279,6 +294,7 @@
         if(el&&s.do)spotOn(null);
       }catch(err){if(window.console)console.warn("demo step",i,err)}
     }
+    if(!stopped)await restOfPart();
     if(stopped)return;
     spotOn(null);caption("That's the demo! Everything is being put back the way it was.",0,0);count.textContent="";
     await speak("That's the demo! Now it's your turn.");await sleep(600);finish(true);
