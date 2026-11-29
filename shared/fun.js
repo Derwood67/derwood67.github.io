@@ -40,6 +40,7 @@
     "landform-word-match": "I can match landform words to their meanings and use them in sentences.",
     "eog-road-trip": "I can show what I know in reading and math, and see which skills to practice next.",
     "check-in-challenge": "I can answer science and fraction questions the way they appear on the EOG.",
+    "reading-level-check": "I can read closely, use context clues and find text evidence to show my reading level.",
     "story-lab": "I can find the theme, main idea, plot and characters using details from the passage.",
     "minute-word-sprint": "I can quickly use prefixes, suffixes, plurals and past tense.",
     "puente": "I can practice math facts and letter sounds in English and Spanish.",

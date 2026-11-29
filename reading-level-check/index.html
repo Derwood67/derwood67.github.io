@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Level Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, clear — a coach, not a test proctor
+   IDEA: a trail map; every answer moves the hiker along levels 3–8
+   PICTURE: the live trail with level markers, at the top of every screen
+   COLOUR and TYPE: deep trail-blue fields, sky panels, sunflower accent; Lexend (built for readability)
+   LAYOUT: one calm column, passage above question, big tap targets */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fd,#0f1529);--ink:light-dark(#15203d,#e8ecf8);--soft:light-dark(#53607f,#a9b3cf);--band:light-dark(#233d7b,#18295a);--sky:light-dark(#e4ebfb,#1a2546);--card:light-dark(#ffffff,#151e3a);--line:light-dark(#cdd7ef,#2c3a66);--sun:#f2b705;--ok:light-dark(#17794f,#4fd197);--bad:light-dark(#b4410f,#ff9a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+body.easy{font-size:19px;line-height:1.95;letter-spacing:.04em;word-spacing:.14em}
+body.easy .passage{background:light-dark(#fff8e1,#2a2615)}
+header{background:var(--band);color:#fff;padding:20px max(5vw,16px) 8px}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+header p{margin:4px 0 0;color:#cfdaf5;font-size:15px}
+.trail{display:block;width:100%;max-width:900px;height:auto;margin:6px auto 0}
+main{max-width:760px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);margin-bottom:18px}
+h2{font-size:26px;line-height:1.15;margin:0 0 10px}
+h3{font-size:19px;margin:0 0 6px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{font:inherit;font-size:16px;width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border-radius:12px;border:0;cursor:pointer;background:var(--band);color:#fff}
+button.alt{background:var(--sky);color:var(--ink)}
+button.sun{background:var(--sun);color:#15203d}
+button:focus-visible,input:focus-visible,select:focus-visible,.choice:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.err{color:var(--bad);font-size:15px;min-height:1.4em;margin:6px 0 0}
+.muted{color:var(--soft);font-size:15px}
+.passage{background:var(--sky);border-radius:14px;padding:16px 18px;margin:8px 0 18px}
+.passage h3{font-size:17px}
+.passage p{margin:0}
+.q{font-weight:600;font-size:18px;margin:0 0 12px}
+.choices{display:grid;gap:10px}
+.choice{text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:400;border-radius:12px;padding:12px 16px}
+.choice[aria-pressed=true]{border-color:var(--band);background:var(--sky);font-weight:600}
+.choice.right{border-color:var(--ok);background:light-dark(#e3f6ec,#123526)}
+.choice.wrong{border-color:var(--bad)}
+.meter{height:10px;background:var(--sky);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--band);border-radius:99px;transition:width .4s}
+.big{font-size:clamp(44px,8vw,72px);font-weight:800;line-height:1;color:var(--band)}
+:root[data-theme=dark] .big{color:var(--sun)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:var(--sun)}}
+.skills{display:grid;gap:12px;margin-top:12px}
+.skill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.skill .meter{grid-column:1/-1;margin:0}
+.tag{font-size:14px;font-weight:600;white-space:nowrap}
+.tag.s{color:var(--ok)}.tag.d{color:var(--soft)}.tag.n{color:var(--bad)}
+.lesson ol{margin:6px 0 0;padding-left:1.3em}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px}
+.tools button{min-height:44px;padding:6px 14px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+.chk{display:flex;gap:6px;align-items:center;font-weight:400;margin:0;white-space:nowrap}
+.chk input{width:22px;height:22px;min-height:0}
+textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+.foot{text-align:center;margin-top:28px}
+.foot button{background:none;color:var(--soft);text-decoration:underline;font-weight:400}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Reading Level Check" data-subject="ela" data-tags="Grades 3–8|Diagnostic|RL · RI · L.4" data-guest="#i-name"></script>
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in, blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-watch="#i-name" data-login>
+(function(){
+  var BLOCKED=["james"];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>This activity is not available</h2><p>This app is not open to you right now. Please check with Mr. Echols.</p>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>');
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim();
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){o.querySelector("#cg-msg").textContent="Please type your first name using letters.";return}
+      if(!allow(raw))return;
+      var n=tidy(raw);current=n;ssSet(NAME_KEY,n);close();badge();
+      try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  function sweep(){if(locked)return;
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var all=[ssGet(NAME_KEY),current,denied].concat(saved(),watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return;
+    fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};sweep()}).catch(function(){})}
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    if(WATCH){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||bad)return;if(isBlocked(i.value))bad="b";else if(notAssigned(i.value))bad=i.value;else current=i.value})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;if(isBlocked(nm))bad="b";else if(notAssigned(nm))bad=nm}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else showNotAssigned(bad)}}
+  function start(){
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+<header>
+  <h1>Reading Level Check</h1>
+  <p id="sub">Answer 16 questions. The trail adjusts to you as you go.</p>
+  <svg class="trail" id="trail" viewBox="0 0 640 120" role="img" aria-label="Reading trail from level 3 to level 8"></svg>
+</header>
+<main>
+  <section class="view card" id="v-start">
+    <h2>Ready to find your level?</h2>
+    <p class="muted">Read each short passage and choose the best answer. Some questions get harder and some get easier. That's how the check finds the right starting point for you.</p>
+    <form id="f-start" novalidate>
+      <label for="i-name">Your first name</label>
+      <input id="i-name" autocomplete="given-name" maxlength="20">
+      <label for="i-grade">Your grade</label>
+      <select id="i-grade"><option value="3">Grade 3</option><option value="4" selected>Grade 4</option><option value="5">Grade 5</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option></select>
+      <p class="err" id="e-start" role="alert"></p>
+      <div class="row"><button type="submit" class="sun">Start the check</button></div>
+    </form>
+    <div class="foot"><button type="button" id="b-teacher">Teacher dashboard</button></div>
+  </section>
+
+  <section class="view card" id="v-q" hidden>
+    <div class="muted" id="q-count"></div>
+    <div class="meter"><i id="q-bar" style="width:0"></i></div>
+    <div class="tools" id="q-tools"></div>
+    <div class="passage"><h3 id="p-title"></h3><p id="p-text"></p></div>
+    <p class="q" id="q-text"></p>
+    <div class="choices" id="q-choices"></div>
+    <div class="row"><button id="b-next" disabled>Next</button><span class="muted" id="q-hint"></span></div>
+  </section>
+
+  <section class="view" id="v-res" hidden>
+    <div class="card">
+      <div class="muted" id="r-name"></div>
+      <div class="big" id="r-level"></div>
+      <p id="r-msg"></p>
+      <div class="skills" id="r-skills"></div>
+    </div>
+    <h2>Your reading path</h2>
+    <p class="muted">Start at the top. Each stop has a strategy and a few practice questions.</p>
+    <div id="r-path"></div>
+    <div class="row"><button class="alt" id="b-done">Finish</button></div>
+  </section>
+
+  <section class="view card" id="v-prac" hidden>
+    <div class="muted" id="pr-head"></div>
+    <div class="tools" id="pr-tools"></div>
+    <div class="passage"><h3 id="pr-title"></h3><p id="pr-text"></p></div>
+    <p class="q" id="pr-q"></p>
+    <div class="choices" id="pr-choices"></div>
+    <p id="pr-fb" role="status"></p>
+    <div class="row"><button id="pr-next" hidden>Next</button><button class="alt" id="pr-back">Back to my path</button></div>
+  </section>
+
+  <section class="view card" id="v-code" hidden>
+    <h2>Teacher dashboard</h2>
+    <form id="f-code" novalidate>
+      <label for="i-code">Teacher code</label>
+      <input id="i-code" type="password" inputmode="numeric" autocomplete="off">
+      <p class="err" id="e-code" role="alert"></p>
+      <div class="row"><button type="submit">Open</button><button type="button" class="alt" data-home>Back</button></div>
+    </form>
+  </section>
+
+  <section class="view" id="v-dash" hidden>
+    <div class="card">
+      <h2>Class results</h2>
+      <p class="muted">Results are saved on this device. Placement is the level where each student should start. The skills show percent correct.</p>
+      <div id="d-table"></div>
+      <div class="row"><button class="alt" id="b-copy">Copy as CSV</button><button class="alt" id="b-clear">Clear all results</button><button type="button" data-home>Exit dashboard</button></div>
+      <p class="muted" id="d-msg" role="status"></p>
+      <textarea id="d-csv" hidden aria-label="CSV results"></textarea>
+    </div>
+    <div class="card"><h3>Reading tools</h3><p class="muted">Assign read-aloud, captions and easy-read tools for each student in Control Center. They switch on when that student signs in.</p></div>
+  </section>
+</main>
+<script>
+{
+const P=[
+{lv:3,g:'lit',t:"Maya's Garden",x:"Maya planted bean seeds in a paper cup. Every morning she checked the soil, but nothing happened. On the fifth day, she almost gave up. Then she saw a tiny green loop pushing up through the dirt. Maya grinned and ran to show her brother.",qs:[
+["How does Maya feel on the fifth day, before she sees the sprout?",["Discouraged","Excited","Angry","Sleepy"],0],
+["What happens at the end of the story?",["Maya shows her brother the sprout.","Maya plants more seeds.","Maya throws the cup away.","Maya waters the garden."],0],
+["In the story, \"she almost gave up\" means she almost",["stopped trying","gave a gift","looked up","started over"],0],
+["Which sentence best shows that Maya was patient?",["\"Every morning she checked the soil, but nothing happened.\"","\"Maya grinned and ran to show her brother.\"","\"Then she saw a tiny green loop pushing up through the dirt.\"","\"Maya planted bean seeds in a paper cup.\""],0]]},
+{lv:3,g:'info',t:"Busy Beavers",x:"Beavers build dams across streams using sticks, mud, and stones. The dam slows the water and makes a pond. In the pond, beavers build a home called a lodge. The lodge has underwater doors, so enemies like wolves cannot get inside easily.",qs:[
+["What is the main idea of the passage?",["Beavers build dams and lodges to make safe homes.","Wolves like to hunt beavers.","Streams are full of stones.","Beavers can swim very fast."],0],
+["Why does the lodge have underwater doors?",["To keep enemies out","To let in sunlight","To catch fish","To hold the mud in place"],0],
+["What is a lodge?",["A beaver's home","A kind of stick","A small stream","A wolf's den"],0],
+["Which sentence tells what dams are made of?",["\"Beavers build dams across streams using sticks, mud, and stones.\"","\"The dam slows the water and makes a pond.\"","\"In the pond, beavers build a home called a lodge.\"","\"The lodge has underwater doors.\""],0]]},
+{lv:4,g:'lit',t:"The Spelling Bee",x:"Jonah's hands shook as he walked to the microphone. The word was \"necessary.\" He closed his eyes and pictured the poster on his bedroom wall: one collar, two sleeves. \"N-E-C-E-S-S-A-R-Y,\" he said slowly. The judge nodded, and the audience clapped. Jonah let out a breath he didn't know he was holding.",qs:[
+["Why does Jonah picture the poster on his wall?",["It helps him remember how to spell the word.","He misses his room.","He wants to go home.","The judge told him to."],0],
+["How do Jonah's feelings change in the passage?",["From nervous to relieved","From happy to sad","From bored to excited","From angry to calm"],0],
+["\"Jonah let out a breath he didn't know he was holding\" suggests that he",["had been tense without noticing","was out of breath from running","was feeling sick","was holding his nose"],0],
+["Which detail best shows Jonah was nervous at first?",["\"Jonah's hands shook as he walked to the microphone.\"","\"The judge nodded, and the audience clapped.\"","\"He said slowly.\"","\"The word was 'necessary.'\""],0]]},
+{lv:4,g:'info',t:"Why Leaves Change Color",x:"Leaves are green because of chlorophyll, a chemical that helps plants make food from sunlight. Leaves also contain yellow and orange colors, but the green usually covers them. In autumn, days get shorter, and trees stop making chlorophyll. As the green fades, the yellow and orange colors can finally be seen.",qs:[
+["What is the main idea of the passage?",["Leaves change color in autumn because the green fades and shows other colors.","Trees need sunlight to grow tall.","Autumn days are colder than summer days.","Some leaves stay orange all year."],0],
+["How is this passage mostly organized?",["Cause and effect","Compare and contrast","Problem and solution","Steps in a recipe"],0],
+["What is chlorophyll?",["A chemical that helps plants make food","A kind of tree","A season of the year","An orange color"],0],
+["Which sentence explains why yellow colors are hard to see in summer?",["\"Leaves also contain yellow and orange colors, but the green usually covers them.\"","\"In autumn, days get shorter.\"","\"As the green fades, the yellow and orange colors can finally be seen.\"","\"Leaves are green because of chlorophyll.\""],0]]},
+{lv:5,g:'lit',t:"The Old Bridge",x:"Grandpa said the old footbridge had stood for sixty years, but Lena didn't trust it. The boards groaned under her sneakers, and the creek below rushed like it was in a hurry. Halfway across, she stopped. Grandpa waited on the other side, not calling, not waving, just waiting. Lena took a deep breath, fixed her eyes on his face, and walked the rest of the way.",qs:[
+["Why does Grandpa wait without calling to Lena?",["He wants Lena to decide to cross on her own.","He does not see her.","He is angry with her.","He cannot hear over the creek."],0],
+["Which theme best fits the story?",["Courage can mean moving forward even when you are afraid.","Old things are always dangerous.","Grandparents know everything.","Creeks are fun places to play."],0],
+["\"The creek below rushed like it was in a hurry\" is",["a comparison that makes the water seem alive","a fact about how fast water moves","a question the author asks","a rhyme"],0],
+["Which detail shows Lena found a way to handle her fear?",["\"Lena took a deep breath, fixed her eyes on his face, and walked the rest of the way.\"","\"The boards groaned under her sneakers.\"","\"Halfway across, she stopped.\"","\"The old footbridge had stood for sixty years.\""],0]]},
+{lv:5,g:'info',t:"Plastic in the Ocean",x:"Every year, millions of tons of plastic end up in the ocean. Some of it breaks into tiny pieces called microplastics, which fish and birds can mistake for food. Scientists are testing solutions, from floating barriers that collect trash to new plastics that break down safely. Still, experts agree the best solution is using less plastic in the first place.",qs:[
+["What is the author's main purpose?",["To inform readers about a problem and possible solutions","To tell a story about one fish","To sell floating barriers","To entertain readers with jokes"],0],
+["How is the passage organized?",["Problem and solution","Time order","Compare and contrast","Description of one place"],0],
+["What are microplastics?",["Tiny pieces of plastic","Large plastic bottles","A kind of fish","Floating barriers"],0],
+["Which sentence shows that experts think preventing waste is best?",["\"Still, experts agree the best solution is using less plastic in the first place.\"","\"Every year, millions of tons of plastic end up in the ocean.\"","\"Scientists are testing solutions.\"","\"Fish and birds can mistake them for food.\""],0]]},
+{lv:6,g:'lit',t:"The Tryout",x:"Priya had practiced her free throws every evening for a month, so when she missed the first two at tryouts, she felt the gym tilt. Coach Alvarez scribbled something on her clipboard without looking up. Priya wiped her palms on her shorts. She thought of the cracked driveway, the porch light, the hundreds of shots that had dropped through the rusty hoop. She bent her knees and released. Swish. Then another.",qs:[
+["What does \"she felt the gym tilt\" suggest?",["She felt shocked and off balance.","The floor was uneven.","She was sick.","The gym was moving."],0],
+["What helps Priya make her next shots?",["Remembering all her practice at home","Advice from the coach","A new basketball","The crowd cheering"],0],
+["In this passage, \"released\" means",["let go of the ball","set free from a cage","shared news","relaxed her muscles"],0],
+["Which sentence best supports that Priya worked hard before tryouts?",["\"She thought of the cracked driveway, the porch light, the hundreds of shots that had dropped through the rusty hoop.\"","\"Coach Alvarez scribbled something on her clipboard.\"","\"Priya wiped her palms on her shorts.\"","\"Swish. Then another.\""],0]]},
+{lv:6,g:'info',t:"The Printing Press",x:"Before the 1450s, most books in Europe were copied by hand, which could take months. Johannes Gutenberg developed a printing press with movable metal type that could produce pages far faster. As books became cheaper, more people learned to read, and new ideas spread across Europe more quickly than ever before.",qs:[
+["What is the central idea of the passage?",["The printing press made books cheaper and helped ideas spread.","Gutenberg was a skilled metalworker.","Copying books by hand was enjoyable.","Few people in Europe ever learned to read."],0],
+["Which statement shows how the events are connected?",["Cheaper books led more people to learn to read.","More readers caused the press to be invented.","Copying by hand made books cheaper.","New ideas slowed down printing."],0],
+["\"Movable type\" most likely means",["letters that could be arranged and reused for printing","a press that moved between cities","books that could be carried easily","a way to copy books by hand"],0],
+["Which sentence best supports that the press was faster than copying by hand?",["\"Johannes Gutenberg developed a printing press with movable metal type that could produce pages far faster.\"","\"More people learned to read.\"","\"New ideas spread across Europe.\"","\"Before the 1450s, most books in Europe were copied by hand.\""],0]]},
+{lv:7,g:'lit',t:"Static",x:"The radio in Mr. Okafor's shop hadn't worked in years, but he dusted it every Friday. Deshawn finally asked why. Mr. Okafor turned the dial, and the speaker hissed with static. \"My father played the ball games on this every summer,\" he said. \"Some things you keep not for what they do, but for what they hold.\" Deshawn looked at the radio differently after that, as if it were humming with voices only Mr. Okafor could hear.",qs:[
+["Why does Mr. Okafor keep the broken radio?",["It reminds him of his father.","He plans to sell it.","It still works perfectly.","His customers like the static."],0],
+["Which theme best fits the story?",["Objects can matter because of the memories tied to them.","Broken things should be thrown away.","Radios are better than phones.","A shop should always be kept clean."],0],
+["In \"not for what they do, but for what they hold,\" the word \"hold\" refers to",["memories and meaning","things stored inside","gripping with hands","waiting"],0],
+["Which detail shows that Deshawn's view of the radio changed?",["\"Deshawn looked at the radio differently after that.\"","\"Deshawn finally asked why.\"","\"The speaker hissed with static.\"","\"He dusted it every Friday.\""],0]]},
+{lv:7,g:'info',t:"Should Schools Start Later?",x:"Research shows that during the teenage years, the body's sleep cycle shifts, making it hard for teens to fall asleep before 11 p.m. When school starts at 7:30 a.m., many students get far less than the eight to ten hours of sleep experts recommend. Some districts that moved start times later reported better attendance and fewer car accidents among teen drivers. Critics argue that later start times can complicate bus schedules and after-school activities.",qs:[
+["What does the passage mainly present?",["Reasons for later start times and an opposing view","A story about one student","Directions for getting more sleep","Only reasons against later start times"],0],
+["Which statement is a counterclaim?",["Later start times can complicate bus schedules.","Teens find it hard to fall asleep before 11 p.m.","Experts recommend eight to ten hours of sleep.","Some districts reported better attendance."],0],
+["In this passage, \"critics\" are",["people who disagree or point out problems","scientists who study sleep","teen drivers","bus drivers"],0],
+["Which evidence best supports that later start times may help students?",["\"Some districts that moved start times later reported better attendance and fewer car accidents among teen drivers.\"","\"The body's sleep cycle shifts.\"","\"Critics argue that later start times can complicate bus schedules.\"","\"School starts at 7:30 a.m.\""],0]]},
+{lv:8,g:'lit',t:"Inheritance",x:"When the lawyer read the will, Marisol expected her aunt's apartment, or at least the jewelry everyone whispered about. Instead she received a battered notebook. That night, she opened it and found thirty years of recipes, each one annotated in her aunt's slanted hand: \"Too much salt, Marisol's first try, age 9.\" \"Her favorite, birthdays only.\" By the last page, Marisol understood she had been left the one thing in the apartment that could not be sold.",qs:[
+["What does Marisol realize by the end?",["The notebook is priceless because it holds their shared memories.","The notebook is worth a lot of money.","She should sell the recipes.","Her aunt forgot about her."],0],
+["How do Marisol's expectations compare with what she receives?",["She expected valuable things but received something sentimental.","She expected a notebook and received jewelry.","She expected nothing and received the apartment.","She expected recipes and received money."],0],
+["In this passage, \"annotated\" means",["marked with notes","erased","copied","sold"],0],
+["Which detail best shows that the aunt paid close attention to Marisol?",["\"Too much salt, Marisol's first try, age 9.\"","\"Instead she received a battered notebook.\"","\"The jewelry everyone whispered about.\"","\"The lawyer read the will.\""],0]]},
+{lv:8,g:'info',t:"The Hidden Cost of Fast Fashion",x:"Fast fashion brands release new styles every few weeks at very low prices. To keep costs down, many rely on factories where workers earn little, and synthetic fabrics made from oil are common. The average garment is now worn fewer times than it was twenty years ago, and much of it ends up in landfills. Supporters say fast fashion makes trends affordable for everyone, but critics argue the true costs are paid by workers and the environment.",qs:[
+["What is the central idea of the passage?",["Fast fashion's low prices hide costs to workers and the environment.","Fast fashion brands release new styles often.","Clothes were better twenty years ago.","Everyone should buy more clothes."],0],
+["How does the author develop the central idea?",["By describing effects and then contrasting two viewpoints","By telling the life story of a designer","By giving step-by-step instructions","By sharing a personal shopping trip"],0],
+["In this passage, \"synthetic\" means",["made by people from chemicals, not natural","very expensive","recycled","made by hand"],0],
+["Which sentence best supports that clothing is treated as disposable?",["\"The average garment is now worn fewer times than it was twenty years ago, and much of it ends up in landfills.\"","\"Fast fashion brands release new styles every few weeks.\"","\"Supporters say fast fashion makes trends affordable.\"","\"Workers earn little.\""],0]]}
+];
+const DOM={lit:'Literature',info:'Informational text',vocab:'Vocabulary in context',evid:'Text evidence'};
+const ORDER=['lit','info','vocab','evid'];
+const LESSON={
+lit:{t:'Reading stories closely',s:["Ask: what does the character want, and what gets in the way?","Notice how the character feels at the start and the end.","Ask what lesson the character learns. That's often the theme."]},
+info:{t:'Finding the main idea',s:["Read the first and last sentences. They often state the big idea.","Ask: what are most of the sentences about?","Look for signal words like because, so, however and as a result to see how ideas connect."]},
+vocab:{t:'Using context clues',s:["Reread the sentence with the word, and the sentences around it.","Look for clues: a definition, an example or an opposite.","Try each answer in place of the word. Pick the one that keeps the meaning."]},
+evid:{t:'Proving it with text evidence',s:["First, answer the question in your own words.","Find the sentence that proves your answer, not just one that mentions the topic.","Ask: if someone doubted me, would this sentence convince them?"]}
+};
+const N=16;
+const items=[];P.forEach((p,pi)=>p.qs.forEach((q,qi)=>items.push({id:pi+'-'+qi,pi,lv:p.lv,dom:qi<2?p.g:(qi==2?'vocab':'evid'),q:q[0],ch:q[1],a:q[2]})));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S=null, tools={};
+
+function show(id){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id);window.scrollTo(0,0)}
+
+const XS=[60,164,268,372,476,580], YS=[86,44,80,40,76,38];
+function trail(visited,cur,flag){
+  const pts=XS.map((x,i)=>[x,YS[i]]);
+  let d='M'+pts[0][0]+' '+pts[0][1];
+  for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];d+=' C'+(x0+50)+' '+y0+' '+(x1-50)+' '+y1+' '+x1+' '+y1}
+  let s='<path d="'+d+'" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/>';
+  pts.forEach(([x,y],i)=>{const lv=i+3,on=visited.has(lv),here=lv===cur;
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+(here?17:13)+'" fill="'+(here?'#f2b705':on?'#ffffff':'#3a568f')+'" stroke="#ffffff" stroke-width="2"/>';
+    s+='<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+(here||on?'#15203d':'#ffffff')+'" font-family="Lexend,sans-serif">'+lv+'</text>';
+    if(here&&flag)s+='<path d="M'+(x+10)+' '+(y-14)+' v-26 l20 7 -20 7" fill="#f2b705" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>';
+  });
+  s+='<text x="60" y="114" text-anchor="middle" font-size="12" fill="#cfdaf5" font-family="Lexend,sans-serif">Level</text>';
+  $('#trail').innerHTML=s;
+}
+
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function toolBar(el,passage,question){
+  el.innerHTML='';
+}
+
+function validName(n){return /^[A-Za-z][A-Za-z' -]{1,19}$/.test(n)&&/[aeiouy]/i.test(n)&&!/(.)\1\1/i.test(n)}
+
+$('#f-start').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('#i-name').value.trim(), grade=+$('#i-grade').value;
+  if(!validName(name)){$('#e-start').textContent='Please type your real first name, using letters only.';return}
+  $('#e-start').textContent='';
+  if(window.ClassGate&&!ClassGate.check(name))return;
+  S={name,grade,lv:clamp(grade,3,8),n:0,used:new Set(),log:[],visited:new Set([clamp(grade,3,8)])};
+  next();
+});
+
+function pick(dom,L){
+  for(const d of [0,-1,1,-2,2,-3,3,-4,4,-5,5]){
+    const c=items.filter(i=>!S.used.has(i.id)&&i.dom===dom&&i.lv===L+d);
+    if(c.length)return c[Math.floor(Math.random()*c.length)];
+  }
+  const any=items.filter(i=>!S.used.has(i.id));return any[0];
+}
+
+let sel=null, cur=null;
+function next(){
+  if(S.n>=N)return finish();
+  cur=pick(ORDER[S.n%4],S.lv);S.used.add(cur.id);sel=null;
+  const p=P[cur.pi];
+  trail(S.visited,S.lv,false);
+  $('#sub').textContent=S.name+', you are on level '+S.lv+' of the trail.';
+  $('#q-count').textContent='Question '+(S.n+1)+' of '+N;
+  $('#q-bar').style.width=(S.n/N*100)+'%';
+  $('#p-title').textContent=p.t;$('#p-text').textContent=p.x;$('#q-text').textContent=cur.q;
+  toolBar($('#q-tools'),p.t+'. '+p.x,cur.q+' '+cur.ch.join('. '));
+  const order=shuffle(cur.ch.map((c,i)=>i));
+  $('#q-choices').innerHTML=order.map(i=>'<button type="button" class="choice" aria-pressed="false" data-i="'+i+'">'+esc(cur.ch[i])+'</button>').join('');
+  $('#b-next').disabled=true;$('#q-hint').textContent='Choose an answer.';
+  show('v-q');
+}
+$('#q-choices').addEventListener('click',e=>{
+  const b=e.target.closest('.choice');if(!b)return;
+  sel=+b.dataset.i;
+  document.querySelectorAll('#q-choices .choice').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('#b-next').disabled=false;$('#q-hint').textContent='';
+});
+$('#b-next').addEventListener('click',()=>{
+  if(sel===null)return;
+  const ok=sel===cur.a;
+  S.log.push({lv:cur.lv,dom:cur.dom,ok});
+  S.lv=clamp(S.lv+(ok?1:-1),3,8);S.visited.add(S.lv);S.n++;
+  next();
+});
+
+function finish(){
+  const last=S.log.slice(-8);
+  const place=clamp(Math.round(last.reduce((a,r)=>a+r.lv+(r.ok?.5:-.5),0)/last.length),3,8);
+  const sk={};ORDER.forEach(d=>{const r=S.log.filter(x=>x.dom===d);sk[d]=r.length?Math.round(r.filter(x=>x.ok).length/r.length*100):0});
+  S.place=place;S.sk=sk;
+  const all=store.get('rlc-results',[]).filter(r=>r.name.toLowerCase()!==S.name.toLowerCase());
+  all.push({name:S.name,grade:S.grade,place,sk,date:new Date().toISOString().slice(0,10)});
+  store.set('rlc-results',all);
+  renderResults();
+}
+function status(p){return p>=75?['s','Strength']:p>=50?['d','Growing']:['n','Practice here']}
+function renderResults(){
+  trail(S.visited,S.place,true);
+  $('#sub').textContent='Nice work, '+S.name+'! Your flag marks your starting level.';
+  $('#r-name').textContent=S.name+"'s starting point";
+  $('#r-level').textContent='Level '+S.place;
+  const g=S.grade, msg=S.place>g?'You are reading above your grade. Keep climbing!':S.place===g?'You are right on track for your grade.':'This is your starting point. Your path below will help you climb.';
+  $('#r-msg').textContent=msg;
+  $('#r-skills').innerHTML=ORDER.map(d=>{const p=S.sk[d],[c,l]=status(p);return '<div class="skill"><span>'+DOM[d]+'</span><span class="tag '+c+'">'+l+' · '+p+'%</span><div class="meter"><i style="width:'+p+'%"></i></div></div>'}).join('');
+  const ord=ORDER.slice().sort((a,b)=>S.sk[a]-S.sk[b]);
+  $('#r-path').innerHTML=ord.map((d,i)=>{const L=LESSON[d];return '<div class="card lesson"><div class="muted">Stop '+(i+1)+' · '+DOM[d]+'</div><h3>'+L.t+'</h3><ol>'+L.s.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><div class="row"><button data-prac="'+d+'">Practice '+DOM[d].toLowerCase()+'</button></div></div>'}).join('');
+  show('v-res');
+}
+$('#r-path').addEventListener('click',e=>{const b=e.target.closest('[data-prac]');if(b)startPrac(b.dataset.prac)});
+$('#b-done').addEventListener('click',()=>{S=null;tools={};document.body.classList.remove('easy');$('#i-name').value='';trail(new Set(),0,false);$('#sub').textContent='Answer 16 questions. The trail adjusts to you as you go.';show('v-start')});
+
+let PR=null;
+function startPrac(d){
+  const pool=items.filter(i=>i.dom===d&&!S.used.has(i.id)).sort((a,b)=>Math.abs(a.lv-S.place)-Math.abs(b.lv-S.place)).slice(0,3);
+  PR={d,pool,k:0,right:0};
+  if(!pool.length){PR.pool=items.filter(i=>i.dom===d).sort((a,b)=>Math.abs(a.lv-S.place)-Math.abs(b.lv-S.place)).slice(0,3)}
+  pracQ();
+}
+function pracQ(){
+  const it=PR.pool[PR.k],p=P[it.pi];
+  $('#pr-head').textContent=DOM[PR.d]+' practice · '+(PR.k+1)+' of '+PR.pool.length;
+  $('#pr-title').textContent=p.t;$('#pr-text').textContent=p.x;$('#pr-q').textContent=it.q;
+  toolBar($('#pr-tools'),p.t+'. '+p.x,it.q+' '+it.ch.join('. '));
+  $('#pr-choices').innerHTML=shuffle(it.ch.map((c,i)=>i)).map(i=>'<button type="button" class="choice" data-i="'+i+'">'+esc(it.ch[i])+'</button>').join('');
+  $('#pr-fb').textContent='';$('#pr-next').hidden=true;
+  show('v-prac');
+}
+$('#pr-choices').addEventListener('click',e=>{
+  const b=e.target.closest('.choice');if(!b||!$('#pr-next').hidden)return;
+  const it=PR.pool[PR.k],i=+b.dataset.i,ok=i===it.a;
+  document.querySelectorAll('#pr-choices .choice').forEach(x=>{if(+x.dataset.i===it.a)x.classList.add('right');x.disabled=true});
+  if(!ok)b.classList.add('wrong');
+  if(ok)PR.right++;
+  $('#pr-fb').textContent=ok?'Correct! You used the strategy.':'Not quite. The correct answer is highlighted. Reread the passage and see why it fits.';
+  const last=PR.k===PR.pool.length-1;
+  $('#pr-next').textContent=last?'See my score':'Next';$('#pr-next').hidden=false;
+});
+$('#pr-next').addEventListener('click',()=>{
+  if(PR.k<PR.pool.length-1){PR.k++;pracQ();return}
+  $('#pr-fb').textContent='You got '+PR.right+' of '+PR.pool.length+' correct. '+(PR.right===PR.pool.length?'Mastery!':'Keep practicing this stop.');
+  $('#pr-next').hidden=true;$('#pr-choices').innerHTML='';
+});
+$('#pr-back').addEventListener('click',renderResults);
+
+/* Teacher */
+$('#b-teacher').addEventListener('click',()=>{$('#i-code').value='';$('#e-code').textContent='';show('v-code')});
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>show('v-start')));
+$('#f-code').addEventListener('submit',e=>{e.preventDefault();const v=$('#i-code').value;$('#i-code').value='';
+  if(!window.ClassGate){$('#e-code').textContent='The teacher code works on the class site.';return}
+  ClassGate.checkCode(v).then(r=>{if(r==='ok'){renderDash();show('v-dash')}else $('#e-code').textContent=ClassGate.codeMsg(r)||'That code is not right.'});});
+
+function renderDash(){
+  const rs=store.get('rlc-results',[]).sort((a,b)=>a.name.localeCompare(b.name));
+  $('#d-table').innerHTML=rs.length?'<table class="stack"><thead><tr><th>Student</th><th>Grade</th><th>Placement</th><th>Literature</th><th>Informational</th><th>Vocabulary</th><th>Evidence</th><th>Date</th><th></th></tr></thead><tbody>'+rs.map(r=>'<tr><td>'+esc(r.name)+'</td><td class="n">'+esc(r.grade)+'</td><td class="n"><b>Level '+esc(r.place)+'</b></td>'+ORDER.map(d=>'<td class="n">'+esc(r.sk[d])+'%</td>').join('')+'<td>'+esc(r.date)+'</td><td><button class="alt" data-del="'+esc(r.name)+'" style="min-height:40px;padding:4px 10px">Remove</button></td></tr>').join('')+'</tbody></table>':'<p class="muted">No results yet. They will appear here after students finish the check on this device.</p>';
+}
+$('#d-table').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;store.set('rlc-results',store.get('rlc-results',[]).filter(r=>r.name!==b.dataset.del));renderDash()});
+let armed=false;
+$('#b-clear').addEventListener('click',()=>{if(!armed){armed=true;$('#b-clear').textContent='Tap again to clear all';$('#d-msg').textContent='This removes every result on this device.';setTimeout(()=>{armed=false;$('#b-clear').textContent='Clear all results'},4000);return}armed=false;store.set('rlc-results',[]);$('#b-clear').textContent='Clear all results';$('#d-msg').textContent='All results cleared.';renderDash()});
+$('#b-copy').addEventListener('click',async()=>{
+  const rs=store.get('rlc-results',[]);
+  const csv=['Student,Grade,Placement,Literature %,Informational %,Vocabulary %,Evidence %,Date'].concat(rs.map(r=>[r.name,r.grade,r.place].concat(ORDER.map(d=>r.sk[d]),[r.date]).map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))).join('\n');
+  try{await navigator.clipboard.writeText(csv);$('#d-msg').textContent='Copied. Paste it into Google Sheets.';$('#d-csv').hidden=true}
+  catch(e){$('#d-csv').value=csv;$('#d-csv').hidden=false;$('#d-msg').textContent='Copy the text below.'}
+});
+
+trail(new Set(),0,false);
+try{const gn=window.ClassGate&&ClassGate.name();if(gn)$('#i-name').value=String(gn).split(/\s+/)[0]}catch(e){}
+}
+</script>
+</body>
+</html>

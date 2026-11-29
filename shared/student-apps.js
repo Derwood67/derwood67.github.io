@@ -26,6 +26,7 @@ window.EC_STUDENT_APPS=[{"id":"spelling","s":"ela","t":"Spelling Studio","d":"He
 {"id":"check-in-challenge","s":"rev","t":"Check-In Challenge","d":"EOG-style check-in with 30 Grade 5 science and 30 fraction questions, plus a score-by-standard chart.","u":"/check-in-challenge/"},
 {"id": "brain-blast", "s": "rev", "t": "Brain Blast Live", "d": "Whole-class review game show you run from the front of the room.", "u": "/brain-blast/", "lead": true},
 {"id": "fluency-sprints", "s": "flu", "t": "Fluency Sprints", "d": "One-minute oral reading fluency checks you run with a student.", "u": "/fluency-sprints/", "lead": true},
+{"id": "reading-level-check", "s": "ela", "t": "Reading Level Check", "d": "Answer 16 questions to find your reading level, then practice the skills on your path.", "u": "/reading-level-check/"},
 {"id": "story-lab", "s": "ela", "t": "Story Lab", "d": "Eight original passages with standards-tagged questions on theme, main idea, plot, character and structure.", "u": "/story-lab/"},
 {"id": "minute-word-sprint", "s": "flu", "t": "Minute Word Sprint", "d": "One-minute drills on prefixes and suffixes, plurals, past tense, synonyms and antonyms, with baseline tracking.", "u": "/minute-word-sprint/"},
 {"id": "puente", "s": "flu", "t": "Puente Learning Studio", "d": "Bilingual helper for math facts, letter sounds and CVC words in English and Spanish. Works offline.", "u": "/puente/"},
