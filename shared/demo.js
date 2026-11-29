@@ -148,10 +148,10 @@
     ".ecd-wave{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.ecd-wave i{width:3px;background:#f5b301;border-radius:2px;animation:ecdw 1s infinite ease-in-out}"+
     ".ecd-wave i:nth-child(2){animation-delay:.15s}.ecd-wave i:nth-child(3){animation-delay:.3s}@keyframes ecdw{0%,100%{height:3px}50%{height:12px}}"+
     ".ecd-quiet .ecd-wave i{animation:none;height:3px}"+
-    ".ec-demo-btn{display:inline-flex;align-items:center;gap:6px;font:700 13px/1 inherit;border-radius:999px;padding:8px 13px;border:1.5px solid #f5b301;background:transparent;color:#f5b301;cursor:pointer;white-space:nowrap;margin-right:8px}"+
-    ".ec-demo-btn:hover{background:#f5b301;color:#14213a}"+
-    ".ec-demo-btn.float{position:fixed;right:16px;bottom:16px;z-index:2147483500;background:#14213a;box-shadow:0 6px 20px rgba(0,0,0,.25)}"+
-    "@media(max-width:700px){.ec-demo-btn .w{display:none}#ecd-cap{font-size:14px}#ecd-panel{bottom:10px}}"+
+    ".ec-demo-btn{position:fixed;right:10px;bottom:10px;z-index:2147483500;display:inline-flex;align-items:center;gap:4px;font:700 11.5px/1 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;border-radius:999px;padding:5px 9px;border:1.5px solid #f5b301;background:#14213a;color:#f5b301;cursor:pointer;white-space:nowrap;margin:0;opacity:.88;box-shadow:0 3px 10px rgba(0,0,0,.25)}"+
+    ".ec-demo-btn:hover,.ec-demo-btn:focus-visible{opacity:1;background:#f5b301;color:#14213a}html.ecd-on .ec-demo-btn{display:none!important}"+
+    ""+
+    "@media(max-width:700px){#ecd-cap{font-size:14px}#ecd-panel{bottom:10px}}"+
     "html.ecd-tview .ec-cheer,html.ecd-tview .ec-confetti{display:none!important}"+
     "#ecd-mode:not(:empty){background:#f5b301;color:#14213a;border-radius:999px;padding:3px 8px;letter-spacing:.04em}"+
     "#ecd-dash{position:fixed;left:50%;top:84px;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 240px);overflow:auto;background:#fff;color:#14213a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:16px 18px;pointer-events:none;font-size:15px}"+
@@ -237,7 +237,7 @@
     return L.some(function(x){var up=decodeURI(String(x.u||"").split("?")[0]);return up&&p.indexOf(up)===0})}
   function studentSide(){return (window.ECMode&&ECMode.studentApp())||(inList()&&!/teacher/i.test(location.pathname))}
   function teacherPart(){return [
-    {mode:"teacher",at:".ec-bar .ec-demo-btn, .ec-bar .eca-btn",say:"Now the teacher view. The Demo and Reading tools buttons, and the link to all projects, show up only for the teacher. Students never see them."},
+    {mode:"teacher",at:".ec-demo-btn, .ec-bar .eca-btn",say:"Now the teacher view. The Demo and Reading tools buttons, and the link to all projects, show up only for the teacher. Students never see them."},
     {need:true,at:teacherEntry,say:"The teacher dashboard opens here with the teacher code. Students can’t get in."},
     {run:function(){showDash(sampleDash())},at:function(){return dashEl()},say:"The dashboard shows each student’s progress, quiz scores, and whether they showed mastery. These are sample students, not real records."},
     {at:function(){return document.getElementById("ecd-f-print")},say:"Print any student’s work with corrections and suggestions."},
@@ -255,7 +255,7 @@
       {need:true,at:"#cg-form button[type=submit], #cg-form button",do:"click",wait:900}]}};
 
   async function play(){
-    window.ECDemoRunning=true;buildUI();
+    window.ECDemoRunning=true;document.documentElement.classList.add("ecd-on");buildUI();
     caption("Getting the demo ready…");
     if(!steps){await new Promise(function(r){loaded=r;var sc=document.createElement("script");sc.src="/shared/demos/"+SLUG+".js";sc.onerror=r;document.head.appendChild(sc)})}
     if(!steps){caption("There's no demo for this app yet.");await sleep(2500);return finish(true)}
@@ -306,7 +306,7 @@
   function addButton(){
     if(HAS.indexOf(SLUG)<0||document.querySelector(".ec-demo-btn"))return;
     var b=document.createElement("button");b.type="button";b.className="ec-demo-btn";b.title="Watch a short demo with a voice guide";
-    b.innerHTML='<span aria-hidden="true">▶</span> <span class="w">Watch </span>Demo';
+    b.innerHTML='<span aria-hidden="true">▶</span>Demo';b.setAttribute("aria-label","Watch a demo");
     b.onclick=function(){
       var locked=document.querySelector("#cg-ov")&&/not available/i.test(document.querySelector("#cg-ov").innerText||"");
       if(locked)return;
@@ -314,8 +314,8 @@
       /* unlock the voice on this click (some browsers need a click before speaking) */
       try{if(synth&&!muted){var u=new SpeechSynthesisUtterance(" ");u.volume=0;synth.speak(u)}}catch(e){}
       begin()};
-    var back=document.querySelector(".ec-bar .ec-back");
-    if(back)back.parentNode.insertBefore(b,back);else{b.classList.add("float");document.body.appendChild(b)}
+    /* a small button in the bottom corner, so it covers nothing; it stays on top of the lock screen too */
+    document.body.appendChild(b)
   }
   function boot(){
     if(!window.ECMode&&!document.querySelector('script[src*="/shared/student-mode.js"]')){var sm=document.createElement("script");sm.src="/shared/student-mode.js";document.head.appendChild(sm)}
