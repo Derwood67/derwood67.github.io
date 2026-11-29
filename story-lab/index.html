@@ -957,7 +957,16 @@ document.addEventListener("click", e=>{
     viewReaderKeepScroll(); toast(`${n} of ${p.activity.items.length} placed correctly`); try{ window.TK&&TK.record({activity:'Story Lab · '+p.title+' · '+p.activity.title,score:n,total:p.activity.items.length,detail:'Grade '+p.grade+' sort activity',standard:p.questions[0].std}); }catch(e){} return;
   }
   if(t.id==="resetSort"){ if(progress[p.id]){ progress[p.id].sort={}; progress[p.id].sortChecked=false; save(); } viewReaderKeepScroll(); return; }
-  if(t.id==="showModel"){ progress[p.id]=progress[p.id]||{}; progress[p.id].model=!progress[p.id].model; save(); viewReaderKeepScroll(); return; }
+  if(t.id==="showModel"){ progress[p.id]=progress[p.id]||{};
+    /* before the sample answer opens, the response must be real words (no gibberish or made-up words) */
+    if(!progress[p.id].model && window.RealWords){
+      const box=document.getElementById("resp-"+p.id), txt=box?box.value.trim():"";
+      if(!window.__thslWords){ window.__thslWords=1; try{ RealWords.addWords(JSON.stringify(PASSAGES)); }catch(e){} }
+      if(RealWords.countReal(txt)<5){ toast("Write your answer in real words first (at least one full sentence)."); if(box) box.focus(); return; }
+      const probs=RealWords.problems(txt);
+      if(probs.length){ toast(probs[0]); if(box) box.focus(); return; }
+    }
+    progress[p.id].model=!progress[p.id].model; save(); viewReaderKeepScroll(); return; }
   if(t.id==="resetAll"){ delete progress[p.id]; save(); viewReaderKeepScroll(); toast("Passage reset"); return; }
   if(t.id==="bigger"||t.id==="smaller"){
     const txt=document.getElementById("text"); let fs=parseFloat(getComputedStyle(txt).getPropertyValue("--fs"))||19;
@@ -1008,7 +1017,6 @@ function flash(n){
   render();
 })();
 </script>
-<script src="i18n.js"></script>
 
 <script>
 (function(){
@@ -1042,5 +1050,6 @@ window.TK_CONFIG={
 };
 
 </script>
+<script src="realwords.js"></script>
 <script src="/shared/teacher-kit.js"></script>
 </body></html>

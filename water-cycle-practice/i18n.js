@@ -86,19 +86,30 @@ var mo=new MutationObserver(function(ms){if(lang==="en")return;ms.forEach(functi
  else m.addedNodes.forEach(walk)})});
 var box,btn,menu;
 function name(l){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===l)return LANGS[i][1]}
-function label(){if(!btn)return;btn.textContent="🌐 "+name(lang)+" ▾";btn.setAttribute("aria-label","Language: "+name(lang));
+function label(){if(!btn)return;btn.textContent="🌐 "+name(lang)+" 🔒 ▾";btn.setAttribute("aria-label","Language: "+name(lang));
  menu.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-checked",b.dataset.l===lang?"true":"false")})}
 function apply(){document.documentElement.lang=lang;walk(document.body);label();try{document.dispatchEvent(new CustomEvent("i18n:lang",{detail:{lang:lang}}))}catch(e){}}
 function setLang(l){lang=(l==="en"||L[l])?l:"en";try{localStorage.setItem(KEY,lang)}catch(e){}apply()}
 window.I18NLang={get:function(){return lang},set:setLang,t:function(s){var r=tr(s);return r==null?s:r}};
 function start(){
- var st=document.createElement("style");st.textContent="#i18n-box{position:fixed;left:10px;bottom:10px;z-index:2147483600;font:700 14px/1.1 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}#i18n-box button{font:inherit;cursor:pointer}#i18n-btn{background:#fff;color:#1b2430;border:2px solid #1b2430;border-radius:999px;padding:7px 13px;box-shadow:0 3px 10px rgba(0,0,0,.25)}#i18n-menu{position:absolute;left:0;bottom:calc(100% + 6px);background:#fff;border:2px solid #1b2430;border-radius:12px;padding:4px;display:flex;flex-direction:column;min-width:150px;box-shadow:0 6px 18px rgba(0,0,0,.25)}#i18n-menu[hidden]{display:none}#i18n-menu button{background:none;border:0;border-radius:8px;padding:9px 12px;text-align:left;color:#1b2430}#i18n-menu button:hover{background:#eef2f7}#i18n-menu button[aria-checked=true]{background:#1b2430;color:#fff}#i18n-box button:focus-visible{outline:3px solid #3b7ddd;outline-offset:2px}@media print{#i18n-box{display:none}}";
+ var st=document.createElement("style");st.textContent="#i18n-box{position:fixed;left:10px;bottom:10px;z-index:2147483600;font:700 14px/1.1 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}#i18n-box button{font:inherit;cursor:pointer}#i18n-btn{background:#fff;color:#1b2430;border:2px solid #1b2430;border-radius:999px;padding:7px 13px;box-shadow:0 3px 10px rgba(0,0,0,.25)}#i18n-menu{position:absolute;left:0;bottom:calc(100% + 6px);background:#fff;border:2px solid #1b2430;border-radius:12px;padding:4px;display:flex;flex-direction:column;min-width:150px;box-shadow:0 6px 18px rgba(0,0,0,.25)}#i18n-menu[hidden]{display:none}#i18n-menu button{background:none;border:0;border-radius:8px;padding:9px 12px;text-align:left;color:#1b2430}#i18n-menu button:hover{background:#eef2f7}#i18n-menu button[aria-checked=true]{background:#1b2430;color:#fff}#i18n-box button:focus-visible{outline:3px solid #3b7ddd;outline-offset:2px}#i18n-code{position:absolute;left:0;bottom:calc(100% + 6px);background:#fff;color:#1b2430;border:2px solid #1b2430;border-radius:12px;padding:10px;min-width:220px;box-shadow:0 6px 18px rgba(0,0,0,.25);font-weight:600}#i18n-code label{display:block;margin-bottom:6px}#i18n-code input{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border:2px solid #1b2430;border-radius:8px;margin-bottom:8px}#i18n-code button{background:#1b2430;color:#fff;border:0;border-radius:8px;padding:6px 12px}#i18n-code #i18n-x{background:#eef2f7;color:#1b2430}#i18n-msg{margin:6px 0 0;font-size:13px;color:#a12}#i18n-msg:empty{display:none}@media print{#i18n-box{display:none}}";
  document.head.appendChild(st);
  box=document.createElement("div");box.id="i18n-box";box.setAttribute("data-no-i18n","");
  btn=document.createElement("button");btn.id="i18n-btn";btn.type="button";btn.setAttribute("aria-haspopup","menu");btn.setAttribute("aria-expanded","false");
  menu=document.createElement("div");menu.id="i18n-menu";menu.setAttribute("role","menu");menu.hidden=true;
  function close(){menu.hidden=true;btn.setAttribute("aria-expanded","false")}
- LANGS.forEach(function(x){var b=document.createElement("button");b.type="button";b.setAttribute("role","menuitemradio");b.dataset.l=x[0];b.lang=x[0];b.textContent=x[1];b.onclick=function(){close();setLang(x[0]);btn.focus()};menu.appendChild(b)});
+ LANGS.forEach(function(x){var b=document.createElement("button");b.type="button";b.setAttribute("role","menuitemradio");b.dataset.l=x[0];b.lang=x[0];b.textContent=x[1];b.onclick=function(){close();pick(x[0])};menu.appendChild(b)});
+ /* Only Mr. Echols changes the language: any language other than English needs the teacher code (or this tab is in Teacher preview). */
+ function isT(){try{return sessionStorage.getItem("echols-classgate-teacher")==="1"||sessionStorage.getItem("echols-lang-teacher")==="1"}catch(e){return false}}
+ function pick(l){if(l==="en"||l===lang||isT()){setLang(l);btn.focus();return}askCode(l)}
+ function askCode(l){var f=document.getElementById("i18n-code");if(f)f.remove();f=document.createElement("form");f.id="i18n-code";
+  f.innerHTML='<label for="i18n-pin">Teacher code to change the language</label><input id="i18n-pin" type="password" inputmode="numeric" autocomplete="off"><div><button type="submit">OK</button> <button type="button" id="i18n-x">Cancel</button></div><p id="i18n-msg" role="status"></p>';
+  box.appendChild(f);var pin=f.querySelector("#i18n-pin"),msg=f.querySelector("#i18n-msg");pin.focus();
+  f.querySelector("#i18n-x").onclick=function(){f.remove();btn.focus()};
+  f.onsubmit=function(e){e.preventDefault();var G=window.ClassGate;
+   if(!G||!G.checkCode){msg.textContent="Ask Mr. Echols to change the language.";return}
+   G.checkCode(pin.value).then(function(r){if(r==="ok"){try{sessionStorage.setItem("echols-lang-teacher","1")}catch(e){}f.remove();setLang(l);btn.focus();return}
+    pin.value="";msg.textContent=r==="wait"?G.codeMsg(r):"Only Mr. Echols can change the language."})}}
  btn.onclick=function(){menu.hidden=!menu.hidden;btn.setAttribute("aria-expanded",menu.hidden?"false":"true");if(!menu.hidden){var c=menu.querySelector('[aria-checked="true"]')||menu.firstChild;c.focus()}};
  document.addEventListener("click",function(e){if(!box.contains(e.target))close()});
  box.addEventListener("keydown",function(e){if(e.key==="Escape"){close();btn.focus()}});
