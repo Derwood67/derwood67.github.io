@@ -149,7 +149,7 @@
     ".ecd-wave i:nth-child(2){animation-delay:.15s}.ecd-wave i:nth-child(3){animation-delay:.3s}@keyframes ecdw{0%,100%{height:3px}50%{height:12px}}"+
     ".ecd-quiet .ecd-wave i{animation:none;height:3px}"+
     ".ec-demo-btn{position:fixed;right:10px;bottom:10px;z-index:2147483500;display:inline-flex;align-items:center;gap:4px;font:700 11.5px/1 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;border-radius:999px;padding:5px 9px;border:1.5px solid #f5b301;background:#14213a;color:#f5b301;cursor:pointer;white-space:nowrap;margin:0;opacity:.88;box-shadow:0 3px 10px rgba(0,0,0,.25)}"+
-    ".ec-demo-btn:hover,.ec-demo-btn:focus-visible{opacity:1;background:#f5b301;color:#14213a}html.ecd-on .ec-demo-btn{display:none!important}"+
+    ".ec-demo-btn:hover,.ec-demo-btn:focus-visible{opacity:1;background:#f5b301;color:#14213a}html.ecd-on .ec-demo-btn{display:none!important}html.ecd-lockdemo:not(.ecd-on) .ec-demo-btn,html.ecd-lockdemo.ec-student:not(.ecd-on) .ec-demo-btn,html.ecd-lockdemo.ec-mode-wait:not(.ecd-on) .ec-demo-btn{display:inline-flex!important}"+
     ""+
     "@media(max-width:700px){#ecd-cap{font-size:13.5px}#ecd-panel{right:10px;bottom:8px}}"+
     "html.ecd-tview .ec-cheer,html.ecd-tview .ec-confetti{display:none!important}"+
@@ -313,6 +313,10 @@
     /* a small button in the bottom corner, so it covers nothing; it stays on top of the lock screen too */
     document.body.appendChild(b)
   }
+  /* on a locked (or not-assigned) app the lock screen keeps the small Demo button, so the app can still be shown */
+  function lockWatch(){function chk(){var o=document.getElementById("cg-ov"),h=o&&o.querySelector("h2");
+      document.documentElement.classList.toggle("ecd-lockdemo",!!(h&&/This app is locked|Not assigned to you/i.test(h.textContent||"")))}
+    chk();if(window.MutationObserver)new MutationObserver(chk).observe(document.body,{childList:true,subtree:true});else setInterval(chk,700)}
   function boot(){
     if(!window.ECMode&&!document.querySelector('script[src*="/shared/student-mode.js"]')){var sm=document.createElement("script");sm.src="/shared/student-mode.js";document.head.appendChild(sm)}
     /* reading tools (read aloud, captions, easier reading) on pages that don't load the shared frame */
@@ -325,7 +329,7 @@
       return;
     }
     if(run||lget(SNAP)){restore(false)}
-    addButton();
+    addButton();lockWatch();
     var n=0,iv=setInterval(function(){addButton();if(++n>20||document.querySelector(".ec-demo-btn"))clearInterval(iv)},250);
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
