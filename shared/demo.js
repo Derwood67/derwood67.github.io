@@ -14,7 +14,7 @@
      need  true = skip this whole step (voice too) if "at" isn't on the screen
      wait  ms to pause after the step (default 600)
      run   function(h) for anything special; may return a promise
-   Timing: each spoken part stays on screen for 30 seconds (or until its voice and actions finish, if
+   Timing: each spoken part stays on screen for 15 seconds (or until its voice and actions finish, if
    that takes longer), then the tour moves on by itself. "Next" skips ahead; Pause stops the clock.
 */
 (function(){
@@ -129,7 +129,7 @@
   /* ---------- the guide on screen ---------- */
   var ui,cap,count,cursor,spot,shield,pauseBtn,paused=false,stopped=false,pauseWait=null;
   /* every part of a tour lasts this long before it moves on by itself */
-  var PART_MS=window.ECDemoPartMs||30000,partStart=0,skipPart=false,clock=null;
+  var PART_MS=window.ECDemoPartMs||15000,partStart=0,skipPart=false,clock=null;
   function css(){var s=document.createElement("style");s.textContent=
     "#ecd-ui{position:fixed;inset:0;z-index:2147483600;pointer-events:none;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}"+
     "#ecd-shield{position:fixed;inset:0;pointer-events:auto;cursor:not-allowed;background:transparent}"+
@@ -137,12 +137,12 @@
     "#ecd-cursor{position:fixed;left:50%;top:50%;width:30px;height:30px;transition:left .7s cubic-bezier(.4,.1,.2,1),top .7s cubic-bezier(.4,.1,.2,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}"+
     "#ecd-cursor.tap:after{content:'';position:absolute;left:-14px;top:-14px;width:30px;height:30px;border-radius:50%;border:3px solid #f5b301;animation:ecdtap .5s ease-out}"+
     "@keyframes ecdtap{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}"+
-    "#ecd-panel{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(500px,calc(100vw - 24px));background:#14213a;color:#fff;border-radius:14px;padding:10px 13px 9px;box-shadow:0 12px 40px rgba(0,0,0,.35);pointer-events:auto;cursor:default;border:2px solid #f5b301}"+
-    "#ecd-panel.top{bottom:auto;top:64px}#ecd-panel .h{display:flex;align-items:center;gap:8px;font:800 11px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:#f5b301;margin-bottom:5px}"+
+    "#ecd-panel{position:fixed;right:12px;bottom:12px;width:min(360px,calc(100vw - 24px));background:#14213a;color:#fff;border-radius:12px;padding:8px 11px 8px;box-shadow:0 12px 40px rgba(0,0,0,.35);pointer-events:auto;cursor:default;border:2px solid #f5b301}"+
+    "#ecd-panel .h{display:flex;align-items:center;gap:8px;font:800 10px/1 inherit;letter-spacing:.07em;text-transform:uppercase;color:#f5b301;margin-bottom:5px}"+
     "#ecd-panel .h .n{margin-left:auto;color:#b9c3d6;letter-spacing:0;text-transform:none;font-weight:600}"+
-    "#ecd-cap{font-size:15px;line-height:1.4;min-height:0}"+
-    "#ecd-panel .b{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}"+
-    "#ecd-panel button{font:700 12.5px inherit;border-radius:8px;padding:5px 10px;border:1.5px solid #5b6b8a;background:#1f3052;color:#fff;cursor:pointer}"+
+    "#ecd-cap{font-size:14px;line-height:1.35;min-height:0}"+
+    "#ecd-panel .b{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}"+
+    "#ecd-panel button{font:700 12px inherit;border-radius:7px;padding:4px 8px;border:1.5px solid #5b6b8a;background:#1f3052;color:#fff;cursor:pointer}"+
     "#ecd-clock{color:#f5b301;font-variant-numeric:tabular-nums}"+
     "#ecd-panel button:hover{background:#2b4170}#ecd-panel button.end{margin-left:auto;border-color:#f5b301;color:#f5b301}"+
     ".ecd-wave{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.ecd-wave i{width:3px;background:#f5b301;border-radius:2px;animation:ecdw 1s infinite ease-in-out}"+
@@ -151,7 +151,7 @@
     ".ec-demo-btn{position:fixed;right:10px;bottom:10px;z-index:2147483500;display:inline-flex;align-items:center;gap:4px;font:700 11.5px/1 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;border-radius:999px;padding:5px 9px;border:1.5px solid #f5b301;background:#14213a;color:#f5b301;cursor:pointer;white-space:nowrap;margin:0;opacity:.88;box-shadow:0 3px 10px rgba(0,0,0,.25)}"+
     ".ec-demo-btn:hover,.ec-demo-btn:focus-visible{opacity:1;background:#f5b301;color:#14213a}html.ecd-on .ec-demo-btn{display:none!important}"+
     ""+
-    "@media(max-width:700px){#ecd-cap{font-size:14px}#ecd-panel{bottom:10px}}"+
+    "@media(max-width:700px){#ecd-cap{font-size:13.5px}#ecd-panel{right:10px;bottom:8px}}"+
     "html.ecd-tview .ec-cheer,html.ecd-tview .ec-confetti{display:none!important}"+
     "#ecd-mode:not(:empty){background:#f5b301;color:#14213a;border-radius:999px;padding:3px 8px;letter-spacing:.04em}"+
     "#ecd-dash{position:fixed;left:50%;top:84px;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 240px);overflow:auto;background:#fff;color:#14213a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:16px 18px;pointer-events:none;font-size:15px}"+
@@ -188,7 +188,7 @@
   }
   function caption(t,i,n){cap.textContent=t;count.textContent=n?("Part "+i+" of "+n):""}
   async function hold(){while(paused&&!stopped){await new Promise(function(r){pauseWait=r})}}
-  /* keep the current part on screen until it has had its 30 seconds (Pause stops the clock, Next skips) */
+  /* keep the current part on screen until it has had its 15 seconds (Pause stops the clock, Next skips) */
   async function restOfPart(){
     if(!partStart||window.ECDemoFast){partStart=0;return}
     var left=PART_MS-(Date.now()-partStart),last=Date.now();
@@ -200,14 +200,10 @@
   function spotOn(el){if(!el){spot.style.opacity=0;return}var r=el.getBoundingClientRect(),p=6;
     spot.style.left=(r.left-p)+"px";spot.style.top=(r.top-p)+"px";spot.style.width=(r.width+p*2)+"px";spot.style.height=(r.height+p*2)+"px";spot.style.opacity=1}
   async function focusOn(el){if(!el)return;var r=el.getBoundingClientRect();
-    if(r.top<70||r.bottom>innerHeight-170){el.scrollIntoView({block:"center",behavior:window.ECDemoFast?"auto":"smooth"});await sleep(window.ECDemoFast?20:450)}
-    spotOn(el);cursorTo(el);dodge(el);await sleep(window.ECDemoFast?20:650)}
-  /* keep the caption panel from covering what it's pointing at */
-  function dodge(el){var p=document.getElementById("ecd-panel");if(!p||!el)return;var r=el.getBoundingClientRect(),q=p.getBoundingClientRect();
-    var top=p.classList.contains("top");
-    if(!top&&r.bottom>q.top-8&&r.top<innerHeight/2+120)p.classList.add("top");
-    else if(!top&&r.bottom>q.top-8){p.classList.add("top")}
-    else if(top&&r.top<q.bottom+8)p.classList.remove("top")}
+    var q=(document.getElementById("ecd-panel")||{getBoundingClientRect:function(){return{top:innerHeight,left:innerWidth}}}).getBoundingClientRect();
+    var under=r.bottom>q.top-8&&r.right>q.left-8;
+    if(r.top<70||r.bottom>innerHeight-20||under){el.scrollIntoView({block:"center",behavior:window.ECDemoFast?"auto":"smooth"});await sleep(window.ECDemoFast?20:450)}
+    spotOn(el);cursorTo(el);await sleep(window.ECDemoFast?20:650)}
   async function tap(el){cursor.classList.remove("tap");void cursor.offsetWidth;cursor.classList.add("tap");await sleep(window.ECDemoFast?10:180);clickIt(el)}
 
   var helpers={$:find,waitFor:waitFor,sleep:sleep,click:async function(spec){var e=find(spec);if(e){await focusOn(e);await tap(e)}return e},
