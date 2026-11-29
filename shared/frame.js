@@ -13,6 +13,10 @@
 */
 (function(){
   var me=document.currentScript;
+  /* student pages hide Demo, Reading tools, All Projects, Back/Next and Standards (shared/student-mode.js) */
+  if(!window.ECMode&&!document.querySelector('script[src*="/shared/student-mode.js"]')){document.documentElement.classList.add("ec-mode-wait");
+    var hw=document.createElement("style");hw.textContent="html.ec-mode-wait .ec-demo-btn,html.ec-mode-wait .eca-btn,html.ec-mode-wait .ec-back,html.ec-mode-wait .ec-nav,html.ec-mode-wait .ec-pick{display:none!important}";(document.head||document.documentElement).appendChild(hw);
+    var sm=document.createElement("script");sm.src="/shared/student-mode.js";(document.head||document.documentElement).appendChild(sm)}
   function a(k,d){return (me&&me.getAttribute(k))||d||""}
   var APP=window.EC_APP_NAME||a("data-app",document.title), SUBJECT=a("data-subject","tool"),
       TAGS=a("data-tags").split("|").map(function(s){return s.trim()}).filter(Boolean),

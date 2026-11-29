@@ -85,6 +85,14 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
 .gate-in{display:flex;gap:8px;flex-wrap:wrap}
 .gate-in input{font:16px var(--ec-body);border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;width:150px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.tb-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.tb-row:first-child{border-top:0}.tb-name{font-weight:800;min-width:110px}
+.tb-row button.t{font:700 13px var(--ec-body,system-ui);border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;cursor:pointer;color:inherit}
+.tb-row button.t[aria-pressed=true]{background:#14213a;color:#fff;border-color:#14213a}
+.tb-row button.p{font:700 12px var(--ec-body,system-ui);border:0;background:none;text-decoration:underline;cursor:pointer;color:#365}
+.tb-row select{font:13px var(--ec-body,system-ui);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px}
+.tb-tag{display:inline-block;font:700 12px var(--ec-body,system-ui);background:#eef3fb;border-radius:999px;padding:3px 9px;margin:2px}
 </style>
 <link rel="stylesheet" href="/shared/brand.css">
 <script src="/shared/frame.js" data-app="Control Center" data-subject="tool" data-tags="All apps" data-standards="off"></script>
@@ -106,8 +114,11 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
     </section>
     <section class="panel" aria-label="Teacher-code watch" id="watch" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Reading and hearing supports" id="supports" style="grid-column:1/-1">
-      <h2>Reading &amp; hearing supports</h2>
-      <p class="note" style="margin:0 0 8px">Every student app has a <b>🔊 Aa</b> button in the top bar. Students can turn tools on themselves, or send a student this link once: it switches their tools on and they stay on in every app on that Chromebook.</p>
+      <h2>Reading tool box</h2>
+      <p class="note" style="margin:0 0 8px">Students don’t see the <b>🔊 Aa</b> Reading tools button, the Demo, or All Projects. You choose each student’s tools here. When that student signs in with their first name, their tools switch on in every app, on any Chromebook. A student set to <b>No tools</b> gets everything turned off.</p>
+      <div id="toolbox"></div>
+      <details style="margin-top:12px"><summary style="font-weight:700;cursor:pointer">One Chromebook only: make a tools link</summary>
+      <p class="note" style="margin:6px 0 8px">For a student who doesn’t sign in with a name: open this link once on their Chromebook and the tools stay on there.</p>
       <div class="links" id="supPick" style="flex-wrap:wrap;gap:6px">
         <label class="chk"><input type="checkbox" value="read"> Read to me</label>
         <label class="chk"><input type="checkbox" value="captions"> Captions</label>
@@ -119,6 +130,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
       </div>
       <div class="links"><button class="btn gh" type="button" data-sup="captions,alerts">Deaf / hard of hearing</button><button class="btn gh" type="button" data-sup="read,font,space,ruler">Dyslexia</button><button class="btn pri" type="button" id="copySup">Copy student link</button><button class="btn gh" type="button" data-sup="off" title="A link that turns every tool back off">Turn-off link</button></div>
       <p class="note" style="margin:0;word-break:break-all" id="supUrl"></p>
+      </details>
     </section>
   </div>
   <div class="stats" id="stats"></div>
@@ -153,7 +165,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
 
   /* ---------- student access (class gate) ---------- */
   var GATE=null, SAVED="", editing=GA&&GA.teacher(), live="", TCODE="";  /* TCODE: teacher code typed on this page, kept in memory only (reads the Teacher Watch list) */
-  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:["james"],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);
+  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:["james"],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);if(j.tools&&typeof j.tools==="object")c.tools=JSON.parse(JSON.stringify(j.tools));
     Object.keys(j.apps||{}).forEach(function(k){var s=j.apps[k]||{};c.apps[k]={mode:/^(open|locked|assigned)$/.test(s.mode)?s.mode:"open",students:Array.isArray(s.students)?s.students.slice():[]}});return c}
   function sOf(id){return (GATE&&GATE.apps[id])||{mode:"open",students:[]}}
   function setS(id,s){GATE.apps[id]={mode:s.mode,students:s.students||[]}}
@@ -197,8 +209,43 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
     return '<article class="app'+(m==="locked"?' is-locked':'')+'" style="--c:'+COL[a.s]+'"><h3><span>'+esc(a.t)+'</span><button class="pin" data-pin="'+esc(a.t)+'" aria-pressed="'+isPin(a)+'" aria-label="'+(isPin(a)?"Unpin ":"Pin ")+esc(a.t)+'">'+(isPin(a)?"★":"☆")+'</button></h3>'+
       '<p>'+esc(a.d)+'</p><div class="tags"><span class="tag">'+esc(NAME[a.s])+'</span>'+where+(a.dash?'<span class="tag dash">'+esc(a.dash)+'</span>':'')+(inline?'':lk)+'</div>'+(inline?lk:'')+'<div class="acts">'+acts+'</div></article>'}
 
+  /* ---------- Reading tool box: each student's tools, saved with the class settings (classgate.json "tools") ---------- */
+  var TB=[["read","🔊 Read to me"],["captions","💬 Captions"],["alerts","🔔 Sound alerts"],["font","Aa Easy-read font"],["space","↔ More space"],["big","A+ Bigger text"],["ruler","📏 Reading ruler"]];
+  var TB_TINT=["cream","blue","green","rose","gray"];
+  function tbNames(){if(!GATE)return [];var seen={},out=[];function add(n){var f=GA.first(n);if(f&&!seen[f]){seen[f]=1;out.push(f)}}
+    (GATE.roster||[]).forEach(add);Object.keys(GATE.tools||{}).forEach(add);
+    Object.keys(GATE.apps||{}).forEach(function(k){((GATE.apps[k]||{}).students||[]).forEach(add)});
+    return out.filter(function(f){return (GATE.blocked||[]).map(GA.first).indexOf(f)<0}).sort()}
+  function toolPanel(){var box=document.getElementById("toolbox");if(!box)return;
+    if(!GATE){box.innerHTML='<p class="note">Loading…</p>';return}
+    var T=GATE.tools||{},names=tbNames();
+    if(!editing){box.innerHTML=(names.length?names.map(function(n){var t=T[n];
+        return '<div class="tb-row"><span class="tb-name">'+esc(tidy(n))+'</span>'+(!t?'<span class="note">Not set (uses that Chromebook’s tools)</span>':!t.length?'<span class="tb-tag">No tools</span>':
+          t.map(function(k){var d=TB.filter(function(x){return x[0]===k})[0];return '<span class="tb-tag">'+esc(d?d[1]:k.replace("tint-","Color: "))+'</span>'}).join(""))+'</div>'}).join(""):'<p class="note">No students yet.</p>')+
+        '<p class="note">Type the teacher code under <b>Student access</b> above to change tools.</p>';return}
+    box.innerHTML=names.map(function(n){var t=T[n],set=Array.isArray(t),tint=(set?t:[]).filter(function(k){return /^tint-/.test(k)})[0]||"";
+      return '<div class="tb-row" data-n="'+esc(n)+'"><span class="tb-name">'+esc(tidy(n))+'</span>'+
+        TB.map(function(x){return '<button class="t" type="button" data-tool="'+x[0]+'" aria-pressed="'+(set&&t.indexOf(x[0])>-1)+'">'+x[1]+'</button>'}).join("")+
+        '<select data-tint aria-label="Color overlay for '+esc(tidy(n))+'"><option value="">No color</option>'+TB_TINT.map(function(c){return '<option value="tint-'+c+'"'+(tint==="tint-"+c?" selected":"")+'>Color: '+c+'</option>'}).join("")+'</select>'+
+        '<button class="p" type="button" data-pre="captions,alerts">Hearing</button><button class="p" type="button" data-pre="read,font,space,ruler">Dyslexia</button>'+
+        '<button class="p" type="button" data-pre="">No tools</button>'+(set?'<button class="p" type="button" data-clear title="Stop managing this student’s tools">Not set</button>':'<span class="note">Not set</span>')+'</div>'}).join("")+
+      '<div class="tb-row"><input id="tbAdd" placeholder="Add a student’s first name" style="font:15px var(--ec-body);border:2px solid var(--line);border-radius:8px;padding:6px 10px;width:220px"><button class="btn gh" type="button" id="tbAddB">Add</button>'+
+      '<span class="note">Press <b>Save</b> at the bottom to send changes to students.</span></div>'}
+  document.addEventListener("click",function(e){var box=document.getElementById("toolbox");if(!box||!box.contains(e.target)||!GATE||!editing)return;
+    var b=e.target.closest("button");if(!b)return;
+    if(b.id==="tbAddB"){var f=GA.first(document.getElementById("tbAdd").value);if(!f)return;GATE.tools=GATE.tools||{};if(!GATE.tools[f])GATE.tools[f]=[];render();return}
+    var row=b.closest(".tb-row[data-n]");if(!row)return;var n=row.getAttribute("data-n");GATE.tools=GATE.tools||{};var t=(GATE.tools[n]||[]).slice();
+    if(b.hasAttribute("data-tool")){var k=b.getAttribute("data-tool"),i=t.indexOf(k);if(i>-1)t.splice(i,1);else t.push(k);GATE.tools[n]=t}
+    else if(b.hasAttribute("data-pre")){var tint=t.filter(function(x){return /^tint-/.test(x)});var v=b.getAttribute("data-pre");GATE.tools[n]=(v?v.split(","):[]).concat(v?tint:[])}
+    else if(b.hasAttribute("data-clear")){delete GATE.tools[n]}
+    render()});
+  document.addEventListener("change",function(e){var sel=e.target.closest&&e.target.closest("#toolbox select[data-tint]");if(!sel||!GATE||!editing)return;
+    var n=sel.closest(".tb-row").getAttribute("data-n");GATE.tools=GATE.tools||{};var t=(GATE.tools[n]||[]).filter(function(x){return !/^tint-/.test(x)});
+    if(sel.value)t.push(sel.value);GATE.tools[n]=t;render()});
+  document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="tbAdd"){e.preventDefault();var b=document.getElementById("tbAddB");if(b)b.click()}});
+
   function render(){
-    lockPanel();
+    lockPanel();toolPanel();
     document.getElementById("subj").innerHTML=SUBJ.map(function(x){var n=x[0]==="all"?APPS.length:x[0]==="pin"?pins.filter(function(t){return APPS.some(function(a){return a.t===t})}).length:APPS.filter(function(a){return a.s===x[0]}).length;
       return '<button data-s="'+x[0]+'" style="--c:'+x[2]+'" aria-pressed="'+(st.s===x[0])+'">'+esc(x[1])+' · '+n+'</button>'}).join("");
     var q=st.q.trim().toLowerCase();

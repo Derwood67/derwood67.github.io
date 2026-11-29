@@ -26,7 +26,12 @@ window.GateAdmin=(function(){
   /* tidy a settings object for saving */
   function clean(c){var o={blocked:(c.blocked||[]).map(first).filter(Boolean),lockAll:!!c.lockAll,roster:c.roster||[],apps:{},updated:new Date().toISOString()};
     if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.watchUrl||""))o.watchUrl=c.watchUrl;  /* Teacher Watch sheet (shared/teacher-watch.js) */
-    Object.keys(c.apps||{}).forEach(function(k){var s=c.apps[k]||{};o.apps[k]=s.mode==="assigned"?{mode:"assigned",students:(s.students||[]).map(first).filter(Boolean)}:{mode:s.mode==="locked"?"locked":"open"}});return o}
+    Object.keys(c.apps||{}).forEach(function(k){var s=c.apps[k]||{};o.apps[k]=s.mode==="assigned"?{mode:"assigned",students:(s.students||[]).map(first).filter(Boolean)}:{mode:s.mode==="locked"?"locked":"open"}});
+    /* Reading tool box: each student's assigned tools ({"firstname":["read","font",...]}) */
+    var TOOLS=/^(read|captions|alerts|font|space|big|ruler|tint-(cream|blue|green|rose|gray))$/;
+    if(c.tools&&typeof c.tools==="object"){o.tools={};Object.keys(c.tools).forEach(function(n){var f=first(n);if(!f)return;
+      o.tools[f]=(Array.isArray(c.tools[n])?c.tools[n]:[]).map(function(x){return String(x).toLowerCase()}).filter(function(x){return TOOLS.test(x)})})}
+    return o}
   /* resolves {stamp} when GitHub accepted it; rejects with "key" | "conflict" | "nokey" | "other" */
   function save(c){var o=clean(c),text=JSON.stringify(o,null,2)+"\n";
     if(!ls(KEY))return Promise.reject(Object.assign(new Error("nokey"),{text:text}));

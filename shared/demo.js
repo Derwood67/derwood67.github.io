@@ -147,13 +147,22 @@
     ".ec-demo-btn:hover{background:#f5b301;color:#14213a}"+
     ".ec-demo-btn.float{position:fixed;right:16px;bottom:16px;z-index:2147483500;background:#14213a;box-shadow:0 6px 20px rgba(0,0,0,.25)}"+
     "@media(max-width:700px){.ec-demo-btn .w{display:none}#ecd-cap{font-size:15px}}"+
+    "html.ecd-tview .ec-cheer,html.ecd-tview .ec-confetti{display:none!important}"+
+    "#ecd-mode:not(:empty){background:#f5b301;color:#14213a;border-radius:999px;padding:3px 8px;letter-spacing:.04em}"+
+    "#ecd-dash{position:fixed;left:50%;top:84px;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 290px);overflow:auto;background:#fff;color:#14213a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:16px 18px;pointer-events:none;font-size:15px}"+
+    "#ecd-dash h3{margin:0 0 2px;font-size:20px}#ecd-dash .eb{font:800 11px/1 inherit;letter-spacing:.1em;text-transform:uppercase;color:#7a5a00}"+
+    "#ecd-dash .smp{display:inline-block;background:#fff4cc;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;margin:6px 0 10px}"+
+    "#ecd-dash table{border-collapse:collapse;width:100%}#ecd-dash th,#ecd-dash td{text-align:left;padding:7px 8px;border-bottom:1px solid #e3e8f0}#ecd-dash th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#556}"+
+    "#ecd-dash .st{font-weight:800;border-radius:999px;padding:2px 9px;font-size:13px}#ecd-dash .m{background:#d9f5e3;color:#11602e}#ecd-dash .a{background:#fff1c7;color:#7a5a00}#ecd-dash .n{background:#fde2e2;color:#8a1c1c}"+
+    "#ecd-dash .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#ecd-dash .fb{border:1.5px solid #c9d2df;border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px;background:#f7f9fc}"+
+    "#ecd-dash .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:10px}#ecd-dash .tile{border:2px solid #e3e8f0;border-radius:12px;padding:12px;font-weight:700}#ecd-dash .tile small{display:block;font-weight:500;color:#556;margin-top:4px}"+
     "@media(prefers-reduced-motion:reduce){#ecd-cursor,#ecd-spot{transition:none}}";
     document.head.appendChild(s)}
   function buildUI(){
     ui=document.createElement("div");ui.id="ecd-ui";ui.setAttribute("aria-live","polite");
     ui.innerHTML='<div id="ecd-shield" title="Demo is playing"></div><div id="ecd-spot"></div>'+
       '<svg id="ecd-cursor" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.4L21 11z" fill="#fff" stroke="#14213a" stroke-width="1.6" stroke-linejoin="round"/></svg>'+
-      '<div id="ecd-panel" role="dialog" aria-label="App demo"><div class="h"><span class="ecd-wave"><i></i><i></i><i></i></span> Demo guide <span class="n" id="ecd-n"></span></div>'+
+      '<div id="ecd-panel" role="dialog" aria-label="App demo"><div class="h"><span class="ecd-wave"><i></i><i></i><i></i></span> Demo guide <span id="ecd-mode"></span><span class="n" id="ecd-n"></span></div>'+
       '<div id="ecd-cap"></div><div class="b"><button type="button" id="ecd-pause">⏸ Pause</button><button type="button" id="ecd-mute"></button><button type="button" class="end" id="ecd-end">✕ End demo</button></div></div>';
     document.body.appendChild(ui);
     cap=ui.querySelector("#ecd-cap");count=ui.querySelector("#ecd-n");cursor=ui.querySelector("#ecd-cursor");spot=ui.querySelector("#ecd-spot");shield=ui.querySelector("#ecd-shield");
@@ -190,6 +199,40 @@
     type:async function(spec,v){var e=find(spec);if(e){await focusOn(e);await typeInto(e,v)}return e},
     select:function(spec,v){var e=find(spec);if(e)selectIn(e,v);return e},press:press,focus:focusOn,text:byText,fire:fire};
 
+  /* ---------- student view, then teacher view ---------- */
+  var SAMPLE=[["Ava","Mastery","m"],["Ben","Almost","a"],["Carlos","Mastery","m"],["Dani","Not yet","n"],["Eli","Almost","a"]];
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function appName(){var t=document.querySelector(".ec-bar .ec-title");return (t&&t.textContent)||document.title||"This app"}
+  function dashEl(){return document.getElementById("ecd-dash")}
+  function showDash(html){var d=dashEl();if(!d){d=document.createElement("div");d.id="ecd-dash";ui.insertBefore(d,ui.querySelector("#ecd-panel"))}d.innerHTML=html;document.documentElement.classList.add("ecd-tview");return d}
+  function hideDash(){var d=dashEl();if(d)d.remove();document.documentElement.classList.remove("ecd-tview")}
+  function sampleDash(){var c=window.ECDemo.dash||{},cols=c.cols||["Progress","Last quiz","Status"],
+      prog=c.progress||["Section 5 of 5","Section 3 of 5","Section 4 of 5","Section 1 of 5","Section 2 of 5"],quiz=c.quiz||["10/10","8/10","9/10","5/10","7/10"];
+    return '<div class="eb">Mr. Echols’ Room 2 · Teacher dashboard</div><h3>'+esc(appName())+'</h3><span class="smp">Sample students for the demo — not real class records</span>'+
+      '<table><thead><tr><th>Student</th>'+cols.map(function(x){return '<th>'+esc(x)+'</th>'}).join("")+'</tr></thead><tbody>'+
+      SAMPLE.map(function(r,i){return '<tr><td><b>'+r[0]+'</b></td><td>'+esc(prog[i]||"")+'</td><td>'+esc(quiz[i]||"")+'</td><td><span class="st '+r[2]+'">'+r[1]+'</span></td></tr>'}).join("")+'</tbody></table>'+
+      '<div class="row"><span class="fb" id="ecd-f-print">🖨 Print student work</span><span class="fb" id="ecd-f-lock">🔒 Lock &amp; assign</span><span class="fb" id="ecd-f-tools">🔊 Aa Reading tool box</span><span class="fb">↻ Refresh</span></div>'}
+  function myAppsSample(){return '<div class="eb">What a student sees · My Apps</div><h3>Hi, Ava! Here are your apps.</h3><span class="smp">Sample student for the demo</span>'+
+      '<div class="tiles"><div class="tile">Lemonade War Reading Stand<small>Assigned to you</small></div><div class="tile">Spelling Studio<small>Open</small></div><div class="tile">Fraction Summit<small>Open</small></div></div>'+
+      '<p style="margin:12px 0 0">No Demo, no Reading tools button, no All Projects — just Ava’s apps. Her reading tools are already on.</p>'}
+  function teacherEntry(){var c=window.ECDemo.teacherAt;var e=c?find(c):null;if(e)return e;
+    var want=["teacher dashboard","teacher panel","teacher control panel","dashboard","teacher"];
+    for(var i=0;i<want.length;i++){e=byText(want[i]);if(e&&!e.closest("#cg-ov"))return e}return null}
+  function inList(){var L=window.EC_STUDENT_APPS||[],p=decodeURI(location.pathname).replace(/index\.html?$/,"");
+    return L.some(function(x){var up=decodeURI(String(x.u||"").split("?")[0]);return up&&p.indexOf(up)===0})}
+  function studentSide(){return (window.ECMode&&ECMode.studentApp())||(inList()&&!/teacher/i.test(location.pathname))}
+  function teacherPart(){return [
+    {mode:"teacher",at:".ec-bar .ec-demo-btn, .ec-bar .eca-btn",say:"Now the teacher view. The Demo and Reading tools buttons, and the link to all projects, show up only for the teacher. Students never see them."},
+    {need:true,at:teacherEntry,say:"The teacher dashboard opens here with the teacher code. Students can’t get in."},
+    {run:function(){showDash(sampleDash())},at:function(){return dashEl()},say:"The dashboard shows each student’s progress, quiz scores, and whether they showed mastery. These are sample students, not real records."},
+    {at:function(){return document.getElementById("ecd-f-print")},say:"Print any student’s work with corrections and suggestions."},
+    {at:function(){return document.getElementById("ecd-f-lock")},say:"In Control Center, lock the app or assign it to just the students who need it."},
+    {at:function(){return document.getElementById("ecd-f-tools")},say:"And in the Reading tool box, you pick each student’s tools, like read to me, captions, or the easy-read font. They switch on by themselves when that student signs in."},
+    {run:function(){hideDash()}}]}
+  function studentPartForTeacherApp(){return [
+    {mode:"student",run:function(){showDash(myAppsSample())},at:function(){return dashEl()},say:"Here’s the student view. A student opens My Apps and sees only the apps you opened or assigned, with their reading tools already on, and none of the teacher buttons."},
+    {run:function(){hideDash()}}]}
+
   var steps=null,loaded=null;
   window.ECDemo={define:function(s){steps=s;if(loaded)loaded()},slug:SLUG,helpers:helpers,restore:function(){restore(true)},
     /* sign-in step for the shared class sign-in card (skipped if the app has none) */
@@ -203,10 +246,19 @@
     if(!steps){caption("There's no demo for this app yet.");await sleep(2500);return finish(true)}
     var list=typeof steps==="function"?steps(helpers):steps;
     list=[].concat.apply([],list.map(function(s){return Array.isArray(s)?s:[s]}));
+    /* every demo shows both sides: student apps play as a student first, then the teacher dashboard;
+       Control Center plays as the teacher, then shows what a student sees */
+    if(!window.EC_STUDENT_APPS)await new Promise(function(r){var sc=document.createElement("script");sc.src="/shared/student-apps.js";sc.onload=r;sc.onerror=r;document.head.appendChild(sc);setTimeout(r,2500)});
+    if(studentSide()){list[0]=Object.assign({mode:"student"},list[0]);list=list.concat(teacherPart())}
+    else{list[0]=Object.assign({mode:"teacher"},list[0]);if(SLUG==="control")list=list.concat(studentPartForTeacherApp())}
     await sleep(window.ECDemoFast?50:600);
     var spoken=list.filter(function(s){return s.say}).length,k=0;
     for(var i=0;i<list.length&&!stopped;i++){var s=list[i];await hold();if(stopped)break;
       try{
+        if(s.mode){var mb=document.getElementById("ecd-mode");if(mb)mb.textContent=s.mode==="student"?"Student view":"Teacher view";
+          if(window.ECMode&&ECMode.show)ECMode.show(s.mode==="student"&&studentSide()?"student":"teacher")}
+        if(s.run&&!s.at){await s.run(helpers,null);continue}
+        if(s.run&&typeof s.at==="function"&&s.at.length===0&&!s.at()){await s.run(helpers,null);s=Object.assign({},s,{run:null})}
         if(s.until)await waitFor(s.until,s.timeout||4000);
         var el=s.at?(find(s.at)||(s.need?await waitFor(s.at,1500):null)):null;
         (window.ECDemoLog=window.ECDemoLog||[]).push([i,!!el,(s.say||s.do||"").slice(0,40)]);
@@ -250,6 +302,7 @@
     if(back)back.parentNode.insertBefore(b,back);else{b.classList.add("float");document.body.appendChild(b)}
   }
   function boot(){
+    if(!window.ECMode&&!document.querySelector('script[src*="/shared/student-mode.js"]')){var sm=document.createElement("script");sm.src="/shared/student-mode.js";document.head.appendChild(sm)}
     /* reading tools (read aloud, captions, easier reading) on pages that don't load the shared frame */
     if(!window.ECAccess&&!document.querySelector('script[src*="/shared/access.js"]')){var ax=document.createElement("script");ax.src="/shared/access.js";document.head.appendChild(ax)}
     css();

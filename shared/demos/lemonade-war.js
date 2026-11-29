@@ -1,3 +1,5 @@
+ECDemo.teacherAt="#teacher-btn";
+ECDemo.dash={cols:["Section","Final quiz","Status"],progress:["Final quiz done","Section 3","Section 4","Section 1","Section 2"],quiz:["10/10","—","—","—","—"]};
 ECDemo.define([
   {at:"h1",say:"Welcome to The Lemonade War Reading Stand, a reading workout for the novel."},
   {at:"#nm",do:"type",value:"Sam Davis",say:"Sign in with your first and last name."},

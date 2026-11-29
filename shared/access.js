@@ -23,8 +23,7 @@
   function load(){var o={};try{o=JSON.parse(rawGet.call(localStorage,KEY))||{}}catch(e){}var s={};for(var k in DEF)s[k]=(k in o)?o[k]:DEF[k];return s}
   function save(){try{rawSet.call(localStorage,KEY,JSON.stringify(S))}catch(e){}}
   /* teacher links: ?access=read,captions,alerts,font,space,big,ruler,tint-blue | off | hearing | dyslexia */
-  (function(){var m=/[?&]access=([^&#]*)/.exec(location.search);if(!m)return;
-    var list=decodeURIComponent(m[1]).toLowerCase().split(/[,+ ]+/).filter(Boolean);
+  function useList(list){
     list.forEach(function(w){
       if(w==="off"||w==="none"){for(var k in DEF)S[k]=DEF[k];return}
       if(w==="hearing"||w==="deaf"){S.caps=true;S.alerts=true;return}
@@ -33,7 +32,25 @@
       else if(w==="read"||w==="voice")S.read=true;else if(w==="font")S.font=true;else if(w==="space")S.space=true;
       else if(w==="big"||w==="bigger")S.big=true;else if(w==="ruler")S.ruler=true;
       else if(/^tint-/.test(w))S.tint=w.slice(5)})
-    save()})();
+    save()}
+  var LINK=/[?&]access=([^&#]*)/.exec(location.search);
+  if(LINK)useList(decodeURIComponent(LINK[1]).toLowerCase().split(/[,+ ]+/).filter(Boolean));
+
+  /* Tool box: the teacher assigns each student's tools in Control Center (saved in /classgate.json as
+     "tools": {"firstname": ["read","font",...]}). When that student signs in to any app, their tools switch on;
+     a student the teacher set to no tools gets everything turned off, so a shared Chromebook starts clean. */
+  var lastWho=null, TOOLS=null;
+  function signedIn(){var n="";try{n=sessionStorage.getItem("echols-classgate-name")||""}catch(e){}
+    return String(n).trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function teacherTools(){
+    if(LINK||demoOn())return;var who=signedIn();if(!who||who===lastWho)return;
+    var go=function(){lastWho=who;var t=TOOLS&&TOOLS[who];if(!Array.isArray(t))return;
+      var keep={rate:S.rate,voice:S.voice};for(var k in DEF)S[k]=DEF[k];S.rate=keep.rate;S.voice=keep.voice;
+      useList(t.map(function(x){return String(x).toLowerCase()}));apply();
+      if(ui){[].forEach.call(ui.querySelectorAll("input[data-k]"),function(c){c.checked=!!S[c.getAttribute("data-k")]})}};
+    if(TOOLS)return go();
+    fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})
+      .then(function(j){TOOLS=(j&&j.tools)||{};go()})}
 
   var TINTS={cream:"rgba(255,236,170,.30)",blue:"rgba(140,190,255,.26)",green:"rgba(150,225,170,.26)",rose:"rgba(255,175,190,.24)",gray:"rgba(120,120,120,.18)"};
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -314,6 +331,7 @@
 
   function boot(){
     if(document.getElementById("eca-css"))return;
+    if(!window.ECMode&&!document.querySelector('script[src*="/shared/student-mode.js"]')){var sm=document.createElement("script");sm.src="/shared/student-mode.js";document.head.appendChild(sm)}
     css();apply();
     document.addEventListener("click",onClick,true);
     document.addEventListener("mouseover",onOver,true);document.addEventListener("mouseout",onOut,true);
@@ -321,6 +339,7 @@
     document.addEventListener("pointermove",onMove,{passive:true});document.addEventListener("touchmove",onMove,{passive:true});
     window.addEventListener("pagehide",function(){try{rawCancel&&reading&&rawCancel()}catch(e){}});
     /* the bar may be drawn a moment later; wait for it before falling back to the floating button */
+    teacherTools();setInterval(teacherTools,1500);
     var n=0,iv=setInterval(function(){var bar=document.querySelector(".ec-bar .ec-bar-in");
       if(bar||++n>12){clearInterval(iv);addButton()}},100);
   }
