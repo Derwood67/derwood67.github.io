@@ -104,6 +104,8 @@
     return c.textContent.replace(/\s+/g," ").trim()}
   /* speak one element, lighting up each word */
   function speakEl(el,done){
+    /* an element that names itself (like a math problem labeled "47 plus 25") is read by its label */
+    var al=el.getAttribute&&el.getAttribute("aria-label");if(al&&al.trim()&&!el.closest("button,[role=button]")||al&&!(el.innerText||"").trim()){return speakText(mathSay(al),el,done)}
     if(hasMath(el)){var pm=plainWithFractions(el);if(pm){return speakText(mathSay(pm),el,done)}}
     var nodes=textNodes(el),full="",map=[];
     nodes.forEach(function(n){var s=n.nodeValue.replace(/\s/g," ");if(full&&!/ $/.test(full))full+=" ";map.push({n:n,at:full.length});full+=s});
@@ -138,9 +140,10 @@
   window.ECAccess={speak:function(t){speakText(String(t))},stop:stopReading,get:function(){return JSON.parse(JSON.stringify(S))}};
 
   var BLOCK="p,li,h1,h2,h3,h4,h5,h6,td,th,label,blockquote,figcaption,dd,dt,legend,summary,caption,pre";
-  var ACT="button,a[href],[role=button],[role=option],[role=tab],[role=radio],[role=checkbox],input[type=button],input[type=submit],input[type=radio],input[type=checkbox],option,select,.btn,.choice,.opt,.option,.ans,.answer,.tile,.card,.chip";
+  var ACT="button,a[href],[role=button],[role=option],[role=tab],[role=radio],[role=checkbox],input[type=button],input[type=submit],input[type=radio],input[type=checkbox],option,select,.btn,.choice,.opt,.option";
   function mine(e){return e&&e.closest&&e.closest("#eca-ui,#eca-cap,#eca-chip,#ecd-ui,.ec-bar")}
   function blockFor(t){if(!t||t.nodeType!==1)t=t&&t.parentNode;if(!t||mine(t))return null;
+    var lab=t.closest("[aria-label]");if(lab&&!lab.matches("body,main,section,[role=dialog],[role=group]")&&(lab.innerText||"").length<200)return lab;
     var b=t.closest(BLOCK);if(b)return b;
     /* climb to the smallest element that holds a sentence or so */
     var e=t;while(e&&e!==document.body&&(e.innerText||"").trim().length<12)e=e.parentNode;
