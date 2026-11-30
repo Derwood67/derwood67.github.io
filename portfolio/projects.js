@@ -65,6 +65,7 @@ const TOOLS = [
 const SHEETS = [
   {c:"digital", kind:"Digital worksheet", ico:"QUIZ", t:"Water Cycle Practice 40", d:"A 40-question water cycle worksheet in five parts with a live score bar, an explanation for every answer and a diagram to label.", f:["Grade 5 science","40 questions"], u:"/water-cycle-practice/", go:"Open the worksheet"},
   {c:"key", kind:"Answer key", ico:"KEY", t:"Introduction to Fractions Answer Key", d:"53 problems with worked explanations. Tap a check or X to grade a paper with a running score, or hide answers to review in class.", f:["Grades 4–5 fractions","Tap-to-grade"], u:"/fractions-answer-key/", go:"Open the answer key"},
+  {c:"print", kind:"Printable packet", ico:"PDF", t:"The Lemonade War Comprehension Questions", d:"62 questions in five chapter sections plus a whole-book EOG-style check, tagged to NC RL standards, with a teacher-locked answer key.", f:["Grades 4–5 ELA","Print one section or the whole packet"], u:"/lemonade-war-questions/", go:"Open the questions"},
   {c:"print", kind:"Printable packet", ico:"PDF", t:"Check-In Challenge Review Packet", d:"A printable packet of the Check-In Challenge's grade 5 science and fraction questions, with an answer key and explanations.", f:["Grade 5","Print-ready PDF"], u:"/check-in-challenge/Check-In_Challenge_Review_Packet.pdf", go:"Open the PDF"}
 ];
 
