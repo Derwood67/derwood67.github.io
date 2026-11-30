@@ -23,6 +23,8 @@ window.EC_STUDENT_APPS=[{"id":"spelling","s":"ela","t":"Spelling Studio","d":"He
 {"id":"research-lab","s":"sci","t":"Capital Research Lab","d":"A research notebook where students compare the U.S. capital with the capital of another country.","u":"/research-lab/"},
 {"id":"landform-word-match","s":"sci","t":"Landform Word Match","d":"Two-round vocabulary matching game for landform words.","u":"/landform-word-match/"},
 {"id":"eog-road-trip","s":"rev","t":"Road Trip Review","d":"Ten questions, ten towns across North Carolina. At Manteo students get a report of standards mastered and ones to practice.","u":"/eog-road-trip/"},
+{"id":"math-test-prep-4","s":"rev","t":"Grade 4 Math Test Prep","d":"Eureka Math² Modules 1–6: worked examples one step at a time, practice questions, module tests and a mixed EOG review.","u":"/math-test-prep-4/"},
+{"id":"math-test-prep-5","s":"rev","t":"Grade 5 Math Test Prep","d":"Eureka Math² Modules 1–6: worked examples one step at a time, practice questions, module tests and a mixed EOG review.","u":"/math-test-prep-5/"},
 {"id":"check-in-challenge","s":"rev","t":"Check-In Challenge","d":"EOG-style check-in with 30 Grade 5 science and 30 fraction questions, plus a score-by-standard chart.","u":"/check-in-challenge/"},
 {"id": "brain-blast", "s": "rev", "t": "Brain Blast Live", "d": "Whole-class review game show you run from the front of the room.", "u": "/brain-blast/", "lead": true},
 {"id": "fluency-sprints", "s": "flu", "t": "Fluency Sprints", "d": "One-minute oral reading fluency checks you run with a student.", "u": "/fluency-sprints/", "lead": true},

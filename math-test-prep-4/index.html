@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Class sign-in gate: first-name sign-in, blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=["james"];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>This activity is not available</h2><p>This app is not open to you right now. Please check with Mr. Echols.</p>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>');
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim();
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){o.querySelector("#cg-msg").textContent="Please type your first name using letters.";return}
+      if(!allow(raw))return;
+      var n=tidy(raw);current=n;ssSet(NAME_KEY,n);close();badge();
+      try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  function sweep(){if(locked)return;
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var all=[ssGet(NAME_KEY),current,denied].concat(saved(),watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return;
+    fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};sweep()}).catch(function(){})}
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    if(WATCH){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||bad)return;if(isBlocked(i.value))bad="b";else if(notAssigned(i.value))bad=i.value;else current=i.value})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;if(isBlocked(nm))bad="b";else if(notAssigned(nm))bad=nm}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else showNotAssigned(bad)}}
+  function start(){
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/standards.js"></script>
+<script src="/shared/frame.js" data-app="Grade 4 Math Test Prep" data-subject="rev" data-tags="Grade 4|Eureka Math²|Modules 1–6"></script>
+<title>Grade 4 Math Test Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear, encouraging — a math workbook a 4th/5th grader trusts.
+   IDEA: a graph-paper workbook with teacher's red-pen checks and pencil-yellow highlights.
+   PICTURE: each lesson's worked example, drawn (bars, grids, tapes, planes) and revealed step by step.
+   COLOUR and TYPE: white graph paper, charcoal ink, red pen #d9452b, pencil #ffc845, module tab colours; Fredoka titles, Lexend body.
+   LAYOUT: module tabs on home; lesson list beside a big example card; quiz one question at a time. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcfe,#14171c);--paper:light-dark(#ffffff,#1c2027);--ink:light-dark(#22252b,#eef0f3);--soft:light-dark(#5d6470,#a9b0bb);
+--grid:light-dark(#e3eef8,#232a33);--line:light-dark(#d7dde6,#323944);--red:light-dark(#d9452b,#ff7a5f);--pen:light-dark(#ffc845,#e8b23a);
+--ok:light-dark(#1f8a4c,#5fd08f);--okbg:light-dark(#e6f6ec,#173324);--nobg:light-dark(#fdebe7,#3a1e19);--chip:light-dark(#eef2f7,#262c35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:21px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);padding:8px 16px;font-weight:500}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.btn{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px)}
+header.top{background:var(--red);color:#fff}
+header.top .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:18px}
+header.top .brand{display:flex;gap:14px;align-items:center}
+.logo{width:52px;height:52px;flex:none;border-radius:14px;background:var(--pen);color:#22252b;display:grid;place-items:center;font:700 26px Fredoka,Lexend,system-ui,sans-serif}
+header.top small{display:block;opacity:.9;font-size:14px}
+header.top button{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:28px}
+.hero p{color:var(--soft);max-width:60ch}
+.heroart{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:18px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.mod{text-align:left;padding:0;overflow:hidden;border-radius:18px;display:flex;flex-direction:column;background:var(--paper)}
+.mod .tab{padding:14px 18px;color:#fff;font:600 15px Fredoka,Lexend,system-ui,sans-serif;display:flex;justify-content:space-between}
+.mod .body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.mod h3{font-size:20px}.mod p{margin:0;color:var(--soft);font-size:14px}
+.meter{height:10px;background:var(--chip);border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:13px;background:var(--chip);border-radius:20px;padding:2px 10px;white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+nav.side{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+nav.side h4{margin:12px 8px 4px;font:600 13px Lexend,system-ui,sans-serif;color:var(--soft)}
+nav.side button{display:flex;gap:8px;width:100%;text-align:left;border:0;border-radius:10px;padding:8px 10px;font-size:15px;font-weight:400;min-height:40px;background:transparent}
+nav.side button.on{background:var(--chip);font-weight:600}
+nav.side .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px}
+nav.side .ck.d{background:var(--ok);border-color:var(--ok);color:#fff}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,28px);margin-bottom:20px}
+.idea{border-left:6px solid var(--pen);padding:6px 14px;background:var(--chip);border-radius:0 10px 10px 0;margin:14px 0}
+.prob{font-size:20px;font-weight:500;margin:10px 0 16px}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px dashed var(--line);animation:pop .35s ease}
+ol.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--pen);color:#22252b;display:grid;place-items:center;font:700 17px Fredoka,Lexend,system-ui,sans-serif}
+.answer{margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--okbg);font-weight:600}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.q{padding:16px 0;border-top:2px solid var(--line)}.q:first-of-type{border-top:0}
+.qt{font-weight:500;margin-bottom:10px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.choices button{text-align:left;font-weight:400}
+.choices button.right{background:var(--okbg);border-color:var(--ok)}.choices button.wrong{background:var(--nobg);border-color:var(--red)}
+.num{display:flex;gap:10px;flex-wrap:wrap}.num input{width:180px;min-height:44px;font-size:17px;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--paper)}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-size:16px}.fb.y{background:var(--okbg)}.fb.n{background:var(--nobg)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.05;margin:0 2px}
+.fr sup{border-bottom:2px solid currentColor;padding:0 3px}.fr sup,.fr sub{font-size:1em;vertical-align:baseline;position:static}
+.viz{margin:10px 0;max-width:520px}.viz svg{width:100%;height:auto;display:block}
+table.pv{border-collapse:collapse;margin:8px 0;font-size:15px}table.pv th,table.pv td{border:2px solid var(--line);padding:6px 10px;text-align:center}table.pv th{background:var(--chip);font-weight:500;font-size:13px}table.pv td{font:600 22px Fredoka,Lexend,system-ui,sans-serif}
+.big{font:700 clamp(40px,8vw,72px) Fredoka;color:var(--red)}
+.quizbar{height:12px;background:var(--chip);border-radius:6px;overflow:hidden;margin:10px 0 18px}.quizbar i{display:block;height:100%;background:var(--pen)}
+.muted{color:var(--soft);font-size:15px}
+.speak{border:0;background:var(--chip);min-height:36px;padding:4px 12px;font-size:14px}
+.tq{border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0;background:var(--paper)}
+.tq .lab{font:600 13px Lexend,system-ui,sans-serif;color:var(--soft);margin:8px 0 2px}
+.hide,.overlay.hide{display:none!important}
+.overlay{position:fixed;inset:0;background:rgba(10,12,16,.72);display:grid;place-items:center;z-index:50;padding:16px}
+.panel{background:var(--paper);border-radius:20px;padding:clamp(20px,4vw,44px);max-width:900px;width:100%;max-height:92vh;overflow:auto}
+.pin{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center;margin:16px 0}
+.pin button{font:600 26px Fredoka,Lexend,system-ui,sans-serif;height:64px}
+.dots{display:flex;gap:12px;justify-content:center;margin:12px 0}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}.dots i.f{background:var(--ink)}
+.proj{font-size:clamp(22px,3.4vw,36px);line-height:1.35}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}.tabs button.on{background:var(--ink);color:var(--bg)}
+table.st{border-collapse:collapse;width:100%;font-size:15px}table.st th,table.st td{padding:8px;border-bottom:1px solid var(--line);text-align:left}table.st td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}nav.side{position:static;max-height:none}.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}.prob{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="logo">4</div><div><h3 style="font-size:24px">Grade 4 Math Test Prep</h3><small>Eureka Math² · NCDPI Standard Course of Study · Mr. Echols' Room 2</small></div></div>
+  <div class="row"><button id="homeBtn">Modules</button><button id="mixBtn">EOG mixed review</button><button id="teachBtn">Teacher</button></div>
+</div></header>
+<main id="app" class="wrap"></main>
+<div id="ov" class="overlay hide"></div>
+<script>
+const APP={grade:4,head:"Grade 4 Math Test Prep",
+hero:"[[tape:4|8|32 is 4 times as many as 8]]<b>32 = 4 × 8</b> — every lesson shows the thinking, one step at a time.",
+modules:[
+{title:"Place Value Concepts for Addition and Subtraction",blurb:"Multiplicative comparison, place value to 100,000, comparing, rounding, adding and subtracting.",std:["NC.4.OA.1","NC.4.OA.3","NC.4.NBT.1","NC.4.NBT.2","NC.4.NBT.4"],topics:[
+{name:"Topic A · Multiplicative comparison",lessons:[
+{t:"Times as many",s:"NC.4.OA.1",idea:"“Times as many” is a multiplication comparison. 24 is 6 times as many as 4 means 24 = 6 × 4.",
+ex:"Write an equation: 24 is 6 times as many as 4.",steps:["Find the big amount: <b>24</b>.","Find how many times: <b>6</b> times.","Find the smaller amount: <b>4</b>. [[tape:6|4|24]]","Big amount = times × small amount."],ans:"24 = 6 × 4",
+q:[["Which equation shows “35 is 5 times as many as 7”?",["35 = 5 × 7","35 = 5 + 7","7 = 5 × 35","35 = 30 + 5"],0,"35 is the big amount. 5 groups of 7 make 35."],["Mia has 8 stickers. Sam has 4 times as many stickers as Mia. How many stickers does Sam have?","32","4 times as many as 8 → 4 × 8 = 32."]],
+tq:[["What does “3 times as many as 5” mean? Show it with blocks.","15 — three groups of 5.","Make one tower of 5 cubes. “3 times as many” means make that same tower 3 times. Count them all: 15."],["Is 18 = 3 × 6 the same as “18 is 3 times as many as 6”?","Yes.","The 18 is the big pile. If you have 6, you need to have it 3 times to get 18."]],
+mis:"Students add instead of multiply (“5 times as many as 7” → 12). Ask: is it MORE than, or TIMES as many?"},
+{t:"Comparison word problems",s:"NC.4.OA.1 NC.4.OA.3",idea:"Draw a tape diagram. Decide if the problem is “more than” (add/subtract) or “times as many” (multiply/divide).",
+ex:"A blue ribbon is 42 inches long. That is 6 times as long as a red ribbon. How long is the red ribbon?",steps:["Blue is the big amount: 42.","Blue is 6 times as long, so draw 6 equal units for blue. [[tape:6|?|42 inches]]","Each unit is the red ribbon: 42 ÷ 6 = ?","42 ÷ 6 = 7. Check: 6 × 7 = 42 ✓"],ans:"The red ribbon is 7 inches long.",
+q:[["Jay has 9 marbles. Kim has 3 times as many. How many marbles does Kim have?",["12","27","6","3"],1,"3 times as many as 9 → 3 × 9 = 27. (12 would be 3 MORE.)"],["A tree is 40 feet tall. It is 5 times as tall as a bush. How tall is the bush?","8","The tree is the big amount. 40 ÷ 5 = 8 feet."],["Lee read 12 pages. Ana read 4 more pages than Lee. How many pages did Ana read?",["48","16","8","3"],1,"“More than” means add: 12 + 4 = 16."]],
+tq:[["“Tia has 5 more than Leo” vs. “Tia has 5 times as many as Leo.” Leo has 4. How many does Tia have each time?","9 and 20.","“More than” — you add a little: 4 + 5 = 9. “Times as many” — you copy Leo's pile 5 times: 4+4+4+4+4 = 20."],["A dog weighs 36 pounds. That is 4 times as much as a cat. Which is bigger, and how do you find the cat?","The dog; 36 ÷ 4 = 9 pounds.","The dog is the big pile. Split the dog's 36 into 4 equal parts. One part is the cat: 9."]],
+mis:"Multiplying when the big number is already given (42 × 6). Ask: Is the number you have the big one or the small one?"}]},
+{name:"Topic B · Place value to 100,000",lessons:[
+{t:"Each place is 10 times the place to its right",s:"NC.4.NBT.1",idea:"Moving one place to the left makes a digit worth 10 times as much.",
+ex:"In 44,444, how does the 4 in the thousands place compare to the 4 in the hundreds place?",steps:["[[pv:ten thousands,thousands,hundreds,tens,ones|4,4,4,4,4]]","The 4 in the thousands place is worth 4,000.","The 4 in the hundreds place is worth 400.","400 × 10 = 4,000."],ans:"It is 10 times as much.",
+q:[["The value of the 7 in 37,250 is how many times the value of the 7 in 3,725?",["10","100","7","1,000"],0,"7,000 vs 700. 700 × 10 = 7,000."],["What is the value of the 6 in 86,215?",["6","600","6,000","60,000"],2,"The 6 is in the thousands place: 6,000."]],
+tq:[["What is 10 tens? 10 hundreds? 10 thousands?","100; 1,000; 10,000.","Think of money: 10 dimes make a dollar. Every time you get 10 of something, you can trade it for 1 of the next bigger place."],["In 555, which 5 is worth the most? How many times more than its neighbor?","The hundreds 5 (500); 10 times the 50.","Same digit, different house. The house farther left is worth 10 times more."]],
+mis:"Saying “the value is 6” instead of 6,000. Have students say the place name out loud."},
+{t:"Read and write numbers in different forms",s:"NC.4.NBT.2",idea:"Standard form, word form, expanded form and unit form all name the same number.",
+ex:"Write 62,708 in expanded form and word form.",steps:["[[pv:ten thousands,thousands,hundreds,tens,ones|6,2,7,0,8]]","Expanded: 60,000 + 2,000 + 700 + 8 (no tens).","Word form: say the part before the comma, then “thousand”.","sixty-two thousand, seven hundred eight"],ans:"60,000 + 2,000 + 700 + 8; sixty-two thousand, seven hundred eight",
+q:[["Which is 40,000 + 3,000 + 50 + 9 in standard form?",["43,509","43,059","4,359","430,059"],1,"There are 0 hundreds, so write a 0 there: 43,059."],["Write “seventeen thousand, four hundred six” in standard form.","17406|17,406","17 thousands, 4 hundreds, 0 tens, 6 ones = 17,406."]],
+tq:[["How do you write 3 ten thousands, 5 hundreds, 2 ones?","30,502","Put each digit in its house. Any empty house gets a 0 so the other digits don't slide over."],["Why does 9,050 need a zero in the hundreds and ones?","It doesn't need one in ones — 9,050 has 0 hundreds and 0 ones.","Zeros are placeholders. They hold a seat so the 9 stays in thousands and the 5 stays in tens."]],
+mis:"Forgetting zero placeholders (writing 4359 for 40,000 + 3,000 + 50 + 9)."},
+{t:"Compare multi-digit numbers",s:"NC.4.NBT.2",idea:"Line up the places. Start at the left and find the first place where the digits are different.",
+ex:"Compare 45,309 and 45,390. Use >, =, or <.",steps:["Line them up: 45,309 and 45,390.","Ten thousands: 4 = 4. Thousands: 5 = 5. Hundreds: 3 = 3.","Tens: 0 vs 9. 0 tens is less than 9 tens."],ans:"45,309 < 45,390",
+q:[["Which is greatest?",["78,099","78,909","78,990","79,000"],3,"Look at the thousands: 9 thousands beats 8 thousands, so 79,000 is greatest."],["Which symbol makes this true? 60,412 ___ 6,999",[">","<","="],0,"60,412 has 5 digits (ten thousands). 6,999 has only 4. 60,412 is greater."]],
+tq:[["Which is bigger: 9,999 or 10,000? How do you know fast?","10,000 — it has more digits.","More digits means a bigger number (for whole numbers). 10,000 needs a new house."],["Put in order from least to greatest: 32,100; 31,200; 32,010.","31,200; 32,010; 32,100","Compare the left side first. 31 thousand is smallest. Then the two 32 thousands: look at hundreds."]],
+mis:"Comparing digits from the right, or thinking a number with bigger digits (6,999) is larger."}]},
+{name:"Topic C · Rounding and estimating",lessons:[
+{t:"Round to any place",s:"NC.4.OA.3 NC.4.NBT.2",idea:"Find the two benchmark numbers it is between. Find the halfway point. Which is it closer to?",
+ex:"Round 36,742 to the nearest thousand.",steps:["It is between 36,000 and 37,000.","Halfway is 36,500.","36,742 is more than 36,500, so it is closer to 37,000."],ans:"37,000",
+q:[["Round 52,381 to the nearest ten thousand.",["50,000","52,000","60,000","52,400"],0,"Between 50,000 and 60,000. Halfway is 55,000. 52,381 is less, so round to 50,000."],["Round 8,650 to the nearest hundred.","8700|8,700","Between 8,600 and 8,700. 8,650 is exactly halfway, so round up: 8,700."]],
+tq:[["Round 4,499 to the nearest thousand.","4,000","Draw a hill: 4,000 on one side, 5,000 on the other, 4,500 on the top. 4,499 hasn't reached the top yet, so it rolls back to 4,000."],["What two thousands is 27,815 between?","27,000 and 28,000","Keep the digits up to the thousands (27). That's the low number. Add one to get the high number."]],
+mis:"Rounding to the wrong place, or only changing one digit (36,742 → 37,742)."},
+{t:"Estimate to check answers",s:"NC.4.OA.3",idea:"Round first, then add or subtract to see if an answer makes sense.",
+ex:"Raj says 48,915 − 21,307 = 17,608. Use estimation to check.",steps:["Round to the nearest thousand: 49,000 − 21,000.","49,000 − 21,000 = 28,000.","17,608 is far from 28,000, so Raj's answer is not reasonable.","Exact: 48,915 − 21,307 = 27,608."],ans:"Not reasonable; the answer should be about 28,000 (exactly 27,608).",
+q:[["Which is the best estimate of 31,890 + 18,204?",["40,000","50,000","60,000","30,000"],1,"About 32,000 + 18,000 = 50,000."],["A school collected 4,812 cans in fall and 3,195 in spring. About how many cans is that to the nearest thousand?","8000|8,000","5,000 + 3,000 = 8,000."]],
+tq:[["Is 6,000 + 3,000 a good estimate for 5,987 + 3,042?","Yes, about 9,000.","5,987 is almost 6,000. 3,042 is almost 3,000. Use the easy numbers."],["Why estimate if we can get the exact answer?","To catch mistakes.","An estimate is like a guess you can check against. If your answer is far away, go back and look."]],
+mis:"Treating the estimate as the exact answer, or rounding to different places for each number."}]},
+{name:"Topic D · Add and subtract",lessons:[
+{t:"Add with the standard algorithm",s:"NC.4.NBT.4",idea:"Line up the places. Add ones first. If a place gets 10 or more, regroup to the next place.",
+ex:"28,465 + 13,987",steps:["Ones: 5 + 7 = 12. Write 2, regroup 1 ten.","Tens: 6 + 8 + 1 = 15. Write 5, regroup 1 hundred.","Hundreds: 4 + 9 + 1 = 14. Write 4, regroup 1 thousand.","Thousands: 8 + 3 + 1 = 12. Write 2, regroup 1 ten thousand.","Ten thousands: 2 + 1 + 1 = 4."],ans:"42,452",
+q:[["35,628 + 27,494 =","63122|63,122","Regroup in ones, tens, hundreds and thousands: 63,122."],["What is 19,750 + 40,380?",["59,030","60,130","60,030","59,130"],1,"Tens: 5+8=13. Hundreds: 7+3+1=11. Thousands: 9+0+1=10. Ten thousands: 1+4+1=6 → 60,130."]],
+tq:[["When do you need to regroup?","When a place adds up to 10 or more.","A place can only hold one digit (0–9). If you get 10 or more, the 10 jumps to the next house as 1."],["What is 7,500 + 2,500?","10,000","5 hundreds + 5 hundreds = 10 hundreds = 1 thousand. Then 7 + 2 + 1 = 10 thousands."]],
+mis:"Forgetting to add the regrouped 1, or writing 12 in one column."},
+{t:"Subtract with the standard algorithm",s:"NC.4.NBT.4",idea:"Line up the places. If the top digit is too small, unbundle 1 from the next place to the left.",
+ex:"50,000 − 23,846",steps:["Ones: 0 − 6? Not enough. There are no tens, hundreds or thousands to unbundle.","Unbundle 5 ten thousands: 50,000 = 4 ten thousands, 9 thousands, 9 hundreds, 9 tens, 10 ones.","Ones: 10 − 6 = 4. Tens: 9 − 4 = 5. Hundreds: 9 − 8 = 1.","Thousands: 9 − 3 = 6. Ten thousands: 4 − 2 = 2.","Check: 26,154 + 23,846 = 50,000 ✓"],ans:"26,154",
+q:[["72,305 − 18,429 =","53876|53,876","Check by adding: 53,876 + 18,429 = 72,305."],["What is 40,010 − 9,005?",["31,005","31,015","30,005","49,015"],0,"Ones: 10 − 5 = 5? Use 40,010 − 9,000 = 31,010, then − 5 = 31,005."]],
+tq:[["How can you check a subtraction answer?","Add the answer to the number you took away.","Subtraction and addition are a team. If 10 − 3 = 7, then 7 + 3 should get you back to 10."],["What does 3,000 look like if I need to unbundle all the way to the ones?","2 thousands, 9 hundreds, 9 tens, 10 ones.","Break one thousand into 10 hundreds, keep 9, break one hundred into 10 tens, keep 9, break one ten into 10 ones."]],
+mis:"Subtracting the smaller digit from the bigger digit in every column (e.g., 0 − 6 becomes 6)."},
+{t:"Multi-step word problems",s:"NC.4.OA.3 NC.4.NBT.4",idea:"Read, Draw, Write (RDW). Find what you need first, then solve one step at a time. Use a letter for the unknown.",
+ex:"A stadium has 45,000 seats. At a game, 18,250 fans sit on the home side and 22,875 fans sit on the visitor side. How many seats are empty?",steps:["Hidden question first: how many fans in all? 18,250 + 22,875 = 41,125.","Let e = empty seats. 45,000 − 41,125 = e.","Unbundle and subtract: e = 3,875.","Estimate check: 45,000 − 41,000 = 4,000 ✓ close."],ans:"e = 3,875 empty seats",
+q:[["A library had 12,480 books. It bought 2,350 more and gave away 1,125. How many books does it have now?","13705|13,705","12,480 + 2,350 = 14,830. 14,830 − 1,125 = 13,705."],["Which equation can find m, the miles Kai drove? Kai drove 325 miles Monday and some miles Tuesday. He drove 600 miles in all.",["325 + m = 600","m − 325 = 600","600 + 325 = m","325 × m = 600"],0,"Monday + Tuesday = total: 325 + m = 600, so m = 275."]],
+tq:[["What's the first thing to find in a two-step problem?","The hidden number the question needs.","Ask: “What don't I know yet that I need?” Find that first. Then answer the real question."],["Why reread the question at the end?","To make sure you answered what was asked.","Sometimes your first answer is just a stepping stone. Check that it matches the question."]],
+mis:"Answering after step 1 only. Have students underline the question sentence."}]}]},
+
+{title:"Place Value Concepts for Multiplication and Division",blurb:"Measurement conversions, multiplying by 10s, early multiplication and division, area and perimeter, factors and multiples.",std:["NC.4.MD.1","NC.4.MD.2","NC.4.MD.3","NC.4.MD.8","NC.4.NBT.5","NC.4.NBT.6","NC.4.OA.4","NC.4.OA.5"],topics:[
+{name:"Topic A · Measurement conversions",lessons:[
+{t:"Metric length",s:"NC.4.MD.1",idea:"1 kilometer = 1,000 meters. 1 meter = 100 centimeters. Big unit → small unit: multiply.",
+ex:"A trail is 3 km long. How many meters is it?",steps:["1 km = 1,000 m.","3 km is 3 groups of 1,000 m.","3 × 1,000 = 3,000."],ans:"3,000 meters",
+q:[["How many centimeters are in 7 meters?","700","1 m = 100 cm, so 7 × 100 = 700 cm."],["Which is longer: 4 km or 3,900 m?",["4 km","3,900 m","They are equal"],0,"4 km = 4,000 m, which is more than 3,900 m."]],
+tq:[["Why does the number get bigger when we change km to m?","Meters are smaller, so you need more of them.","If you trade a dollar for pennies, you get 100 pennies. Smaller unit, more pieces."],["How many meters is 2 km 450 m?","2,450 m","2 km = 2,000 m. Add the extra 450 m."]],
+mis:"Dividing instead of multiplying when changing to a smaller unit."},
+{t:"Mass, capacity and time",s:"NC.4.MD.1 NC.4.MD.2",idea:"1 kg = 1,000 g. 1 L = 1,000 mL. 1 hour = 60 minutes. 1 minute = 60 seconds.",
+ex:"A bag holds 5 kg 250 g of rice. How many grams is that?",steps:["5 kg = 5 × 1,000 = 5,000 g.","Add the extra grams: 5,000 + 250."],ans:"5,250 g",
+q:[["A movie is 2 hours 15 minutes long. How many minutes is that?","135","2 × 60 = 120. 120 + 15 = 135 minutes."],["A jug holds 3 L. A cup holds 250 mL. How many mL does the jug hold?",["300 mL","3,000 mL","30 mL","3,250 mL"],1,"1 L = 1,000 mL, so 3 L = 3,000 mL."]],
+tq:[["How many seconds are in 3 minutes?","180","Each minute is 60 seconds. 60 + 60 + 60 = 180."],["2 kg or 1,900 g — which is heavier?","2 kg (2,000 g)","Change both to grams so they speak the same language."]],
+mis:"Using 100 minutes in an hour (thinking in base ten)."},
+{t:"Customary units",s:"NC.4.MD.1",idea:"1 foot = 12 inches. 1 yard = 3 feet. 1 pound = 16 ounces. 1 gallon = 4 quarts. 1 quart = 2 pints.",
+ex:"Make a table for feet and inches from 1 to 4 feet.",steps:["1 ft = 12 in.","2 ft = 24 in, 3 ft = 36 in.","4 ft = 4 × 12 = 48 in."],ans:"1→12, 2→24, 3→36, 4→48 inches",
+q:[["A puppy weighs 3 pounds. How many ounces is that?","48","1 lb = 16 oz, so 3 × 16 = 48 oz."],["How many quarts are in 5 gallons?",["9","20","10","15"],1,"1 gallon = 4 quarts. 5 × 4 = 20."]],
+tq:[["How many inches tall is someone who is 4 feet 5 inches?","53 inches","4 feet = 48 inches. Then add the extra 5."],["How many feet are in 3 yards?","9","One yard is 3 feet. 3 yards is 3 + 3 + 3."]],
+mis:"Mixing up which unit is bigger, so they divide instead of multiply."}]},
+{name:"Topic B · Multiply by 10, 100, and 1,000",lessons:[
+{t:"Multiply by multiples of 10",s:"NC.4.NBT.5 NC.4.NBT.1",idea:"Multiply the basic fact, then use place value: 4 × 30 = 4 × 3 tens = 12 tens = 120.",
+ex:"40 × 30",steps:["40 × 30 = (4 × 10) × (3 × 10).","4 × 3 = 12.","10 × 10 = 100.","12 × 100 = 1,200."],ans:"1,200",
+q:[["6 × 700 =","4200|4,200","6 × 7 hundreds = 42 hundreds = 4,200."],["Which is equal to 50 × 80?",["400","4,000","40,000","130"],1,"5 × 8 = 40, then × 100 → 4,000."]],
+tq:[["What is 3 tens × 4?","12 tens, or 120.","Say it like objects: 3 apples × 4 = 12 apples. 3 tens × 4 = 12 tens."],["Why does 50 × 80 have three zeros, not two?","Because 5 × 8 = 40 already ends in a zero.","Do the fact first: 5 × 8 = 40. Then add the two zeros from 50 and 80."]],
+mis:"Dropping the zero inside a fact like 5 × 8 = 40 (writing 400 for 50 × 80)."},
+{t:"Multiply 2-digit by 1-digit",s:"NC.4.NBT.5",idea:"Break the number into tens and ones (area model / partial products), multiply each, then add.",
+ex:"46 × 3",steps:["46 = 40 + 6.","40 × 3 = 120.","6 × 3 = 18.","120 + 18 = 138."],ans:"138",
+q:[["73 × 4 =","292","70 × 4 = 280 and 3 × 4 = 12. 280 + 12 = 292."],["Which shows the partial products for 58 × 6?",["50 × 6 and 8 × 6","5 × 6 and 8 × 6","58 + 6","50 × 8 and 6 × 8"],0,"58 = 50 + 8. Multiply each part by 6: 300 + 48 = 348."]],
+tq:[["What is 25 × 4? Show it with money.","100","4 quarters = 1 dollar = 100 cents. Or 20 × 4 = 80 and 5 × 4 = 20; 80 + 20 = 100."],["How can you split 34 to make 34 × 5 easier?","30 + 4: 150 + 20 = 170","Big numbers are scary; tens and ones are easy. Do the tens part, do the ones part, add."]],
+mis:"Multiplying only the tens digit (4 × 3 = 12 instead of 40 × 3)."}]},
+{name:"Topic C · Division with place value",lessons:[
+{t:"Divide tens and ones",s:"NC.4.NBT.6",idea:"Divide each place: 84 ÷ 4 = 8 tens ÷ 4 and 4 ones ÷ 4.",
+ex:"84 ÷ 4",steps:["84 = 8 tens + 4 ones.","8 tens ÷ 4 = 2 tens.","4 ones ÷ 4 = 1 one.","2 tens + 1 one = 21. Check: 21 × 4 = 84 ✓"],ans:"21",
+q:[["240 ÷ 6 =","40","24 tens ÷ 6 = 4 tens = 40."],["69 ÷ 3 =",["23","33","22","63"],0,"6 tens ÷ 3 = 2 tens, 9 ones ÷ 3 = 3 ones → 23."]],
+tq:[["What is 80 ÷ 2? Use tens.","40","8 tens shared by 2 people is 4 tens each. 4 tens = 40."],["How can multiplication check 96 ÷ 3 = 32?","32 × 3 = 96","Division asks “how many in each group?” Multiply the groups back together to see if you get the total."]],
+mis:"Writing the quotient digits in the wrong order or forgetting a zero (240 ÷ 6 = 4)."},
+{t:"Division with remainders",s:"NC.4.NBT.6",idea:"A remainder is what is left over when you cannot make another equal group.",
+ex:"29 ÷ 4",steps:["Count by 4s: 4, 8, 12, 16, 20, 24, 28.","7 groups of 4 = 28.","29 − 28 = 1 left over.","Check: 7 × 4 + 1 = 29 ✓"],ans:"7 R1",
+q:[["38 ÷ 5 =",["7 R3","8 R2","7 R2","6 R8"],0,"5 × 7 = 35, and 38 − 35 = 3 left."],["What is the remainder for 50 ÷ 6?","2","6 × 8 = 48. 50 − 48 = 2."]],
+tq:[["Can the remainder be bigger than the number you divide by?","No.","If you have 5 left over when making groups of 4, you could make one more group! The leftover must be smaller."],["Share 13 crackers among 4 friends. What happens?","Each gets 3, with 1 left over.","Deal them out one at a time like cards. When you can't give everyone one more, stop. That's the remainder."]],
+mis:"Remainder larger than or equal to the divisor (38 ÷ 5 = 6 R8)."}]},
+{name:"Topic D · Area and perimeter",lessons:[
+{t:"Area and perimeter of rectangles",s:"NC.4.MD.3",idea:"Perimeter = the distance around (add all sides). Area = square units inside (length × width).",
+ex:"A rectangle has an area of 48 square feet and a width of 6 feet. Find the length and perimeter.",steps:["Area = length × width, so 48 = l × 6.","48 ÷ 6 = 8, so length = 8 ft. [[grid:6x8]]","Perimeter = 8 + 6 + 8 + 6 = 28."],ans:"Length 8 ft; perimeter 28 ft",
+q:[["A garden is 9 m long and 4 m wide. What is its area?",["13 square meters","26 square meters","36 square meters","36 meters"],2,"9 × 4 = 36 square meters. (26 m is the perimeter.)"],["A square has a perimeter of 28 inches. How long is each side?","7","A square has 4 equal sides. 28 ÷ 4 = 7 inches."]],
+tq:[["Which do you need to buy a fence: area or perimeter?","Perimeter.","A fence goes AROUND the outside, like walking the edge. Carpet covers INSIDE — that's area."],["A 3 × 5 rectangle: what are its area and perimeter?","Area 15 sq units; perimeter 16 units.","Area: count the squares inside (3 rows of 5). Perimeter: walk around — 3 + 5 + 3 + 5."]],
+mis:"Mixing up area and perimeter, or adding only two sides for perimeter."},
+{t:"Area of combined rectangles",s:"NC.4.MD.8 NC.4.MD.3",idea:"Split an L-shape into rectangles. Find each area, then add.",
+ex:"An L-shaped room is made of a 10 ft by 6 ft rectangle and a 4 ft by 3 ft rectangle. What is the total area?",steps:["Rectangle 1: 10 × 6 = 60 sq ft.","Rectangle 2: 4 × 3 = 12 sq ft.","Total: 60 + 12 = 72 sq ft."],ans:"72 square feet",
+q:[["A shape is made of a 5 × 2 rectangle and a 3 × 3 square. What is its area?","19","10 + 9 = 19 square units."],["Why can we add the areas of two rectangles that don't overlap?",["Area is additive — the parts together make the whole","Because their sides are equal","You always add length and width"],0,"When parts don't overlap, the whole area is the sum of the parts."]],
+tq:[["How would you find the area of a shape like the letter L?","Cut it into two rectangles and add.","Draw a line to make two boxes. Find each box's area. Put them together."],["Two rugs: 4 × 2 and 4 × 3, side by side. Total area?","20 sq units","8 + 12 = 20. Or see them as one 4 × 5 rug!"]],
+mis:"Using the outside lengths of the L as if it were one rectangle."}]},
+{name:"Topic E · Factors, multiples, and patterns",lessons:[
+{t:"Factor pairs",s:"NC.4.OA.4",idea:"Factors are numbers you multiply to get a product. Find them in pairs.",
+ex:"List all the factor pairs of 24.",steps:["1 × 24","2 × 12","3 × 8","4 × 6","5? No. Next would be 6 × 4 — a repeat, so stop."],ans:"1, 2, 3, 4, 6, 8, 12, 24",
+q:[["Which number is NOT a factor of 36?",["4","6","8","9"],2,"36 ÷ 8 is not a whole number. 4×9, 6×6 and 9×4 work."],["How many factors does 15 have?","4","1 × 15 and 3 × 5 → factors 1, 3, 5, 15."]],
+tq:[["Is 5 a factor of 40? How do you know?","Yes, 5 × 8 = 40.","Can you make 40 using equal groups of 5? Count by 5s: yes, 8 groups."],["What factor does every number have?","1 (and itself).","Any number of cubes can be 1 group, or groups of 1."]],
+mis:"Stopping too early and missing pairs, or listing multiples instead of factors."},
+{t:"Prime and composite",s:"NC.4.OA.4",idea:"Prime numbers have exactly 2 factors (1 and itself). Composite numbers have more than 2. 1 is neither.",
+ex:"Is 21 prime or composite?",steps:["Try factors: 1 × 21.","3 × 7 = 21 — another pair!","21 has more than 2 factors."],ans:"Composite (factors 1, 3, 7, 21)",
+q:[["Which number is prime?",["9","15","17","21"],2,"17 only has factors 1 and 17."],["Which is composite?",["2","13","29","27"],3,"27 = 3 × 9, so it has more than 2 factors."]],
+tq:[["Is 2 prime?","Yes — the only even prime.","2 can only be made as 1 × 2. Every other even number can also be made with 2 × something."],["Make 12 tiles into rectangles. How many ways? Prime or composite?","3 ways (1×12, 2×6, 3×4) — composite.","If you can make more than one long skinny line, the number is composite."]],
+mis:"Thinking all odd numbers are prime (9, 15, 21)."},
+{t:"Multiples and patterns",s:"NC.4.OA.4 NC.4.OA.5",idea:"Multiples are skip-counting numbers. A pattern follows a rule; look for other features too.",
+ex:"Start at 3. Rule: add 4. Write the first 5 terms. What do you notice?",steps:["3","3 + 4 = 7","7 + 4 = 11","11 + 4 = 15, 15 + 4 = 19","Every term is odd: odd + even = odd."],ans:"3, 7, 11, 15, 19 — all odd",
+q:[["Which number is a multiple of 6?",["16","26","42","56"],2,"6 × 7 = 42."],["A pattern starts at 5 and adds 5. What is the 6th term?","30","5, 10, 15, 20, 25, 30."]],
+tq:[["What are the first 5 multiples of 7?","7, 14, 21, 28, 35","Skip-count by 7. Each jump is one more group of 7."],["Rule: start at 2, add 2. Will 15 ever be in the pattern?","No — every term is even.","Even + even stays even. 15 is odd, so it can't show up."]],
+mis:"Confusing factors and multiples. Factors are small (go INTO a number); multiples are big (skip-count UP)."}]}]},
+
+{title:"Multiplication and Division of Multi-Digit Numbers",blurb:"3-digit × 1-digit, 2-digit × 2-digit, dividing 3-digit numbers, remainders, and multi-step problems.",std:["NC.4.NBT.5","NC.4.NBT.6","NC.4.OA.3"],topics:[
+{name:"Topic A · Multiply up to 3 digits by 1 digit",lessons:[
+{t:"Area model for 3-digit × 1-digit",s:"NC.4.NBT.5",idea:"Break the big factor into hundreds, tens and ones. Multiply each part, then add.",
+ex:"243 × 4",steps:["243 = 200 + 40 + 3.","200 × 4 = 800.","40 × 4 = 160.","3 × 4 = 12.","800 + 160 + 12 = 972."],ans:"972",
+q:[["312 × 3 =","936","900 + 30 + 6 = 936."],["Which partial products are used for 527 × 6?",["3,000 + 120 + 42","500 + 20 + 7","3,000 + 12 + 42","30 + 12 + 42"],0,"500×6=3,000; 20×6=120; 7×6=42. Total 3,162."]],
+tq:[["What is 200 × 3?","600","2 hundreds × 3 = 6 hundreds."],["Why do we add the partial products at the end?","Each one is a piece of the whole answer.","We cut the problem into easy slices. Add the slices back together to get the whole pizza."]],
+mis:"Writing 2 × 4 = 8 instead of 200 × 4 = 800 (losing place value)."},
+{t:"Standard algorithm, 3-digit × 1-digit",s:"NC.4.NBT.5",idea:"Multiply ones, tens, hundreds in order. Regroup and add the regrouped amount after you multiply.",
+ex:"368 × 7",steps:["Ones: 8 × 7 = 56. Write 6, regroup 5 tens.","Tens: 6 × 7 = 42, + 5 = 47. Write 7, regroup 4 hundreds.","Hundreds: 3 × 7 = 21, + 4 = 25.","Check with partial products: 2,100 + 420 + 56 = 2,576 ✓"],ans:"2,576",
+q:[["456 × 8 =","3648|3,648","400×8=3,200; 50×8=400; 6×8=48 → 3,648."],["Estimate 692 × 5.",["about 3,500","about 350","about 35,000","about 700"],0,"692 is about 700. 700 × 5 = 3,500."]],
+tq:[["In 368 × 7, why do we add the 5 AFTER 6 × 7?","The 5 tens are extra tens waiting to join.","Multiply first, then add your carried helper. Helpers don't get multiplied."],["Estimate 498 × 6.","About 3,000","498 is almost 500. 500 × 6 is easy: 3,000."]],
+mis:"Adding the regrouped digit before multiplying."}]},
+{name:"Topic B · Multiply 2-digit by 2-digit",lessons:[
+{t:"Multiply by multiples of 10",s:"NC.4.NBT.5",idea:"30 × 24 = 3 × 24 × 10.",
+ex:"30 × 24",steps:["30 = 3 × 10.","3 × 24 = 72.","72 × 10 = 720."],ans:"720",
+q:[["20 × 47 =","940","2 × 47 = 94, × 10 = 940."],["Which equals 60 × 15?",["90","900","75","9,000"],1,"6 × 15 = 90, × 10 = 900."]],
+tq:[["What is 10 × 36?","360","Multiplying by 10 moves every digit one place left: 36 tens = 360."],["How can 3 × 24 help with 30 × 24?","30 × 24 is 10 times as much: 720.","30 is ten 3s. So the answer is ten times bigger."]],
+mis:"Forgetting the zero, or putting it in the wrong place."},
+{t:"Area model for 2-digit × 2-digit",s:"NC.4.NBT.5",idea:"Split both factors into tens and ones. Make 4 boxes, multiply each, then add.",
+ex:"26 × 34",steps:["26 = 20 + 6, 34 = 30 + 4.","20 × 30 = 600; 20 × 4 = 80.","6 × 30 = 180; 6 × 4 = 24.","600 + 80 + 180 + 24 = 884."],ans:"884",
+q:[["13 × 21 =","273","10×20=200, 10×1=10, 3×20=60, 3×1=3 → 273."],["What are the 4 partial products for 45 × 12?",["400, 50, 80, 10","400, 80, 50, 10","40, 5, 10, 2","450, 90"],1,"40×10=400, 40×2=80, 5×10=50, 5×2=10 → 540."]],
+tq:[["How many boxes are in the area model for 26 × 34? Why?","4 — two parts times two parts.","Each part of 26 has to shake hands with each part of 34. 2 × 2 = 4 handshakes."],["What is 11 × 11?","121","10×10=100, 10×1=10, 1×10=10, 1×1=1. 100+10+10+1."]],
+mis:"Only multiplying tens × tens and ones × ones (20×30 + 6×4), missing two boxes."},
+{t:"Partial products / algorithm",s:"NC.4.NBT.5",idea:"Multiply by the ones, then by the tens (put a 0 for the tens). Add the two rows.",
+ex:"47 × 52",steps:["47 × 2 = 94.","47 × 50 = 2,350.","94 + 2,350 = 2,444.","Estimate check: 50 × 50 = 2,500 ✓ close."],ans:"2,444",
+q:[["38 × 27 =","1026|1,026","38×7=266; 38×20=760; 266+760=1,026."],["About how much is 61 × 39?",["about 2,400","about 240","about 24,000","about 1,000"],0,"60 × 40 = 2,400."]],
+tq:[["Why do we put a zero when multiplying by the tens digit?","Because we're really multiplying by tens (50, not 5).","The 5 in 52 is 5 tens. Times tens makes the answer land in the tens place, so the zero holds the ones place."],["Estimate 19 × 21.","About 400","20 × 20 = 400."]],
+mis:"Forgetting the zero placeholder in the second row."}]},
+{name:"Topic C · Divide up to 3 digits by 1 digit",lessons:[
+{t:"Partial quotients",s:"NC.4.NBT.6",idea:"Take out easy groups (100s, 10s) until you can't, then add up the groups.",
+ex:"396 ÷ 3",steps:["Take out 100 groups of 3: 300. Left: 96.","Take out 30 groups: 90. Left: 6.","Take out 2 groups: 6. Left: 0.","100 + 30 + 2 = 132."],ans:"132",
+q:[["484 ÷ 4 =","121","4 hundreds ÷ 4 = 1 hundred; 8 tens ÷ 4 = 2 tens; 4 ones ÷ 4 = 1 → 121."],["255 ÷ 5 =",["51","50","41","501"],0,"50 × 5 = 250, 1 × 5 = 5. 50 + 1 = 51."]],
+tq:[["What's an easy first chunk for 256 ÷ 4?","50 groups of 4 = 200","Use friendly numbers you know: 10 groups or 50 groups or 100 groups."],["What is 600 ÷ 3?","200","6 hundreds shared by 3 = 2 hundreds each."]],
+mis:"Losing track of how many groups were taken out."},
+{t:"Division with remainders (3-digit)",s:"NC.4.NBT.6",idea:"Divide each place. Unbundle leftovers into the next place.",
+ex:"457 ÷ 4",steps:["4 hundreds ÷ 4 = 1 hundred. 0 left.","5 tens ÷ 4 = 1 ten. 1 ten left → unbundle: 10 ones.","17 ones ÷ 4 = 4 ones. 1 one left.","Check: 114 × 4 + 1 = 457 ✓"],ans:"114 R1",
+q:[["347 ÷ 3 =",["115 R2","116 R1","115","105 R2"],0,"3 × 115 = 345. 347 − 345 = 2."],["What is the remainder of 500 ÷ 7?","3","7 × 71 = 497. 500 − 497 = 3."]],
+tq:[["What do you do with 1 leftover ten?","Unbundle it into 10 ones.","Break the ten-stick into 10 single cubes and add them to the ones."],["Check 457 ÷ 4 = 114 R1.","114 × 4 = 456, + 1 = 457","Groups times size, plus leftovers, gives back the start."]],
+mis:"Dropping the leftover ten instead of unbundling it."},
+{t:"Long division",s:"NC.4.NBT.6",idea:"Divide, multiply, subtract, bring down — repeat.",
+ex:"672 ÷ 6",steps:["6 ÷ 6 = 1. 1 × 6 = 6. 6 − 6 = 0. Bring down 7.","7 ÷ 6 = 1. 1 × 6 = 6. 7 − 6 = 1. Bring down 2 → 12.","12 ÷ 6 = 2. 2 × 6 = 12. 12 − 12 = 0.","Answer: 112."],ans:"112",
+q:[["816 ÷ 8 =","102","8 ÷ 8 = 1; 1 ÷ 8 = 0 (write 0!); 16 ÷ 8 = 2 → 102."],["915 ÷ 5 =",["183","180","173","193"],0,"9÷5=1 R4; 41÷5=8 R1; 15÷5=3 → 183."]],
+tq:[["In 816 ÷ 8, why is there a 0 in the answer?","1 ten can't be split into 8 groups.","If you can't make a group in a place, write 0 so the other digits stay in their houses."],["What are the four steps of long division?","Divide, multiply, subtract, bring down.","Family song: Dad, Mom, Sister, Brother — Divide, Multiply, Subtract, Bring down."]],
+mis:"Skipping the 0 in the quotient (816 ÷ 8 = 12)."}]},
+{name:"Topic D · Remainders and problem solving",lessons:[
+{t:"Interpret remainders",s:"NC.4.OA.3 NC.4.NBT.6",idea:"The story tells you what to do with a remainder: drop it, round up, or use it as the answer.",
+ex:"125 students go on a trip. Each van holds 8 students. How many vans are needed?",steps:["125 ÷ 8 = 15 R5.","15 vans hold 120 students. 5 students still need a ride.","So we need 1 more van."],ans:"16 vans",
+q:[["A baker has 50 muffins and puts 6 in each box. How many FULL boxes can she make?",["8","9","2","8 R2"],0,"50 ÷ 6 = 8 R2. Only 8 boxes are full."],["Same baker: how many muffins are left over?","2","6 × 8 = 48. 50 − 48 = 2."]],
+tq:[["30 kids, 4 kids per table. How many tables?","8 tables (7 R2 → round up).","Nobody stands! If 2 kids are left, they need a table too."],["30 dollars, books cost 4 dollars each. How many books?","7 books.","You can't buy half a book with the leftover 2 dollars. Drop it."]],
+mis:"Writing “15 R5 vans.” Ask: can you have a remainder of a van?"},
+{t:"Multi-step problems with all operations",s:"NC.4.OA.3",idea:"Use a letter for the unknown. Solve step by step, then check with an estimate.",
+ex:"Maya buys 3 packs of 24 pencils. She gives 18 pencils away. How many does she have left? Write an equation.",steps:["Pencils bought: 3 × 24 = 72.","Let p = pencils left. p = 72 − 18.","p = 54.","Estimate: 3 × 25 = 75, 75 − 20 = 55 ✓ close."],ans:"p = 3 × 24 − 18 = 54 pencils",
+q:[["Tickets cost $8. A class of 26 students and 4 adults goes. What is the total cost?","240|$240","26 + 4 = 30 people. 30 × 8 = $240."],["Which equation fits? “A farmer has 156 eggs. He fills cartons of 12 and sells each for $3.” Let d = dollars.",["d = (156 ÷ 12) × 3","d = 156 × 12 × 3","d = 156 − 12 + 3","d = 156 ÷ 3"],0,"156 ÷ 12 = 13 cartons. 13 × 3 = $39."]],
+tq:[["What does the letter stand for in 72 − 18 = p?","The unknown — pencils left.","A letter is a box with a secret number inside. Our job is to find it."],["Why check with an estimate?","To see if the answer makes sense.","If your estimate says about 55 and you got 540, something slipped."]],
+mis:"Doing operations in the wrong order or using every number without thinking."}]}]},
+
+{title:"Foundations for Fraction Operations",blurb:"Decomposing, equivalent fractions, comparing, adding and subtracting, mixed numbers, line plots and multiplying by whole numbers.",std:["NC.4.NF.1","NC.4.NF.2","NC.4.NF.3","NC.4.NF.4","NC.4.NF.5","NC.4.MD.4"],topics:[
+{name:"Topic A · Decompose fractions",lessons:[
+{t:"Decompose a fraction into a sum",s:"NC.4.NF.3",idea:"A fraction can be broken into smaller fractions with the same denominator.",
+ex:"Write 5/6 as a sum of fractions in two ways.",steps:["[[bar:5/6]]","Unit fractions: 1/6 + 1/6 + 1/6 + 1/6 + 1/6.","Another way: 2/6 + 3/6.","Check: numerators add to 5, denominator stays 6."],ans:"5/6 = 1/6 + 1/6 + 1/6 + 1/6 + 1/6 = 2/6 + 3/6",
+q:[["Which is equal to 7/8?",["3/8 + 4/8","3/4 + 4/4","7/4 + 7/4","5/8 + 1/8"],0,"3 eighths + 4 eighths = 7 eighths."],["4/5 = 1/5 + 1/5 + ? (write a fraction)","2/5","1 + 1 + 2 = 4 fifths."]],
+tq:[["What does the 6 in 5/6 tell us?","The whole is cut into 6 equal parts.","The bottom number is the name of the piece (sixths). The top number counts how many pieces."],["Why don't we add the denominators?","The size of the pieces doesn't change.","3 slices + 4 slices of the same pizza is 7 slices. The slices are still eighths."]],
+mis:"Adding denominators (3/8 + 4/8 = 7/16)."},
+{t:"Fractions greater than 1 and mixed numbers",s:"NC.4.NF.3",idea:"A fraction greater than 1 can be written as a mixed number: count how many wholes, then what's left.",
+ex:"Write 13/4 as a mixed number.",steps:["4/4 makes 1 whole.","13 ÷ 4 = 3 R1 → 3 wholes (12/4) and 1/4 left.","[[bar:13/4]]"],ans:"3 1/4",
+q:[["Which mixed number equals 17/5?",["3 2/5","2 7/5","3 1/5","1 7/5"],0,"15/5 = 3 wholes, 2/5 left."],["Write 2 3/8 as a fraction greater than 1.","19/8","2 wholes = 16/8. 16/8 + 3/8 = 19/8."]],
+tq:[["How many fourths make 1 whole? 2 wholes?","4 fourths; 8 fourths.","Cut a sandwich into 4 pieces — 4 pieces make the whole sandwich."],["Is 9/9 more, less, or equal to 1?","Equal to 1.","All 9 pieces of a whole cut into 9 — you have the whole thing."]],
+mis:"Writing 13/4 as 1 3/4 (using the tens digit)."}]},
+{name:"Topic B · Equivalent fractions",lessons:[
+{t:"Make equivalent fractions",s:"NC.4.NF.1",idea:"Multiply the top and bottom by the same number. The pieces get smaller but there are more of them.",
+ex:"Find a fraction equal to 2/3 with a denominator of 12.",steps:["3 × 4 = 12, so multiply by 4.","2 × 4 = 8.","2/3 = 8/12. [[bar:2/3]] [[bar:8/12]]"],ans:"8/12",
+q:[["Which fraction is equivalent to 3/4?",["6/8","3/8","4/3","6/4"],0,"3 × 2 = 6, 4 × 2 = 8."],["1/2 = ?/10","5","2 × 5 = 10, so 1 × 5 = 5."]],
+tq:[["Is 1/2 the same as 2/4? Show with paper folding.","Yes.","Fold a paper in half, shade one half. Fold again — now 2 of the 4 parts are shaded. Same amount!"],["Why must you multiply top AND bottom?","To keep the same amount.","Cutting every piece into 2 doubles the pieces AND doubles the shaded pieces."]],
+mis:"Multiplying only the denominator, or adding the same number to both."},
+{t:"Equivalent fractions by dividing",s:"NC.4.NF.1",idea:"If the top and bottom share a factor, divide both by it to get bigger pieces.",
+ex:"Find an equivalent fraction for 9/12 with a smaller denominator.",steps:["9 and 12 can both be divided by 3.","9 ÷ 3 = 3, 12 ÷ 3 = 4.","9/12 = 3/4."],ans:"3/4",
+q:[["Which is equivalent to 10/100?",["1/10","10/10","1/100","100/10"],0,"Divide top and bottom by 10."],["6/8 = 3/?","4","6 ÷ 2 = 3 and 8 ÷ 2 = 4."]],
+tq:[["Is 4/8 equal to 1/2?","Yes.","Half of 8 pieces is 4 pieces. That's half!"],["Find a fraction equal to 50/100.","1/2 (or 5/10)","50 cents is half a dollar."]],
+mis:"Dividing top and bottom by different numbers."}]},
+{name:"Topic C · Compare fractions",lessons:[
+{t:"Compare using benchmarks",s:"NC.4.NF.2",idea:"Compare each fraction to 0, 1/2, or 1.",
+ex:"Compare 3/8 and 5/9.",steps:["Half of 8 is 4, and 3 is less than 4, so 3/8 < 1/2.","Half of 9 is 4 1/2, and 5 is more, so 5/9 > 1/2.","3/8 is below half; 5/9 is above half."],ans:"3/8 < 5/9",
+q:[["Which fraction is greater than 1/2?",["2/5","3/7","5/8","4/10"],2,"Half of 8 is 4. 5 is more than 4."],["Which symbol? 7/8 ___ 2/5",[">","<","="],0,"7/8 is almost 1. 2/5 is less than 1/2."]],
+tq:[["How do you know if a fraction is more than half?","Double the top. If it's bigger than the bottom, it's more than half.","Half of the pieces is the halfway mark. Do you have more pieces than half?"],["Which is closer to 1: 9/10 or 3/4?","9/10","9/10 is only 1/10 away from a whole. 3/4 is 1/4 away, and fourths are bigger pieces."]],
+mis:"Thinking the fraction with bigger numbers is bigger (5/9 vs 3/8)."},
+{t:"Compare with common denominators or numerators",s:"NC.4.NF.2",idea:"Make the denominators the same, then compare numerators. Or, with same numerators, bigger denominator = smaller pieces.",
+ex:"Compare 3/4 and 5/6.",steps:["Common denominator 12: 3/4 = 9/12.","5/6 = 10/12.","9/12 < 10/12."],ans:"3/4 < 5/6",
+q:[["Which is greater: 2/3 or 2/5?",["2/3","2/5","They are equal"],0,"Same number of pieces, but thirds are bigger than fifths."],["Put in order from least to greatest: 1/2, 3/8, 3/4",["3/8, 1/2, 3/4","1/2, 3/8, 3/4","3/4, 1/2, 3/8","3/8, 3/4, 1/2"],0,"In eighths: 3/8, 4/8, 6/8."]],
+tq:[["Which is bigger, 1/3 or 1/8 of the same pizza?","1/3","Share with 3 friends or 8 friends? Fewer friends = bigger slice."],["Can we compare 1/2 of a small pizza to 1/2 of a large pizza?","Not fairly — the wholes must be the same size.","Fractions only compare fairly when they are parts of the same size whole."]],
+mis:"Thinking 1/8 > 1/3 because 8 > 3."}]},
+{name:"Topic D · Add and subtract fractions",lessons:[
+{t:"Add and subtract like denominators",s:"NC.4.NF.3",idea:"Add or subtract the numerators. Keep the denominator the same.",
+ex:"3/8 + 4/8, and 7/10 − 3/10",steps:["3 eighths + 4 eighths = 7 eighths → 7/8.","7 tenths − 3 tenths = 4 tenths → 4/10."],ans:"7/8 and 4/10",
+q:[["5/12 + 4/12 =",["9/12","9/24","1/12","20/12"],0,"5 + 4 = 9 twelfths."],["9/10 − 6/10 =","3/10","9 − 6 = 3 tenths."]],
+tq:[["What is 2/5 + 2/5?","4/5","2 fifth-pieces plus 2 more fifth-pieces is 4 fifth-pieces."],["What is 4/4 − 1/4?","3/4","A whole cut into 4 pieces. Eat one. 3 pieces left."]],
+mis:"Adding denominators (5/12 + 4/12 = 9/24)."},
+{t:"Add mixed numbers",s:"NC.4.NF.3",idea:"Add the wholes, add the fractions. If the fractions make more than 1, make a new whole.",
+ex:"2 3/5 + 1 4/5",steps:["Wholes: 2 + 1 = 3.","Fractions: 3/5 + 4/5 = 7/5.","7/5 = 1 2/5.","3 + 1 2/5 = 4 2/5."],ans:"4 2/5",
+q:[["1 1/4 + 2 2/4 =","3 3/4","Wholes 3, fourths 3."],["3 5/8 + 2 7/8 =",["6 4/8","5 12/8","5 4/8","6 12/8"],0,"5 + 12/8 = 5 + 1 4/8 = 6 4/8."]],
+tq:[["What do you do when the fraction part becomes 7/5?","Make a whole: 5/5 = 1, so 7/5 = 1 2/5.","5 fifths is a full whole. Trade it in like trading 10 ones for a ten."],["1 1/2 + 1 1/2 = ?","3","1 + 1 = 2, and two halves make another whole."]],
+mis:"Leaving answers like 5 12/8 or adding the denominators."},
+{t:"Subtract mixed numbers",s:"NC.4.NF.3",idea:"If there aren't enough fractional pieces, unbundle 1 whole into fraction pieces.",
+ex:"5 1/4 − 2 3/4",steps:["1/4 − 3/4? Not enough fourths.","Unbundle 1 whole: 5 1/4 = 4 5/4.","4 5/4 − 2 3/4 = 2 2/4."],ans:"2 2/4 (or 2 1/2)",
+q:[["4 − 1 2/3 =","2 1/3","4 = 3 3/3. 3 3/3 − 1 2/3 = 2 1/3."],["6 2/5 − 3 4/5 =",["2 3/5","3 2/5","3 3/5","2 2/5"],0,"6 2/5 = 5 7/5. 5 7/5 − 3 4/5 = 2 3/5."]],
+tq:[["How many fifths are in 1 whole?","5 fifths.","Unbundling 1 whole gives you 5 fifth-pieces to use."],["What is 3 − 1/2?","2 1/2","Take one of the 3 wholes, cut it in half, eat half. 2 wholes and a half are left."]],
+mis:"Subtracting backwards (3/4 − 1/4) instead of unbundling a whole."},
+{t:"Add tenths and hundredths",s:"NC.4.NF.5",idea:"Change tenths to hundredths: 3/10 = 30/100. Then add.",
+ex:"3/10 + 45/100",steps:["3/10 = 30/100 (multiply top and bottom by 10).","30/100 + 45/100 = 75/100."],ans:"75/100",
+q:[["7/10 + 12/100 =","82/100","7/10 = 70/100. 70 + 12 = 82 hundredths."],["Which is equal to 4/10?",["40/100","4/100","400/10","14/100"],0,"Multiply by 10/10."]],
+tq:[["How many cents is 3 dimes? What fraction of a dollar?","30 cents = 30/100 = 3/10.","A dime is 1/10 of a dollar. 3 dimes are 30 pennies."],["5/10 + 5/100 = ?","55/100","50 hundredths + 5 hundredths."]],
+mis:"Adding 3/10 + 45/100 as 48/110."}]},
+{name:"Topic E · Line plots with fractions",lessons:[
+{t:"Read and use line plots",s:"NC.4.MD.4",idea:"Each X is one data point. Use fraction addition and subtraction to answer questions.",
+ex:"Plant heights in inches: 1/4, 1/2, 1/2, 3/4, 3/4, 3/4. What is the difference between the tallest and shortest plant?",steps:["Tallest: 3/4. Shortest: 1/4.","3/4 − 1/4 = 2/4.","Which height has the most Xs? 3/4 (3 plants)."],ans:"2/4 inch (1/2 inch)",
+q:[["Using the data above (1/4, 1/2, 1/2, 3/4, 3/4, 3/4), what is the total height of the 3/4-inch plants?",["9/4 inches","3/4 inch","9/12 inches","6/4 inches"],0,"3/4 + 3/4 + 3/4 = 9/4 = 2 1/4 inches."],["How many plants are taller than 1/2 inch?","3","The three plants at 3/4 inch."]],
+tq:[["What does one X on a line plot mean?","One thing measured.","Each X is one kid, one plant, or one pencil — whatever we measured."],["Where would 1 1/4 go on a line plot from 0 to 2 in fourths?","Five fourths past 0.","Count jumps of 1/4: 1/4, 2/4, 3/4, 1, 1 1/4."]],
+mis:"Counting the Xs when the question asks for total length."}]},
+{name:"Topic F · Multiply a fraction by a whole number",lessons:[
+{t:"Fraction × whole number",s:"NC.4.NF.4",idea:"4 × 2/3 means 4 groups of 2/3: multiply the numerator by the whole number.",
+ex:"4 × 2/3",steps:["4 groups of 2 thirds.","2/3 + 2/3 + 2/3 + 2/3 = 8/3.","8/3 = 2 2/3."],ans:"8/3 = 2 2/3",
+q:[["5 × 3/4 =",["15/4","15/20","8/4","3/20"],0,"5 groups of 3 fourths = 15 fourths = 3 3/4."],["3 × 2/5 = ?/5","6","3 × 2 = 6 fifths."]],
+tq:[["What does 3 × 1/4 look like?","3/4","Three quarter-pieces. 1/4 + 1/4 + 1/4."],["Why doesn't the denominator change?","The pieces are the same size; we just have more of them.","Three groups of 2 slices is 6 slices — slices are still the same size."]],
+mis:"Multiplying both numerator and denominator by the whole number."},
+{t:"Fraction word problems",s:"NC.4.NF.4 NC.4.NF.3",idea:"Decide: are we joining equal groups of a fraction (multiply) or combining different amounts (add)?",
+ex:"Each person needs 3/4 cup of milk. How much milk do 6 people need?",steps:["6 groups of 3/4.","6 × 3/4 = 18/4.","18/4 = 4 2/4 = 4 1/2."],ans:"4 2/4 cups (4 1/2 cups)",
+q:[["Jo runs 2/3 mile each day for 5 days. How far does she run?",["10/3 miles","7/3 miles","10/15 miles","2/15 miles"],0,"5 × 2/3 = 10/3 = 3 1/3 miles."],["A board is 7/8 yard. Sam cuts off 3/8 yard. How much is left? (fraction)","4/8|1/2","7/8 − 3/8 = 4/8."]],
+tq:[["Is “each … for 5 days” a clue for multiplying?","Yes — equal groups.","“Each” means the same amount over and over. Over and over = multiply."],["6 × 1/2 = ?","3","Six halves. Every 2 halves make a whole: 3 wholes."]],
+mis:"Writing 18/4 but not checking if the answer is reasonable (about 4 or 5 cups)."}]}]},
+
+{title:"Place Value Concepts for Decimal Fractions",blurb:"Tenths and hundredths, decimal notation, comparing decimals, adding tenths and hundredths, money and measurement.",std:["NC.4.NF.5","NC.4.NF.6","NC.4.NBT.7","NC.4.MD.2"],topics:[
+{name:"Topic A · Tenths",lessons:[
+{t:"Tenths as decimals",s:"NC.4.NF.6",idea:"1/10 = 0.1. The first place after the decimal point is tenths.",
+ex:"Write 3/10 as a decimal.",steps:["[[bar:3/10]]","3 tenths.","[[pv:ones,tenths|0,3]]"],ans:"0.3",
+q:[["Which decimal equals 7/10?",["0.7","7.0","0.07","7.10"],0,"7 tenths = 0.7."],["Write 0.4 as a fraction.","4/10","4 tenths = 4/10."]],
+tq:[["How many dimes make a dollar? What decimal is 1 dime?","10; 0.1 (or $0.10).","A dime is one tenth of a dollar."],["What does the decimal point separate?","Wholes from parts of a whole.","Left of the dot: whole things. Right of the dot: pieces."]],
+mis:"Writing 3/10 as 3.10 or 0.03."},
+{t:"Mixed numbers with tenths",s:"NC.4.NF.6",idea:"The whole number goes before the decimal point, tenths after.",
+ex:"Write 2 7/10 as a decimal.",steps:["2 wholes.","7 tenths.","[[pv:ones,tenths|2,7]]"],ans:"2.7",
+q:[["Which equals 5 3/10?",["5.3","53.0","5.03","3.5"],0,"5 ones and 3 tenths."],["Write 4.9 as a mixed number.","4 9/10","4 wholes and 9 tenths."]],
+tq:[["Read 12.6 out loud.","Twelve and six tenths.","Say “and” for the decimal point."],["How many tenths are in 1.5?","15 tenths.","1 whole is 10 tenths, plus 5 more."]],
+mis:"Reading the decimal point as “point” only, losing the meaning of tenths."}]},
+{name:"Topic B · Hundredths",lessons:[
+{t:"Hundredths as decimals",s:"NC.4.NF.6",idea:"The second place after the decimal point is hundredths. 45/100 = 0.45 = 4 tenths 5 hundredths.",
+ex:"Write 45/100 as a decimal and in a place value chart.",steps:["[[grid:10x10;4x10]] 4 full columns = 4 tenths, plus 5 more squares.","[[pv:ones,tenths,hundredths|0,4,5]]"],ans:"0.45",
+q:[["Which decimal equals 8/100?",["0.08","0.8","8.0","0.80"],0,"8 hundredths: tenths place is 0."],["Write 0.63 as a fraction.","63/100","63 hundredths."]],
+tq:[["What decimal is 1 penny of a dollar?","0.01","A penny is one hundredth of a dollar."],["Which is 6 hundredths: 0.6 or 0.06?","0.06","Hundredths live 2 places after the dot. The 0 holds the tenths place."]],
+mis:"Writing 8/100 as 0.8."},
+{t:"Equivalent tenths and hundredths",s:"NC.4.NF.5 NC.4.NF.6",idea:"0.6 = 6/10 = 60/100 = 0.60. Adding a zero at the end of a decimal doesn't change its value.",
+ex:"Show 0.6 = 0.60.",steps:["6 tenths = 6 columns on a hundredths grid.","6 columns = 60 small squares = 60 hundredths.","6/10 = 60/100."],ans:"0.6 = 0.60",
+q:[["Which is equal to 0.3?",["0.30","0.03","3.0","0.13"],0,"3 tenths = 30 hundredths."],["Write 0.80 as tenths (fraction).","8/10","80/100 = 8/10."]],
+tq:[["Is 50 cents the same as half a dollar? Write it two ways.","Yes: 0.5 and 0.50.","5 dimes or 50 pennies — same money."],["Does 0.7 = 0.07?","No.","7 dimes is 70 cents. 7 pennies is 7 cents."]],
+mis:"Thinking 0.30 is greater than 0.3 because 30 > 3."},
+{t:"Decimals on a number line",s:"NC.4.NF.6",idea:"Split each whole into 10 equal jumps for tenths, or 100 for hundredths.",
+ex:"Where is 1.7 on a number line from 1 to 2?",steps:["Split 1 to 2 into 10 equal parts.","Each part is 0.1.","Count 7 jumps from 1."],ans:"7 tenths past 1, closer to 2",
+q:[["Which decimal is halfway between 2 and 3?",["2.5","2.05","2.3","2.50 and 2.5 are different"],0,"Halfway is 5 tenths past 2."],["What decimal is 3 tenths past 4?","4.3","4 + 0.3 = 4.3."]],
+tq:[["What number is 1 tenth after 0.9?","1.0","10 tenths make a whole."],["Is 0.75 closer to 0 or 1?","1","0.75 is three-quarters of the way."]],
+mis:"Counting tick marks instead of the jumps between them."}]},
+{name:"Topic C · Compare and order decimals",lessons:[
+{t:"Compare decimals",s:"NC.4.NBT.7",idea:"Line up the decimal points. Compare from the left. You can add a 0 to make them the same length.",
+ex:"Compare 0.5 and 0.48.",steps:["0.5 = 0.50.","Compare 0.50 and 0.48: tenths 5 > 4.","So 0.5 is greater."],ans:"0.5 > 0.48",
+q:[["Which is greatest?",["0.09","0.9","0.19","0.89"],1,"0.9 = 0.90, the most hundredths."],["Which symbol? 2.35 ___ 2.4",["<",">","="],0,"2.35 vs 2.40: 3 tenths < 4 tenths."]],
+tq:[["Which is more money: $0.5 or $0.48?","$0.50","Half a dollar beats 48 cents."],["Is a longer decimal always bigger?","No.","0.123 isn't more than 0.5. Compare tenths first."]],
+mis:"Thinking 0.48 > 0.5 because 48 > 5."},
+{t:"Order decimals",s:"NC.4.NBT.7",idea:"Write every decimal to hundredths, then order them like whole numbers.",
+ex:"Order from least to greatest: 1.3, 1.03, 1.29",steps:["1.30, 1.03, 1.29","Compare hundredths: 103, 129, 130."],ans:"1.03, 1.29, 1.3",
+q:[["Least to greatest?",["0.4, 0.45, 0.5","0.45, 0.4, 0.5","0.5, 0.45, 0.4","0.4, 0.5, 0.45"],0,"0.40, 0.45, 0.50."],["Which is least: 3.1, 3.01, 3.11?",["3.01","3.1","3.11"],0,"3.01 has 0 tenths."]],
+tq:[["Order: $2.50, $2.05, $2.55.","$2.05, $2.50, $2.55","Think money. 5 cents is less than 50 cents."],["Why add zeros to compare?","To make all numbers the same length.","Same number of places lets you compare digit by digit fairly."]],
+mis:"Ordering by number of digits."}]},
+{name:"Topic D · Decimals in problems",lessons:[
+{t:"Add tenths and hundredths as decimals",s:"NC.4.NF.5",idea:"Change tenths to hundredths first: 0.3 = 30/100.",
+ex:"0.3 + 0.27",steps:["0.3 = 30/100.","0.27 = 27/100.","30/100 + 27/100 = 57/100 = 0.57."],ans:"0.57",
+q:[["0.6 + 0.15 =",["0.75","0.21","0.165","7.5"],0,"60/100 + 15/100 = 75/100."],["2/10 + 9/100 = ?/100","29","20 + 9."]],
+tq:[["0.5 + 0.5 = ?","1.0","Two halves make a whole."],["Why can't we just add 3 + 27 for 0.3 + 0.27?","3 is tenths and 27 is hundredths.","Line up places. 3 dimes + 27 pennies is 57 cents, not 30."]],
+mis:"Answers like 0.30 for 0.3 + 0.27."},
+{t:"Money word problems",s:"NC.4.MD.2",idea:"Money uses decimals: dollars are wholes, dimes are tenths, pennies are hundredths.",
+ex:"Lin has $3.45. She earns $2.80. How much does she have now?",steps:["Dollars: 3 + 2 = 5.","Cents: 45 + 80 = 125 cents = $1.25.","$5 + $1.25 = $6.25."],ans:"$6.25",
+q:[["A pen costs $1.35. How much do 2 pens cost?","2.70|$2.70|2.7","$1.35 + $1.35 = $2.70."],["Tom pays $5 for a $3.40 snack. Change?",["$1.60","$2.60","$1.40","$2.40"],0,"$3.40 + $1.60 = $5.00."]],
+tq:[["How many quarters make $1.75?","7","4 quarters = $1. 3 quarters = 75 cents. 4 + 3 = 7."],["$10 − $6.50?","$3.50","Count up: $6.50 → $7 is 50 cents, $7 → $10 is $3."]],
+mis:"Lining up the last digits instead of the decimal points."},
+{t:"Measurement word problems",s:"NC.4.MD.2 NC.4.MD.1",idea:"Convert to the same unit, then solve. Draw a number line or tape diagram.",
+ex:"A rope is 2 m long. Ana cuts off 75 cm. How long is the rope now?",steps:["2 m = 200 cm.","200 − 75 = 125 cm.","125 cm = 1 m 25 cm."],ans:"125 cm (1 m 25 cm)",
+q:[["A race starts at 9:45 and ends at 11:10. How long is it?",["1 hr 25 min","2 hr 25 min","1 hr 35 min","2 hr 5 min"],0,"9:45 → 10:45 is 1 hr. 10:45 → 11:10 is 25 min."],["Sam had 1 L of juice and drank 350 mL. How many mL are left?","650","1,000 − 350 = 650."]],
+tq:[["1 m − 40 cm = ?","60 cm","1 meter is 100 cm. Take away 40."],["How do you find elapsed time from 2:50 to 3:20?","30 minutes.","Jump to the next hour (10 min), then add the rest (20 min)."]],
+mis:"Subtracting different units (2 − 75)."}]}]},
+
+{title:"Angle Measurements and Plane Figures",blurb:"Points, lines, rays and angles; measuring angles; unknown angles; classifying triangles and quadrilaterals; symmetry.",std:["NC.4.G.1","NC.4.G.2","NC.4.G.3","NC.4.MD.5","NC.4.MD.6","NC.4.MD.7"],topics:[
+{name:"Topic A · Lines and angles",lessons:[
+{t:"Points, lines, segments, rays",s:"NC.4.G.1",idea:"A line goes on forever both ways. A ray has one endpoint. A segment has two endpoints.",
+ex:"Name the figure that starts at point A and goes forever through point B.",steps:["It has 1 endpoint (A).","It goes on forever in one direction."],ans:"Ray AB",
+q:[["Which has exactly 2 endpoints?",["Line segment","Ray","Line","Angle"],0,"A segment stops at both ends."],["Two rays that share an endpoint make a(n) …",["angle","line","segment","point"],0,"The shared endpoint is the vertex."]],
+tq:[["Is a flashlight beam more like a line or a ray?","A ray.","It starts at the flashlight (endpoint) and keeps going one way."],["What is a vertex?","The point where two rays meet.","It's the corner of the angle."]],
+mis:"Mixing up rays and lines."},
+{t:"Parallel and perpendicular",s:"NC.4.G.1",idea:"Parallel lines never meet. Perpendicular lines meet at a right angle.",
+ex:"What kind of lines are the two rails of a train track?",steps:["They always stay the same distance apart.","They never cross."],ans:"Parallel",
+q:[["The corner of a book's cover shows …",["perpendicular lines","parallel lines","a ray","an obtuse angle"],0,"The sides meet at a right angle."],["Which letter has parallel line segments?",["H","T","L","V"],0,"The two sides of H never meet."]],
+tq:[["Find parallel lines in our classroom.","Example: top and bottom of the whiteboard.","Look for lines that run side by side like train tracks."],["Find perpendicular lines.","Example: the corner of a door.","Look for square corners, like the letter L."]],
+mis:"Thinking any two lines that don't touch on the page are parallel."},
+{t:"Classify angles",s:"NC.4.G.1 NC.4.G.2",idea:"Acute < 90°, right = 90°, obtuse between 90° and 180°, straight = 180°.",
+ex:"Classify an angle of 120°.",steps:["[[angle:120]]","120° is more than 90° and less than 180°."],ans:"Obtuse",
+q:[["A 45° angle is …",["acute","right","obtuse","straight"],0,"45° is less than 90°."],["Which angle is obtuse?",["150°","90°","60°","180°"],0,"Between 90° and 180°."]],
+tq:[["Use your arms to show acute, right, and obtuse.","Small, L-shape, wide.","Acute is “a cute little” angle. Right is a square corner. Obtuse is wide open."],["Is 90° acute?","No, it's right.","Acute must be smaller than a square corner."]],
+mis:"Judging angles by the length of the rays."}]},
+{name:"Topic B · Measure angles",lessons:[
+{t:"Angles as turns of a circle",s:"NC.4.MD.5",idea:"A full turn is 360°. A 1-degree angle is 1/360 of a turn.",
+ex:"How many degrees is a quarter turn?",steps:["Full turn = 360°.","1/4 of 360 = 360 ÷ 4.","= 90°."],ans:"90°",
+q:[["A half turn is …",["180°","90°","360°","270°"],0,"360 ÷ 2 = 180."],["How many degrees are in 3 quarter turns?","270","3 × 90 = 270."]],
+tq:[["Stand and turn all the way around. How many degrees?","360°","A full spin brings you back to where you started."],["How many 90° turns make a full turn?","4","Four square corners make a circle."]],
+mis:"Thinking a full turn is 100° or 180°."},
+{t:"Measure with a protractor",s:"NC.4.MD.6",idea:"Put the center mark on the vertex, one ray on 0°, and read where the other ray crosses.",
+ex:"A ray lines up on 0° on the inside scale and the other ray passes 60°. What's the angle?",steps:["[[angle:60]]","Start at 0 on the inside scale.","Read the inside scale: 60°.","Check: it's acute, so 60° (not 120°) makes sense."],ans:"60°",
+q:[["An angle looks smaller than a square corner. The protractor shows 50 and 130. Which is it?",["50°","130°"],0,"It's acute, so it must be less than 90°."],["How many degrees is a straight angle?","180","A straight line is a half turn."]],
+tq:[["Why does a protractor have two sets of numbers?","So you can start from either side.","Always start at the 0 your ray is sitting on, and stay on that same row."],["How can you check your reading?","Ask: acute or obtuse?","If it looks small, the answer must be under 90."]],
+mis:"Reading the wrong scale (130° instead of 50°)."},
+{t:"Find unknown angles",s:"NC.4.MD.7",idea:"Angle measures add. If parts make a whole angle, add or subtract to find the missing part.",
+ex:"A right angle is split into two angles. One is 35°. What is the other?",steps:["A right angle is 90°.","35 + x = 90.","x = 90 − 35 = 55."],ans:"55°",
+q:[["A straight angle is split into 110° and x°. What is x?","70","180 − 110 = 70."],["Angles of 25°, 40° and 30° are put together. Total?",["95°","85°","90°","105°"],0,"25 + 40 + 30 = 95."]],
+tq:[["Two angles make a straight line. One is 100°. The other?","80°","A straight line is 180°. Take away 100."],["What is 90° − 45°?","45°","A square corner cut exactly in half."]],
+mis:"Subtracting from 180 when the whole is 90."}]},
+{name:"Topic C · Two-dimensional figures",lessons:[
+{t:"Classify triangles",s:"NC.4.G.2",idea:"Triangles can be classified by their angles: right (one 90°), acute (all < 90°), obtuse (one > 90°).",
+ex:"A triangle has angles 30°, 60°, 90°. Classify it.",steps:["Look for a 90° angle.","It has one: 90°."],ans:"Right triangle",
+q:[["A triangle with angles 100°, 40°, 40° is …",["obtuse","acute","right","straight"],0,"It has one angle over 90°."],["Can a triangle have two right angles?",["No","Yes"],0,"90 + 90 = 180 already, leaving nothing for the third angle."]],
+tq:[["What do the angles in a triangle add to?","180°","Tear off the 3 corners of a paper triangle and line them up — they make a straight line."],["An acute triangle has how many acute angles?","3","Every angle is small (less than 90°)."]],
+mis:"Thinking a triangle is acute because it has some acute angles (every triangle has at least 2)."},
+{t:"Classify quadrilaterals",s:"NC.4.G.2",idea:"Sort by parallel sides, perpendicular sides and right angles.",
+ex:"A shape has 4 sides, 2 pairs of parallel sides, and 4 right angles. Name it.",steps:["2 pairs of parallel sides → parallelogram.","4 right angles → rectangle.","(If all sides are equal, it is also a square.)"],ans:"Rectangle",
+q:[["A quadrilateral with at least one pair of parallel sides is called a …",["trapezoid","triangle","pentagon","ray"],0,"A trapezoid has at least one pair of parallel sides."],["Which shapes always have 4 right angles?",["Rectangles and squares","Rhombuses","Trapezoids","All quadrilaterals"],0,"Squares are special rectangles."]],
+tq:[["Is a square a rectangle?","Yes.","A rectangle needs 4 right angles. A square has them — it just also has equal sides."],["How is a rhombus like a square?","4 equal sides.","A rhombus is a “pushed over” square."]],
+mis:"Thinking a square is not a rectangle."},
+{t:"Lines of symmetry",s:"NC.4.G.3",idea:"A line of symmetry folds a figure into two matching halves.",
+ex:"How many lines of symmetry does a square have?",steps:["Fold up and down: 1.","Fold side to side: 2.","Fold on each diagonal: 3 and 4."],ans:"4",
+q:[["How many lines of symmetry does a rectangle (not a square) have?",["2","4","1","0"],0,"Only the middle folds. Diagonal folds don't match."],["Which letter has a line of symmetry?",["A","F","G","J"],0,"A matches when folded down the middle."]],
+tq:[["Does the letter M have symmetry?","Yes, 1 line (up and down).","Fold it down the middle — both sides match."],["How can you test a line of symmetry?","Fold or use a mirror.","If both halves match exactly, it's a line of symmetry."]],
+mis:"Counting the diagonals of a rectangle as lines of symmetry."}]}]}
+]};
+
+</script>
+<script>
+{
+const A=APP, KEY='em2-ncdpi-g'+A.grade, PIN_HASH='cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285';
+const checkPin=c=>{try{return crypto.subtle.digest('SHA-256',new TextEncoder().encode('echols-room2:'+c)).then(b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')===PIN_HASH).catch(()=>false)}catch(e){return Promise.resolve(false)}};
+let P={done:{},tests:{},miss:{},right:{}};
+try{const s=localStorage.getItem(KEY);if(s)P=Object.assign(P,JSON.parse(s))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const $=s=>document.querySelector(s), app=$('#app'), ov=$('#ov');
+let unlocked=false;
+const COLORS=['#d9452b','#2f6fd1','#1f8a4c','#8a4fd1','#d17a12','#0f8a8a'];
+
+// ---------- formatting & pictures ----------
+function svgBar(n,d){const W=480,H=60,w=W/d;let s='';for(let i=0;i<d;i++)s+=`<rect x="${i*w+1}" y="6" width="${w-2}" height="44" rx="4" fill="${i<n?'#ffc845':'none'}" stroke="currentColor" stroke-width="2"/>`;
+ let k=Math.ceil(n/d)>1?Math.ceil(n/d):1;if(n>d){s='';const t=Math.ceil(n/d);const H2=56*t;for(let r=0;r<t;r++)for(let i=0;i<d;i++)s+=`<rect x="${i*w+1}" y="${r*56+4}" width="${w-2}" height="46" rx="4" fill="${r*d+i<n?'#ffc845':'none'}" stroke="currentColor" stroke-width="2"/>`;return `<svg viewBox="0 0 ${W} ${H2}">${s}</svg>`}
+ return `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`}
+function svgGrid(r,c,sh){const u=Math.min(36,440/c),W=c*u+4,H=r*u+4;let s='';for(let i=0;i<r;i++)for(let j=0;j<c;j++)s+=`<rect x="${j*u+2}" y="${i*u+2}" width="${u}" height="${u}" fill="${sh&&i<sh[0]&&j<sh[1]?'#ffc845':'none'}" stroke="currentColor" stroke-width="1.5"/>`;return `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px">${s}</svg>`}
+function svgTape(n,lab,tot){const W=480,w=(W-4)/n;let s='';for(let i=0;i<n;i++)s+=`<rect x="${i*w+2}" y="6" width="${w}" height="40" fill="#ffc845" stroke="currentColor" stroke-width="2"/><text x="${i*w+2+w/2}" y="32" text-anchor="middle" font-size="16" font-weight="600" fill="#22252b">${lab}</text>`;
+ s+=`<path d="M2 56 v8 H${W-2} v-8" fill="none" stroke="currentColor" stroke-width="2"/><text x="${W/2}" y="86" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">${tot||''}</text>`;return `<svg viewBox="0 0 ${W} 92">${s}</svg>`}
+function svgPlane(pts,max){max=max||8;const u=36,o=34,W=o+max*u+20,H=W;let s='';for(let i=0;i<=max;i++){s+=`<line x1="${o+i*u}" y1="10" x2="${o+i*u}" y2="${H-o}" stroke="currentColor" stroke-opacity=".2"/><line x1="${o}" y1="${H-o-i*u}" x2="${W-10}" y2="${H-o-i*u}" stroke="currentColor" stroke-opacity=".2"/><text x="${o+i*u}" y="${H-o+18}" font-size="13" text-anchor="middle" fill="currentColor">${i}</text>`;if(i)s+=`<text x="${o-10}" y="${H-o-i*u+4}" font-size="13" text-anchor="end" fill="currentColor">${i}</text>`}
+ s+=`<line x1="${o}" y1="${H-o}" x2="${W-6}" y2="${H-o}" stroke="currentColor" stroke-width="2"/><line x1="${o}" y1="${H-o}" x2="${o}" y2="6" stroke="currentColor" stroke-width="2"/><text x="${W-12}" y="${H-o-8}" font-size="14" fill="currentColor">x</text><text x="${o+8}" y="18" font-size="14" fill="currentColor">y</text>`;
+ pts.forEach(p=>{const[x,y,l]=p;s+=`<circle cx="${o+x*u}" cy="${H-o-y*u}" r="7" fill="#d9452b"/><text x="${o+x*u+10}" y="${H-o-y*u-10}" font-size="15" font-weight="600" fill="currentColor">${l||''}(${x}, ${y})</text>`});return `<svg viewBox="0 0 ${W} ${H}" style="max-width:420px">${s}</svg>`}
+function svgAngle(deg){const cx=150,cy=150,r=120,a=deg*Math.PI/180,x=cx+r*Math.cos(a),y=cy-r*Math.sin(a),ar=40,ax=cx+ar*Math.cos(a),ay=cy-ar*Math.sin(a);
+ const arc=deg===90?`<path d="M${cx+22} ${cy} v-22 h-22" fill="none" stroke="#d9452b" stroke-width="3"/>`:`<path d="M${cx+ar} ${cy} A${ar} ${ar} 0 ${deg>180?1:0} 0 ${ax} ${ay}" fill="none" stroke="#d9452b" stroke-width="3"/>`;
+ return `<svg viewBox="0 0 300 ${deg>180?300:170}" style="max-width:300px"><line x1="${cx}" y1="${cy}" x2="${cx+r+20}" y2="${cy}" stroke="currentColor" stroke-width="3"/><line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="currentColor" stroke-width="3"/>${arc}<circle cx="${cx}" cy="${cy}" r="4" fill="currentColor"/><text x="${cx+ar+10}" y="${cy-12}" font-size="18" font-weight="600" fill="#d9452b">${deg}°</text></svg>`}
+function svgBox(l,w,h){const u=Math.min(26,170/Math.max(l,w,h)),L=l*u,Hh=h*u,D=w*u*.55,x0=20,y0=20+D;const P=(x,y)=>`${x},${y}`;
+ let s=`<polygon points="${P(x0,y0)} ${P(x0+L,y0)} ${P(x0+L,y0+Hh)} ${P(x0,y0+Hh)}" fill="#ffc845" stroke="currentColor" stroke-width="2"/><polygon points="${P(x0,y0)} ${P(x0+D,y0-D)} ${P(x0+L+D,y0-D)} ${P(x0+L,y0)}" fill="#ffe08f" stroke="currentColor" stroke-width="2"/><polygon points="${P(x0+L,y0)} ${P(x0+L+D,y0-D)} ${P(x0+L+D,y0+Hh-D)} ${P(x0+L,y0+Hh)}" fill="#e0a92e" stroke="currentColor" stroke-width="2"/>`;
+ s+=`<text x="${x0+L/2}" y="${y0+Hh+22}" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">${l} units</text><text x="${x0+L+D+8}" y="${y0+Hh/2-D/2}" font-size="15" font-weight="600" fill="currentColor">${h} units</text><text x="${x0+L+D/2+6}" y="${y0+Hh-D/2+20}" font-size="15" font-weight="600" fill="currentColor">${w} units</text>`;
+ return `<svg viewBox="0 0 ${x0+L+D+90} ${y0+Hh+34}" style="max-width:380px">${s}</svg>`}
+function pic(t){const [k,v]=[t.slice(0,t.indexOf(':')),t.slice(t.indexOf(':')+1)];
+ if(k==='bar'){const[n,d]=v.split('/').map(Number);return svgBar(n,d)}
+ if(k==='grid'){const[a,b]=v.split(';');const[r,c]=a.split('x').map(Number);return svgGrid(r,c,b?b.split('x').map(Number):null)}
+ if(k==='tape'){const[n,l,tt]=v.split('|');return svgTape(+n,l,tt)}
+ if(k==='plane'){const[pp,m]=v.split('|');return svgPlane(pp.split(';').map(q=>{const a=q.split(',');return[+a[0],+a[1],a[2]||'']}),m?+m:8)}
+ if(k==='angle')return svgAngle(+v);
+ if(k==='box'){const[a,b,c]=v.split('x').map(Number);return svgBox(a,b,c)}
+ if(k==='pv'){const[h,d]=v.split('|');return `<div class="scroll"><table class="pv"><tr>${h.split(',').map(x=>`<th>${x}</th>`).join('')}</tr><tr>${d.split(',').map(x=>`<td>${x}</td>`).join('')}</tr></table></div>`}
+ return ''}
+function fmt(s){if(s==null)return'';const keep=[];s=String(s).replace(/\[\[(.+?)\]\]/g,(m,t)=>{keep.push(`<div class="viz">${pic(t)}</div>`);return`\u0000${keep.length-1}\u0000`});
+ s=s.replace(/(\d+)\^(\d+)/g,'$1<sup>$2</sup>').replace(/(^|[^\d<\/>])(\d+)\/(\d+)(?![\d])/g,'$1<span class="fr"><sup>$2</sup><sub>$3</sub></span>');
+ return s.replace(/\u0000(\d+)\u0000/g,(m,i)=>keep[+i])}
+const plain=s=>String(s).replace(/\[\[.+?\]\]/g,'').replace(/<[^>]+>/g,' ').replace(/(\d+)\/(\d+)/g,'$1 over $2').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus ');
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(t));u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+const speakBtn=t=>`<button class="speak" data-say="${encodeURIComponent(t)}">Read aloud</button>`;
+const norm=s=>String(s).toLowerCase().replace(/[\s,$]/g,'').replace(/^0+(?=\d)/,'');
+
+// ---------- data helpers ----------
+const lessons=[];A.modules.forEach((m,mi)=>{let n=0;m.topics.forEach((t,ti)=>t.lessons.forEach((l,li)=>{n++;l.id=`${mi}-${ti}-${li}`;l.n=n;l.mi=mi;l.topic=t.name;lessons.push(l);l.q.forEach((q,qi)=>q.id=`${l.id}-${qi}`)}))});
+const modLessons=mi=>lessons.filter(l=>l.mi===mi);
+const pct=mi=>{const ls=modLessons(mi);return Math.round(100*ls.filter(l=>P.done[l.id]).length/ls.length)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isMC=q=>Array.isArray(q[1]);
+
+// ---------- question widget ----------
+function qHTML(q,key){const head=`<div class="qt">${fmt(q[0])}</div>`;
+ if(isMC(q)){const order=shuffle(q[1].map((c,i)=>i));return `<div class="q" data-k="${key}">${head}<div class="choices">${order.map(i=>`<button data-c="${i}">${fmt(q[1][i])}</button>`).join('')}</div><div class="fbx"></div></div>`}
+ return `<div class="q" data-k="${key}">${head}<form class="num"><input aria-label="Your answer" inputmode="decimal" autocomplete="off" placeholder="Type answer"><button class="btn">Check</button></form><div class="fbx"></div></div>`}
+let QMAP={};
+function bindQs(root,onAns){root.querySelectorAll('.q').forEach(el=>{const q=QMAP[el.dataset.k];let first=true;
+ const done=(ok)=>{const fb=el.querySelector('.fbx');fb.innerHTML=`<div class="fb ${ok?'y':'n'}"><b>${ok?'Yes! ':'Not yet. '}</b>${ok?'':'The answer is <b>'+fmt(isMC(q)?q[1][q[2]]:q[1].split('|')[0])+'</b>. '}${fmt(q[3]||q[2])}</div>`;
+  if(first){first=false;if(ok)P.right[q.id]=(P.right[q.id]||0)+1;else P.miss[q.id]=(P.miss[q.id]||0)+1;save();onAns&&onAns(ok,q)}};
+ el.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{if(!first)return;const ok=+b.dataset.c===q[2];b.classList.add(ok?'right':'wrong');if(!ok)el.querySelector(`[data-c="${q[2]}"]`).classList.add('right');done(ok)});
+ const f=el.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();if(!first)return;const v=f.querySelector('input').value;if(!v.trim())return;done(q[1].split('|').some(a=>norm(a)===norm(v)))}})}
+
+// ---------- views ----------
+function home(){location.hash='';
+ app.innerHTML=`<section class="hero"><div><h1>${A.head}</h1><p>Pick a module. Every lesson has a worked example you can open one step at a time, then practice questions that check your work right away. When you're ready, take the module test or the mixed EOG review.</p><div class="row"><button class="btn red" id="mix2">Start mixed EOG review</button></div></div><div class="heroart">${fmt(A.hero)}</div></section>
+ <div class="mods">${A.modules.map((m,i)=>`<button class="mod" data-m="${i}"><div class="tab" style="background:${COLORS[i]}"><span>Module ${i+1}</span><span>${modLessons(i).length} lessons</span></div><div class="body"><h3>${m.title}</h3><p>${m.blurb}</p><div class="chips">${m.std.map(s=>`<span class="chip">${s}</span>`).join('')}</div><div class="meter" aria-label="${pct(i)}% done"><i style="width:${pct(i)}%"></i></div><p>${pct(i)}% of lessons done${P.tests[i]?` · last test ${P.tests[i].slice(-1)[0]}%`:''}</p></div></button>`).join('')}</div>`;
+ app.querySelectorAll('.mod').forEach(b=>b.onclick=()=>openModule(+b.dataset.m));$('#mix2').onclick=()=>quiz(null);window.scrollTo(0,0)}
+function openModule(mi,lid){const m=A.modules[mi],ls=modLessons(mi);const cur=lid?lessons.find(l=>l.id===lid):ls.find(l=>!P.done[l.id])||ls[0];
+ app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><div><span class="chip" style="background:${COLORS[mi]};color:#fff">Module ${mi+1}</span><h2 style="margin-top:8px">${m.title}</h2></div><button class="btn red" id="mt">Take Module ${mi+1} test</button></div>
+ <div class="layout"><nav class="side" aria-label="Lessons">${m.topics.map((t,ti)=>`<h4>${t.name}</h4>${t.lessons.map(l=>`<button data-l="${l.id}" class="${l.id===cur.id?'on':''}"><span class="ck ${P.done[l.id]?'d':''}">${P.done[l.id]?'✓':l.n}</span><span>${l.t}</span></button>`).join('')}`).join('')}</nav><div id="lesson"></div></div>`;
+ app.querySelectorAll('nav.side button').forEach(b=>b.onclick=()=>openModule(mi,b.dataset.l));$('#mt').onclick=()=>quiz(mi);
+ renderLesson(cur);}
+function renderLesson(l){const box=$('#lesson'),ls=modLessons(l.mi),i=ls.indexOf(l);QMAP={};l.q.forEach(q=>QMAP[q.id]=q);
+ box.innerHTML=`<article class="card"><div class="row" style="justify-content:space-between"><span class="muted">Lesson ${l.n} · ${l.topic}</span><div class="chips">${l.s.split(' ').map(s=>`<span class="chip">${s}</span>`).join('')}</div></div>
+ <h2 style="margin-top:8px">${l.t}</h2><div class="idea"><b>Big idea:</b> ${fmt(l.idea)}</div>
+ <h3>Worked example</h3><div class="prob">${fmt(l.ex)}</div>${speakBtn(l.ex)}
+ <ol class="steps" id="steps"></ol><div id="ans"></div>
+ <div class="row" style="margin-top:14px"><button class="btn" id="nx">Show step 1</button><button id="all">Show all steps</button></div></article>
+ <section class="card"><h3>Try it</h3><p class="muted">Answer each one. You'll see right away if you got it.</p>${l.q.map(q=>qHTML(q,q.id)).join('')}</section>
+ <div class="row" style="justify-content:space-between">${i>0?`<button id="pv">← ${ls[i-1].t}</button>`:'<span></span>'}${i<ls.length-1?`<button class="btn" id="nl">Next: ${ls[i+1].t} →</button>`:`<button class="btn red" id="nl">Take the module test →</button>`}</div>`;
+ let k=0;const st=$('#steps'),nx=$('#nx');
+ const step=()=>{if(k<l.steps.length){st.insertAdjacentHTML('beforeend',`<li><div>${fmt(l.steps[k])}</div></li>`);k++;nx.textContent=k<l.steps.length?`Show step ${k+1}`:'Show answer'}else{$('#ans').innerHTML=`<div class="answer">Answer: ${fmt(l.ans)}</div>`;nx.disabled=true;$('#all').disabled=true}};
+ nx.onclick=step;$('#all').onclick=()=>{while(!nx.disabled)step()};
+ let got=0;bindQs(box,()=>{got++;if(got>=l.q.length){P.done[l.id]=1;save();const c=document.querySelector(`nav.side [data-l="${l.id}"] .ck`);if(c){c.className='ck d';c.textContent='✓'}}});
+ if($('#pv'))$('#pv').onclick=()=>openModule(l.mi,ls[i-1].id);$('#nl').onclick=()=>i<ls.length-1?openModule(l.mi,ls[i+1].id):quiz(l.mi);
+ box.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(decodeURIComponent(b.dataset.say)));window.scrollTo({top:0})}
+function quiz(mi){const pool=mi==null?lessons:modLessons(mi);let qs=[];pool.forEach(l=>l.q.forEach(q=>qs.push([q,l])));qs=shuffle(qs).slice(0,mi==null?20:12);
+ let i=0,score=0,missed=[];const title=mi==null?'Mixed EOG Review':`Module ${mi+1} Test`;
+ const show=()=>{if(i>=qs.length)return end();const[q,l]=qs[i];QMAP={[q.id]:q};
+  app.innerHTML=`<div class="card" style="max-width:820px;margin:0 auto"><div class="row" style="justify-content:space-between"><h2>${title}</h2><span class="muted">Question ${i+1} of ${qs.length}</span></div><div class="quizbar"><i style="width:${100*i/qs.length}%"></i></div><div class="muted">${l.s} · ${mi==null?'Module '+(l.mi+1)+' · ':''}${l.t}</div>${qHTML(q,q.id)}<div class="row" style="justify-content:space-between;margin-top:12px">${speakBtn(q[0])}<button class="btn hide" id="go">${i<qs.length-1?'Next question →':'See my score'}</button></div></div>`;
+  bindQs(app,ok=>{if(ok)score++;else missed.push([q,l]);$('#go').classList.remove('hide');$('#go').focus()});$('#go').onclick=()=>{i++;show()};app.querySelector('[data-say]').onclick=e=>say(decodeURIComponent(e.target.dataset.say))};
+ const end=()=>{const p=Math.round(100*score/qs.length);const k=mi==null?'mix':mi;(P.tests[k]=P.tests[k]||[]).push(p);save();
+  app.innerHTML=`<div class="card" style="max-width:820px;margin:0 auto;text-align:center"><h2>${title} complete</h2><div class="big">${score} / ${qs.length}</div><p>${p>=80?'Great work — you are ready!':p>=60?'Getting there! Review the lessons below and try again.':'Let’s review these lessons, then try again. You can do this!'}</p>
+  ${missed.length?`<h3 style="margin-top:18px">Review these</h3><div style="text-align:left">${missed.map(([q,l])=>`<div class="tq"><div>${fmt(q[0])}</div><div class="lab">Answer</div><b>${fmt(isMC(q)?q[1][q[2]]:q[1].split('|')[0])}</b><div class="muted">${fmt(q[3]||q[2])}</div><button data-go="${l.id}" style="margin-top:8px">Review lesson: ${l.t}</button></div>`).join('')}</div>`:''}
+  <div class="row" style="justify-content:center;margin-top:16px"><button class="btn red" id="again">Try again</button><button id="hm">Back to modules</button></div></div>`;
+  $('#again').onclick=()=>quiz(mi);$('#hm').onclick=home;app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const l=lessons.find(x=>x.id===b.dataset.go);openModule(l.mi,l.id)})};
+ show();window.scrollTo(0,0)}
+
+// ---------- teacher ----------
+function pinGate(){let v='';ov.classList.remove('hide');
+ const draw=(msg)=>{ov.innerHTML=`<div class="panel" style="max-width:380px;text-align:center"><h2>Teacher dashboard</h2><p class="muted">Enter the 4-digit PIN</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<v.length?'f':''}"></i>`).join('')}</div><p style="color:var(--red);min-height:24px">${msg||''}</p><div class="pin">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✕'].map(k=>`<button data-k="${k}" aria-label="${k==='⌫'?'Delete':k==='✕'?'Close':k}">${k}</button>`).join('')}</div></div>`;
+  ov.querySelectorAll('.pin button').forEach(b=>b.onclick=()=>press(b.dataset.k))};
+ const press=k=>{if(k==='✕'){close();return}if(k==='⌫'){v=v.slice(0,-1);draw();return}if(v.length<4)v+=k;if(v.length===4){const t=v;v='';checkPin(t).then(ok=>{if(ok){unlocked=true;close();teacher()}else draw('Wrong PIN — try again')});return}draw()};
+ const kd=e=>{if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Escape')press('✕')};document.addEventListener('keydown',kd);
+ const close=()=>{ov.classList.add('hide');ov.innerHTML='';document.removeEventListener('keydown',kd)};draw()}
+let tTab='ask',tMod=0;
+function teacher(){if(!unlocked)return pinGate();
+ app.innerHTML=`<div class="row" style="justify-content:space-between"><div><span class="chip">Teacher only</span><h2 style="margin-top:8px">Teacher dashboard — Grade ${A.grade}</h2></div><button id="lock">Lock dashboard</button></div>
+ <div class="tabs"><button data-t="ask" class="${tTab==='ask'?'on':''}">Questions to ask</button><button data-t="prog" class="${tTab==='prog'?'on':''}">Progress & most missed</button><button data-t="set" class="${tTab==='set'?'on':''}">Settings</button></div><div id="tb"></div>`;
+ app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tTab=b.dataset.t;teacher()});$('#lock').onclick=()=>{unlocked=false;home()};
+ const tb=$('#tb');
+ if(tTab==='ask'){tb.innerHTML=`<div class="tabs">${A.modules.map((m,i)=>`<button data-m="${i}" class="${i===tMod?'on':''}">Module ${i+1}</button>`).join('')}</div><h3>${A.modules[tMod].title}</h3><p class="muted">For each lesson: questions to ask the class, the answer, a very easy explanation for students who are struggling, and the mistake to watch for. Tap “Show on board” to project one question big.</p>
+  ${modLessons(tMod).map(l=>`<section class="card"><div class="row" style="justify-content:space-between"><h3>Lesson ${l.n}: ${l.t}</h3><div class="chips">${l.s.split(' ').map(s=>`<span class="chip">${s}</span>`).join('')}</div></div>
+  ${l.tq.map((t,j)=>`<div class="tq"><div class="lab">Ask the class</div><div style="font-weight:500">${fmt(t[0])}</div><div class="lab">Answer</div><div>${fmt(t[1])}</div><div class="lab">Easy explanation for students who are struggling</div><div>${fmt(t[2])}</div><button data-proj="${l.id}|${j}" style="margin-top:10px">Show on board</button></div>`).join('')}
+  <div class="idea"><b>Watch for this mistake:</b> ${fmt(l.mis)}</div></section>`).join('')}`;
+  tb.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{tMod=+b.dataset.m;teacher()});
+  tb.querySelectorAll('[data-proj]').forEach(b=>b.onclick=()=>{const[id,j]=b.dataset.proj.split('|');const l=lessons.find(x=>x.id===id);project(l,+j)})}
+ if(tTab==='prog'){const miss=Object.entries(P.miss).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([id,c])=>{const l=lessons.find(x=>id.startsWith(x.id+'-'));const q=l&&l.q.find(q=>q.id===id);return q?{l,q,c,r:P.right[id]||0}:null}).filter(Boolean);
+  tb.innerHTML=`<p class="muted">Progress is saved in this browser on this device only. On a shared classroom device, it shows everyone who used it here.</p>
+  <div class="card scroll"><table class="st"><tr><th>Module</th><th>Lessons done</th><th>Test scores (latest last)</th></tr>${A.modules.map((m,i)=>`<tr><td>${i+1}. ${m.title}</td><td class="n">${modLessons(i).filter(l=>P.done[l.id]).length} / ${modLessons(i).length}</td><td>${(P.tests[i]||[]).slice(-6).map(s=>s+'%').join(', ')||'—'}</td></tr>`).join('')}<tr><td>Mixed EOG review</td><td></td><td>${(P.tests.mix||[]).slice(-6).map(s=>s+'%').join(', ')||'—'}</td></tr></table></div>
+  <h3>Most-missed questions</h3>${miss.length?miss.map(x=>`<div class="tq"><div class="muted">Module ${x.l.mi+1} · ${x.l.t} · ${x.l.s} · missed ${x.c}×, right ${x.r}×</div><div style="font-weight:500">${fmt(x.q[0])}</div><div class="lab">Answer</div><div>${fmt(isMC(x.q)?x.q[1][x.q[2]]:x.q[1].split('|')[0])}</div><div class="lab">Reteach with</div><div>${fmt(x.l.tq[0][2])}</div></div>`).join(''):'<p class="muted">No missed questions yet.</p>'}`}
+ if(tTab==='set'){tb.innerHTML=`<div class="card"><h3>Reset progress on this device</h3><p class="muted">Clears lesson checkmarks, test scores and the most-missed list for Grade ${A.grade}.</p><div id="rs"><button class="btn red" id="r1">Reset progress</button></div></div><div class="card"><h3>About the PIN</h3><p class="muted">The dashboard PIN keeps students from wandering in during class. It is the same teacher code as your other apps. It keeps students out during class; it is not meant to protect sensitive data.</p></div>`;
+  $('#r1').onclick=()=>{$('#rs').innerHTML=`<p>Are you sure? This can't be undone.</p><div class="row"><button class="btn red" id="r2">Yes, reset</button><button id="r3">Cancel</button></div>`;$('#r2').onclick=()=>{P={done:{},tests:{},miss:{},right:{}};save();teacher()};$('#r3').onclick=teacher}}
+ window.scrollTo(0,0)}
+function project(l,j){const t=l.tq[j];let stage=0;ov.classList.remove('hide');
+ const draw=()=>{ov.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><span class="muted">${l.s} · ${l.t}</span><button id="cx">Close</button></div><div class="proj" style="margin:18px 0">${fmt(t[0])}</div>${stage>0?`<div class="answer proj">${fmt(t[1])}</div>`:''}${stage>1?`<div class="idea proj" style="font-size:clamp(18px,2.6vw,28px)">${fmt(t[2])}</div>`:''}<div class="row" style="margin-top:16px">${stage<2?`<button class="btn red" id="nx2">${stage===0?'Reveal answer':'Show easy explanation'}</button>`:''}${speakBtn(stage>1?t[2]:t[0])}</div></div>`;
+  $('#cx').onclick=()=>{ov.classList.add('hide');ov.innerHTML=''};if($('#nx2'))$('#nx2').onclick=()=>{stage++;draw()};ov.querySelector('[data-say]').onclick=e=>say(decodeURIComponent(e.target.dataset.say))};draw()}
+
+$('#homeBtn').onclick=home;$('#mixBtn').onclick=()=>quiz(null);$('#teachBtn').onclick=teacher;
+home();
+}
+</script>
+</body>
+</html>
