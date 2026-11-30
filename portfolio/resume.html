@@ -127,13 +127,13 @@ let picks; try{picks=JSON.parse(localStorage.getItem("ec-resume-picks"))}catch(e
 if(!Array.isArray(picks))picks=DEFAULT_PICKS.slice();
 let linkStyle="short";
 
-const ALL=[...APPS.map(p=>({...p,g:"Interactive apps"})),...TOOLS.map(p=>({...p,g:"Teacher tools"})),...SHEETS.map(p=>({...p,s:"sheet",g:"Curriculum materials"}))];
+const ALL=[...APPS.map(p=>({...p,g:"Interactive apps"})),...(typeof COURSES!=="undefined"?COURSES:[]).map(p=>({...p,g:"E-learning courses"})),...TOOLS.map(p=>({...p,g:"Teacher tools"})),...SHEETS.map(p=>({...p,s:"sheet",g:"Curriculum materials"}))];
 const byId=Object.fromEntries(ALL.map(p=>[p.id,p]));
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function url(p,style){return (style==="full"?"https://":"")+SITE+"/#"+p.id;}
 function bullet(p){
   if(BULLETS[p.id])return BULLETS[p.id];
-  const verb=p.g==="Interactive apps"?"Designed and built":p.g==="Teacher tools"?"Built":"Created";
+  const verb=p.g==="Interactive apps"||p.g==="E-learning courses"?"Designed and built":p.g==="Teacher tools"?"Built":"Created";
   let d=p.d.replace(/\.$/,"");d=d.charAt(0).toLowerCase()+d.slice(1);
   return `${verb} ${p.t}: ${d}`;
 }

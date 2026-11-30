@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fernando's Fraction Pond</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a polished e-learning module, warm and kid-friendly inside, calm and professional around it.
+   IDEA: an Articulate Storyline course player — menu, slide stage, timeline, captions, Prev/Next.
+   PICTURE: the pond — a log number line with lily pads and Fernando the frog hopping across it.
+   COLOUR and TYPE: charcoal player chrome; pond blue, leaf green, sun yellow, pink accent. Fredoka + Nunito, Lexend for reading support.
+   LAYOUT: sidebar menu left, 16:9 stage right, player bar beneath; stacks on phones with the menu in a drawer. */
+:root{color-scheme:dark;--chrome:#22262d;--chrome2:#2c313a;--line:#3a404b;--txt:#e9edf2;--mut:#a3adba;
+  --pond:#CFEFF2;--pond2:#A9DDE6;--ink:#17324D;--soft:#4D6479;--leaf:#2E9E5B;--leafdk:#1B5E37;--lily:#7BCB6B;--pink:#F0628E;--sun:#FFD447;--good:#1E7A47;--goodbg:#DDF5E5;--bad:#B3261E;--badbg:#FCE4E1;
+  --disp:"Fredoka","Trebuchet MS",sans-serif;--body:"Nunito","Verdana",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#15181d;color:var(--txt);font:16px/1.5 var(--body);overflow-x:clip}
+body.readable{--disp:"Lexend",sans-serif;--body:"Lexend",sans-serif;letter-spacing:.02em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.player{max-width:1320px;margin:0 auto;padding:12px;display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0;min-height:100vh}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:var(--chrome);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;padding:10px 16px}
+.top h1{font:600 18px/1.2 var(--disp);margin:0;flex:1}
+.top .by{color:var(--mut);font-size:14px}
+.side{background:var(--chrome2);border:1px solid var(--line);border-right:0;display:flex;flex-direction:column}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;padding:12px 4px;font-weight:700;font-size:14px;color:var(--mut);border-bottom:3px solid transparent;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--txt);border-color:var(--sun)}
+.pane{padding:8px;overflow:auto;flex:1;max-height:calc(100vh - 170px)}
+.menu{list-style:none;margin:0;padding:0;counter-reset:n}
+.menu button{width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:10px 10px;display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.menu button:hover:not(:disabled){background:#363c47}
+.menu button[aria-current=true]{background:#3d4552;font-weight:800}
+.menu button:disabled{opacity:.4;cursor:not-allowed}
+.menu .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-size:12px}
+.menu .seen .dot{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.tr p{margin:0 0 12px;font-size:14px;color:#cfd6df}.tr b{color:var(--txt);display:block;font-family:var(--disp);font-weight:600}
+.res a{display:block;color:var(--sun);padding:10px 6px;font-weight:700}.res p{color:var(--mut);font-size:14px;margin:4px 6px 14px}
+.stagewrap{background:#0f1114;border:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:10px;gap:8px}
+.capbar{min-height:3.2em;background:#0a0e14;color:#fff;border-radius:6px;padding:.5em .9em;font-size:15px;text-align:center;display:flex;align-items:center;justify-content:center}.capbar:empty{visibility:hidden}
+.stage{position:relative;width:100%;aspect-ratio:16/10;container-type:inline-size;background:linear-gradient(180deg,var(--pond),var(--pond2));color:var(--ink);border-radius:6px;overflow:hidden;font-size:clamp(14px,1.75cqw,21px)}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:3.6cqw 4.5cqw;display:flex;flex-direction:column;gap:2.2cqw;animation:fade .45s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.stage h2{font:700 clamp(22px,3.6cqw,46px)/1.08 var(--disp);margin:0;text-wrap:balance}
+.stage h3{font:600 clamp(17px,2.2cqw,28px)/1.15 var(--disp);margin:0}
+.stage p{margin:0;max-width:62ch}
+.t{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.t.on{opacity:1;transform:none}
+.card{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:1.6cqw 2cqw;box-shadow:0 5px 0 var(--ink)}
+.btn{font:600 1em/1.2 var(--disp);background:var(--leaf);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:.6em 1.2em;box-shadow:0 4px 0 var(--ink);min-height:44px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.btn.alt{background:#fff;color:var(--ink)}.btn.pink{background:var(--pink)}
+.row{display:flex;gap:1.4cqw;flex-wrap:wrap;align-items:center}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3cqw;align-items:center;flex:1}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:1.2em 1.4em;font-weight:800;font-size:1.15em}
+.bubble:after{content:"";position:absolute;left:-18px;bottom:22px;border:12px solid transparent;border-right:16px solid var(--ink)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:var(--disp);line-height:1;margin:0 .15em}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.nl{width:100%;height:auto;display:block}
+.nl .fg{transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
+.nl .pad{cursor:pointer}.nl .pad:hover ellipse{fill:var(--sun)}
+.choices{display:grid;gap:1.2cqw}
+.choice{text-align:left;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:.8em 1em;font-weight:800;box-shadow:0 4px 0 var(--ink);display:flex;gap:.8em;align-items:center;min-height:44px}
+.choice:hover{background:#FFF6CC}.choice .k{flex:none;width:1.8em;height:1.8em;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--disp)}
+.layer{position:absolute;inset:0;background:rgba(23,50,77,.45);display:grid;place-items:center;padding:4cqw;z-index:5;animation:fade .25s}
+.layer .card{max-width:640px;display:flex;flex-direction:column;gap:1em}
+.layer.good .card{background:var(--goodbg);border-color:var(--good)}.layer.bad .card{background:var(--badbg);border-color:var(--bad)}
+.slider{display:flex;align-items:center;gap:1em;font-weight:800}.slider input{flex:1;accent-color:var(--leaf);height:44px}
+.hops{display:grid;gap:.3em;font-size:.85em}.hop{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:.6em;align-items:center;font-weight:800}
+.hop i{display:block;height:1em;background:var(--leaf);border-radius:6px;border:2px solid var(--ink)}
+.hop.hl i{background:var(--pink)}
+.aha{background:var(--sun);border:3px solid var(--ink);border-radius:14px;padding:.7em 1em;font-weight:800}
+.app{flex:1;border:3px solid var(--ink);border-radius:14px;background:#fff;width:100%;min-height:0}
+.score{font:700 clamp(40px,8cqw,96px)/1 var(--disp)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqw;font-size:.78em}
+.notes .card{padding:1em;box-shadow:0 3px 0 var(--ink)}.notes b{font-family:var(--disp);font-weight:600;display:block;font-size:1.1em}
+.lock{font-size:.8em;color:var(--soft);font-weight:800}
+.bar{grid-column:2;background:var(--chrome);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 0;display:flex;align-items:center;gap:6px;padding:8px 12px;flex-wrap:wrap}
+.bar .ic{background:none;border:1px solid transparent;border-radius:8px;min-width:44px;height:44px;font-weight:800;font-size:15px;padding:0 10px}
+.bar .ic:hover{background:#363c47}.bar .ic[aria-pressed=true]{border-color:var(--sun);color:var(--sun)}
+.seek{flex:1;min-width:120px;height:8px;background:#3a404b;border-radius:4px;overflow:hidden}.seek i{display:block;height:100%;width:0;background:var(--sun)}
+.nav{background:#3d4552;border:0;border-radius:8px;height:44px;padding:0 18px;font-weight:800}
+.nav.next{background:var(--leaf);color:#fff}.nav:disabled{opacity:.35;cursor:not-allowed}
+.count{color:var(--mut);font-size:14px;padding:0 6px}
+.sidecorner{border-radius:0 0 0 12px;border-bottom:1px solid var(--line)}
+.burger{display:none}
+@media(max-width:820px){
+  .player{grid-template-columns:minmax(0,1fr);padding:0}
+  .top{border-radius:0}.burger{display:inline-block;background:#3d4552;border:0;border-radius:8px;height:44px;padding:0 14px;font-weight:800}
+  .side{display:none;grid-row:2;border-right:1px solid var(--line)}.side.open{display:flex}.pane{max-height:none}
+  .stagewrap{padding:0;border-left:0;border-right:0}
+  .stage{aspect-ratio:auto;min-height:calc(100vh - 210px);border-radius:0;font-size:16px}.capbar{font-size:14px;margin:0 8px}
+  .slide{position:relative;inset:auto;min-height:calc(100vh - 210px);overflow:visible;padding:22px 18px 30px;gap:14px}
+  .cols,.notes{grid-template-columns:minmax(0,1fr)}
+  .bar{grid-column:1;border-radius:0;position:sticky;bottom:0}.top .by{display:none}
+  .card{padding:14px}.row{gap:10px}.choices{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.slide,.layer{animation:none}.t{transition:none}.nl .fg{transition:none}}
+</style>
+</head>
+<body>
+<div class="player">
+  <header class="top">
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="side">☰ Menu</button>
+    <h1>Fernando's Fraction Pond</h1>
+    <span class="by">Interactive lesson by Darren Echols</span>
+  </header>
+  <aside class="side sidecorner" id="side">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="menu">Menu</button>
+      <button role="tab" aria-selected="false" data-tab="tr">Transcript</button>
+      <button role="tab" aria-selected="false" data-tab="res">Resources</button>
+    </div>
+    <div class="pane" id="pane"></div>
+  </aside>
+  <div class="stagewrap"><div class="stage" id="stage"></div><div class="capbar" id="cap" aria-live="polite"></div></div>
+  <div class="bar">
+    <button class="ic" id="play" aria-label="Pause">❚❚</button>
+    <button class="ic" id="replay" aria-label="Replay slide">↺</button>
+    <div class="seek" aria-hidden="true"><i id="seek"></i></div>
+    <button class="ic" id="cc" aria-pressed="true" title="Captions">CC</button>
+    <button class="ic" id="snd" aria-pressed="true" title="Narration">🔊</button>
+    <button class="ic" id="aa" aria-pressed="false" title="Reading-friendly font">Aa</button>
+    <span class="count" id="count"></span>
+    <button class="nav" id="prev">◀ Prev</button>
+    <button class="nav next" id="next">Next ▶</button>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s), st=$('#stage');
+const F=(n,d)=>`<span class="frac" aria-label="${n} over ${d}"><span>${n}</span><span>${d}</span></span>`;
+const frog=(c='#2E9E5B')=>`<ellipse cx="0" cy="6" rx="30" ry="21" fill="${c}" stroke="#17324D" stroke-width="3"/><circle cx="-14" cy="-14" r="10" fill="${c}" stroke="#17324D" stroke-width="3"/><circle cx="14" cy="-14" r="10" fill="${c}" stroke="#17324D" stroke-width="3"/><circle cx="-14" cy="-15" r="5" fill="#fff"/><circle cx="14" cy="-15" r="5" fill="#fff"/><circle cx="-13" cy="-15" r="2.6" fill="#17324D"/><circle cx="15" cy="-15" r="2.6" fill="#17324D"/><path d="M-12 8 Q0 18 12 8" stroke="#17324D" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-21" cy="10" rx="4.5" ry="2.6" fill="#F0628E" opacity=".7"/><ellipse cx="21" cy="10" rx="4.5" ry="2.6" fill="#F0628E" opacity=".7"/>`;
+const X=v=>70+860*v;
+function line(d,o={}){
+  let g=`<svg viewBox="0 0 1000 220" class="nl" role="img" aria-label="Log number line from 0 to 1 cut into ${d} equal parts">`;
+  g+=`<path d="M0 170 Q250 158 500 170 T1000 170 V220 H0Z" fill="#8FD0DC" opacity=".6"/><rect x="40" y="132" width="920" height="28" rx="14" fill="#9A6532" stroke="#5C3A1A" stroke-width="3"/><path d="M60 146 H940" stroke="#C48A4E" stroke-width="3" stroke-dasharray="40 26" opacity=".6"/>`;
+  (o.marks||[]).forEach(m=>{g+=`<line x1="${X(m.v)}" y1="30" x2="${X(m.v)}" y2="132" stroke="${m.c}" stroke-width="4"/><rect x="${X(m.v)-34}" y="4" width="68" height="34" rx="9" fill="${m.c}"/><text x="${X(m.v)}" y="28" fill="#fff" font-family="Fredoka" font-size="22" font-weight="700" text-anchor="middle">${m.t}</text>`});
+  for(let i=0;i<=d;i++){const x=X(i/d);
+    g+=`<g class="${o.click?'pad':''}" data-i="${i}" ${o.click?`role="button" tabindex="0" aria-label="Lily pad ${i} of ${d}"`:''}><ellipse cx="${x}" cy="126" rx="${o.click?30:24}" ry="11" fill="#7BCB6B" stroke="#1B5E37" stroke-width="3"/><line x1="${x}" y1="132" x2="${x}" y2="160" stroke="#17324D" stroke-width="4"/></g>`;
+    const lab=i===0?'0':i===d?'1':(o.all?`${i}/${d}`:'');
+    if(lab)g+=`<text x="${x}" y="200" font-family="Fredoka" font-size="${o.all&&d>8?18:24}" font-weight="600" fill="#17324D" text-anchor="middle">${lab}</text>`}
+  if(o.frog!=null)g+=`<g class="fg" style="transform:translate(${X(o.frog)}px,88px)">${frog(o.fc)}</g>`;
+  return g+'</svg>'}
+const maya=`<svg viewBox="0 0 200 240" style="width:min(100%,220px)" aria-label="Maya, a fourth grader"><ellipse cx="100" cy="232" rx="70" ry="8" fill="#17324D" opacity=".15"/><path d="M40 230 Q40 150 100 150 Q160 150 160 230Z" fill="#F0628E" stroke="#17324D" stroke-width="4"/><rect x="88" y="128" width="24" height="26" fill="#8A5A3C"/><circle cx="56" cy="64" r="26" fill="#2B1B14"/><circle cx="144" cy="64" r="26" fill="#2B1B14"/><circle cx="100" cy="88" r="50" fill="#8A5A3C" stroke="#17324D" stroke-width="4"/><path d="M52 76 Q100 26 148 76 Q130 50 100 48 Q70 50 52 76Z" fill="#2B1B14"/><circle cx="82" cy="92" r="6" fill="#17324D"/><circle cx="118" cy="92" r="6" fill="#17324D"/><path d="M84 116 Q100 108 116 116" stroke="#17324D" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M74 78 l14 4 M126 78 l-14 4" stroke="#17324D" stroke-width="3" stroke-linecap="round"/></svg>`;
+const frogBig=`<svg viewBox="-45 -40 90 75" style="width:min(100%,150px)" aria-label="Fernando the frog">${frog()}</svg>`;
+let score=0;const done={};
+const S=[
+ {n:'Welcome',say:"Welcome to Fernando's Fraction Pond. In about ten minutes, you'll help a fourth grader named Maya find out how big a fraction really is. Press Next when you're ready.",
+  html:()=>`<div class="t" data-t="0"><span class="lock">Grades 3 to 5 · Fractions on a number line · About 10 minutes</span></div>
+  <h2 class="t" data-t=".3">Fernando's Fraction Pond</h2><p class="t" data-t=".8" style="font-size:1.2em;font-weight:800">Help Maya and Fernando the frog find out why more parts make smaller hops.</p>
+  <div class="t" data-t="1.4" style="margin-top:auto">${line(4,{frog:.25})}</div>`},
+ {n:'Meet Maya',say:"This is Maya. She's working on her fraction homework, and she's sure about one thing. She says one eighth is bigger than one fourth, because eight is bigger than four. Lots of students think this. Fernando the frog has an idea: let's test it on the log.",
+  html:()=>`<h2 class="t" data-t="0">Meet Maya</h2><div class="cols"><div class="row t" data-t=".5" style="flex-wrap:nowrap;align-items:flex-end">${maya}<div class="bubble">${F(1,8)} is bigger than ${F(1,4)}. Eight is bigger than four!</div></div>
+  <div class="t" data-t="9" style="display:flex;flex-direction:column;gap:1em;align-items:flex-start">${frogBig}<div class="bubble">Ribbit! Let's test it on the log.</div></div></div><p class="t lock" data-t="1">Maya is a made-up student for this sample lesson.</p>`},
+ {n:'What you will learn',say:"By the end of this lesson, you will cut a number line into equal parts, find and label a fraction on it, compare unit fractions with a model, and explain why more parts means smaller parts.",
+  html:()=>`<h2 class="t" data-t="0">What you will learn</h2><div class="cols" style="align-items:start">${['Cut a number line into equal parts','Find and label a fraction on the number line','Compare unit fractions like '+F(1,4)+' and '+F(1,8)+' with a model','Explain why more parts means smaller parts'].map((x,i)=>`<div class="card t" data-t="${1+i*2.4}" style="display:flex;gap:.8em;align-items:center"><span class="k" style="flex:none;width:2em;height:2em;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;font-family:var(--disp)">${i+1}</span><b>${x}</b></div>`).join('')}</div>
+  <p class="t lock" data-t="9">Standards: fractions as numbers on a number line (3.NF.2) and comparing fractions (4.NF.2)</p>`},
+ {n:'Your choice',lock:1,say:"Maya is stuck. What should Fernando do first? Choose one.",
+  html:()=>`<h2>Maya is stuck. What should Fernando do first?</h2><div class="choices">${[
+   ['A','Tell her the rule: a bigger bottom number means a smaller piece.'],
+   ['B','Let her cut the log into equal parts and watch how far each hop goes.'],
+   ['C','Give her a worksheet with 20 more problems to practice.']].map(c=>`<button class="choice" data-c="${c[0]}"><span class="k">${c[0]}</span>${c[1]}</button>`).join('')}</div>`,
+  init(){st.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{const c=b.dataset.c;
+   if(c==='B'){done[cur]=1;layer('good','Great choice!',"Maya needs to see it, not just hear it. When she cuts the log herself, the rule has a reason she can explain.",'Continue',()=>go(cur+1))}
+   else layer('bad',c==='A'?'A rule without a reason':'More of the same',c==='A'?"Maya might memorize it, then mix it up next week. She needs to see why it works first.":"More problems would only practice the mistake. Maya needs a model that shows her thinking is off.",'Try again')})}},
+ {n:'Explore the log',lock:1,say:"Now it's Maya's turn. Slide to cut the log into equal parts. Fernando makes one hop each time. Try four parts, then try eight parts. Watch the length of the hop.",
+  html:()=>`<div class="row" style="justify-content:space-between"><h2>Cut the log. Watch the hop.</h2><span class="lock" id="lk">Try 4 parts and 8 parts to go on</span></div>
+  <div class="slider"><label for="d">Equal parts:</label><input type="range" id="d" min="2" max="12" value="2"><span id="dv" style="font:700 1.6em var(--disp);width:2.2em;text-align:center">2</span></div>
+  <div id="ln" style="max-width:880px;width:100%;align-self:center">${line(2,{frog:0})}</div>
+  <div class="cols" style="align-items:start;flex:none"><div class="card"><h3 style="margin-bottom:.4em">Hop lengths you tried</h3><div class="hops" id="hops"><span class="lock">Move the slider to start.</span></div></div><div id="ahaBox"></div></div>`,
+  init(){const tried=new Set(),r=$('#d');
+   const draw=()=>{const d=+r.value;$('#dv').textContent=d;$('#ln').innerHTML=line(d,{frog:0,all:true});
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=st.querySelector('.fg');if(f)f.style.transform=`translate(${X(1/d)}px,88px)`}));
+    tried.add(d);$('#hops').innerHTML=[...tried].sort((a,b)=>a-b).map(k=>`<div class="hop ${k===4||k===8?'hl':''}"><span>${F(1,k)}</span><i style="width:${100*2/k}%"></i></div>`).join('');
+    if(tried.has(4)&&tried.has(8)&&!done[cur]){done[cur]=1;$('#lk').textContent='Unlocked: press Next';upd();
+     $('#ahaBox').innerHTML=`<div class="aha">Aha! With 8 parts, each hop is <b>half as long</b> as with 4 parts. So ${F(1,8)} is <b>smaller</b> than ${F(1,4)}.</div>`;say("Aha! With eight parts, each hop is half as long. So one eighth is smaller than one fourth.")}};
+   r.oninput=draw;draw()}},
+ {n:'Try the real app',say:"This is a working copy of Frog Hop Fractions, the game students play in class. Open the Workshop to build a number line, then play a level. Press Next when you're done exploring.",
+  html:()=>`<div class="row" style="justify-content:space-between"><h2>Play Frog Hop Fractions</h2><span class="lock">Working copy of the classroom app</span></div><iframe class="app" src="app.html" title="Frog Hop Fractions app"></iframe>`},
+ {n:'Check: find 3/4',lock:1,say:"Knowledge check. The log is cut into eight equal parts. Tap the lily pad where three fourths belongs.",
+  html:()=>`<h2>Tap the lily pad where ${F(3,4)} belongs.</h2><p>The log is cut into <b>8 equal parts</b>. You get two tries.</p><div id="ln" style="margin-top:auto">${line(8,{click:true,frog:0})}</div>`,
+  init(){let tries=0;st.querySelectorAll('.pad').forEach(p=>{const h=()=>{if(done[cur])return;const i=+p.dataset.i;tries++;
+   const f=st.querySelector('.fg');f.style.transform=`translate(${X(i/8)}px,88px)`;
+   if(i===6){done[cur]=1;if(tries===1)score++;setTimeout(()=>layer('good','You got it!',`${F(3,4)} is the same as ${F(6,8)}. Each fourth is 2 hops, so 3 fourths is 6 hops.`,'Continue',()=>go(cur+1)),600)}
+   else if(tries<2)setTimeout(()=>layer('bad','Not quite',`Hint: the log has 8 parts, so one fourth is 2 hops. How many hops make 3 fourths?`,'Try again'),600);
+   else{done[cur]=1;setTimeout(()=>{f.style.transform=`translate(${X(.75)}px,88px)`;layer('bad','Here is the answer',`${F(3,4)} sits on pad 6, the same as ${F(6,8)}. Each fourth is 2 hops.`,'Continue',()=>go(cur+1))},600)}};
+   p.onclick=h;p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h()}}})}},
+ {n:'Check: help Maya',lock:1,say:"Last question. Maya still says one eighth is bigger than one fourth. Is she right?",
+  html:()=>`<div class="cols"><div style="display:flex;flex-direction:column;gap:1em"><h2>Maya says ${F(1,8)} is bigger than ${F(1,4)}. Is she right?</h2><div class="choices">${[
+   ['A','Yes, because 8 is bigger than 4.'],['B','No. 1/4 is bigger. Fewer equal parts make bigger parts.'],['C','They are the same size.']].map(c=>`<button class="choice" data-c="${c[0]}"><span class="k">${c[0]}</span>${c[1]}</button>`).join('')}</div></div>
+   <div>${line(8,{marks:[{v:.25,t:'1/4',c:'#7C4DCC'},{v:.125,t:'1/8',c:'#E07A1F'}]})}</div></div>`,
+  init(){let first=true;st.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(b.dataset.c==='B'){if(first&&!done[cur])score++;done[cur]=1;layer('good','Exactly!',`On the log, ${F(1,4)} is 2 hops from 0 and ${F(1,8)} is only 1. More parts means each part is smaller.`,'See results',()=>go(cur+1))}
+   else{first=false;layer('bad','Look at the log',`Check the flags: ${F(1,8)} is closer to 0 than ${F(1,4)}. Which one is farther along?`,'Try again')}})}},
+ {n:'Results',say:"Nice work! Maya can now explain her thinking: when you cut the log into more parts, each hop gets shorter. Below, you can see how this lesson was designed.",
+  html:()=>`<div class="cols" style="flex:none"><div><h2>Maya figured it out!</h2><p class="t" data-t=".5" style="font-weight:800;margin-top:.5em">"When you cut the log into more parts, each hop gets shorter."</p></div><div class="row" style="justify-content:flex-end"><div class="card" style="text-align:center"><div class="score">${score}/2</div><span class="lock">right on the first try</span></div></div></div>
+  <div class="notes">${[['Scenario first','A real misconception from class drives the story, so learners care about the answer.'],['Learn by doing','Next stays locked until learners test 4 and 8 parts, the same mastery gating used in the app.'],['Feedback that teaches','Every wrong choice gets a hint that points back to the model, never just "wrong."'],['Built for every learner','Narration, captions and a reading-friendly font support students with hearing loss or dyslexia.'],['Real classroom app','Slide 6 runs a working copy of Frog Hop Fractions, used by my 4th and 5th graders.'],['Measured','First-try scores match how the app grades: Mastery, Almost and Not yet.']].map((n,i)=>`<div class="card t" data-t="${1+i*.5}"><b>${n[0]}</b>${n[1]}</div>`).join('')}</div>
+  <div class="row"><button class="btn" id="again">Start over</button><a class="btn alt" style="text-decoration:none" href="https://derwood67.github.io/portfolio/">See the full portfolio</a></div>`,
+  init(){$('#again').onclick=()=>{score=0;for(const k in done)delete done[k];go(0)}}}
+];
+let cur=0,max=0,t=0,dur=5,playing=true,last=0,cc=true,snd=true,tab='menu';
+const seen=new Set();
+let capText='';function say(text){capText=text;$('#cap').textContent=cc?text:'';
+  try{speechSynthesis.cancel();if(snd){const u=new SpeechSynthesisUtterance(text);u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/en-US/.test(v.lang));if(v)u.voice=v;u.onend=()=>{t=Math.max(t,dur)};speechSynthesis.speak(u)}}catch(e){}}
+function layer(kind,h,p,btn,after){const l=document.createElement('div');l.className='layer '+kind;l.innerHTML=`<div class="card" role="dialog" aria-label="${h}"><h3>${kind==='good'?'✔ ':'✖ '}${h}</h3><p>${p}</p><div class="row"><button class="btn ${kind==='good'?'':'pink'}">${btn}</button></div></div>`;
+  st.appendChild(l);const b=l.querySelector('button');b.focus();b.onclick=()=>{l.remove();upd();after&&after()}}
+function go(i){if(i<0||i>=S.length)return;cur=i;max=Math.max(max,i);seen.add(i);const s=S[i];
+  st.innerHTML=`<section class="slide">${s.html()}</section>`;s.init&&s.init();
+  t=0;dur=Math.max(4,s.say.split(' ').length*.4+1);playing=true;$('#play').textContent='❚❚';$('#play').setAttribute('aria-label','Pause');
+  say(s.say);upd();$('#side').classList.remove('open')}
+function upd(){$('#count').textContent=`${cur+1} / ${S.length}`;$('#prev').disabled=cur===0;
+  const locked=S[cur].lock&&!done[cur];$('#next').disabled=cur===S.length-1||locked;$('#next').title=locked?'Finish this slide first':'';
+  renderPane()}
+const reach=i=>i<=max||(i===max+1&&!(S[max].lock&&!done[max]));
+function renderPane(){const p=$('#pane');
+  if(tab==='menu')p.innerHTML=`<ol class="menu">${S.map((s,i)=>`<li><button data-g="${i}" class="${seen.has(i)&&i!==cur?'seen':''}" ${i===cur?'aria-current="true"':''} ${reach(i)?'':'disabled'}><span class="dot">${seen.has(i)&&i!==cur?'✓':i+1}</span>${s.n}</button></li>`).join('')}</ol>`;
+  else if(tab==='tr')p.innerHTML=`<div class="tr">${S.filter((s,i)=>seen.has(i)).map(s=>`<p><b>${s.n}</b>${s.say}</p>`).join('')}</div>`;
+  else p.innerHTML=`<div class="res"><a href="https://derwood67.github.io/frog-hop-fractions/?visitor">Frog Hop Fractions (live app)</a><p>The full game: Workshop, 9 levels and the Challenge Pond.</p><a href="https://derwood67.github.io/portfolio/">Classroom apps portfolio</a><p>More than 40 interactive apps built for grades 3–5.</p><a href="https://darrenechols.com">darrenechols.com</a><p>About Darren Echols.</p></div>`;
+  p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(+b.dataset.g))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));renderPane()});
+$('#next').onclick=()=>go(cur+1);$('#prev').onclick=()=>go(cur-1);$('#replay').onclick=()=>go(cur);
+$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'❚❚':'▶';$('#play').setAttribute('aria-label',playing?'Pause':'Play');try{playing?speechSynthesis.resume():speechSynthesis.pause()}catch(e){}};
+$('#cc').onclick=e=>{cc=!cc;e.currentTarget.setAttribute('aria-pressed',cc);$('#cap').textContent=cc?capText:''};
+$('#snd').onclick=e=>{snd=!snd;e.currentTarget.setAttribute('aria-pressed',snd);e.currentTarget.textContent=snd?'🔊':'🔇';try{speechSynthesis.cancel()}catch(x){}};
+$('#aa').onclick=e=>{const on=document.body.classList.toggle('readable');e.currentTarget.setAttribute('aria-pressed',on)};
+$('#burger').onclick=e=>{const o=$('#side').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||st.querySelector('.layer'))return;if(e.key==='ArrowRight'&&!$('#next').disabled)go(cur+1);if(e.key==='ArrowLeft'&&cur>0)go(cur-1)});
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(playing&&t<dur+1)t+=dt;
+  $('#seek').style.width=Math.min(100,100*t/dur)+'%';
+  st.querySelectorAll('.t:not(.on)').forEach(el=>{if(t>=+el.dataset.t)el.classList.add('on')});
+  requestAnimationFrame(tick)}
+requestAnimationFrame(n=>{last=n;tick(n)});
+go(0);
+}
+</script>
+</body>
+</html>

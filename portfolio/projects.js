@@ -67,6 +67,10 @@ const SHEETS = [
   {c:"print", kind:"Printable packet", ico:"PDF", t:"Check-In Challenge Review Packet", d:"A printable packet of the Check-In Challenge's grade 5 science and fraction questions, with an answer key and explanations.", f:["Grade 5","Print-ready PDF"], u:"/check-in-challenge/Check-In_Challenge_Review_Packet.pdf", go:"Open the PDF"}
 ];
 
+const COURSES = [
+  {s:"math", c:"course", t:"Fernando's Fraction Pond", i:"fraction-pond-course", k:["Follow a scenario about a student's fraction misconception","Choose how to help and get feedback on each choice","Cut a number line into parts and watch the hop length change","Play a working copy of Frog Hop Fractions","Answer two knowledge checks with hints and two tries"], d:"A Storyline-style e-learning lesson built around Frog Hop Fractions: a story about one student's mistake, branching choices, a hands-on model, the real app and knowledge checks.", f:["Scenario-based","Branching feedback","Narration and captions","Embedded app"], u:"/fraction-pond-course/"}
+];
+
 const SHORT_IDS={"Read & Unlock: The Egypt Game":"egypt-game","Love, Amalia: Story Explorer":"love-amalia","Lemonade War Reading Stand":"lemonade-war",
  "Spelling Studio":"spelling","Word Parts Workshop":"word-parts","Phonics Practice & Sprint":"phonics-sprint","Phonics Voice Sprint":"phonics-voice",
  "Puente Learning Studio":"puente","Grade 5 Science Lab":"science-lab","Water Cycle Game Room":"water-cycle-games","Capital Research Lab":"research-lab",
@@ -76,8 +80,9 @@ const SHORT_IDS={"Read & Unlock: The Egypt Game":"egypt-game","Love, Amalia: Sto
 /* Dropdown tabs: each tab holds its categories. Apps sort by subject (s); tools and worksheets by c. */
 const GROUPS=[
   {id:"apps", label:"Interactive Apps", list:()=>APPS, key:"s", cats:[["ela","Reading & Writing"],["flu","Fluency & Phonics"],["math","Math"],["sci","Science & Social Studies"],["rev","Review & Test Prep"]], extra:[["whole","Whole-Class Games"]]},
+  {id:"courses", label:"E-Learning Courses", list:()=>COURSES, key:"c", cats:[["course","Scenario-Based Lessons"]]},
   {id:"tools", label:"Teacher Tools", list:()=>TOOLS, key:"c", cats:[["plan","Planning & Standards"],["build","Lesson & Content Builders"],["grade","Grading & Workflow"]]},
   {id:"sheets", label:"Curriculum Materials", list:()=>SHEETS, key:"c", cats:[["digital","Digital Worksheets"],["key","Answer Keys"],["print","Printable Packets"]]}
 ];
 function slugOf(t){return t.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
-[APPS,TOOLS,SHEETS].forEach(a=>a.forEach(p=>{p.id=p.id||SHORT_IDS[p.t]||slugOf(p.t);}));
+[APPS,COURSES,TOOLS,SHEETS].forEach(a=>a.forEach(p=>{p.id=p.id||SHORT_IDS[p.t]||slugOf(p.t);}));

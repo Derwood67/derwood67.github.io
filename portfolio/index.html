@@ -144,6 +144,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 48px;colo
     <p class="lede">I'm Darren Echols, a 4th and 5th grade teacher. I design and build interactive learning tools for my own classroom. Each one starts from a standard and a problem I saw with real students: who needs more practice, who is ready to move on, and what the teacher needs to see.</p>
     <div class="stats" aria-label="Portfolio at a glance">
       <a class="stat" href="#apps" style="--c:var(--accent)"><b id="n-apps">0</b><span>interactive student apps</span></a>
+      <a class="stat" href="#courses" style="--c:var(--math)"><b id="n-courses">0</b><span>e-learning course</span></a>
       <a class="stat" href="#tools" style="--c:var(--tool)"><b id="n-tools">0</b><span>teacher tools</span></a>
       <a class="stat" href="#sheets" style="--c:var(--sheet)"><b id="n-sheets">0</b><span>curriculum materials</span></a>
     </div>
@@ -176,6 +177,14 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 48px;colo
       <p class="sub">Apps students use on their own or play together as a class. Each card opens a working version: choose <b>Try it as a guest</b> to explore without a class name, or <b>Watch Demo</b> for a narrated tour.</p>
     </div>
     <div id="cats-apps"></div>
+  </section>
+
+  <section class="wrap" id="courses" aria-labelledby="courses-h">
+    <div class="shead">
+      <h2 id="courses-h">E-learning courses <span class="badge" id="b-courses"></span></h2>
+      <p class="sub">Self-paced lessons in the style of an Articulate Storyline course: a story, branching choices, hands-on practice and knowledge checks, built around my classroom apps.</p>
+    </div>
+    <div id="cats-courses"></div>
   </section>
 
   <section class="wrap" id="tools" aria-labelledby="tools-h">
@@ -228,7 +237,7 @@ function sheet(p){return `<article class="sheet" id="${p.id}">
   <ul class="feats">${p.f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
   <a class="go" href="${link(p.u)}" target="_blank" rel="noopener">${esc(p.go)} <span aria-hidden="true">→</span></a>
 </article>`;}
-const CATCOLOR={ela:"--ela",flu:"--flu",math:"--math",sci:"--sci",rev:"--rev",whole:"--pencil",plan:"--tool",build:"--tool",grade:"--tool",digital:"--sheet",key:"--sheet",print:"--sheet"};
+const CATCOLOR={course:"--math",ela:"--ela",flu:"--flu",math:"--math",sci:"--sci",rev:"--rev",whole:"--pencil",plan:"--tool",build:"--tool",grade:"--tool",digital:"--sheet",key:"--sheet",print:"--sheet"};
 
 /* each section is split into its categories */
 GROUPS.forEach(G=>{
@@ -291,7 +300,7 @@ viewing.addEventListener("click",e=>{if(e.target.closest("button")){history.push
 function route(){
   const id=decodeURIComponent(location.hash.slice(1));
   document.querySelectorAll(".hit").forEach(x=>x.classList.remove("hit"));
-  const m=id.match(/^cat-(apps|tools|sheets)-(\w+)$/);
+  const m=id.match(/^cat-(apps|courses|tools|sheets)-(\w+)$/);
   if(m){setView(m[1],m[2]);document.getElementById(m[1]).scrollIntoView();return;}
   setView();
   const el=id&&document.getElementById(id);

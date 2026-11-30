@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frog Hop Fractions</title>
+<meta name="description" content="Teaches how to build and use a number line and other fraction models through a hopping game.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Pond theme. Number line = a log across the water, ticks = lily pads, the frog makes the jumps.
+   Workshop teaches building a number line beside bubble + bar models; 9 levels practice it. */
+:root{
+  color-scheme: light;
+  --pond:#CFEFF2;--pond2:#A9DDE6;--paper:#FFFFFF;--ink:#17324D;--soft:#4D6479;
+  --leaf:#2E9E5B;--leaf-dk:#1B5E37;--lily:#7BCB6B;--pink:#F0628E;--sun:#FFD447;
+  --good:#1E7A47;--good-bg:#DDF5E5;--bad:#B3261E;--bad-bg:#FCE4E1;
+  --display:"Fredoka","Trebuchet MS",sans-serif;--body:"Nunito","Verdana",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(180deg,var(--pond),var(--pond2));min-height:100vh;color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5;font-weight:600}
+.wrap{max-width:960px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3rem);font-weight:700}
+h2{font-size:1.6rem;font-weight:600}
+h3{font-size:1.2rem;font-weight:600}
+p{margin:0;max-width:68ch}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+[hidden]{display:none!important}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 5px 0 var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font-family:var(--display);font-weight:600;font-size:1.05rem;background:var(--leaf);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:9px 18px;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn.pink{background:var(--pink)}
+.btn.sun{background:var(--sun);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.round-btn{width:48px;height:48px;border-radius:50%;padding:0;font-size:1.6rem;line-height:1}
+.count{font-family:var(--display);font-size:1.8rem;font-weight:700;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.small{font-size:.92rem;color:var(--soft)}
+.tag{display:inline-block;background:var(--sun);border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-size:.85rem;font-weight:800;vertical-align:middle}
+
+/* stacked fraction */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:var(--display);font-weight:700;line-height:1;margin:0 .12em}
+.fr .n{border-bottom:.12em solid currentColor;padding:0 .15em .06em}
+.fr .d{padding:.06em .15em 0}
+.big .fr{font-size:1.35em}
+
+/* header */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top .grow{flex:1;min-width:200px}
+.top .tools{display:flex;gap:8px}
+.chip{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:.95rem}
+
+/* map */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.lvl{text-align:left;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 5px 0 var(--ink)}
+.lvl:hover:not(:disabled){background:#F3FFF0}
+.lvl:disabled{opacity:.55;cursor:not-allowed;border-style:dashed;box-shadow:none}
+.lvl .pad{flex:none;width:58px;height:58px;border-radius:50%;background:var(--lily);border:3px solid var(--leaf-dk);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.5rem;color:#fff;position:relative}
+.lvl .pad::after{content:"";position:absolute;right:-2px;top:22px;width:18px;height:14px;background:var(--pond);transform:rotate(15deg);border-left:3px solid var(--leaf-dk)}
+.lvl b{font-family:var(--display);font-size:1.15rem;display:block}
+.lvl .stars{letter-spacing:2px;color:#E0A800;font-size:1.1rem}
+.lvl.workshop{background:var(--sun)}
+.lvl.ext{border-color:#7C4DCC;box-shadow:0 5px 0 #4B2C85}
+.lvl.ext .pad{background:#7C4DCC;border-color:#4B2C85}
+.lvl.ext .pad::after{display:none}
+.lvl.workshop .pad{background:var(--pink);border-color:#8C1D3D}
+
+/* play */
+.prompt{font-family:var(--display);font-size:1.45rem;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stage{display:flex;flex-direction:column;gap:12px;align-items:center}
+.models{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:center;width:100%}
+.readout{font-family:var(--display);font-size:1.3rem}
+svg.nl{width:100%;max-width:860px;height:auto;display:block;touch-action:manipulation}
+svg.bub{width:min(240px,70vw);height:auto}
+svg.bar{width:100%;max-width:600px;height:auto}
+.slice{cursor:pointer}
+.slice:hover{filter:brightness(.95)}
+.hit{cursor:pointer}
+.hit:hover + .lilypad, .hit:focus + .lilypad{filter:brightness(1.15)}
+.fb{font-size:1.05rem;border-radius:12px;padding:10px 14px;max-width:70ch;align-self:stretch}
+.fb.good{background:var(--good-bg);color:var(--good);border:2px solid var(--good)}
+.fb.bad{background:var(--bad-bg);color:var(--bad);border:2px solid var(--bad)}
+.fb:empty{display:none}
+.progress{display:flex;gap:6px}
+.progress i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.progress i.done{background:var(--lily)}
+.progress i.now{background:var(--sun)}
+.numin{width:76px;text-align:center;font-family:var(--display);font-size:1.6rem;border:3px solid var(--ink);border-radius:12px;padding:4px}
+.fracin{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.fracin hr{width:90px;border:none;border-top:4px solid var(--ink);margin:0}
+
+/* workshop */
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.step{border:2px solid var(--ink);border-radius:999px;padding:4px 14px;background:#fff;font-family:var(--display)}
+.step[aria-current="step"]{background:var(--leaf);color:#fff}
+.explain{background:#FFF8D6;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;font-size:1.08rem}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;width:100%}
+.model{border:2px dashed #9DB3C4;border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.model h3{font-size:1.05rem}
+.ctrl{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:center}
+.ctrl .grp{display:flex;align-items:center;gap:8px;background:#F2F8FB;border:2px solid var(--ink);border-radius:16px;padding:6px 10px}
+
+.finish{align-items:center;text-align:center}
+.finish .stars{font-size:3rem;letter-spacing:6px;color:#E0A800}
+.lvlbadge{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:.85rem;font-weight:800;font-family:var(--display)}
+.lvlbadge.m3{background:var(--good-bg);color:var(--good);border-color:var(--good)}
+.lvlbadge.m2{background:#FFF3C4;color:#7A5A00;border-color:#C99A00}
+.lvlbadge.m1{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.lvlbadge.m0{background:#EEF2F5;color:var(--soft);border-color:#B8C4CE}
+.finish .lvlbadge{font-size:1.6rem;padding:6px 22px;border-width:3px}
+.scale{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.progress i.retry{background:var(--sun)}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.teacher{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.teacher input{width:110px;border:2px solid var(--ink);border-radius:10px;padding:6px 8px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+<style>/* Darren Echols · Classroom Apps — shared look for every app on this site.
+   Load it after the app's own <style> so the shared reading font and frame win.
+   Each app keeps its own title font and accent colors; this file only sets what must match. */
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap");
+
+:root{
+  --ec-ink:#14213a; --ec-ink-2:#1c2c4c; --ec-muted:#55627a; --ec-line:#dde3ea; --ec-paper:#ffffff; --ec-bg:#f4f6f8;
+  --ec-pencil:#f2b705; --ec-blue:#1f5fbf;
+  /* subject colors — the same ones the portfolio filter chips use */
+  --ec-ela:#7a3fb0; --ec-flu:#c2410c; --ec-math:#1f5fbf; --ec-sci:#0f8a5f; --ec-rev:#b4235a; --ec-tool:#475569;
+  --ec-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif;
+  --ec-display:"Bricolage Grotesque","Segoe UI",Arial,sans-serif;
+  --ec-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --ec-radius:14px; --ec-shadow:0 10px 30px rgba(20,33,58,.18);
+  --ec-subject:var(--ec-tool);
+}
+html[data-ec-subject="ela"]{--ec-subject:var(--ec-ela)}
+html[data-ec-subject="flu"]{--ec-subject:var(--ec-flu)}
+html[data-ec-subject="math"]{--ec-subject:var(--ec-math)}
+html[data-ec-subject="sci"]{--ec-subject:var(--ec-sci)}
+html[data-ec-subject="rev"]{--ec-subject:var(--ec-rev)}
+
+/* one reading font everywhere; apps keep their own heading font */
+body{font-family:var(--ec-body);margin:0}
+
+/* ---------- top bar, the same in every app ---------- */
+.ec-bar{position:relative;z-index:2147483001;background:var(--ec-ink);color:#fff;font:600 14px/1.2 var(--ec-body);
+  border-bottom:3px solid var(--ec-subject)}
+.ec-bar *{box-sizing:border-box}
+.ec-bar-in{max-width:1180px;margin:0 auto;height:46px;padding:0 max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:14px}
+.ec-bar a{color:inherit;text-decoration:none}
+.ec-me{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.ec-mono{width:26px;height:26px;border-radius:7px;display:block}
+.ec-name{font:800 15px/1 var(--ec-display);letter-spacing:-.01em}
+.ec-sub{color:#9fb0c9;font-weight:400}
+.ec-app{display:flex;align-items:center;gap:10px;min-width:0;margin-left:6px;padding-left:16px;border-left:1px solid #2c3d60}
+.ec-dot{width:9px;height:9px;border-radius:50%;background:var(--ec-subject);box-shadow:0 0 0 3px rgba(255,255,255,.12);flex:none}
+.ec-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec-tag{font:600 11.5px/1 var(--ec-mono);letter-spacing:.04em;padding:5px 8px;border-radius:999px;background:#22345a;color:#cfe0ff;white-space:nowrap}
+.ec-back{margin-left:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid #3a4c72;white-space:nowrap}
+.ec-back:hover{background:#22345a}
+.ec-back:focus-visible{outline:3px solid var(--ec-pencil);outline-offset:2px}
+@media (max-width:820px){.ec-tag,.ec-sub{display:none}}
+@media (max-width:560px){.ec-app{display:none}}
+
+/* ---------- class sign-in gate, restyled to match (overrides the gate's built-in look) ---------- */
+html #cg-ov{top:49px;background:var(--ec-ink);background-image:radial-gradient(#22345a 1px,transparent 1.4px);background-size:22px 22px;font-family:var(--ec-body)}
+html #cg-ov .cg-card{border-radius:18px;padding:0;gap:0;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);color:var(--ec-ink);max-width:440px}
+html #cg-ov .ec-gate-head{padding:22px 26px 18px;border-top:6px solid var(--ec-subject);background:linear-gradient(180deg,#f7f8fb,#fff)}
+html #cg-ov .ec-eyebrow{font:700 12px/1 var(--ec-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ec-subject)}
+html #cg-ov .ec-gate-title{font:800 28px/1.1 var(--ec-display);letter-spacing:-.015em;margin:8px 0 4px;color:var(--ec-ink)}
+html #cg-ov .cg-card > h2,html #cg-ov .cg-card > p.cg-small{display:none}
+html #cg-ov .cg-card > form,html #cg-ov .cg-card > details,html #cg-ov .cg-card > h2:not(:first-child)+p{margin:0 26px}
+html #cg-ov .cg-card > form{padding:6px 0 4px}
+html #cg-ov label{font-weight:700;color:var(--ec-ink)}
+html #cg-ov input{border:2px solid var(--ec-line);border-radius:10px;background:#fff}
+html #cg-ov input:focus{outline:3px solid var(--ec-pencil);outline-offset:1px;border-color:var(--ec-ink)}
+html #cg-ov button{background:var(--ec-ink);border-radius:10px;padding:13px 16px}
+html #cg-ov button:hover{background:var(--ec-ink-2)}
+.ec-guest{margin:4px 26px 24px;padding:14px 16px;border-radius:12px;background:#fff8e1;border:1px solid #f3dc8f;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.4;color:#4a3f1a}
+html #cg-ov .ec-guest button,.ec-guest button{background:#fff;color:var(--ec-ink);border:2px solid var(--ec-ink);padding:10px 14px;font-weight:700;border-radius:10px;cursor:pointer}
+html #cg-ov .ec-guest button:hover,.ec-guest button:hover{background:var(--ec-ink);color:#fff}
+.ec-guest.ec-inline{margin:16px 0 0}
+
+/* signed-in badge */
+html #cg-badge{background:var(--ec-ink);font-family:var(--ec-body);border:2px solid var(--ec-subject)}
+html #cg-badge button{background:var(--ec-pencil);color:var(--ec-ink)}
+
+/* guest ribbon */
+.ec-guest-note{background:#fff8e1;color:#4a3f1a;border-bottom:1px solid #f3dc8f;font:600 14px/1.3 var(--ec-body);text-align:center;padding:7px 12px}
+
+/* ---------- phones and small tablets ---------- */
+/* the student's name + Sign out lives in the top bar instead of floating over the app */
+.ec-bar #cg-badge{position:static;box-shadow:none;border:0;background:#22345a;padding:4px 4px 4px 12px;font-size:13px;flex:none}
+.ec-bar #cg-badge button{padding:6px 10px}
+@media (max-width:640px){
+  .ec-bar-in{height:52px;gap:8px}
+  .ec-name{font-size:14px}
+  .ec-back{padding:9px 11px;font-size:13px}
+  .ec-back .ec-long{display:none}
+  .ec-guest-note{font-size:13px}
+  /* wide score tables scroll sideways instead of running off the screen */
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* the sign-in card fills the phone */
+  html #cg-ov{top:55px;align-items:flex-start;padding:18px 12px}
+  html #cg-ov .ec-gate-title{font-size:24px}
+  html #cg-ov input,html #cg-ov button{min-height:48px;font-size:17px}
+}
+.ec-bar #cg-badge{margin-left:auto}
+.ec-bar #cg-badge + .ec-back{margin-left:0}
+@media (max-width:430px){.ec-bar #cg-badge ~ .ec-back .ec-long{display:none}.ec-bar:has(#cg-badge) .ec-name{display:none}}
+
+/* ---------- back / next between apps ---------- */
+.ec-nav{display:flex;gap:6px;flex:none}
+.ec-step{display:flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;border:1px solid #3a4c72;white-space:nowrap;font-size:15px}
+.ec-step:hover,.ec-back:hover{background:#22345a}
+.ec-step:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+@media (max-width:640px){.ec-step{padding:9px 11px}.ec-step .ec-long{display:none}}
+/* the bar wraps to a second line instead of running off narrow screens */
+.ec-bar-in{flex-wrap:wrap;height:auto!important;min-height:46px;row-gap:6px;padding-top:6px;padding-bottom:6px}
+.ec-app{min-width:0}.ec-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1000px){.ec-bar .ec-tag{display:none}}
+
+/* ---------- standards switch ---------- */
+.ec-pick{display:flex;align-items:center;gap:7px;margin-left:auto;font-size:12.5px;color:#9fb0c9;white-space:nowrap}
+.ec-pick + .ec-back,.ec-bar .ec-pick ~ .ec-back{margin-left:0}
+.ec-bar #cg-badge + .ec-pick{margin-left:0}
+.ec-pick select{font:600 13px/1.2 var(--ec-body);color:#fff;background:#22345a;border:1px solid #3a4c72;border-radius:999px;padding:7px 28px 7px 12px;max-width:230px;
+  appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23cfe0ff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center}
+.ec-pick select:focus-visible{outline:3px solid var(--ec-pencil);outline-offset:2px}
+.ec-pick option{color:#14213a;background:#fff}
+.ec-std{font-variant-numeric:tabular-nums;text-decoration:underline dotted 1px;text-underline-offset:3px;cursor:help}
+.ec-std-note{background:#eaf1ff;color:#14213a;border-bottom:1px solid #c9d8f5;font:14px/1.45 var(--ec-body);padding:9px max(16px,env(safe-area-inset-left,0px))}
+.ec-std-note a{color:var(--ec-blue);font-weight:700;white-space:nowrap}
+.ec-std-note .ec-tests{color:var(--ec-muted)}
+@media (max-width:1320px){.ec-tag{display:none}}
+.ec-app{min-width:120px}
+@media (max-width:640px){
+  .ec-pick-l{display:none}
+  .ec-pick select{max-width:118px;padding:8px 24px 8px 10px;font-size:12.5px}
+  .ec-std-note{font-size:13px}
+  .ec-std-note .ec-tests{display:none}
+  .ec-bar:has(#cg-badge) .ec-name,.ec-bar:has(.ec-pick) .ec-sub{display:none}
+}
+@media (max-width:640px){
+  .ec-std-note .ec-more{display:none}
+  .ec-bar #cg-badge > span{display:none}
+  .ec-bar #cg-badge{padding:4px}
+  .ec-bar .ec-pick ~ .ec-back .ec-word,.ec-bar .ec-pick ~ .ec-back .ec-long{display:none}
+  .ec-bar .ec-pick ~ .ec-back{padding:9px 12px}
+}
+/* guest strip for apps whose name box is part of a bigger setup screen */
+.ec-guest.ec-strip{margin:0;border-radius:0;border-width:0 0 1px;flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:9px 16px}
+.ec-guest.ec-strip button{padding:7px 14px}
+</style>
+<script>/* Darren Echols · Classroom Apps — standards switch data.
+   The apps are written to the NC Standard Course of Study. This file says what each NC code
+   matches in other standards sets, so one switch can show Common Core, a state, or a district.
+
+   HOW TO ADD MORE
+   - A new district in a state that is already here: add it to that state's "districts".
+   - A new state that uses Common Core / NGSS codes as-is: add it to JURIS with math:"ccss",
+     ela:"ccss", sci:"ngss" and its own social studies set (or "c3").
+   - A state with its own codes (for example Virginia's SOL): add a new set to SETS and fill it in.
+
+   Matches marked approx:true are the closest standard, not an exact one. */
+(function(){
+  /* ---------- where each set of codes comes from ---------- */
+  var SETS={
+    nc:   {name:"NC Standard Course of Study", url:"https://www.dpi.nc.gov/districts-schools/classroom-resources/academic-standards"},
+    ccss: {name:"Common Core State Standards", url:"https://www.thecorestandards.org/"},
+    cacc: {name:"California Common Core State Standards", url:"https://www.cde.ca.gov/be/st/ss/"},
+    ngss: {name:"Next Generation Science Standards (NGSS)", url:"https://www.nextgenscience.org/"},
+    cangss:{name:"California NGSS", url:"https://www.cde.ca.gov/pd/ca/sc/ngssstandards.asp"},
+    c3:   {name:"C3 Framework for Social Studies", url:"https://www.socialstudies.org/standards/c3"},
+    cahss:{name:"California History–Social Science Content Standards", url:"https://www.cde.ca.gov/be/st/ss/"},
+    /* Virginia, Maryland and DC (grades K–6). summary:true = short plain-language summaries; the link has the exact wording. */
+    vamath:{name:"Virginia 2023 Mathematics SOL", url:"https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction/mathematics/standards-of-learning/2023-mathematics-sol", summary:true},
+    vaela: {name:"Virginia 2024 English SOL", url:"https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction/english-reading-literacy/standards-of-learning", summary:true},
+    vasci: {name:"Virginia 2018 Science SOL", url:"https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction/science/standards-of-learning", summary:true},
+    vahss: {name:"Virginia 2023 History and Social Science SOL", url:"https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction/history-and-social-science/standards-of-learning", summary:true},
+    mdmath:{name:"Maryland 2025 Mathematics Standards (MCCRS)", url:"https://marylandpublicschools.org/about/pages/dcaa/math/revised-standards.aspx", summary:true},
+    mdccrs:{name:"Maryland College and Career Ready Standards for ELA", url:"https://marylandpublicschools.org/programs/pages/ela/mccr.aspx"},
+    mdngss:{name:"Maryland Science Standards (NGSS)", url:"https://msde.maryland.gov/academics-0/curriculum-academic-standards"},
+    mdss:  {name:"Maryland Social Studies Frameworks", url:"https://marylandpublicschools.org/about/pages/dcaa/social-studies/msss.aspx", summary:true},
+    dcss:  {name:"DC Social Studies Standards (2023)", url:"https://osse.dc.gov/page/social-studies-0", summary:true}
+  };
+
+  /* ---------- the choices in the switch ---------- */
+  var JURIS={
+    nc:{label:"North Carolina", short:"NC", kind:"state", math:"nc", ela:"nc", sci:"nc", ss:"nc",
+        tests:"EOG tests in reading and math (grades 3–8) and science (grades 5 and 8)",
+        districts:{
+          dps:{label:"Durham Public Schools (DPS)", short:"DPS", city:"Durham", pace:"nc",
+               note:"DPS teaches the NC Standard Course of Study.", url:"https://www.dpsnc.net/page/curriculum-and-instruction/"},
+          abss:{label:"Alamance-Burlington School System (ABSS)", short:"ABSS", city:"Burlington · Mebane",
+               note:"ABSS teaches the NC Standard Course of Study.", url:"https://www.abss.k12.nc.us/"},
+          wcpss:{label:"Wake County Public Schools (WCPSS)", short:"WCPSS", city:"Raleigh",
+               note:"WCPSS teaches the NC Standard Course of Study.", url:"https://www.wcpss.net/academics"},
+          cms:{label:"Charlotte-Mecklenburg Schools (CMS)", short:"CMS", city:"Charlotte",
+               note:"CMS teaches the NC Standard Course of Study.", url:"https://www.cmsk12.org/academics"}
+        }},
+    us:{label:"Common Core + NGSS", short:"Common Core", kind:"national", math:"ccss", ela:"ccss", sci:"ngss", ss:"c3",
+        note:"Common Core for math and ELA, NGSS for science, and the C3 Framework for social studies (there is no Common Core for social studies)."},
+    ca:{label:"California", short:"CA", kind:"state", math:"cacc", ela:"cacc", sci:"cangss", ss:"cahss",
+        tests:"CAASPP: Smarter Balanced in ELA and math (grades 3–8 and 11) and the CAST in science (grades 5, 8 and once in high school)",
+        districts:{
+          lausd:{label:"Los Angeles Unified (LAUSD)", short:"LAUSD", city:"Los Angeles", pace:"ca",
+                 note:"LAUSD teaches the California standards: California Common Core for ELA and math, and CA NGSS for science.",
+                 url:"https://www.lausd.org/"},
+          sfusd:{label:"San Francisco Unified (SFUSD)", short:"SFUSD", city:"San Francisco", note:"SFUSD teaches the California standards.",
+                 url:"https://www.sfusd.edu/learning/curriculum/elementary-school", urlLabel:"SFUSD elementary curriculum"}
+        }}
+  };
+  JURIS.va={label:"Virginia", short:"VA", kind:"state", math:"vamath", ela:"vaela", sci:"vasci", ss:"vahss",
+    tests:"SOL tests in reading and math (grades 3–8) and science (grades 5 and 8)",
+    districts:{
+      fcps:{label:"Fairfax County Public Schools (FCPS)", short:"FCPS", city:"Fairfax", note:"FCPS's Program of Studies is built on the Virginia SOL.",
+            url:"https://www.fcps.edu/academics/elementary",
+            links:{math:["FCPS mathematics","https://fcps.edu/academics/academic-overview/mathematics"],ela:["FCPS language arts","https://www.fcps.edu/academics/curriculum/subject-areas/language-arts"]}},
+      aps:{label:"Arlington Public Schools (APS)", short:"APS", city:"Arlington", note:"APS teaches the Virginia SOL.",
+            url:"https://www.apsva.us/",
+            links:{math:["APS elementary math","https://www.apsva.us/curriculum/mathematics/"],ela:["APS English language arts","https://www.apsva.us/curriculum/english-language-arts/"]}},
+      acps:{label:"Alexandria City Public Schools (ACPS)", short:"ACPS", city:"Alexandria", note:"ACPS teaches the Virginia SOL.",
+            url:"https://www.acps.k12.va.us/"},
+      rps:{label:"Richmond Public Schools (RPS)", short:"RPS", city:"Richmond", note:"RPS teaches the Virginia SOL.",
+            url:"https://www.rvaschools.net/academics-2"},
+      lcps:{label:"Loudoun County Public Schools (LCPS)", short:"LCPS", city:"Ashburn · Leesburg", note:"LCPS teaches the Virginia SOL.",
+            url:"https://www.lcps.org/",
+            links:{sci:["LCPS science","https://lcps.org/o/dtl/page/science"]}}
+    },
+    note:"Virginia's Standards of Learning (SOL) use their own codes. Grade 4 social studies is Virginia Studies (VS), grade 5 is U.S. History to 1865 (USI) and grade 6 is U.S. History 1865 to the present (USII); divisions may order these differently. Matches to NC codes are by topic."};
+  JURIS.md={label:"Maryland", short:"MD", kind:"state", math:"mdmath", ela:"mdccrs", sci:"mdngss", ss:"mdss",
+    tests:"MCAP in ELA and math (grades 3–8; MSTAR from spring 2027), science (grades 5 and 8) and social studies (grade 8)",
+    districts:{
+      mcps:{label:"Montgomery County Public Schools (MCPS)", short:"MCPS", city:"Rockville · Silver Spring", note:"MCPS teaches the Maryland standards.",
+            url:"https://www.montgomeryschoolsmd.org/curriculum/",
+            links:{math:["MCPS elementary math","https://montgomeryschoolsmd.org/curriculum/math/es"],sci:["MCPS elementary science","https://www.montgomeryschoolsmd.org/curriculum/science/es.aspx"],all:["MCPS Refrigerator Curriculum (what's taught each marking period)","https://www.montgomeryschoolsmd.org/curriculum/refrigerator/2026-2027/"]}},
+      pgcps:{label:"Prince George's County Public Schools (PGCPS)", short:"PGCPS", city:"Upper Marlboro", note:"PGCPS teaches the Maryland standards.",
+            url:"https://www.pgcps.org/"},
+      bcps:{label:"Baltimore City Public Schools", short:"City Schools", city:"Baltimore", note:"City Schools teaches the Maryland standards.",
+            url:"https://www.baltimorecityschools.org/page/elementary-school",
+            links:{all:["City Schools learning guides by grade","https://www.baltimorecityschools.org/documents/departments/academics/learning-guides/825637"]}}
+    },
+    note:"Maryland's revised math standards (adopted July 2025, in effect 2026–27) use new codes such as 4.NOS.D.9. ELA keeps Common Core codes (revised in 2025 with small wording changes). Science is NGSS. Social studies follows MSDE's grade-level frameworks."};
+  JURIS.dc={label:"District of Columbia", short:"DC", kind:"state", math:"ccss", ela:"ccss", sci:"ngss", ss:"dcss",
+    tests:"DC CAPE in ELA and math (grades 3–8) and DC Science (grades 5 and 8)",
+    districts:{
+      dcps:{label:"DC Public Schools (DCPS)", short:"DCPS", city:"Washington", note:"DCPS teaches Common Core (ELA and math) and NGSS (science).",
+            url:"https://dcps.dc.gov/",
+            links:{math:["DCPS math (units by grade)","https://dcps.dc.gov/page/math"],ela:["DCPS English language arts","https://dcps.dc.gov/page/english-language-arts-01"],sci:["DCPS science","https://dcps.dc.gov/page/science"]}}
+    },
+    note:"DC uses Common Core for ELA and math, NGSS for science, and its own 2023 social studies standards."};
+  JURIS.tx={label:"Texas", short:"TX", kind:"state", loaded:false, math:"ccss", ela:"ccss", sci:"ngss", ss:"c3",
+    stdName:"Texas Essential Knowledge and Skills (TEKS)", stdUrl:"https://tea.texas.gov/curriculum-and-instruction/texas-essential-knowledge-and-skills-teks",
+    note:"Texas teaches its own standards, the TEKS, which aren't loaded here yet, so this shows the national sets instead: Common Core (math and ELA), NGSS (science) and the C3 Framework (social studies). The TEKS link has the exact Texas standards.",
+    districts:{
+      hisd:{label:"Houston ISD", short:"HISD", city:"Houston", note:"Houston ISD teaches the TEKS.", url:"https://www.houstonisd.org/schools-academics/academics/curriculum-2"},
+      disd:{label:"Dallas ISD", short:"Dallas ISD", city:"Dallas", note:"Dallas ISD teaches the TEKS.", url:"https://www.dallasisd.org/parents-students/parent-curriculum-support"},
+      aisd:{label:"Austin ISD", short:"Austin ISD", city:"Austin", note:"Austin ISD teaches the TEKS.", url:"https://austinisd.org/academics"},
+      saisd:{label:"San Antonio ISD", short:"SAISD", city:"San Antonio", note:"SAISD teaches the TEKS.", url:"https://www.saisd.net/page/curriculum-instruction-and-assessment"}
+    }};
+  JURIS.ny={label:"New York", short:"NY", kind:"state", loaded:false, math:"ccss", ela:"ccss", sci:"ngss", ss:"c3",
+    stdName:"NYS Next Generation Learning Standards", stdUrl:"https://www.nysed.gov/standards-instruction/english-language-arts",
+    note:"New York teaches its Next Generation Learning Standards (ELA and math, revised from Common Core) and its own P-12 Science Learning Standards. They aren't loaded here yet, so this shows the closest national sets: Common Core, NGSS and the C3 Framework. In New York, curriculum is decided by each district.",
+    districts:{
+      nycps:{label:"New York City Public Schools", short:"NYC Public Schools", city:"New York City", note:"NYC Public Schools teaches the New York State standards.",
+             url:"https://teachnyc.net/certified-teacher/out-of-state", urlLabel:"Teach NYC: out-of-state teachers"},
+      rcsd:{label:"Rochester City School District (RCSD)", short:"RCSD", city:"Rochester", note:"RCSD teaches the New York State standards.",
+             url:"https://www.rcsdk12.org/departments/english-language-artsintegrated-literacy/nys-next-generation-learning-standards"}
+    }};
+  JURIS.mi={label:"Michigan", short:"MI", kind:"state", math:"ccss", ela:"ccss", sci:"ngss", ss:"c3",
+    stdName:"Michigan K-12 Standards (MDE)", stdUrl:"https://www.michigan.gov/mde/Services/academic-standards",
+    note:"Michigan's K-12 standards for math and ELA are the Common Core, and its science standards are built on NGSS, so those codes match. Social studies follows Michigan's own 2019 standards; the C3 Framework shown here is the closest national set.",
+    districts:{
+      dpscd:{label:"Detroit Public Schools Community District (DPSCD)", short:"DPSCD", city:"Detroit", note:"DPSCD teaches the Michigan K-12 standards.",
+             url:"https://www.detroitk12.org/academics"},
+      grps:{label:"Grand Rapids Public Schools (GRPS)", short:"GRPS", city:"Grand Rapids", note:"GRPS teaches the Michigan K-12 standards.",
+             url:"https://parents.grps.org/article/grps-curriculum-resources-supports"},
+      aaps:{label:"Ann Arbor Public Schools (AAPS)", short:"AAPS", city:"Ann Arbor", note:"AAPS teaches the Michigan K-12 standards.",
+             url:"https://www.a2schools.org/"}
+    }};
+  /* Every other state and DC: listed so it can be picked. Until a state's own standards are loaded, it shows the
+     national sets (Common Core, NGSS, C3) and says so. To load one, give it its own sets like North Carolina. */
+  var STATES={al:"Alabama",ak:"Alaska",az:"Arizona",ar:"Arkansas",ca:"California",co:"Colorado",ct:"Connecticut",de:"Delaware",dc:"District of Columbia",
+    fl:"Florida",ga:"Georgia",hi:"Hawaii",id:"Idaho",il:"Illinois",in:"Indiana",ia:"Iowa",ks:"Kansas",ky:"Kentucky",la:"Louisiana",me:"Maine",md:"Maryland",
+    ma:"Massachusetts",mi:"Michigan",mn:"Minnesota",ms:"Mississippi",mo:"Missouri",mt:"Montana",ne:"Nebraska",nv:"Nevada",nh:"New Hampshire",nj:"New Jersey",
+    nm:"New Mexico",ny:"New York",nc:"North Carolina",nd:"North Dakota",oh:"Ohio",ok:"Oklahoma",or:"Oregon",pa:"Pennsylvania",ri:"Rhode Island",
+    sc:"South Carolina",sd:"South Dakota",tn:"Tennessee",tx:"Texas",ut:"Utah",vt:"Vermont",va:"Virginia",wa:"Washington",wv:"West Virginia",wi:"Wisconsin",wy:"Wyoming"};
+  Object.keys(STATES).forEach(function(k){if(JURIS[k])return;
+    JURIS[k]={label:STATES[k],short:k.toUpperCase(),kind:"state",loaded:false,math:"ccss",ela:"ccss",sci:"ngss",ss:"c3",
+      note:STATES[k]+"'s own standards aren't loaded yet, so this shows the national sets instead: Common Core (math and ELA), NGSS (science) and the C3 Framework (social studies). "+STATES[k]+"'s education department publishes its exact standards."}});
+  /* menu order: Common Core first, then states A–Z */
+  function order(){return ["us"].concat(Object.keys(JURIS).filter(function(k){return k!=="us"}).sort(function(a,b){return JURIS[a].label.localeCompare(JURIS[b].label)}))}
+
+  /* math, ELA and science codes are the same in Common Core/NGSS and in California's versions */
+  var SAME_CODES={cacc:"ccss", cangss:"ngss", mdccrs:"ccss", mdngss:"ngss"};
+  function dataKey(set){return SAME_CODES[set]||set}
+
+  /* ---------- NC math → Common Core (codes not listed here keep the same number without "NC.") ---------- */
+  var MATH={
+    "NC.4.OA.1":["4.OA.1","4.OA.2"], "NC.4.NBT.7":["4.NBT.2"],
+    "NC.4.NF.5":{c:["4.NF.5"],note:"NC has no NC.4.NF.5; this skill is part of NC.4.NF.6."},
+    "NC.4.NF.6":["4.NF.5","4.NF.6"],
+    "NC.4.MD.1":["4.MD.1","4.MD.2"], "NC.4.MD.2":["4.MD.1"], "NC.4.MD.4":{c:["4.MD.4"],approx:true},
+    "NC.4.MD.6":["4.MD.5","4.MD.6","4.MD.7"], "NC.4.MD.8":["4.MD.2"],
+    "NC.5.OA.2":["5.OA.1","5.OA.2"], "NC.5.NBT.1":["5.NBT.1","5.NBT.2"], "NC.5.NBT.3":["5.NBT.3","5.NBT.4"],
+    "NC.5.NF.1":["5.NF.1","5.NF.2"],
+    "NC.5.NF.2":{c:["5.NF.2"],note:"NC has no NC.5.NF.2; word problems are part of NC.5.NF.1."},
+    "NC.5.NF.4":["5.NF.4","5.NF.5","5.NF.6"], "NC.5.MD.2":{c:["5.MD.2"],approx:true},
+    "NC.5.MD.4":["5.MD.3","5.MD.4"], "NC.5.G.1":["5.G.1","5.G.2"], "NC.5.G.3":["5.G.3","5.G.4"]
+  };
+  /* ---------- NC ELA → Common Core (all other ELA codes are the same) ---------- */
+  var ELA={
+    "RF.4.2":{c:["L.4.1"],approx:true,note:"NC's cursive standard; Common Core has no handwriting standard."},
+    "RF.4.4":["RF.4.3"], "RF.4.5":["RF.4.4"],
+    "RF.5.2":{c:["L.5.1"],approx:true,note:"NC's cursive standard; Common Core has no handwriting standard."},
+    "RF.5.4":["RF.5.3"], "RF.5.5":["RF.5.4"],
+    "W.4.4":["W.4.6"], "W.4.5":["W.4.7"], "W.4.6":["W.4.8"],
+    "W.5.4":["W.5.6"], "W.5.5":["W.5.7"], "W.5.6":["W.5.8"]
+  };
+  /* ---------- NC 2023 science → NGSS performance expectations ---------- */
+  function A(c,n){return {c:c,approx:true,note:n}}
+  var SCI={
+    "PS.4.1.1":A(["3-PS2-3","3-PS2-4"],"NGSS teaches magnets in grade 3."),
+    "PS.4.1.2":A(["3-PS2-3"],"NGSS teaches electric charge in grade 3."),
+    "PS.4.2.1":["4-PS3-2"], "PS.4.2.2":A(["4-PS3-2","4-PS3-4"]), "PS.4.2.3":A(["4-PS3-2"]),
+    "PS.4.3.1":A(["4-PS4-2"]), "PS.4.3.2":A(["1-PS4-3"],"NGSS covers light passing through materials in grade 1."),
+    "LS.4.1.1":["4-LS1-1"], "LS.4.1.2":["4-LS1-2"],
+    "LS.4.1.3":A(["3-LS4-2"],"NGSS covers this in grade 3."),
+    "LS.4.2.1":A(["3-LS4-1"],"NGSS covers fossils in grade 3."), "LS.4.2.2":A(["3-LS4-1","4-ESS1-1"]),
+    "ESS.4.1.1":A(["5-ESS1-2"],"NGSS covers day and night in grade 5."),
+    "ESS.4.1.2":A(["1-ESS1-1"],"NGSS covers Moon patterns in grade 1."),
+    "ESS.4.2.1":A(["5-PS1-3"],"NGSS has no mineral-testing standard; closest is identifying materials by their properties."),
+    "ESS.4.2.2":A(["4-ESS1-1"]), "ESS.4.2.3":["4-ESS2-1","4-ESS3-2"],
+    "ESS.4.3.1":A(["3-LS4-4"]), "ESS.4.3.2":A(["4-ESS3-1","5-ESS3-1"]), "ESS.4.3.3":A(["3-LS4-4","5-ESS3-1"]),
+    "PS.5.1.1":["5-PS1-2"], "PS.5.1.2":["5-PS1-4"], "PS.5.1.3":A(["5-PS1-3","2-PS1-4"]),
+    "PS.5.2.1":A(["5-PS2-1","3-PS2-1"]), "PS.5.2.2":A(["3-PS2-2"]),
+    "LS.5.1.1":A(["4-LS1-1"],"NGSS saves cells and body organization for middle school."),
+    "LS.5.1.2":A(["4-LS1-1"],"NGSS saves body systems for middle school."),
+    "LS.5.2.1":A(["5-LS2-1","3-LS4-3"]), "LS.5.2.2":["5-LS2-1"], "LS.5.2.3":A(["5-LS2-1"]),
+    "LS.5.3.1":A(["4-LS1-2"]), "LS.5.3.2":A(["3-LS3-1","3-LS3-2"],"NGSS covers inherited traits in grade 3."),
+    "ESS.5.1.1":A(["3-ESS2-1"],"NGSS covers weather data in grade 3."), "ESS.5.1.2":A(["3-ESS2-1","3-ESS3-1"],"NGSS covers weather data in grade 3."),
+    "ESS.5.1.3":A(["3-ESS2-2","5-ESS2-1"]), "ESS.5.1.4":A(["5-ESS2-1","5-ESS2-2"])
+  };
+  /* ---------- NC 2021 social studies → C3 Framework and California HSS ---------- */
+  var C3={
+    "4.B.1.1":["D2.His.2.3-5","D2.Geo.6.3-5"], "4.B.1.2":["D2.His.4.3-5"],
+    "4.C&G.1.1":["D2.Civ.1.3-5"], "4.C&G.1.2":["D2.Civ.2.3-5"], "4.C&G.1.3":["D2.Civ.3.3-5"],
+    "4.E.1.1":["D2.Eco.1.3-5"], "4.E.1.2":["D2.His.14.3-5"], "4.E.1.3":["D2.Eco.3.3-5"],
+    "4.E.2.1":["D2.Eco.1.3-5"], "4.E.2.2":["D2.Eco.1.3-5"],
+    "4.G.1.1":["D2.Geo.2.3-5"], "4.G.1.2":["D2.Geo.7.3-5"], "4.G.1.3":["D2.Geo.8.3-5"],
+    "4.H.1.1":["D2.His.3.3-5"], "4.H.1.2":["D2.His.2.3-5"], "4.H.1.3":["D2.His.2.3-5"], "4.H.1.4":["D2.His.1.3-5"],
+    "4.H.1.5":["D2.His.10.3-5"], "4.H.1.6":["D2.His.4.3-5"],
+    "5.B.1.1":["D2.His.2.3-5"], "5.B.1.2":["D2.His.4.3-5"],
+    "5.C&G.1.1":["D2.Civ.1.3-5"], "5.C&G.1.2":["D2.Civ.5.3-5"], "5.C&G.2.1":["D2.Civ.2.3-5"], "5.C&G.2.2":["D2.Civ.3.3-5"],
+    "5.E.1.1":["D2.His.14.3-5"], "5.E.1.2":["D2.Eco.1.3-5"], "5.E.1.3":["D2.Eco.4.3-5"], "5.E.1.4":["D2.Eco.4.3-5"],
+    "5.E.2.1":["D2.Eco.1.3-5"], "5.E.2.2":["D2.Eco.1.3-5"], "5.E.2.3":["D2.Eco.1.3-5"],
+    "5.G.1.1":["D2.Geo.2.3-5"], "5.G.1.2":["D2.Geo.7.3-5"], "5.G.1.3":["D2.Geo.5.3-5"], "5.G.1.4":["D2.Geo.8.3-5"],
+    "5.H.1.1":["D2.His.3.3-5"], "5.H.1.2":["D2.His.2.3-5"], "5.H.1.3":["D2.His.2.3-5"], "5.H.1.4":["D2.His.1.3-5"],
+    "5.H.1.5":["D2.His.10.3-5"], "5.H.1.6":["D2.His.4.3-5"]
+  };
+  /* California teaches state history in grade 4 and early U.S. history in grade 5, so these match by topic, not by fact. */
+  var CAHSS={
+    "4.B.1.1":["4.4"], "4.B.1.2":["4.2","4.4"],
+    "4.C&G.1.1":["4.5"], "4.C&G.1.2":["4.5"], "4.C&G.1.3":["4.5"],
+    "4.E.1.1":["4.4"], "4.E.1.2":["4.4"], "4.E.1.3":["4.1","4.4"],
+    "4.E.2.1":{c:[],note:"California's HSS standards have no personal-finance standard in grade 4."},
+    "4.E.2.2":{c:[],note:"California's HSS standards have no personal-finance standard in grade 4."},
+    "4.G.1.1":["4.1"], "4.G.1.2":["4.1","4.4"], "4.G.1.3":["4.3","4.4"],
+    "4.H.1.1":["4.2","4.4"], "4.H.1.2":["4.2","4.4"], "4.H.1.3":["4.3"], "4.H.1.4":["4.3","4.4"],
+    "4.H.1.5":["HI.1–3 (Analysis Skills)"], "4.H.1.6":["4.4"],
+    "5.B.1.1":["5.4"], "5.B.1.2":["5.1","5.4"],
+    "5.C&G.1.1":["5.7"], "5.C&G.1.2":["5.7"], "5.C&G.2.1":["5.7"], "5.C&G.2.2":["5.7"],
+    "5.E.1.1":["5.4"], "5.E.1.2":["5.4"], "5.E.1.3":["5.4"], "5.E.1.4":["5.4"],
+    "5.E.2.1":{c:[],note:"California's HSS standards have no personal-finance standard in grade 5."},
+    "5.E.2.2":{c:[],note:"California's HSS standards have no personal-finance standard in grade 5."},
+    "5.E.2.3":{c:[],note:"California's HSS standards have no personal-finance standard in grade 5."},
+    "5.G.1.1":["5.8","5.9"], "5.G.1.2":["5.4","5.8"], "5.G.1.3":["5.8"], "5.G.1.4":["5.8"],
+    "5.H.1.1":["5.2","5.3"], "5.H.1.2":["5.4","5.6"], "5.H.1.3":["5.5","5.6"], "5.H.1.4":["5.3","5.6"],
+    "5.H.1.5":["HI.1–3 (Analysis Skills)"], "5.H.1.6":["5.7"]
+  };
+
+  /* ---------- NC → Virginia, Maryland and DC (grades 4–5, the grades the apps cover). All by topic. ---------- */
+  function A(c,n){return {c:c,approx:true,note:n||""}}
+  var VAMATH={
+    "NC.4.OA.1":["4.CE.2"], "NC.4.OA.3":["4.CE.1","4.CE.2"], "NC.4.OA.4":["4.CE.2"], "NC.4.OA.5":["4.PFA.1"],
+    "NC.4.NBT.1":["4.NS.1"], "NC.4.NBT.2":["4.NS.1"], "NC.4.NBT.7":["4.NS.2"], "NC.4.NBT.4":["4.CE.1"],
+    "NC.4.NBT.5":["4.CE.2"], "NC.4.NBT.6":["4.CE.2"],
+    "NC.4.NF.1":["4.NS.3"], "NC.4.NF.2":["4.NS.3"], "NC.4.NF.3":["4.CE.3"], "NC.4.NF.4":["4.CE.3"],
+    "NC.4.NF.5":["4.NS.5"], "NC.4.NF.6":["4.NS.5","4.NS.4"], "NC.4.NF.7":["4.NS.4"],
+    "NC.4.MD.1":["4.MG.1"], "NC.4.MD.2":A(["4.MG.1","5.MG.1"],"Virginia converts U.S. Customary units in grade 4 and metric units in grade 5."),
+    "NC.4.MD.8":["4.MG.2"], "NC.4.MD.3":["4.MG.3"], "NC.4.MD.4":A(["4.PS.1"]),
+    "NC.4.MD.6":A(["5.MG.3"],"Virginia measures angles in grade 5."),
+    "NC.4.G.1":["4.MG.4"], "NC.4.G.2":A(["4.MG.5","5.MG.3"],"Virginia classifies quadrilaterals in grade 4 and triangles in grade 5."),
+    "NC.4.G.3":A(["2.MG.3","6.MG.4"],"Virginia teaches lines of symmetry in grades 2 and 6."),
+    "NC.5.OA.2":["5.CE.4"], "NC.5.OA.3":A(["5.PFA.1"]),
+    "NC.5.NBT.1":A(["4.NS.1","4.NS.4"],"Virginia covers place value to thousandths in grade 4."),
+    "NC.5.NBT.3":A(["4.NS.4","5.NS.1"],"Virginia reads and compares decimals to thousandths in grade 4."),
+    "NC.5.NBT.5":["5.CE.1"], "NC.5.NBT.6":["5.CE.1"], "NC.5.NBT.7":["5.CE.3"],
+    "NC.5.NF.1":["5.CE.2"], "NC.5.NF.2":["5.CE.2"], "NC.5.NF.3":A(["5.CE.1","5.NS.1"],"Virginia has no separate standard for fractions as division."),
+    "NC.5.NF.4":A(["5.CE.2","6.CE.1"],"Virginia multiplies a whole number by a fraction in grade 5 and a fraction by a fraction in grade 6."),
+    "NC.5.NF.7":A(["6.CE.1"],"Virginia divides with fractions in grade 6."),
+    "NC.5.MD.1":["5.MG.1"], "NC.5.MD.2":["5.PS.1"], "NC.5.MD.4":["5.MG.2"], "NC.5.MD.5":["5.MG.2"],
+    "NC.5.G.1":A(["6.MG.3"],"Virginia graphs ordered pairs in grade 6."), "NC.5.G.3":A(["4.MG.5","5.MG.3"])
+  };
+  var VASCI={
+    "PS.4.1.1":A(["2.2","5.4"],"Virginia teaches magnets in grade 2 and electromagnets in grade 5."), "PS.4.1.2":A(["5.4"],"Virginia teaches static electricity in grade 5."),
+    "PS.4.2.1":A(["5.2"]), "PS.4.2.2":A(["5.4"],"Virginia teaches circuits in grade 5."), "PS.4.2.3":A(["5.4"]),
+    "PS.4.3.1":A(["5.6"],"Virginia teaches light in grade 5."), "PS.4.3.2":A(["5.6"],"Virginia teaches light in grade 5."),
+    "LS.4.1.1":["4.2"], "LS.4.1.2":A(["4.2","K.5"]), "LS.4.1.3":A(["3.4"]), "LS.4.2.1":A(["3.4"],"Virginia teaches fossils in grade 3."),
+    "LS.4.2.2":A(["3.4","5.8"]), "ESS.4.1.1":A(["4.6","6.3"]), "ESS.4.1.2":["4.6"],
+    "ESS.4.2.1":A(["4.8"]), "ESS.4.2.2":A(["5.8"],"Virginia teaches the rock cycle in grade 5."), "ESS.4.2.3":A(["5.8"]),
+    "ESS.4.3.1":A(["4.3"]), "ESS.4.3.2":A(["3.8"]), "ESS.4.3.3":A(["3.8","6.9"]),
+    "PS.5.1.1":A(["5.7"]), "PS.5.1.2":A(["5.7"]), "PS.5.1.3":A(["5.7"]), "PS.5.2.1":A(["5.3"]), "PS.5.2.2":A(["5.3"]),
+    "LS.5.1.1":{c:[],note:"Virginia's K–6 science has no cells or body systems standard; it is in middle school Life Science."},
+    "LS.5.1.2":{c:[],note:"Virginia's K–6 science has no body systems standard; it is in middle school Life Science."},
+    "LS.5.2.1":A(["4.3","3.5"]), "LS.5.2.2":A(["4.3"]), "LS.5.2.3":A(["4.3"]), "LS.5.3.1":A(["3.4"]), "LS.5.3.2":A(["3.4"]),
+    "ESS.5.1.1":A(["4.4"]), "ESS.5.1.2":A(["4.4"]), "ESS.5.1.3":A(["4.7","6.7"]), "ESS.5.1.4":A(["3.7"],"Virginia teaches the water cycle in grade 3.")
+  };
+  /* Common Core ELA code → the Virginia 2024 English strand that covers it */
+  function vaEla(cc){var m=/^(RL|RI|RF|W|SL|L)\.(K|\d)\.(\d+)/.exec(cc);if(!m)return null;var s=m[1],g=m[2],n=+m[3],t;
+    if(s==="RL")t=n<=3?"RL.1":n===4?"RV.1":n<=6?"RL.2":n<=9?"RL.3":"DSR";
+    else if(s==="RI")t=n<=3||n===8?"RI.1":n===4?"RV.1":n<=7?"RI.2":n===9?"RI.3":"DSR";
+    else if(s==="RF")t=n===1?"FFR.1":n===2?"FFR.2":n===3?"FFR.3":"DSR";
+    else if(s==="W")t=n<=3||n>=9?"W.1":n===4?"W.2":n===5?"W.3":n===6?"C.3":"R.1";
+    else if(s==="SL")t=n<=3?"C.1":n===5?"C.3":"C.2";
+    else t=n===2?"LU.2":n<=3?"LU.1":"RV.1";
+    if(+g>=3&&/^FFR\.[12]$/.test(t))t="FFR.3";
+    return g+"."+t}
+  function ss(c,n){return A(c,n||"Matched by topic.")}
+  var VAHSS={
+    "4.B.1.1":ss(["VS.2","VS.4"]), "4.B.1.2":ss(["VS.2","VS.4"]), "4.C&G.1.1":ss(["VS.6"]), "4.C&G.1.2":ss(["VS.11"]), "4.C&G.1.3":ss(["VS.6"]),
+    "4.E.1.1":ss(["VS.9","VS.13"]), "4.E.1.2":ss(["VS.9","VS.13"]), "4.E.1.3":ss(["VS.13"]),
+    "4.E.2.1":{c:[],note:"Virginia Studies has no personal-finance standard."}, "4.E.2.2":{c:[],note:"Virginia Studies has no personal-finance standard."},
+    "4.G.1.1":ss(["VS.1"]), "4.G.1.2":ss(["VS.9"]), "4.G.1.3":ss(["VS.4","VS.6"]),
+    "4.H.1.1":ss(["VS.2","VS.4","VS.11"]), "4.H.1.2":ss(["VS.4","VS.8","VS.11"]), "4.H.1.3":ss(["VS.5","VS.11"]), "4.H.1.4":ss(["VS.5","VS.7","VS.10"]),
+    "4.H.1.5":ss(["VS.Skills"]), "4.H.1.6":ss(["VS.12"]),
+    "5.B.1.1":ss(["USI.2","USI.5"]), "5.B.1.2":ss(["USI.4","USI.5"]), "5.C&G.1.1":ss(["USI.7"]), "5.C&G.1.2":ss(["USI.7"]),
+    "5.C&G.2.1":ss(["USI.8","USII.8"]), "5.C&G.2.2":ss(["USI.7"]),
+    "5.E.1.1":ss(["USI.5","USI.8"]), "5.E.1.2":ss(["USI.5"]), "5.E.1.3":ss(["USI.8"]), "5.E.1.4":ss(["USI.5"]),
+    "5.E.2.1":{c:[],note:"U.S. History to 1865 has no personal-finance standard."}, "5.E.2.2":{c:[],note:"U.S. History to 1865 has no personal-finance standard."},
+    "5.E.2.3":{c:[],note:"U.S. History to 1865 has no personal-finance standard."},
+    "5.G.1.1":ss(["USI.1"]), "5.G.1.2":ss(["USI.4","USI.8"]), "5.G.1.3":ss(["USI.8"]), "5.G.1.4":ss(["USI.8"]),
+    "5.H.1.1":ss(["USI.4","USI.8"]), "5.H.1.2":ss(["USI.8","USII.8"]), "5.H.1.3":ss(["USI.6","USI.8"]), "5.H.1.4":ss(["USI.6","USI.9"]),
+    "5.H.1.5":ss(["USI.Skills"]), "5.H.1.6":ss(["USI.7"])
+  };
+  var MDSS={
+    "4.B.1.1":ss(["4.U1.1"]), "4.B.1.2":ss(["4.U1.1","4.U2.1"]), "4.C&G.1.1":ss(["4.U3.4"]), "4.C&G.1.2":ss(["4.U3.3"]), "4.C&G.1.3":ss(["4.U3.2"]),
+    "4.E.1.1":ss(["4.U2.2"]), "4.E.1.2":ss(["4.U2.2"]), "4.E.1.3":ss(["4.U2.2"]),
+    "4.E.2.1":{c:[],note:"Maryland's grade 4 framework has no personal-finance topic."}, "4.E.2.2":{c:[],note:"Maryland's grade 4 framework has no personal-finance topic."},
+    "4.G.1.1":ss(["4.U2.2"]), "4.G.1.2":ss(["4.U1.3"]), "4.G.1.3":ss(["4.U1.2","4.U2.3"]),
+    "4.H.1.1":ss(["4.U2.4","4.U3.3"]), "4.H.1.2":ss(["4.U2.3","4.U3.3"]), "4.H.1.3":ss(["4.U2.4","4.U3.1"]), "4.H.1.4":ss(["4.U3.1","4.U3.3"]),
+    "4.H.1.5":ss(["4.U3.3"]), "4.H.1.6":ss(["4.U3.2"]),
+    "5.B.1.1":ss(["5.U2.2"]), "5.B.1.2":ss(["5.U2.1","5.U3.4"]), "5.C&G.1.1":ss(["5.U1.1"]), "5.C&G.1.2":ss(["5.U1.1","5.U3.3"]),
+    "5.C&G.2.1":ss(["5.U3.2","5.U3.4"]), "5.C&G.2.2":ss(["5.U1.2"]),
+    "5.E.1.1":ss(["5.U2.3"]), "5.E.1.2":ss(["5.U2.3"]), "5.E.1.3":ss(["5.U2.3"]), "5.E.1.4":ss(["5.U3.3"]),
+    "5.E.2.1":{c:[],note:"Maryland's grade 5 framework has no personal-finance topic."}, "5.E.2.2":{c:[],note:"Maryland's grade 5 framework has no personal-finance topic."},
+    "5.E.2.3":{c:[],note:"Maryland's grade 5 framework has no personal-finance topic."},
+    "5.G.1.1":ss(["5.U2.3"]), "5.G.1.2":ss(["5.U2.1","5.U2.3"]), "5.G.1.3":ss(["5.U2.3"]), "5.G.1.4":ss(["5.U2.3"]),
+    "5.H.1.1":ss(["5.U3.4"]), "5.H.1.2":ss(["5.U2.2","5.U3.4"]), "5.H.1.3":ss(["5.U2.1","5.U3.4"]), "5.H.1.4":ss(["5.U2.1","5.U2.2"]),
+    "5.H.1.5":ss(["5.U3.1"]), "5.H.1.6":ss(["5.U1.2"])
+  };
+  var DCSS={
+    "4.B.1.1":ss(["4.9","4.33"]), "4.B.1.2":ss(["4.13","4.34"]), "4.C&G.1.1":ss(["4.45"]), "4.C&G.1.2":ss(["4.53"]), "4.C&G.1.3":ss(["4.50"]),
+    "4.E.1.1":ss(["4.6"]), "4.E.1.2":ss(["4.30"]), "4.E.1.3":ss(["4.3"]),
+    "4.E.2.1":{c:[],note:"DC's grade 4 standards have no personal-finance standard."}, "4.E.2.2":{c:[],note:"DC's grade 4 standards have no personal-finance standard."},
+    "4.G.1.1":ss(["4.2"]), "4.G.1.2":ss(["4.20"]), "4.G.1.3":ss(["4.4","4.24"]),
+    "4.H.1.1":ss(["4.34"]), "4.H.1.2":ss(["4.13","4.36"]), "4.H.1.3":ss(["4.19","4.38"]), "4.H.1.4":ss(["4.40"]),
+    "4.H.1.5":ss(["4.1"]), "4.H.1.6":ss(["4.42"]),
+    "5.B.1.1":ss(["5.26","5.43"]), "5.B.1.2":ss(["5.17","5.21"]), "5.C&G.1.1":ss(["4.45"],"DC teaches the three branches in grade 4."),
+    "5.C&G.1.2":ss(["4.45","4.48"],"DC teaches the three branches in grade 4."), "5.C&G.2.1":ss(["5.54","5.56"]), "5.C&G.2.2":ss(["5.37","5.50"]),
+    "5.E.1.1":ss(["5.15"]), "5.E.1.2":ss(["5.31"]), "5.E.1.3":ss(["5.15"]), "5.E.1.4":ss(["6.67"],"DC covers trade in grade 6."),
+    "5.E.2.1":{c:[],note:"DC's grade 5 standards have no personal-finance standard."}, "5.E.2.2":{c:[],note:"DC's grade 5 standards have no personal-finance standard."},
+    "5.E.2.3":{c:[],note:"DC's grade 5 standards have no personal-finance standard."},
+    "5.G.1.1":ss(["5.14"]), "5.G.1.2":ss(["5.16","5.42"]), "5.G.1.3":ss(["5.15"]), "5.G.1.4":ss(["5.42"]),
+    "5.H.1.1":ss(["5.30","5.49"]), "5.H.1.2":ss(["5.46"]), "5.H.1.3":ss(["5.20","5.51"]), "5.H.1.4":ss(["5.28","5.44"]),
+    "5.H.1.5":ss(["5.2"]), "5.H.1.6":ss(["5.34"])
+  };
+  /* Common Core math (2010 codes, cluster letter dropped) → Maryland 2025 codes, from MSDE's crosswalks */
+  var MD_FROM_CC={"K.CC.1":["K.NOS.A.1","K.NOS.A.4"],"K.CC.2":["K.NOS.A.2"],"K.CC.3":["K.NOS.A.5"],"K.CC.4":["K.NOS.B.6","K.NOS.B.7"],"K.NBT.1":["K.NOS.C.9"],"K.CC.6":["K.NOS.C.10"],"K.CC.7":["K.NOS.C.10"],"K.OA.3":["K.NOS.D.11"],"K.OA.4":["K.NOS.D.11"],"K.OA.1":["K.AT.A.1"],"K.OA.2":["K.AT.A.2"],"K.MD.1":["K.GR.A.1"],"K.MD.2":["K.GR.A.2"],"K.G.1":["K.GR.B.4"],"K.G.2":["K.GR.B.5"],"K.G.3":["K.GR.B.6"],"K.G.4":["K.GR.B.7"],"K.G.5":["K.GR.B.8"],"K.G.6":["K.GR.B.9"],"K.MD.3":["K.DS.A.1","K.DS.A.2"],"1.NBT.1":["1.NOS.A.1"],"1.NBT.2":["1.NOS.B.3"],"1.NBT.3":["1.NOS.B.5"],"1.OA.3":["1.NOS.C.7"],"1.OA.4":["1.NOS.C.8"],"1.OA.6":["1.NOS.D.9"],"1.NBT.4":["1.NOS.E.10"],"1.NBT.5":["1.NOS.E.11"],"1.NBT.6":["1.NOS.E.12"],"1.G.3":["1.NOS.F.14"],"1.OA.7":["1.AT.A.1"],"1.OA.1":["1.AT.A.2"],"1.OA.8":["1.AT.A.3"],"1.MD.1":["1.GR.A.1"],"1.MD.2":["1.GR.A.2"],"1.G.1":["1.GR.B.3"],"1.G.2":["1.GR.B.4"],"1.MD.3":["1.GR.C.5"],"1.MD.4":["1.DS.A.1"],"2.NBT.1":["2.NOS.A.1"],"2.NBT.2":["2.NOS.A.2"],"2.NBT.3":["2.NOS.A.3"],"2.NBT.4":["2.NOS.A.4"],"2.OA.2":["2.NOS.B.6"],"2.MD.6":["2.NOS.C.7"],"2.NBT.5":["2.NOS.C.8"],"2.NBT.7":["2.NOS.C.9"],"2.NBT.8":["2.NOS.C.10"],"2.G.3":["2.NOS.D.11"],"2.OA.1":["2.AT.A.1","2.AT.A.2"],"2.OA.3":["2.AT.B.3"],"2.MD.1":["2.GR.A.1"],"2.MD.2":["2.GR.A.2"],"2.MD.3":["2.GR.A.3"],"2.MD.4":["2.GR.A.4"],"2.G.1":["2.GR.B.5"],"4.G.3":["2.GR.B.6"],"2.MD.7":["2.GR.C.7"],"2.MD.8":["2.GR.C.9"],"2.MD.9":["2.DS.A.1"],"3.OA.1":["3.NOS.B.2"],"3.OA.2":["3.NOS.B.3"],"3.OA.5":["3.NOS.C.4"],"3.OA.6":["3.NOS.C.5"],"3.NBT.2":["3.NOS.D.7"],"3.NBT.3":["3.NOS.D.8"],"3.OA.7":["3.NOS.E.9"],"3.NF.1":["3.NOS.F.10"],"3.NF.2":["3.NOS.F.12"],"3.NF.3":["3.NOS.F.13"],"3.OA.3":["3.AT.A.1"],"3.OA.8":["3.AT.A.2"],"3.OA.9":["3.AT.A.3"],"3.MD.4":["3.GR.A.1"],"3.MD.1":["3.GR.A.2"],"3.MD.2":["3.GR.A.3","3.GR.A.4"],"3.G.1":["3.GR.B.5"],"3.MD.5":["3.GR.C.6"],"3.MD.6":["3.GR.C.6"],"3.MD.7":["3.GR.C.7"],"3.MD.8":["3.GR.C.9"],"3.MD.3":["3.DS.A.1"],"4.NBT.2":["4.NOS.A.1"],"4.NBT.1":["4.NOS.A.2"],"4.NBT.4":["4.NOS.B.3"],"4.NBT.5":["4.NOS.B.5"],"4.NBT.6":["4.NOS.B.6"],"4.OA.4":["4.NOS.C.8"],"4.NF.1":["4.NOS.D.9"],"4.NF.2":["4.NOS.D.10"],"4.NF.3":["4.NOS.E.11","4.NOS.E.12"],"4.NF.4":["4.NOS.E.13"],"4.NF.5":["4.NOS.F.14"],"4.NF.6":["4.NOS.F.15"],"4.NF.7":["4.NOS.F.16"],"4.OA.1":["4.AT.A.1"],"4.OA.2":["4.AT.A.2"],"4.OA.3":["4.AT.A.4"],"4.MD.1":["4.GR.A.1"],"4.MD.2":["4.GR.A.2"],"4.MD.3":["4.GR.A.3"],"4.MD.5":["4.GR.B.5"],"4.MD.6":["4.GR.B.6"],"4.MD.7":["4.GR.B.7"],"4.G.1":["4.GR.C.8"],"4.G.2":["4.GR.C.9"],"4.MD.4":["4.DS.A.1"],"5.NBT.1":["5.NOS.A.1"],"5.NBT.2":["5.NOS.A.2"],"5.NBT.3":["5.NOS.A.3"],"5.NBT.4":["5.NOS.A.3"],"5.NBT.5":["5.NOS.B.4"],"5.NBT.6":["5.NOS.B.5"],"5.NBT.7":["5.NOS.B.6","5.NOS.B.7"],"5.NF.1":["5.NOS.C.8"],"5.NF.2":["5.NOS.C.9"],"5.NF.3":["5.NOS.D.10"],"5.NF.4":["5.NOS.D.11","5.NOS.D.12","5.NOS.D.13"],"5.NF.5":["5.NOS.D.14"],"5.NF.6":["5.NOS.D.15"],"5.NF.7":["5.NOS.D.16"],"5.OA.1":["5.AT.A.1"],"5.OA.2":["5.AT.A.2"],"5.OA.3":["5.AT.B.3"],"5.MD.1":["5.GR.A.1"],"5.G.3":["5.GR.B.2"],"5.G.4":["5.GR.B.3"],"5.MD.3":["5.GR.C.4"],"5.MD.4":["5.GR.C.4"],"5.MD.5":["5.GR.C.5"],"5.G.1":["5.GR.D.6"],"5.G.2":["5.GR.D.7"],"5.MD.2":["5.DS.A.1"],"6.NS.1":["6.NOS.A.1"],"6.NS.2":["6.NOS.B.2"],"6.NS.3":["6.NOS.B.3"],"6.NS.4":["6.NOS.B.4"],"6.NS.5":["6.NOS.C.5"],"6.NS.6":["6.NOS.C.6","6.NOS.C.7"],"6.NS.7":["6.NOS.C.8"],"6.NS.8":["6.NOS.C.9"],"6.RP.1":["6.AT.A.1"],"6.RP.2":["6.AT.A.2"],"6.RP.3":["6.AT.A.3","6.AT.A.4"],"6.EE.1":["6.AT.B.5"],"6.EE.2":["6.AT.B.6"],"6.EE.3":["6.AT.B.7"],"6.EE.4":["6.AT.B.7"],"6.EE.5":["6.AT.C.8","6.AT.C.10"],"6.EE.6":["6.AT.C.8"],"6.EE.7":["6.AT.C.8"],"6.EE.8":["6.AT.C.9"],"6.EE.9":["6.AT.D.11"],"6.G.1":["6.GR.A.1"],"6.G.2":["6.GR.A.2"],"6.G.3":["6.GR.A.3"],"6.G.4":["6.GR.A.4"],"6.SP.1":["6.DS.A.1"],"6.SP.2":["6.DS.A.3"],"6.SP.3":["6.DS.A.4"],"6.SP.4":["6.DS.B.5"],"6.SP.5":["6.DS.B.6"]};
+
+  /* ---------- lookup ---------- */
+  function norm(m){if(!m)return null;if(Array.isArray(m))return {c:m};return m}
+  /* Which subject an NC code belongs to */
+  function subjectOf(code){
+    if(/^NC\.(K|\d)\.(RL|RI|RF|W|SL|L)\./.test(code)||/^(RL|RI|RF|W|SL|L)\.(K|\d)\./.test(code))return "ela";
+    if(/^NC\./.test(code))return "math";
+    if(/^(PS|LS|ESS)\./.test(code))return "sci";
+    if(/^\d\.(H|G|E|B|C&G)\.\d\.\d$/.test(code))return "ss";
+    return null;
+  }
+  /* Returns {codes:[...], approx, note, set} for an NC code in the chosen place, or null to leave it as is */
+  function match(code,jurisKey){
+    var j=JURIS[jurisKey]; if(!j)return null;
+    var subj=subjectOf(code); if(!subj)return null;
+    var set=j[subj]; if(set==="nc")return null;
+    var base=SAME_CODES[set]||set, m;
+    /* sets with their own codes: go through Common Core/NGSS first where that is how they line up */
+    if(set==="vamath"){m=norm(VAMATH[code])}
+    else if(set==="mdmath"){var r=match(code,"us");if(!r)return null;var out=[];r.codes.forEach(function(c){(MD_FROM_CC[c]||[]).forEach(function(x){if(out.indexOf(x)<0)out.push(x)})});
+      if(!out.length)return null;m={c:out,approx:r.approx,note:r.note}}
+    else if(set==="vaela"){var r2=match(code,"us");if(!r2)return null;var o2=[];r2.codes.forEach(function(c){var v=vaEla(c);if(v&&o2.indexOf(v)<0)o2.push(v)});
+      if(!o2.length)return null;m={c:o2,approx:true,note:"Matched by topic: Virginia groups English skills into broader standards."}}
+    else if(set==="vasci"){
+      if(/^\w+\.\d\.\d$/.test(code)){var all=[],ap=false;Object.keys(VASCI).forEach(function(k){if(k.indexOf(code+".")===0){var x=norm(VASCI[k]);x.c.forEach(function(c){if(all.indexOf(c)<0)all.push(c)});ap=ap||!!x.approx}});m=all.length?{c:all,approx:ap}:null}
+      else m=norm(VASCI[code])}
+    else if(subj==="ss"&&(set==="vahss"||set==="mdss"||set==="dcss")){m=norm({vahss:VAHSS,mdss:MDSS,dcss:DCSS}[set][code])}
+    else if(subj==="math"){m=norm(MATH[code])||{c:[code.replace(/^NC\./,"")]}}
+    else if(subj==="ela"){var e=code.replace(/^NC\.(K|\d)\.([A-Z]+)\./,"$2.$1.");   /* NC.K.RF.3a → RF.K.3a */
+      m=norm(ELA[e])||{c:[e]}}
+    else if(subj==="sci"){
+      if(/^\w+\.\d\.\d$/.test(code)){var all2=[],ap2=false;Object.keys(SCI).forEach(function(k){if(k.indexOf(code+".")===0){var x=norm(SCI[k]);x.c.forEach(function(c){if(all2.indexOf(c)<0)all2.push(c)});ap2=ap2||!!x.approx}});m=all2.length?{c:all2,approx:ap2}:null}
+      else m=norm(SCI[code])}
+    else if(subj==="ss"){m=norm((base==="c3"?C3:CAHSS)[code]);if(m&&base==="c3")m={c:m.c,approx:true,note:m.note}}
+    if(!m)return null;
+    if(subj==="ss"&&base==="cahss"&&!m.note)m={c:m.c,approx:true,note:"Matched by topic: California's grade 4 is California history and grade 5 is early U.S. history."};
+    return {codes:m.c,approx:!!m.approx,note:m.note||"",set:SETS[set]};
+  }
+
+  window.ECStandards={SETS:SETS,JURIS:JURIS,order:order,match:match,subjectOf:subjectOf,dataKey:dataKey,
+    fromCC:function(set,cc){return set==="mdmath"?(MD_FROM_CC[cc]||null):null}};
+})();
+</script>
+
+</head>
+<body>
+
+
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header class="top">
+    <svg width="74" height="64" viewBox="-40 -48 80 60" aria-hidden="true"><g id="logo-frog"></g></svg>
+    <div class="grow">
+      <h1>Frog Hop Fractions</h1>
+      <p class="small" style="font-size:1rem">Build number lines, pop fraction bubbles, and help Fernando the frog hop to every fraction.</p>
+    </div>
+    <div class="tools">
+      <span class="chip" id="star-total">★ 0</span>
+      <button class="btn alt" id="sound" type="button" aria-pressed="true">🔊 Sound on</button>
+    </div>
+  </header>
+  <main id="app" style="display:flex;flex-direction:column;gap:16px"></main>
+  <footer class="small" style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center">
+    <button class="btn alt" id="teacher-open" type="button" style="font-size:.9rem;padding:4px 12px;box-shadow:none">Teacher</button>
+    <form class="teacher" id="teacher" hidden>
+      <label for="tcode">Teacher code</label><input id="tcode" inputmode="numeric" autocomplete="off">
+      <button class="btn alt" type="submit" style="font-size:.9rem;padding:4px 12px">Unlock all levels</button>
+      <button class="btn alt" type="button" id="reset" style="font-size:.9rem;padding:4px 12px">Reset progress on this device</button>
+      <span id="tmsg"></span>
+    </form>
+  </footer>
+</div>
+
+<script>
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fr=(a,b)=>`<span class="fr"><span class="n">${a}</span><span class="d">${b}</span></span>`;
+function mixed(a,b){const w=Math.floor(a/b),r=a%b;if(!w)return fr(r,b);if(!r)return `<span style="font-family:var(--display);font-weight:700">${w}</span>`;return `<span style="font-family:var(--display);font-weight:700">${w}</span>${fr(r,b)}`}
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const app=()=>$("#app");
+
+/* ================= SAVE ================= */
+const KEY="frogHopFractions.v1";
+let prog={stars:{},all:false};
+try{prog=Object.assign(prog,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+function saveProg(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}updateStars()}
+const LV=["Not started","Not yet","Almost","Mastery"];
+const LVICON=["","○","◐","●"];
+const lvBadge=v=>`<span class="lvlbadge m${v}">${v?LVICON[v]+" ":""}${LV[v]}</span>`;
+const levelFor=first=>first>=5?3:first>=3?2:1;   /* first-try correct out of 6 */
+function updateStars(){$("#star-total").textContent="● Mastered "+Object.values(prog.stars).filter(v=>v===3).length+" of "+LEVELS.length}
+
+/* ================= SOUND ================= */
+let soundOn=true,ac=null;
+function tone(f,d,type,v,when){if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+(when||0);const o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={
+  hop(){tone(320,.12,"triangle",.07);tone(520,.1,"triangle",.05,.06)},
+  tick(){tone(700,.05,"square",.03)},
+  good(){[523,659,784].forEach((f,i)=>tone(f,.18,"triangle",.08,i*.09))},
+  bad(){tone(220,.2,"sawtooth",.04);tone(180,.25,"sawtooth",.04,.12)},
+  win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.2,"triangle",.08,i*.11))},
+  ribbit(){tone(140,.08,"square",.05);tone(110,.12,"square",.05,.09)}
+};
+$("#sound").addEventListener("click",e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?"🔊 Sound on":"🔇 Sound off";e.currentTarget.setAttribute("aria-pressed",soundOn)});
+
+/* ================= CONFETTI ================= */
+function confetti(){
+  if(reduceMotion)return;
+  const c=$("#confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const cols=["#F0628E","#FFD447","#2E9E5B","#4FB3D9","#FF9F43"];
+  const ps=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,s:6+Math.random()*6,c:pick(cols),r:Math.random()*6}));
+  let f=0;(function step(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++f<120)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+/* ================= FROG ================= */
+function frogShape(color){
+  const body=color||"#4CAF50",dk="#1B4D2A";
+  return `<ellipse cx="-13" cy="-3" rx="8" ry="5" fill="${body}" stroke="${dk}" stroke-width="2"/>
+  <ellipse cx="13" cy="-3" rx="8" ry="5" fill="${body}" stroke="${dk}" stroke-width="2"/>
+  <ellipse cx="0" cy="-15" rx="17" ry="14" fill="${body}" stroke="${dk}" stroke-width="2.5"/>
+  <ellipse cx="0" cy="-10" rx="10" ry="7" fill="#FFF6C8" opacity=".8"/>
+  <circle cx="-8" cy="-29" r="7" fill="#fff" stroke="${dk}" stroke-width="2"/><circle cx="8" cy="-29" r="7" fill="#fff" stroke="${dk}" stroke-width="2"/>
+  <circle cx="-7" cy="-29" r="3" fill="${dk}"/><circle cx="9" cy="-29" r="3" fill="${dk}"/>
+  <path d="M-7 -19 Q0 -13 7 -19" fill="none" stroke="${dk}" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="-12" cy="-19" r="2.5" fill="#F7A1B8"/><circle cx="12" cy="-19" r="2.5" fill="#F7A1B8"/>`;
+}
+$("#logo-frog").innerHTML=frogShape();
+
+/* ================= MODELS ================= */
+/* Number line: o = {den, wholes, cut(bool), labels:'none'|'ends'|'wholes'|'all', pads(bool), frog:n|null, frogColor, segs(bool) } */
+const NL={x0:70,x1:730,y:96};
+function lineSVG(o){
+  const den=o.den,neg=o.neg||0,wholes=(o.wholes||1)+neg,N=den*wholes,step=(NL.x1-NL.x0)/N,y=NL.y,X=n=>NL.x0+n*step;
+  const lab=o.labels||"ends",h=Math.max(lab==="all"?(wholes>1?200:170):150,o.flags?190:0);
+  let s=`<svg class="nl" viewBox="0 0 800 ${h}" data-den="${den}" data-wholes="${wholes}" role="img" aria-label="Number line from 0 to ${wholes}${o.cut!==false?", each whole cut into "+den+" equal parts":""}">`;
+  s+=`<rect x="10" y="${y-34}" width="780" height="68" rx="34" fill="#9BD5E3" opacity=".55"/>`;
+  s+=`<path d="M20 ${y+18} q15 -6 30 0 t30 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><path d="M700 ${y-20} q15 -6 30 0 t30 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`;
+  if(o.segs&&o.cut!==false){for(let n=0;n<N;n++)s+=`<rect x="${X(n)+2}" y="${y-9}" width="${step-4}" height="18" rx="6" fill="${n%2?"#FFD447":"#F7A1B8"}" opacity=".85"/>`}
+  s+=`<line x1="${NL.x0-30}" y1="${y}" x2="${NL.x1+30}" y2="${y}" stroke="#7A4B23" stroke-width="7" stroke-linecap="round"/>`;
+  s+=`<path d="M${NL.x0-42} ${y} l14 -9 v18 z M${NL.x1+42} ${y} l-14 -9 v18 z" fill="#7A4B23"/>`;
+  s+=`<g class="trails"></g>`;
+  for(let n=0;n<=N;n++){
+    const whole=n%den===0&&!o.plain;
+    if(o.cut===false&&!whole)continue;
+    s+=`<line x1="${X(n)}" y1="${y-(whole?20:13)}" x2="${X(n)}" y2="${y+(whole?20:13)}" stroke="#17324D" stroke-width="${whole?4:3}" stroke-linecap="round"/>`;
+  }
+  if(o.pads){
+    const rx=Math.max(9,Math.min(24,step*.42));
+    for(let n=0;n<=N;n++){
+      s+=`<rect class="hit" data-n="${n}" x="${X(n)-Math.max(step/2,14)}" y="${y-60}" width="${Math.max(step,28)}" height="90" fill="transparent" tabindex="0" role="button" aria-label="Lily pad ${n} of ${den} parts"/>`;
+      s+=`<ellipse class="lilypad" cx="${X(n)}" cy="${y}" rx="${rx}" ry="${Math.min(10,rx*.6)}" fill="#7BCB6B" stroke="#1B5E37" stroke-width="2" pointer-events="none"/>`;
+    }
+  }
+  // labels
+  const fx=(n,yy)=>`<text x="${X(n)}" y="${yy}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${den>8?17:20}" fill="#17324D">${n}</text><line x1="${X(n)-11}" x2="${X(n)+11}" y1="${yy+5}" y2="${yy+5}" stroke="#17324D" stroke-width="2.5"/><text x="${X(n)}" y="${yy+24}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${den>8?17:20}" fill="#17324D">${den}</text>`;
+  const wx=(w,yy)=>`<text x="${X(w*den)}" y="${yy}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="30" fill="#17324D">${w-neg<0?"−"+(neg-w):w-neg}</text>`;
+  if(lab==="all"){
+    for(let n=0;n<=N;n++)s+=fx(n,y+40);
+    for(let w=0;w<=wholes;w++)s+=`<rect x="${X(w*den)-16}" y="${y+78}" width="32" height="34" rx="9" fill="#FFD447" stroke="#17324D" stroke-width="2"/>`+wx(w,y+105);
+  }else if(lab==="zero"){s+=wx(neg,y+54);
+  }else if(lab==="ends"||lab==="wholes"){
+    for(let w=0;w<=wholes;w++)s+=wx(w,y+54);
+  }
+  (o.flags||[]).forEach(f=>{const fx_=NL.x0+(f.v+neg)*(NL.x1-NL.x0)/wholes,c=f.color||"#E07A1F";
+    s+=`<line x1="${fx_}" y1="${y-4}" x2="${fx_}" y2="${y+26}" stroke="${c}" stroke-width="3"/><circle cx="${fx_}" cy="${y}" r="7" fill="${c}" stroke="#17324D" stroke-width="2"/><rect x="${fx_-21}" y="${y+26}" width="42" height="56" rx="10" fill="${c}" stroke="#17324D" stroke-width="2"/>${f.d?`<text x="${fx_}" y="${y+48}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="19" fill="#fff">${f.n}</text><line x1="${fx_-11}" x2="${fx_+11}" y1="${y+54}" y2="${y+54}" stroke="#fff" stroke-width="2.5"/><text x="${fx_}" y="${y+73}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="19" fill="#fff">${f.d}</text>`:`<text x="${fx_}" y="${y+62}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="26" fill="#fff">${f.n}</text>`}`});
+  if(o.frog!=null)s+=`<g class="frog" pointer-events="none" transform="translate(${X(o.frog)},${y})">${frogShape(o.frogColor)}</g>`;
+  return s+"</svg>";
+}
+function nlX(svg,n){const N=svg.dataset.den*svg.dataset.wholes;return NL.x0+n*(NL.x1-NL.x0)/N}
+function hop(svg,from,to,cb,trail,stride){stride=stride||1;
+  const frog=svg.querySelector(".frog"),y=NL.y,trails=svg.querySelector(".trails");
+  if(trail)trails.innerHTML="";
+  let cur=from,count=0;const dir=to>=from?1:-1;
+  if(from===to){cb&&cb();return}
+  function one(){
+    if(cur===to){cb&&cb();return}
+    const nx=cur+dir*stride,xa=nlX(svg,cur),xb=nlX(svg,nx),mid=(xa+xb)/2,ht=Math.min(48,18+Math.abs(xb-xa)*.6);count++;
+    if(trail){trails.insertAdjacentHTML("beforeend",`<path d="M${xa} ${y-6} Q${mid} ${y-ht*2} ${xb} ${y-6}" fill="none" stroke="#F0628E" stroke-width="3" stroke-dasharray="6 5"/><circle cx="${mid}" cy="${y-ht-20}" r="12" fill="#fff" stroke="#F0628E" stroke-width="2"/><text x="${mid}" y="${y-ht-14}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#B3264F">${count}</text>`)}
+    sfx.hop();
+    if(reduceMotion){frog.setAttribute("transform",`translate(${xb},${y})`);cur=nx;setTimeout(one,150);return}
+    const t0=performance.now(),dur=Math.max(220,Math.min(380,Math.abs(xb-xa)*3));
+    (function f(t){const k=Math.min(1,(t-t0)/dur);frog.setAttribute("transform",`translate(${xa+(xb-xa)*k},${y-ht*4*k*(1-k)})`);if(k<1)requestAnimationFrame(f);else{cur=nx;setTimeout(one,70)}})(t0);
+  }
+  one();
+}
+function bubbleSVG(parts,shaded,click){
+  const cx=120,cy=120,r=100;let s=`<svg class="bub" viewBox="0 0 240 240" role="img" aria-label="Bubble cut into ${parts} equal parts, ${shaded.size} shaded">`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r+6}" fill="#E8F8FF" stroke="#8CC8E0" stroke-width="3"/>`;
+  for(let i=0;i<parts;i++){
+    const fill=shaded.has(i)?"#F0628E":"rgba(190,232,250,.9)";
+    const attrs=`class="${click?"slice":""}" data-i="${i}" fill="${fill}" stroke="#17324D" stroke-width="3"${click?` tabindex="0" role="button" aria-label="Part ${i+1}${shaded.has(i)?", shaded":""}"`:""}`;
+    if(parts===1){s+=`<circle cx="${cx}" cy="${cy}" r="${r}" ${attrs}/>`;continue}
+    const a0=-Math.PI/2+i*2*Math.PI/parts,a1=a0+2*Math.PI/parts;
+    s+=`<path d="M${cx} ${cy} L${cx+r*Math.cos(a0)} ${cy+r*Math.sin(a0)} A${r} ${r} 0 ${parts===2?1:0} 1 ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)} Z" ${attrs}/>`;
+  }
+  s+=`<ellipse cx="82" cy="70" rx="26" ry="13" fill="#fff" opacity=".55" transform="rotate(-30 82 70)" pointer-events="none"/><circle cx="62" cy="96" r="5" fill="#fff" opacity=".6" pointer-events="none"/>`;
+  return s+"</svg>";
+}
+function barSVG(parts,shaded,click){
+  const x0=20,w=560;let s=`<svg class="bar" viewBox="0 0 600 100" role="img" aria-label="Bar cut into ${parts} equal parts, ${shaded.size} shaded">`;
+  for(let i=0;i<parts;i++){const x=x0+i*w/parts;s+=`<rect ${click?`class="slice" tabindex="0" role="button" aria-label="Part ${i+1}"`:""} data-i="${i}" x="${x}" y="15" width="${w/parts}" height="70" fill="${shaded.has(i)?"#F0628E":"#E8F8FF"}" stroke="#17324D" stroke-width="3"/>`}
+  return s+"</svg>";
+}
+const setOf=n=>new Set(Array.from({length:n},(_,i)=>i));
+function onPick(el,sel,fn){
+  el.addEventListener("click",e=>{const t=e.target.closest(sel);if(t)fn(t)});
+  el.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target.closest(sel);if(t){e.preventDefault();fn(t)}});
+}
+
+/* ================= WORKSHOP ================= */
+const W={a:3,b:4,step:0};
+const WSTEPS=[
+  {t:"Draw the line",x:b=>`Draw a straight line. Put <b>0</b> at the start and <b>1</b> at the end. Everything from 0 to 1 is <b>one whole</b>, just like one whole bubble or one whole bar.`},
+  {t:"Cut equal parts",x:b=>`Cut the whole into <b>${b} equal parts</b>. The <b>denominator</b> (bottom number) tells how many equal parts are in one whole. Every part must be the same size, like equal slices of the bubble.`},
+  {t:"Label the marks",x:b=>`Label each mark by counting parts from 0: ${fr(1,b)}, ${fr(2,b)}, ${fr(3,b)}… The bottom number stays ${b} because every part is still one of ${b} equal parts. At 1 you get ${fr(b,b)}, which is one whole.`},
+  {t:"Hop to the fraction",x:(b,a)=>`Start at 0 and make <b>${a} jump${a===1?"":"s"}</b>. The <b>numerator</b> (top number) tells how many parts we count. Fernando lands on ${fr(a,b)}, the same amount you see shaded in the bubble and the bar.`}
+];
+function workshop(){
+  const a=app();a.innerHTML="";
+  const c=document.createElement("div");c.className="card";
+  c.innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn alt" id="back" type="button">← Pond map</button><span class="tag">Learn</span></div>
+  <h2>Number Line Workshop</h2>
+  <p>Pick a fraction. Then build its number line step by step and watch it match the bubble and the bar.</p>
+  <div class="ctrl">
+    <div class="grp"><span>Top number <span class="small">(numerator)</span></span><button class="btn alt round-btn" data-k="a-" type="button" aria-label="Numerator down">−</button><span class="count" id="wa"></span><button class="btn alt round-btn" data-k="a+" type="button" aria-label="Numerator up">+</button></div>
+    <div class="grp"><span>Bottom number <span class="small">(denominator)</span></span><button class="btn alt round-btn" data-k="b-" type="button" aria-label="Denominator down">−</button><span class="count" id="wb"></span><button class="btn alt round-btn" data-k="b+" type="button" aria-label="Denominator up">+</button></div>
+    <div class="big readout" id="wfr"></div>
+  </div>
+  <nav class="steps" id="wsteps" aria-label="Steps"></nav>
+  <div class="explain" id="wx" aria-live="polite"></div>
+  <div id="wline" style="width:100%"></div>
+  <div class="row" style="justify-content:center"><button class="btn alt" id="wprev" type="button">← Back a step</button><button class="btn" id="wnext" type="button">Next step →</button></div>
+  <h3 style="margin-top:6px">Same fraction, three models</h3>
+  <div class="three"><div class="model"><h3>Bubble model</h3><div id="wbub" class="models"></div></div><div class="model" style="grid-column:span 2;min-width:0"><h3>Bar model</h3><div id="wbar" style="width:100%;display:flex;flex-direction:column;gap:6px;align-items:center"></div></div></div>
+  <p class="small">Try it: make the top number bigger than the bottom number to see a fraction greater than 1.</p>`;
+  a.appendChild(c);
+  $("#back").addEventListener("click",home);
+  c.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{
+    const k=b.dataset.k;
+    if(k==="a+")W.a=Math.min(W.b*2,W.a+1);if(k==="a-")W.a=Math.max(0,W.a-1);
+    if(k==="b+")W.b=Math.min(12,W.b+1);if(k==="b-")W.b=Math.max(1,W.b-1);
+    W.a=Math.min(W.a,W.b*2);sfx.tick();drawW();
+  }));
+  $("#wnext").addEventListener("click",()=>{if(W.step<3){W.step++;drawW(true)}else{drawW(true)}});
+  $("#wprev").addEventListener("click",()=>{if(W.step>0){W.step--;drawW()}});
+  drawW();
+}
+function drawW(animate){
+  const {a,b,step}=W,wholes=a>b?2:1;
+  $("#wa").textContent=a;$("#wb").textContent=b;$("#wfr").innerHTML=fr(a,b)+(a>b?` <span class="small">=</span> ${mixed(a,b)}`:"");
+  $("#wsteps").innerHTML=WSTEPS.map((s,i)=>`<button class="step" type="button" data-s="${i}" ${i===step?'aria-current="step"':""}>${i+1}. ${s.t}</button>`).join("");
+  $("#wsteps").querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{W.step=+x.dataset.s;drawW(W.step===3)}));
+  $("#wx").innerHTML=WSTEPS[step].x(b,a)+(wholes>1&&step>0?` <br><span class="small">This fraction is more than 1, so the line goes to 2. Each whole gets ${b} equal parts.</span>`:"");
+  $("#wnext").textContent=step<3?"Next step →":"Hop again ↻";
+  $("#wprev").disabled=step===0;
+  $("#wline").innerHTML=lineSVG({den:b,wholes,cut:step>=1,labels:step>=2?"all":"ends",segs:step===1,frog:step===3?0:null});
+  if(step===3){const svg=$("#wline svg");setTimeout(()=>hop(svg,0,a,()=>{if(a)sfx.ribbit()},true),animate?250:50)}
+  // bubbles + bars
+  const nb=Math.max(1,Math.ceil(a/b));let bub="",bar="";
+  for(let k=0;k<Math.max(nb,wholes);k++){const sh=Math.max(0,Math.min(b,a-k*b));bub+=bubbleSVG(b,setOf(sh),false);bar+=barSVG(b,setOf(sh),false)}
+  $("#wbub").innerHTML=bub;$("#wbar").innerHTML=bar;
+}
+
+/* ================= LEVELS ================= */
+const ROUNDS=6;
+const LEVELS=[
+ {id:"bubble",name:"Bubble Pop",icon:"1",blurb:"Shade fraction bubbles",
+  teach:`A fraction bubble is one whole cut into <b>equal parts</b>. The <b>bottom number</b> tells how many parts. The <b>top number</b> tells how many to shade. To show ${fr(3,4)}: the bubble has 4 equal parts, so shade 3.`,
+  gen(i,used){let b,a,k;do{b=pick(i<2?[2,3,4]:[3,4,5,6,8]);a=ri(1,b-1)}while(used.has(a+"/"+b));used.add(a+"/"+b);k=(i>=4&&b<=6)?2:1;return{a,b,parts:b*k}},
+  render(R,api){
+   const sh=new Set();
+   api.prompt(`Shade the bubble to show <span class="big">${fr(R.a,R.b)}</span>`+(R.parts!==R.b?` <span class="tag">Tricky! ${R.parts} parts</span>`:""));
+   api.stage(`<div class="models"><div id="bub"></div><div class="readout" id="ro"></div></div>`);
+   const draw=()=>{$("#bub").innerHTML=bubbleSVG(R.parts,sh,true);$("#ro").innerHTML=`You shaded ${fr(sh.size,R.parts)}`};
+   draw();onPick($("#bub"),"[data-i]",t=>{if(R.done)return;const i=+t.dataset.i;sh.has(i)?sh.delete(i):sh.add(i);sfx.tick();draw();const n=$(`#bub [data-i="${i}"]`);n&&n.focus()});
+   api.controls([["Check","btn",()=>{
+     if(sh.size*R.b===R.a*R.parts)api.ok(R.parts===R.b?`Pop! ${fr(R.a,R.b)} means ${R.b} equal parts with ${R.a} shaded.`:`Tricky one solved! ${fr(sh.size,R.parts)} = ${fr(R.a,R.b)}. The bubble had twice as many parts, so you shaded twice as many.`);
+     else api.miss(R.parts!==R.b?`This bubble has ${R.parts} parts, twice as many as ${R.b}. So shade twice as many parts as the top number: ${R.a} × 2 = ${R.a*2}. You shaded ${sh.size}.`:`The top number is ${R.a}, so shade ${R.a} part${R.a>1?"s":""}. You shaded ${sh.size}.`);
+   }],["Clear","btn alt",()=>{if(!R.done){sh.clear();draw()}}]]);
+  }},
+ {id:"bar",name:"Bar Builder",icon:"2",blurb:"Cut a bar, then shade it",
+  teach:`Before you can show a fraction, you have to <b>cut</b> the whole. Use the bottom number to decide how many equal parts. Then use the top number to shade.`,
+  gen(i,used){let b,a;do{b=pick(i<2?[2,3,4]:[4,5,6,8]);a=ri(1,i===5?b:b-1)}while(used.has(a+"/"+b));used.add(a+"/"+b);return{a,b}},
+  render(R,api){
+   let parts=1,phase="cut";const sh=new Set();
+   const paint=()=>{
+     api.prompt(phase==="cut"?`Build <span class="big">${fr(R.a,R.b)}</span>. Step 1: cut the bar into equal parts.`:`Step 2: shade the bar to show <span class="big">${fr(R.a,R.b)}</span>`);
+     api.stage(`<div id="barbox" style="width:100%;display:flex;justify-content:center">${barSVG(parts,sh,phase==="shade")}</div><div class="readout">${phase==="cut"?`Parts: <b>${parts}</b>`:`Shaded: ${fr(sh.size,parts)}`}</div>`);
+     if(phase==="shade")onPick($("#barbox"),"[data-i]",t=>{if(R.done)return;const i=+t.dataset.i;sh.has(i)?sh.delete(i):sh.add(i);sfx.tick();paint()});
+     if(phase==="cut")api.controls([["−","btn alt round-btn",()=>{parts=Math.max(1,parts-1);sfx.tick();paint()}],["+","btn alt round-btn",()=>{parts=Math.min(12,parts+1);sfx.tick();paint()}],["Cut it!","btn",()=>{
+       if(parts===R.b){phase="shade";api.say(`Nice cutting! ${R.b} equal parts, because the bottom number is ${R.b}.`);paint()}
+       else api.miss(`The bottom number (denominator) is ${R.b}, so the bar needs ${R.b} equal parts. You have ${parts}.`);
+     }]]);
+     else api.controls([["Check","btn",()=>{
+       if(sh.size===R.a)api.ok(R.a===R.b?`Whoa, ${fr(R.a,R.b)} is the whole bar! ${fr(R.b,R.b)} = 1.`:`You built ${fr(R.a,R.b)}: ${R.b} equal parts, ${R.a} shaded.`);
+       else api.miss(`The top number is ${R.a}, so shade ${R.a} part${R.a>1?"s":""}. You shaded ${sh.size}.`);
+     }],["Clear","btn alt",()=>{if(!R.done){sh.clear();paint()}}]]);
+   };paint();
+  }},
+ {id:"cut",name:"Cut the Log",icon:"3",blurb:"Build your own number line",
+  teach:`A number line works just like a bar. The log from <b>0 to 1</b> is one whole. Cut it into equal parts using the bottom number. Then Fernando hops one part at a time, as many jumps as the top number.`,
+  gen(i,used){let b,a;do{b=pick(i<2?[2,3,4]:[3,4,6,8]);a=ri(1,b-1)}while(used.has(a+"/"+b));used.add(a+"/"+b);return{a,b}},
+  render(R,api){
+   let parts=1,phase="cut",busy=false;
+   const paint=()=>{
+     if(phase==="cut"){
+       api.prompt(`Make a number line for <span class="big">${fr(R.a,R.b)}</span>. Step 1: cut the log from 0 to 1.`);
+       api.stage(`<div id="ln" style="width:100%">${lineSVG({den:parts,labels:"ends",segs:true})}</div><div class="readout">Equal parts: <b>${parts}</b></div>`);
+       api.controls([["−","btn alt round-btn",()=>{parts=Math.max(1,parts-1);sfx.tick();paint()}],["+","btn alt round-btn",()=>{parts=Math.min(12,parts+1);sfx.tick();paint()}],["Cut it!","btn",()=>{
+         if(parts===R.b){phase="hop";api.say(`Good cut! Each part is ${fr(1,R.b)} of the whole.`);paint()}
+         else api.miss(`The denominator is ${R.b}. Cut the whole from 0 to 1 into ${R.b} equal parts. You have ${parts}.`);
+       }]]);
+     }else{
+       api.prompt(`Step 2: tap the lily pad where <span class="big">${fr(R.a,R.b)}</span> lives.`);
+       api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.b,labels:"ends",pads:true,frog:0})}</div>`);
+       api.controls([]);
+       const svg=$("#ln svg");
+       onPick($("#ln"),"[data-n]",t=>{if(busy||R.done)return;const n=+t.dataset.n;busy=true;hop(svg,0,n,()=>{
+         if(n===R.a){api.ok(`${R.a} jump${R.a>1?"s":""} of ${fr(1,R.b)} lands on ${fr(R.a,R.b)}. You built and used a number line!`)}
+         else{api.miss(`Fernando landed on ${fr(n,R.b)} after ${n} jump${n===1?"":"s"}. ${fr(R.a,R.b)} needs ${R.a} jump${R.a>1?"s":""} from 0.`);setTimeout(()=>{busy=false;paint()},1500)}
+       },true)});
+     }
+   };paint();
+  }},
+ {id:"hop",name:"Frog Hop",icon:"4",blurb:"Hop to the fraction",
+  teach:`The log is already cut. First count the parts between 0 and 1 to find the bottom number. Then hop that many jumps as the top number. Tip: count the <b>spaces</b>, not the marks!`,
+  gen(i,used){let b,a;do{b=pick(i<2?[3,4,6]:[5,6,8,10,12]);a=ri(1,b-1)}while(used.has(a+"/"+b));used.add(a+"/"+b);return{a,b,lab:i<2?"all":"ends"}},
+  render(R,api){
+   let busy=false;
+   const paint=()=>{
+     api.prompt(`Tap the lily pad for <span class="big">${fr(R.a,R.b)}</span>`+(R.lab==="all"?` <span class="tag">Labels on</span>`:` <span class="tag">No labels! Count the parts</span>`));
+     api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.b,labels:R.lab,pads:true,frog:0})}</div>`);
+     const svg=$("#ln svg");
+     onPick($("#ln"),"[data-n]",t=>{if(busy||R.done)return;const n=+t.dataset.n;busy=true;hop(svg,0,n,()=>{
+       if(n===R.a)api.ok(`Ribbit! ${fr(R.a,R.b)} is ${R.a} jump${R.a>1?"s":""} of ${fr(1,R.b)} from 0.`);
+       else{api.miss(n===0?`Fernando did not move. Count ${R.a} jumps from 0.`:`That pad is ${fr(n,R.b)}. Count the spaces between 0 and 1 (there are ${R.b}), then make ${R.a} jumps.`);setTimeout(()=>{busy=false;paint()},1500)}
+     },true)});
+   };paint();
+  }},
+ {id:"name",name:"Name That Pad",icon:"5",blurb:"Write the fraction",
+  teach:`Now you do the labeling. <b>Bottom number:</b> count the equal parts in ONE whole (0 to 1). <b>Top number:</b> count Fernando's jumps from 0.`,
+  gen(i,used){let b,a,wholes=i>=4?2:1;do{b=pick(wholes>1?[2,3,4]:[2,3,4,5,6,8,10]);a=ri(1,wholes*b-1)}while(used.has(a+"/"+b)||(wholes>1&&a<=b)||a%b===0);used.add(a+"/"+b);return{a,b,wholes}},
+  render(R,api){
+   api.prompt(`What fraction is Fernando sitting on?`+(R.wholes>1?` <span class="tag">Past 1!</span>`:""));
+   api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.b,wholes:R.wholes,labels:"ends",frog:R.a})}</div>
+     <div class="fracin"><input class="numin" id="nn" inputmode="numeric" aria-label="Top number (numerator)" maxlength="2"><hr><input class="numin" id="dd" inputmode="numeric" aria-label="Bottom number (denominator)" maxlength="2"></div>`);
+   const check=()=>{
+     const n=parseInt($("#nn").value,10),d=parseInt($("#dd").value,10);
+     if(!n||!d){api.miss("Type a top number and a bottom number.");return}
+     if(n===R.a&&d===R.b){api.ok(`Yes! Fernando is on ${fr(R.a,R.b)}${R.a>R.b?`, which is also ${mixed(R.a,R.b)}`:""}.`);return}
+     if(n*R.b===R.a*d){api.ok(`${fr(n,d)} is equal to ${fr(R.a,R.b)}, so you're right! This log is cut into ${R.b} parts per whole, so its label is ${fr(R.a,R.b)}.`);return}
+     if(d!==R.b)api.miss(`Check the bottom number. Count the equal parts between 0 and 1 only. There are ${R.b===d?d:"not "+d}.`);
+     else api.miss(`The bottom number is right! Now count Fernando's jumps from 0 for the top number.`);
+   };
+   api.controls([["Check","btn",check]]);
+   [$("#nn"),$("#dd")].forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter")check()}));
+   $("#nn").focus();
+  }},
+ {id:"match",name:"Model Match",icon:"6",blurb:"Bubble ↔ number line",
+  teach:`Every model shows the same fraction. A bubble with ${fr(2,3)} shaded is the same amount as a frog 2 jumps along a line cut in thirds. Match the bubble to the line, and the line to the bubble.`,
+  gen(i,used){let b,a;do{b=pick([2,3,4,5,6,8]);a=ri(1,b-1)}while(used.has(a+"/"+b));used.add(a+"/"+b);return{a,b,dir:i%2}},
+  render(R,api){
+   let busy=false;
+   if(R.dir===0){
+     const paint=()=>{
+       api.prompt(`Where does this bubble go on the number line? Tap the pad.`);
+       api.stage(`<div class="models">${bubbleSVG(R.b,setOf(R.a),false)}</div><div id="ln" style="width:100%">${lineSVG({den:R.b,labels:"ends",pads:true,frog:0})}</div>`);
+       const svg=$("#ln svg");
+       onPick($("#ln"),"[data-n]",t=>{if(busy||R.done)return;const n=+t.dataset.n;busy=true;hop(svg,0,n,()=>{
+         if(n===R.a)api.ok(`Match! The bubble shows ${fr(R.a,R.b)} and so does the line.`);
+         else{api.miss(`The bubble has ${R.b} parts with ${R.a} shaded. Fernando landed on ${fr(n,R.b)}.`);setTimeout(()=>{busy=false;paint()},1500)}
+       },true)});
+     };paint();
+   }else{
+     const sh=new Set();
+     api.prompt(`Shade the bubble to match Fernando's spot.`);
+     api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.b,labels:"ends",frog:R.a})}</div><div class="models"><div id="bub"></div><div class="readout" id="ro"></div></div>`);
+     const draw=()=>{$("#bub").innerHTML=bubbleSVG(R.b,sh,true);$("#ro").innerHTML=`Shaded: ${fr(sh.size,R.b)}`};draw();
+     onPick($("#bub"),"[data-i]",t=>{if(R.done)return;const i=+t.dataset.i;sh.has(i)?sh.delete(i):sh.add(i);sfx.tick();draw()});
+     api.controls([["Check","btn",()=>{
+       if(sh.size===R.a)api.ok(`Match! Fernando is on ${fr(R.a,R.b)} and your bubble shows ${fr(R.a,R.b)}.`);
+       else api.miss(`Count the parts from 0 to 1 on the line (${R.b}) and Fernando's jumps (${R.a}). Shade that many parts.`);
+     }],["Clear","btn alt",()=>{if(!R.done){sh.clear();draw()}}]]);
+   }
+  }},
+ {id:"same",name:"Same Spot!",icon:"7",blurb:"Equivalent fractions",
+  teach:`Two logs, the same length. One is cut into fewer parts and one into more. If two fractions land on the <b>same spot</b>, they are <b>equivalent</b> (equal). Example: ${fr(1,2)} and ${fr(2,4)} sit on the same spot.`,
+  gen(i,used){let b1,k,a1;do{b1=pick([2,3,4,5,6]);k=pick([2,3].filter(x=>b1*x<=12));a1=ri(1,b1-1)}while(used.has(a1+"/"+b1+k));used.add(a1+"/"+b1+k);return{a1,b1,b2:b1*k}},
+  render(R,api){
+   let busy=false;
+   const paint=()=>{
+     api.prompt(`Fernando is on ${fr(R.a1,R.b1)}. Help his cousin Fiona land on the <b>same spot</b>.`);
+     api.stage(`<div style="width:100%">${lineSVG({den:R.b1,labels:"all",frog:R.a1})}</div><div id="ln" style="width:100%">${lineSVG({den:R.b2,labels:"ends",pads:true,frog:0,frogColor:"#F0628E"})}</div>`);
+     const svg=$("#ln svg");
+     onPick($("#ln"),"[data-n]",t=>{if(busy||R.done)return;const n=+t.dataset.n;busy=true;hop(svg,0,n,()=>{
+       if(n*R.b1===R.a1*R.b2)api.ok(`Same spot! ${fr(R.a1,R.b1)} = ${fr(n,R.b2)}. Each part on the bottom log is smaller, so it takes ${R.b2/R.b1} times as many jumps.`);
+       else{api.miss(`Fiona is on ${fr(n,R.b2)}. Look straight down from Fernando to find the matching pad. The bottom log has ${R.b2} parts.`);setTimeout(()=>{busy=false;paint()},1600)}
+     },true)});
+   };paint();
+  }},
+ {id:"past1",name:"Leap Past 1",icon:"8",blurb:"Fractions greater than 1",
+  teach:`Number lines keep going past 1! Every whole gets the same number of parts. ${fr(5,4)} means 5 jumps of ${fr(1,4)}: four jumps reach 1, then one more. That's why ${fr(5,4)} = 1${fr(1,4)}.`,
+  gen(i,used){let w,b,a;do{w=pick([2,2,3]);b=pick(w===3?[2,3,4]:[2,3,4,6]);a=ri(b+1,w*b-1)}while(used.has(a+"/"+b)||a%b===0);used.add(a+"/"+b);return{a,b,w,mix:i%2===1}},
+  render(R,api){
+   let busy=false;
+   const target=R.mix?mixed(R.a,R.b):fr(R.a,R.b);
+   const paint=()=>{
+     api.prompt(`Leap to <span class="big">${target}</span>`+(R.mix?` <span class="tag">Mixed number</span>`:""));
+     api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.b,wholes:R.w,labels:"wholes",pads:true,frog:0})}</div>`);
+     const svg=$("#ln svg");
+     onPick($("#ln"),"[data-n]",t=>{if(busy||R.done)return;const n=+t.dataset.n;busy=true;hop(svg,0,n,()=>{
+       if(n===R.a)api.ok(`Big leap! ${fr(R.a,R.b)} = ${mixed(R.a,R.b)}. That's ${Math.floor(R.a/R.b)} whole${R.a>=2*R.b?"s":""} and ${fr(R.a%R.b,R.b)} more.`);
+       else{const w=Math.floor(R.a/R.b);api.miss(`Each whole has ${R.b} parts. ${target} means go to ${w}, then ${R.a%R.b} more jump${R.a%R.b>1?"s":""}. Fernando landed on ${fr(n,R.b)}.`);setTimeout(()=>{busy=false;paint()},1600)}
+     },true)});
+   };paint();
+  }},
+ {id:"race",name:"Who Hops Farther?",icon:"9",blurb:"Compare fractions",
+  teach:`On a number line, the fraction <b>farther from 0</b> is the <b>greater</b> fraction. Watch both frogs hop, then decide: who went farther? If they land on the same spot, the fractions are equal.`,
+  gen(i,used){
+   if(i===2||i===5){let b1,a1;do{b1=pick([2,3,4,6]);a1=ri(1,b1-1)}while(used.has("e"+a1+b1));used.add("e"+a1+b1);const k=b1*2<=12?2:1;const sw=Math.random()<.5;const p={a1,b1,a2:a1*k,b2:b1*k};return sw?{a1:p.a2,b1:p.b2,a2:p.a1,b2:p.b1}:p}
+   let a1,b1,a2,b2;do{b1=pick([2,3,4,5,6,8]);b2=pick([2,3,4,5,6,8,10,12]);a1=ri(1,b1-1);a2=ri(1,b2-1)}while(a1*b2===a2*b1);return{a1,b1,a2,b2}},
+  render(R,api){
+   api.prompt(`Who hops farther? Fernando (green) or Fiona (pink)?`);
+   api.stage(`<div id="l1" style="width:100%">${lineSVG({den:R.b1,labels:"ends",frog:0})}</div><div id="l2" style="width:100%">${lineSVG({den:R.b2,labels:"ends",frog:0,frogColor:"#F0628E"})}</div>`);
+   const s1=$("#l1 svg"),s2=$("#l2 svg");let n=0;const go=()=>{if(++n===2)api.controls(btns)};
+   setTimeout(()=>{hop(s1,0,R.a1,go,true);hop(s2,0,R.a2,go,true)},300);
+   const cmp=Math.sign(R.a1*R.b2-R.a2*R.b1),sym=cmp>0?">":cmp<0?"<":"=";
+   const ans=c=>{if(R.done)return;if(c===cmp)api.ok(`${fr(R.a1,R.b1)} <b style="font-size:1.6em">${sym}</b> ${fr(R.a2,R.b2)}. ${cmp===0?"They landed on the same spot, so they are equal!":(cmp>0?"Fernando":"Fiona")+" is farther from 0, so that fraction is greater."}`);
+     else api.miss(cmp===0?`Look closely. Do the frogs line up? Put your finger straight down from Fernando.`:`Look at which frog is farther from 0 (farther to the right). That fraction is greater.`)};
+   const btns=[[`Fernando's ${fr(R.a1,R.b1)} is greater`,"btn",()=>ans(1)],[`Fiona's ${fr(R.a2,R.b2)} is greater`,"btn pink",()=>ans(-1)],["They are equal","btn sun",()=>ans(0)]];
+  }}
+];
+
+
+/* ================= CHALLENGE POND (extension for advanced students) ================= */
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const EXT=[
+ {id:"x-mystery",name:"Mystery Log",grade:"Gr 3–4",icon:"A",blurb:"Find where 1 is hiding",ext:true,
+  teach:`Uh oh, someone erased the 1! The only clue is a flag. If the flag is at ${fr(2,5)}, then 0 to the flag is 2 jumps of ${fr(1,5)}. How many jumps of ${fr(1,5)} make one whole? Find the 1.`,
+  deeper:`If a flag at ${fr(3,4)} is 6 cm from 0, how far from 0 is 1? How did you figure it out?`,
+  gen(i,used){let b,a;do{b=pick([3,4,5,6]);a=i<3?ri(2,b-1):ri(b+1,2*b-1)}while(used.has(a+"/"+b));used.add(a+"/"+b);return{a,b}},
+  render(R,api){let busy=false;
+   const paint=()=>{
+    api.prompt(`The flag marks ${fr(R.a,R.b)}. Tap the lily pad where <b>1</b> should be.`);
+    api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.b,wholes:2,plain:true,labels:"zero",pads:true,frog:0,flags:[{v:R.a/R.b,n:R.a,d:R.b}]})}</div>`);
+    const svg=$("#ln svg");
+    onPick($("#ln"),"[data-n]",t=>{if(busy||R.done)return;const n=+t.dataset.n;busy=true;hop(svg,0,n,()=>{
+      if(n===R.b)api.ok(`Found it! The flag is ${R.a} jumps from 0, so each jump is ${fr(1,R.b)}. ${R.b} jumps of ${fr(1,R.b)} make ${fr(R.b,R.b)} = 1.`);
+      else{api.miss(`Think: how many jumps from 0 to the flag? What does each jump have to be worth? How many of those make one whole?`);setTimeout(()=>{busy=false;paint()},1700)}
+    })});
+   };paint();}},
+ {id:"x-between",name:"Squeeze Between",grade:"Gr 4–5",icon:"B",blurb:"Find a fraction between two others",ext:true,
+  teach:`Is there always a fraction between two fractions? Yes! But sometimes the log isn't cut finely enough to see it. Re-cut the log into more equal parts until a lily pad appears <b>between</b> the two flags. Tip: try a number both denominators divide into.`,
+  deeper:`How many fractions do you think are between ${fr(1,3)} and ${fr(1,2)}? Could you ever run out? Explain.`,
+  gen(i,used){const P=[[1,3,1,2],[1,4,1,3],[2,5,1,2],[1,2,2,3],[2,3,3,4],[3,4,4,5],[1,5,1,4],[3,5,2,3]];let p;do{p=pick(i<2?P.slice(0,4):P.slice(2))}while(used.has(p.join()));used.add(p.join());return{a1:p[0],b1:p[1],a2:p[2],b2:p[3],parts:Math.max(p[1],p[3])}},
+  render(R,api){let busy=false;const lo=R.a1/R.b1,hi=R.a2/R.b2;
+   const paint=()=>{
+    api.prompt(`Find a fraction <b>between</b> ${fr(R.a1,R.b1)} and ${fr(R.a2,R.b2)}. Change the cuts, then tap a pad between the flags.`);
+    api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.parts,labels:"ends",pads:true,frog:0,flags:[{v:lo,n:R.a1,d:R.b1,color:"#E07A1F"},{v:hi,n:R.a2,d:R.b2,color:"#7C4DCC"}]})}</div><div class="readout">Log cut into <b>${R.parts}</b> equal parts</div>`);
+    api.controls([["−","btn alt round-btn",()=>{if(!busy){R.parts=Math.max(2,R.parts-1);sfx.tick();paint()}}],["+","btn alt round-btn",()=>{if(!busy){R.parts=Math.min(24,R.parts+1);sfx.tick();paint()}}]]);
+    const svg=$("#ln svg"),d=R.parts;
+    onPick($("#ln"),"[data-n]",t=>{if(busy||R.done)return;const n=+t.dataset.n;busy=true;hop(svg,0,n,()=>{
+      if(n/d>lo&&n/d<hi){const g=gcd(n,d);api.ok(`${fr(R.a1,R.b1)} &lt; ${fr(n,d)} &lt; ${fr(R.a2,R.b2)}${g>1?` (that's also ${fr(n/g,d/g)})`:""}. You squeezed a fraction in!`)}
+      else{api.miss(n/d===lo||n/d===hi?`That pad is right on a flag. You need one strictly between them.`:`That pad is not between the flags. If no pad fits between them, change how the log is cut.`);setTimeout(()=>{busy=false;paint()},1500)}
+    })});
+   };paint();}},
+ {id:"x-bench",name:"Benchmark Bounce",grade:"Gr 4–5",icon:"C",blurb:"Closer to 0, ½, or 1?",ext:true,
+  teach:`Mathematicians estimate with <b>benchmarks</b>: 0, ${fr(1,2)}, and 1. Trick: find half of the bottom number. If the top number is close to that, the fraction is close to ${fr(1,2)}. Tiny top number? Close to 0. Top almost equal to bottom? Close to 1.`,
+  deeper:`Without finding a common denominator, how can benchmarks help you decide whether ${fr(3,7)} + ${fr(5,9)} is more or less than 1?`,
+  gen(i,used){let a,b,best;for(;;){b=pick([5,6,7,8,9,10,11,12]);a=ri(1,b-1);const v=a/b,ds=[v,Math.abs(v-.5),1-v];const m=Math.min(...ds);if(ds.filter(x=>Math.abs(x-m)<1e-9).length>1||Math.abs(v-.5)<1e-9||used.has(a+"/"+b))continue;best=ds.indexOf(m);break}used.add(a+"/"+b);return{a,b,best}},
+  render(R,api){
+   api.prompt(`Is <span class="big">${fr(R.a,R.b)}</span> closest to 0, ${fr(1,2)}, or 1? Think first, no counting pads!`);
+   api.stage(`<div id="ln" style="width:100%"></div>`);
+   const names=["0",fr(1,2),"1"];
+   const ans=k=>{if(k===R.best){$("#ln").innerHTML=lineSVG({den:R.b,labels:"ends",frog:R.a,flags:[{v:.5,n:1,d:2,color:"#7C4DCC"}]});api.ok(`${fr(R.a,R.b)} is closest to ${names[k]}. Half of ${R.b} is ${R.b/2}, and ${R.a} is ${R.a<R.b/2?"less":"more"} than that.`)}
+     else api.miss(`Compare the top number to half of the bottom number, and to the whole bottom number.`)};
+   api.controls([["Closest to 0","btn alt",()=>ans(0)],[`Closest to ${fr(1,2)}`,"btn sun",()=>ans(1)],["Closest to 1","btn",()=>ans(2)]]);
+  }},
+ {id:"x-add",name:"Add the Hops",grade:"Gr 4–5",icon:"D",blurb:"Add fractions on the line",ext:true,
+  teach:`Adding fractions is just hopping farther! Start at the first fraction, then hop the second. When the denominators are different, use a log cut so both fractions land on pads, like eighths for ${fr(1,4)} + ${fr(3,8)}: ${fr(1,4)} = ${fr(2,8)}, then 3 more jumps lands on ${fr(5,8)}.`,
+  deeper:`Mia says ${fr(1,2)} + ${fr(1,3)} = ${fr(2,5)}. Use a number line to show why she can't be right.`,
+  gen(i,used){let a1,b1,a2,b2,D;do{if(i<2){b1=b2=pick([4,5,6,8]);a1=ri(1,b1-1);a2=ri(1,b2-1)}else{b1=pick([2,3,4,6]);b2=pick([2,3,4,6,8,12].filter(x=>x!==b1&&lcm(b1,x)<=12));a1=ri(1,b1-1);a2=ri(1,b2-1)}D=lcm(b1,b2)}while(used.has([a1,b1,a2,b2].join())||a1*D/b1+a2*D/b2>=2*D||(a1*D/b1+a2*D/b2)%D===0&&i>1);used.add([a1,b1,a2,b2].join());const s=a1*D/b1,t=a2*D/b2;return{a1,b1,a2,b2,D,start:s,sum:s+t,w:s+t>D?2:1}},
+  render(R,api){let busy=false;
+   const paint=()=>{
+    api.prompt(`Fernando sits on ${fr(R.a1,R.b1)}. He hops ${fr(R.a2,R.b2)} more. Tap where he lands.`);
+    api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.D,wholes:R.w,labels:"ends",pads:true,frog:R.start})}</div>`);
+    const svg=$("#ln svg");
+    onPick($("#ln"),"[data-n]",t=>{if(busy||R.done)return;const n=+t.dataset.n;busy=true;hop(svg,R.start,n,()=>{
+      if(n===R.sum)api.ok(`${fr(R.a1,R.b1)} + ${fr(R.a2,R.b2)} = ${R.b1!==R.D||R.b2!==R.D?`${fr(R.start,R.D)} + ${fr(R.sum-R.start,R.D)} = `:""}${fr(R.sum,R.D)}${R.sum>R.D?` = ${mixed(R.sum,R.D)}`:""}`);
+      else{api.miss(`Count how many parts make one whole on this log. Then think: how many of those parts is the second fraction?`);setTimeout(()=>{busy=false;paint()},1800)}
+    })});
+   };paint();}},
+ {id:"x-times",name:"Jump Multiplier",grade:"Gr 4",icon:"E",blurb:"Multiply a fraction by a whole number",ext:true,
+  teach:`${"3 × "}${fr(2,5)} means <b>3 jumps</b>, and each jump is ${fr(2,5)} long. That's the same as 6 little jumps of ${fr(1,5)}, so 3 × ${fr(2,5)} = ${fr(6,5)} = 1${fr(1,5)}.`,
+  deeper:`Is 4 × ${fr(2,3)} more or less than 4? How can you tell before you multiply?`,
+  gen(i,used){let m,a,b;do{m=ri(2,i<3?3:5);b=pick([2,3,4,5,6]);a=ri(1,b-1)}while(used.has(m+"x"+a+"/"+b)||m*a>3*b);used.add(m+"x"+a+"/"+b);return{m,a,b,w:Math.max(1,Math.ceil(m*a/b))}},
+  render(R,api){let busy=false;
+   const paint=()=>{
+    api.prompt(`Fernando makes <b>${R.m}</b> big jumps, each ${fr(R.a,R.b)} long. Where does he land? <span class="big">${R.m} × ${fr(R.a,R.b)}</span>`);
+    api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.b,wholes:R.w,labels:"wholes",pads:true,frog:0})}</div>`);
+    const svg=$("#ln svg");
+    onPick($("#ln"),"[data-n]",t=>{if(busy||R.done)return;const n=+t.dataset.n;busy=true;hop(svg,0,n,()=>{
+      const T=R.m*R.a;
+      if(n===T)api.ok(`${R.m} × ${fr(R.a,R.b)} = ${fr(T,R.b)}${T>R.b?` = ${mixed(T,R.b)}`:""}. ${R.m} big jumps = ${T} little jumps of ${fr(1,R.b)}.`);
+      else{api.miss(`How many little parts is ONE big jump? Then think about ${R.m} of them.`);setTimeout(()=>{busy=false;paint()},1700)}
+    })});
+   };paint();}},
+ {id:"x-order",name:"Line Up the Frogs",grade:"Gr 4–5",icon:"F",blurb:"Order three fractions",ext:true,
+  teach:`Put three fractions in order from <b>least to greatest</b>. Strategies: compare to ${fr(1,2)}, look for same numerators (bigger denominator = smaller pieces), or rename with a common denominator.`,
+  deeper:`Which strategy did you use most? Write a rule for comparing two fractions with the same numerator, like ${fr(3,5)} and ${fr(3,8)}.`,
+  gen(i,used){let f;do{f=[0,1,2].map(()=>{const b=pick([2,3,4,5,6,8,10,12]);return[ri(1,b-1),b]})}while(new Set(f.map(x=>x[0]/x[1])).size<3||used.has(f.map(x=>x.join("/")).sort().join()));used.add(f.map(x=>x.join("/")).sort().join());return{f,picked:[]}},
+  render(R,api){
+   const order=R.f.map((x,k)=>k).sort((p,q)=>R.f[p][0]/R.f[p][1]-R.f[q][0]/R.f[q][1]);
+   const paint=()=>{
+    api.prompt(`Tap the frogs' fractions from <b>least</b> to <b>greatest</b>.`);
+    api.stage(`<div class="readout big" id="ord">${R.picked.length?R.picked.map(k=>fr(...R.f[k])).join(" &lt; "):"<span class='small'>Your order shows here</span>"}</div>`);
+    api.controls(R.f.map((x,k)=>[fr(x[0],x[1]),"btn"+(R.picked.includes(k)?" alt":""),()=>{
+      if(R.picked.includes(k))return;
+      if(k===order[R.picked.length]){R.picked.push(k);sfx.tick();if(R.picked.length===3)api.ok(`${order.map(k=>fr(...R.f[k])).join(" &lt; ")}. Great reasoning!`);else paint()}
+      else{api.miss(`${fr(...R.f[k])} is not the ${R.picked.length===0?"least":"next smallest"}. Try comparing each one to ${fr(1,2)}, or rename them with a common denominator.`)}
+    }]));
+   };paint();
+  }},
+ {id:"x-decimal",name:"Decimal Dock",grade:"Gr 4–6",icon:"G",blurb:"Fractions and decimals",ext:true,
+  teach:`Decimals are fractions in disguise! 0.6 means 6 tenths, ${fr(6,10)}. On a log cut into 5 parts, each part is ${fr(1,5)} = ${fr(2,10)} = 0.2, so 0.6 is 3 jumps. On a log cut into 4 parts, each part is 0.25.`,
+  deeper:`Why is ${fr(1,3)} hard to write as a decimal? Try dividing a log cut into 10 parts into 3 equal groups. What happens?`,
+  gen(i,used){let d,a;do{d=pick(i<2?[10]:i<4?[5,2,4]:[4,20,5,8]);a=ri(1,d-1)}while(used.has(a+"/"+d)||String(a/d).length>(d===8?5:4));used.add(a+"/"+d);return{a,d,dec:String(+(a/d).toFixed(3))}},
+  render(R,api){let busy=false;const g=gcd(R.a,R.d);
+   const paint=()=>{
+    api.prompt(`Hop to <span class="big" style="font-family:var(--display)">${R.dec}</span>`);
+    api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.d,labels:"ends",pads:true,frog:0})}</div>`);
+    const svg=$("#ln svg");
+    onPick($("#ln"),"[data-n]",t=>{if(busy||R.done)return;const n=+t.dataset.n;busy=true;hop(svg,0,n,()=>{
+      if(n===R.a)api.ok(`${R.dec} = ${fr(R.a,R.d)}${g>1?` = ${fr(R.a/g,R.d/g)}`:""}${R.d!==10&&R.d!==100&&(10*R.a)%R.d===0?` = ${fr(10*R.a/R.d,10)}`:""}.`);
+      else{api.miss(`Count the parts in one whole. What decimal is each part worth? Then figure out how many parts make ${R.dec}.`);setTimeout(()=>{busy=false;paint()},1700)}
+    })});
+   };paint();}},
+ {id:"x-divide",name:"How Many Jumps?",grade:"Gr 5–6",icon:"H",blurb:"Divide with fractions",ext:true,
+  teach:`Division asks <b>“how many fit?”</b> 2 ÷ ${fr(1,3)} means: how many jumps of ${fr(1,3)} does it take to reach 2? Each whole holds 3 thirds, so 2 wholes hold 6. That's why 2 ÷ ${fr(1,3)} = 6. It works for any fraction: ${fr(3,4)} ÷ ${fr(3,8)} = 2, because 2 jumps of ${fr(3,8)} reach ${fr(3,4)}.`,
+  deeper:`When you divide by a fraction less than 1, why is the answer bigger than the number you started with?`,
+  gen(i,used){let D,s,q,W,b;for(;;){if(i<3){b=pick([2,3,4]);W=ri(1,3);D=b;s=1;q=W*b}else{D=pick([4,6,8,12]);s=pick([2,3,4].filter(x=>x<D&&D%x!==1));q=ri(2,5)}if(q*s>2*D||!s)continue;const k=q+"|"+s+"|"+D;if(used.has(k))continue;used.add(k);break}
+   const T=q*s,gt=gcd(T,D),gj=gcd(s,D);return{D,s,q,tn:T/gt,td:D/gt,jn:s/gj,jd:D/gj,w:Math.ceil(T/D)}},
+  render(R,api){let busy=false;
+   const tgt=R.td===1?`<span style="font-family:var(--display);font-weight:700">${R.tn}</span>`:fr(R.tn,R.td),jmp=fr(R.jn,R.jd);
+   api.prompt(`<span class="big">${tgt} ÷ ${jmp} = ?</span> &nbsp;How many jumps of ${jmp} reach the flag?`);
+   api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.D,wholes:R.w,labels:"wholes",frog:0,flags:[{v:R.tn/R.td,n:R.tn,d:R.td===1?null:R.td}]})}</div>
+     <div class="row"><label for="qq" class="readout">Number of jumps:</label><input class="numin" id="qq" inputmode="numeric" maxlength="2"></div>`);
+   const svg=$("#ln svg");
+   const check=()=>{if(busy)return;const v=parseInt($("#qq").value,10);if(!v){api.miss("Type how many jumps.");return}
+     if(v===R.q){busy=true;hop(svg,0,R.q*R.s,()=>api.ok(`${tgt} ÷ ${jmp} = ${R.q}. Exactly ${R.q} jumps of ${jmp} fit.`),false,R.s)}
+     else api.miss(`Figure out how many little parts one jump of ${jmp} covers, and how many little parts it is from 0 to the flag.`)};
+   api.controls([["Check","btn",check]]);$("#qq").addEventListener("keydown",e=>{if(e.key==="Enter")check()});$("#qq").focus();
+  }},
+ {id:"x-negative",name:"Below Zero",grade:"Gr 6",icon:"I",blurb:"Negative fractions and opposites",ext:true,
+  teach:`The number line keeps going <b>left of 0</b>! Numbers to the left are <b>negative</b>, like −${fr(3,4)}. A number and its <b>opposite</b> are the same distance from 0 on different sides: ${fr(2,3)} and −${fr(2,3)} are opposites.`,
+  deeper:`The temperature is −${fr(1,2)} degree and rises ${fr(3,4)} of a degree. Is it above or below 0 now? Use a number line to explain.`,
+  gen(i,used){let b,a,opp,N;do{N=i<3?1:2;b=pick(N===1?[2,3,4,5,6]:[2,3,4]);a=ri(-N*b+1,N*b-1);opp=i%3===2}while(a===0||a%b===0||(!opp&&a>0&&i!==4)||used.has(a+"/"+b+opp));used.add(a+"/"+b+opp);return{a,b,N,opp,goal:opp?-a:a}},
+  render(R,api){let busy=false;const sv=(n,d)=>n<0?`−${fr(-n,d)}`:fr(n,d);const z=R.N*R.b;
+   const paint=()=>{
+    api.prompt(R.opp?`Tap the <b>opposite</b> of <span class="big">${sv(R.a,R.b)}</span>`:`Hop to <span class="big">${sv(R.a,R.b)}</span>`);
+    api.stage(`<div id="ln" style="width:100%">${lineSVG({den:R.b,neg:R.N,wholes:R.N,labels:"ends",pads:true,frog:z,flags:R.opp?[{v:R.a/R.b,n:(R.a<0?"−":"")+Math.abs(R.a),d:R.b}]:[]})}</div>`);
+    const svg=$("#ln svg");
+    onPick($("#ln"),"[data-n]",t=>{if(busy||R.done)return;const n=+t.dataset.n;busy=true;hop(svg,z,n,()=>{
+      const v=n-z;
+      if(v===R.goal)api.ok(R.opp?`${sv(R.a,R.b)} and ${sv(R.goal,R.b)} are opposites: both are ${Math.abs(R.a)} jumps from 0, on different sides.`:`${sv(R.goal,R.b)} is ${Math.abs(R.goal)} jumps ${R.goal<0?"left":"right"} of 0.`);
+      else{api.miss(R.opp?`Opposites are the same distance from 0, on different sides.`:`Check which side of 0 the number belongs on, and how many parts make one whole.`);setTimeout(()=>{busy=false;paint()},1700)}
+    })});
+   };paint();}}
+];
+LEVELS.push(...EXT);
+const CORE=LEVELS.filter(L=>!L.ext).length;
+const levelLabel=i=>LEVELS[i].ext?"Challenge "+LEVELS[i].icon:"Level "+(i+1);
+
+/* ================= HOME / MAP ================= */
+const unlocked=i=>prog.all||i===0||i===CORE||(prog.stars[LEVELS[i-1].id]||0)>=2;
+function home(){
+  location.hash="";
+  const a=app();a.innerHTML="";
+  const intro=document.createElement("div");intro.className="card";
+  intro.innerHTML=`<h2>Welcome to the pond!</h2><p>Start in the <b>Workshop</b> to learn how to build a number line. Then play the levels in order. Ready for more? Try the <b>Challenge Pond</b> at the bottom. Each level has ${ROUNDS} rounds. Your level of success depends on how many rounds you get right on the <b>first try</b>:</p><div class="scale">${lvBadge(3)}<span class="small">5–6 first tries</span>${lvBadge(2)}<span class="small">3–4 first tries</span>${lvBadge(1)}<span class="small">0–2 first tries</span></div><p>Reach <b>Almost</b> or <b>Mastery</b> to unlock the next lily pad. Then keep playing until you hit Mastery!</p>`;
+  a.appendChild(intro);
+  let m=document.createElement("div");m.className="map";
+  const ws=document.createElement("button");ws.type="button";ws.className="lvl workshop";
+  ws.innerHTML=`<span class="pad">★</span><span><b>Number Line Workshop</b><span class="small" style="color:var(--ink)">Learn: line, bubble, and bar</span></span>`;
+  ws.addEventListener("click",workshop);m.appendChild(ws);
+  let xm=null;
+  LEVELS.forEach((L,i)=>{
+    if(i===CORE){a.appendChild(m);const h=document.createElement("div");h.className="card";h.style.background="#FFF4D6";
+      h.innerHTML=`<span class="tag" style="align-self:flex-start">Extension</span><h2>Challenge Pond 🏆</h2><p>For advanced hoppers who want a challenge. These levels climb from 4th grade up to 6th grade: find the hidden 1, squeeze fractions between fractions, estimate with benchmarks, add and multiply on the number line, order fractions, match decimals, divide by fractions, and hop below zero into negative numbers. No helpers here: you only see the fraction, and hints never give away the answer. Each one ends with a <b>Think deeper</b> question.</p>`;
+      a.appendChild(h);xm=document.createElement("div");xm.className="map";m=xm}
+    const b=document.createElement("button");b.type="button";b.className="lvl"+(L.ext?" ext":"");b.disabled=!unlocked(i);
+    const st=prog.stars[L.id]||0;
+    b.innerHTML=`<span class="pad">${b.disabled?"🔒":L.icon}</span><span><b>${L.name}</b><span class="small">${L.blurb}</span>${L.grade?` <span class="tag" style="font-size:.75rem">${L.grade}</span>`:""}<br>${lvBadge(st)}</span>`;
+    if(b.disabled)b.title="Reach Almost or Mastery on "+LEVELS[i-1].name+" first";
+    b.addEventListener("click",()=>intro_(i));
+    m.appendChild(b);
+  });
+  a.appendChild(m);updateStars();window.scrollTo(0,0);
+}
+function intro_(i){
+  const L=LEVELS[i],a=app();a.innerHTML="";
+  const c=document.createElement("div");c.className="card";
+  c.innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn alt" id="back" type="button">← Pond map</button><span class="tag">${levelLabel(i)}</span></div>
+   <h2>${L.name}</h2><div class="explain">${L.teach}</div>
+   <div class="row"><button class="btn pink" id="go" type="button">Let's hop! 🐸</button><button class="btn alt" id="ws" type="button">Review the Workshop</button></div>`;
+  a.appendChild(c);
+  $("#back").addEventListener("click",home);$("#ws").addEventListener("click",workshop);
+  $("#go").addEventListener("click",()=>play(i));$("#go").focus();
+}
+
+/* ================= GAME ENGINE ================= */
+let G=null;
+function play(i){
+  G={i,L:LEVELS[i],r:0,misses:0,first:0,hist:[],used:new Set()};
+  const a=app();a.innerHTML="";
+  const c=document.createElement("div");c.className="card";
+  c.innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn alt" id="back" type="button">← Pond map</button><span><b style="font-family:var(--display)">${levelLabel(i)}: ${G.L.name}</b></span><div class="progress" id="dots" aria-label="Round progress"></div></div>
+   <div class="prompt" id="prompt" aria-live="polite"></div>
+   <div class="stage" id="stage"></div>
+   <div class="row" id="controls" style="justify-content:center"></div>
+   <div class="fb" id="fb" role="status"></div>
+   <div class="row" style="justify-content:center"><button class="btn pink" id="next" type="button" hidden>Next round →</button></div>`;
+  a.appendChild(c);
+  $("#back").addEventListener("click",home);
+  $("#next").addEventListener("click",()=>{G.r++;G.r>=ROUNDS?finish():round()});
+  round();
+}
+function round(){
+  $("#dots").innerHTML=Array.from({length:ROUNDS},(_,k)=>`<i class="${k<G.r?(G.hist[k]?"done":"retry"):k===G.r?"now":""}" title="${k<G.r?(G.hist[k]?"Right on first try":"Needed another try"):""}"></i>`).join("");
+  $("#fb").className="fb";$("#fb").innerHTML="";$("#next").hidden=true;
+  const R=G.L.gen(G.r,G.used);R.done=false;G.R=R;
+  const api={
+    prompt:h=>{$("#prompt").innerHTML=h},
+    stage:h=>{$("#stage").innerHTML=h},
+    controls:list=>{const c=$("#controls");c.innerHTML="";list.forEach(([label,cls,fn])=>{const b=document.createElement("button");b.type="button";b.className=cls;b.innerHTML=label;b.addEventListener("click",()=>{if(!R.done)fn()});c.appendChild(b)})},
+    say:h=>{$("#fb").className="fb good";$("#fb").innerHTML=h},
+    ok:h=>{if(R.done)return;R.done=true;G.hist[G.r]=!R.missed;if(!R.missed)G.first++;sfx.good();$("#fb").className="fb good";$("#fb").innerHTML="✓ "+h;$("#controls").querySelectorAll("button").forEach(b=>b.disabled=true);$("#next").hidden=false;$("#next").textContent=G.r===ROUNDS-1?"See my results":"Next round →";$("#next").focus({preventScroll:true});$("#fb").scrollIntoView({block:"nearest",behavior:reduceMotion?"auto":"smooth"})},
+    miss:h=>{if(R.done)return;G.misses++;R.missed=true;sfx.bad();$("#fb").className="fb bad";$("#fb").innerHTML="Not yet. "+h}
+  };
+  G.L.render(R,api);
+}
+function finish(){
+  const st=levelFor(G.first);
+  const prev=prog.stars[G.L.id]||0;prog.stars[G.L.id]=Math.max(prev,st);saveProg();
+  if(st>=2){sfx.win();confetti()}else sfx.ribbit();
+  const a=app();a.innerHTML="";
+  const c=document.createElement("div");c.className="card finish";
+  const nextI=st>=2&&G.i+1<LEVELS.length&&G.i+1!==CORE?G.i+1:null;
+  c.innerHTML=`<svg width="120" height="100" viewBox="-40 -48 80 60" aria-hidden="true">${frogShape()}</svg>
+    <h2>${levelLabel(G.i)}: ${G.L.name}</h2><div>${lvBadge(st)}</div><p><b>${G.first} of ${ROUNDS}</b> rounds right on the first try.</p>
+    <p>${st===3?(G.first===ROUNDS?"Perfect hopping! You have mastered this skill.":"You have mastered this skill!"):st===2?"You are almost there! The next level is unlocked. Play this one again to reach Mastery.":"Not yet, and that is okay. Review the lesson, then try again. Reach Almost to unlock the next level."}${prev>st?`<br><span class="small">Your best so far is still ${LV[prev]}.</span>`:""}</p>
+    ${G.L.deeper?`<div class="explain" style="text-align:left"><b>Think deeper:</b> ${G.L.deeper}<br><span class="small">Talk it over with a partner or write your answer in your math journal.</span></div>`:""}
+    <div class="row" style="justify-content:center">${nextI!=null?`<button class="btn pink" id="nx" type="button">Next level: ${LEVELS[nextI].name} →</button>`:(st<2?`<button class="btn pink" id="review" type="button">Review the lesson</button>`:G.i+1===LEVELS.length?`<span class="tag">Challenge Pond conquered! 🏆</span>`:G.i+1===CORE?`<span class="tag">You finished every level! Try the Challenge Pond 🏆</span>`:"")}
+    <button class="btn alt" id="again" type="button">Play again</button><button class="btn alt" id="map" type="button">Pond map</button></div>`;
+  a.appendChild(c);
+  if(nextI!=null)$("#nx").addEventListener("click",()=>intro_(nextI));
+  if($("#review"))$("#review").addEventListener("click",()=>intro_(G.i));
+  $("#again").addEventListener("click",()=>play(G.i));$("#map").addEventListener("click",home);
+  window.scrollTo(0,0);
+}
+
+/* ================= TEACHER ================= */
+$("#teacher-open").addEventListener("click",()=>{const f=$("#teacher");f.hidden=!f.hidden;if(!f.hidden)$("#tcode").focus()});
+$("#teacher").addEventListener("submit",e=>{e.preventDefault();
+  ClassGate.checkCode($("#tcode").value).then(r=>{if(r==="ok"){prog.all=true;saveProg();$("#tmsg").textContent="All levels unlocked on this device.";$("#tcode").value="";home()}
+  else{$("#tmsg").textContent=ClassGate.codeMsg(r);$("#tcode").value=""}})});
+let resetArm=false;
+$("#reset").addEventListener("click",async e=>{const btn=e.currentTarget;
+  const r=await ClassGate.checkCode($("#tcode").value);
+  if(r!=="ok"){$("#tmsg").textContent=r==="wait"?ClassGate.codeMsg(r):"Type the teacher code first.";return}
+  e={currentTarget:btn};
+  if(!resetArm){resetArm=true;e.currentTarget.textContent="Tap again to erase progress";return}
+  prog={stars:{},all:false};saveProg();resetArm=false;e.currentTarget.textContent="Reset progress on this device";$("#tmsg").textContent="Progress reset.";$("#tcode").value="";home()});
+
+home();
+</script>
+</body>
+</html>
