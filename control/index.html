@@ -121,6 +121,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
       <p class="note" style="margin:6px 0 8px">For a student who doesn’t sign in with a name: open this link once on their Chromebook and the tools stay on there.</p>
       <div class="links" id="supPick" style="flex-wrap:wrap;gap:6px">
         <label class="chk"><input type="checkbox" value="read"> Read to me</label>
+        <label class="chk"><input type="checkbox" value="talk"> Talk to type</label>
         <label class="chk"><input type="checkbox" value="captions"> Captions</label>
         <label class="chk"><input type="checkbox" value="alerts"> Sound alerts</label>
         <label class="chk"><input type="checkbox" value="font"> Easy-read font</label>
@@ -128,7 +129,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
         <label class="chk"><input type="checkbox" value="big"> Bigger text</label>
         <label class="chk"><input type="checkbox" value="ruler"> Reading ruler</label>
       </div>
-      <div class="links"><button class="btn gh" type="button" data-sup="captions,alerts">Deaf / hard of hearing</button><button class="btn gh" type="button" data-sup="read,font,space,ruler">Dyslexia</button><button class="btn pri" type="button" id="copySup">Copy student link</button><button class="btn gh" type="button" data-sup="off" title="A link that turns every tool back off">Turn-off link</button></div>
+      <div class="links"><button class="btn gh" type="button" data-sup="captions,alerts">Deaf / hard of hearing</button><button class="btn gh" type="button" data-sup="read,talk,font,space,ruler">Dyslexia</button><button class="btn gh" type="button" data-sup="talk">Talk to type</button><button class="btn pri" type="button" id="copySup">Copy student link</button><button class="btn gh" type="button" data-sup="off" title="A link that turns every tool back off">Turn-off link</button></div>
       <p class="note" style="margin:0;word-break:break-all" id="supUrl"></p>
       </details>
     </section>
@@ -210,7 +211,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
       '<p>'+esc(a.d)+'</p><div class="tags"><span class="tag">'+esc(NAME[a.s])+'</span>'+where+(a.dash?'<span class="tag dash">'+esc(a.dash)+'</span>':'')+(inline?'':lk)+'</div>'+(inline?lk:'')+'<div class="acts">'+acts+'</div></article>'}
 
   /* ---------- Reading tool box: each student's tools, saved with the class settings (classgate.json "tools") ---------- */
-  var TB=[["read","🔊 Read to me"],["captions","💬 Captions"],["alerts","🔔 Sound alerts"],["font","Aa Easy-read font"],["space","↔ More space"],["big","A+ Bigger text"],["ruler","📏 Reading ruler"]];
+  var TB=[["read","🔊 Read to me"],["talk","🎤 Talk to type"],["captions","💬 Captions"],["alerts","🔔 Sound alerts"],["font","Aa Easy-read font"],["space","↔ More space"],["big","A+ Bigger text"],["ruler","📏 Reading ruler"]];
   var TB_TINT=["cream","blue","green","rose","gray"];
   function tbNames(){if(!GATE)return [];var seen={},out=[];function add(n){var f=GA.first(n);if(f&&!seen[f]){seen[f]=1;out.push(f)}}
     (GATE.roster||[]).forEach(add);Object.keys(GATE.tools||{}).forEach(add);

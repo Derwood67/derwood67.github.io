@@ -129,6 +129,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 48px;colo
 @media (max-width:640px){.stats{grid-template-columns:1fr}.stat{display:flex;align-items:baseline;gap:12px}.stat b{font-size:1.8rem}.grid,.sheets{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:no-preference){.card{transition:transform .15s,box-shadow .15s}.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(20,33,58,.08)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.why{margin:0 0 6px;font-weight:800;color:var(--ink,#14213a);border-left:4px solid var(--c);padding-left:10px}
 </style>
 <link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
@@ -144,7 +145,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 48px;colo
     <p class="lede">I'm Darren Echols, a 4th and 5th grade teacher. I design and build interactive learning tools for my own classroom. Each one starts from a standard and a problem I saw with real students: who needs more practice, who is ready to move on, and what the teacher needs to see.</p>
     <div class="stats" aria-label="Portfolio at a glance">
       <a class="stat" href="#apps" style="--c:var(--accent)"><b id="n-apps">0</b><span>interactive student apps</span></a>
-      <a class="stat" href="#courses" style="--c:var(--math)"><b id="n-courses">0</b><span>e-learning course</span></a>
+      <a class="stat" href="#courses" style="--c:var(--math)"><b id="n-courses">0</b><span>e-learning courses</span></a>
       <a class="stat" href="#tools" style="--c:var(--tool)"><b id="n-tools">0</b><span>teacher tools</span></a>
       <a class="stat" href="#sheets" style="--c:var(--sheet)"><b id="n-sheets">0</b><span>curriculum materials</span></a>
     </div>
@@ -153,12 +154,21 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 48px;colo
 
 <nav class="jump" aria-label="Portfolio sections">
   <div class="wrap" id="tabs">
+    <a class="tab-a" href="#featured">Featured</a>
     <a class="tab-a" href="#approach">Approach</a>
     <div class="viewing" id="viewing" role="status"></div>
   </div>
 </nav>
 
 <main>
+  <section class="wrap" id="featured" aria-labelledby="featured-h">
+    <div class="shead">
+      <h2 id="featured-h">Featured work</h2>
+      <p class="sub">Start here: six pieces that show how I design, write and build learning for students at every level. Everything else is grouped by category below.</p>
+    </div>
+    <div class="grid" id="feat-grid"></div>
+  </section>
+
   <section class="wrap" id="approach" aria-labelledby="caps-h">
     <h2 id="caps-h">What the work shows</h2>
     <p class="sub">Patterns that run across the apps below.</p>
@@ -167,7 +177,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0 48px;colo
       <div class="cap"><h3>Mastery-based progress</h3><p>Students unlock the next section by showing mastery, with a short lesson after a miss.</p></div>
       <div class="cap"><h3>Adaptive practice</h3><p>Questions get easier after a miss and harder after a correct answer.</p></div>
       <div class="cap"><h3>Data for teachers</h3><p>Dashboards, score-by-standard charts, words-correct-per-minute tracking and printable reports.</p></div>
-      <div class="cap"><h3>Access for every learner</h3><p>Speech recognition for decoding, read-aloud voices, a bilingual studio and offline use.</p></div>
+      <div class="cap"><h3>Access for every learner</h3><p>Read-aloud voices, captions and sound alerts for students who are deaf or hard of hearing, dyslexia-friendly reading tools, talk-to-type speech to text, a bilingual studio and offline use.</p></div>
     </div>
   </section>
 
@@ -237,8 +247,13 @@ function sheet(p){return `<article class="sheet" id="${p.id}">
   <ul class="feats">${p.f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
   <a class="go" href="${link(p.u)}" target="_blank" rel="noopener">${esc(p.go)} <span aria-hidden="true">→</span></a>
 </article>`;}
-const CATCOLOR={course:"--math",ela:"--ela",flu:"--flu",math:"--math",sci:"--sci",rev:"--rev",whole:"--pencil",plan:"--tool",build:"--tool",grade:"--tool",digital:"--sheet",key:"--sheet",print:"--sheet"};
+const CATCOLOR={course:"--math",rl:"--ela",ri:"--rev",wr:"--tool",lang:"--flu",vocab:"--sci",media:"--sheet",ela:"--ela",flu:"--flu",math:"--math",sci:"--sci",rev:"--rev",whole:"--pencil",plan:"--tool",build:"--tool",grade:"--tool",digital:"--sheet",key:"--sheet",print:"--sheet"};
 
+/* featured work first (copies of the cards, so each card's own link anchor stays in its category) */
+(function(){const all=[...APPS,...COURSES,...TOOLS];
+  document.getElementById("feat-grid").innerHTML=FEATURED.map(f=>{const p=f.card||all.find(x=>x.id===f.id);if(!p)return "";
+    const c=Object.assign({},p,{id:"featured-"+(p.id||slugOf(p.t))});
+    return card(c).replace('<div class="body">','<div class="body"><p class="why">'+esc(f.why)+'</p>');}).join("");})();
 /* each section is split into its categories */
 GROUPS.forEach(G=>{
   const list=G.list();

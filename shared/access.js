@@ -5,6 +5,8 @@
      SEE IT        (for students who are deaf or hard of hearing)
                    Captions: anything an app says out loud is also shown as words on screen.
                    Sound alerts: the screen edge flashes and a "sound" tag shows whenever the app plays a sound.
+     SAY IT        Talk to type: tap the microphone and talk. In a text box, your words are typed for you.
+                   Anywhere else, say an answer ("B", "Next", or the answer's words) and the app taps it.
      EASIER READING (for students with dyslexia)
                    Easy-read font (Lexend), more space between letters, words and lines, bigger text,
                    a reading ruler that follows the pointer, and a colored overlay.
@@ -12,13 +14,14 @@
    Teacher links: add ?access=... to any app or My Apps link to switch tools on for a student, e.g.
      /my-apps/?access=captions,alerts      (deaf or hard of hearing)
      /my-apps/?access=read,font,space,ruler (dyslexia)
+     /my-apps/?access=talk                  (talk to type / speech to text)
      /my-apps/?access=off                   (back to normal)
    Words an app must not show (like a spelling word before it is spelled) can be hidden:
      window.ECAccessMask = function(text){ return text with the secret replaced }   */
 (function(){
   if(window.ECAccess)return;
   var KEY="ec-access", rawGet=Storage.prototype.getItem, rawSet=Storage.prototype.setItem;
-  var DEF={read:false,rate:0.9,voice:"",caps:false,alerts:false,font:false,space:false,big:false,ruler:false,tint:""};
+  var DEF={read:false,rate:0.9,voice:"",caps:false,alerts:false,talk:false,font:false,space:false,big:false,ruler:false,tint:""};
   var S=load();
   function load(){var o={};try{o=JSON.parse(rawGet.call(localStorage,KEY))||{}}catch(e){}var s={};for(var k in DEF)s[k]=(k in o)?o[k]:DEF[k];return s}
   function save(){try{rawSet.call(localStorage,KEY,JSON.stringify(S))}catch(e){}}
@@ -27,9 +30,9 @@
     list.forEach(function(w){
       if(w==="off"||w==="none"){for(var k in DEF)S[k]=DEF[k];return}
       if(w==="hearing"||w==="deaf"){S.caps=true;S.alerts=true;return}
-      if(w==="dyslexia"){S.read=true;S.font=true;S.space=true;S.ruler=true;return}
+      if(w==="dyslexia"){S.read=true;S.talk=true;S.font=true;S.space=true;S.ruler=true;return}
       if(w==="captions"||w==="caps")S.caps=true;else if(w==="alerts"||w==="flash")S.alerts=true;
-      else if(w==="read"||w==="voice")S.read=true;else if(w==="font")S.font=true;else if(w==="space")S.space=true;
+      else if(w==="read"||w==="voice")S.read=true;else if(w==="talk"||w==="dictate"||w==="stt"||w==="speech")S.talk=true;else if(w==="font")S.font=true;else if(w==="space")S.space=true;
       else if(w==="big"||w==="bigger")S.big=true;else if(w==="ruler")S.ruler=true;
       else if(/^tint-/.test(w))S.tint=w.slice(5)})
     save()}
@@ -154,7 +157,7 @@
       try{rawSpeak(u)}catch(e){go()}
     })();
   }
-  window.ECAccess={speak:function(t){speakText(String(t))},stop:stopReading,get:function(){return JSON.parse(JSON.stringify(S))}};
+  window.ECAccess={speak:function(t){speakText(String(t))},stop:stopReading,get:function(){return JSON.parse(JSON.stringify(S))},talk:function(){listening?stopTalk():startTalk()},get listening(){return listening}};
 
   var BLOCK="p,li,h1,h2,h3,h4,h5,h6,td,th,label,blockquote,figcaption,dd,dt,legend,summary,caption,pre";
   var ACT="button,a[href],[role=button],[role=option],[role=tab],[role=radio],[role=checkbox],input[type=button],input[type=submit],input[type=radio],input[type=checkbox],option,select,.btn,.choice,.opt,.option";
@@ -201,6 +204,83 @@
     (function nx(){if(pageQueue!==q||id!==readId)return;var e=q.shift();if(!e){pageQueue=null;setPlay(false);return}
       try{e.scrollIntoView({block:"center",behavior:"smooth"})}catch(er){}var cur=readId;speakEl(e,function(){if(readId===cur){id=readId;setTimeout(nx,250)}})})()}
 
+
+  /* ---------------- talk to type (speech to text) ---------------- */
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition||null, rec=null, listening=false, micBtn=null, micFor=null, heard=null, heardT=null;
+  var FIELD="textarea,input[type=text],input[type=search],input:not([type]),[contenteditable=true],[contenteditable='']";
+  function isField(e){return e&&e.matches&&e.matches(FIELD)&&!mine(e)&&!e.disabled&&!e.readOnly}
+  function say(t){heardEl().querySelector("span").textContent=t;heard.classList.add("on");clearTimeout(heardT);heardT=setTimeout(function(){heard.classList.remove("on")},3200)}
+  function heardEl(){if(heard&&heard.isConnected)return heard;heard=document.createElement("div");heard.id="eca-heard";heard.setAttribute("aria-live","polite");
+    heard.innerHTML='<b aria-hidden="true">🎤</b><span></span>';document.body.appendChild(heard);return heard}
+  function micEl(){if(micBtn&&micBtn.isConnected)return micBtn;
+    micBtn=document.createElement("button");micBtn.type="button";micBtn.id="eca-mic";micBtn.setAttribute("aria-pressed","false");
+    micBtn.title="Talk to type: tap and talk";micBtn.innerHTML='<span aria-hidden="true">🎤</span><span class="l">Talk</span>';
+    micBtn.addEventListener("mousedown",function(e){e.preventDefault()});
+    micBtn.onclick=function(){listening?stopTalk():startTalk()};
+    /* a page can give the mic a home in its own toolbar with <span data-eca-mic-slot></span> */
+    var slot=document.querySelector("[data-eca-mic-slot]");if(slot){micBtn.classList.add("inline");slot.appendChild(micBtn)}else document.body.appendChild(micBtn);return micBtn}
+  function setMic(on){listening=on;try{window.dispatchEvent(new CustomEvent("eca-talk",{detail:{on:on}}))}catch(e){}if(!micBtn)return;micBtn.classList.toggle("on",on);micBtn.setAttribute("aria-pressed",String(on));
+    micBtn.querySelector(".l").textContent=on?(micFor?"Listening… tap to stop":"Say an answer"):"Talk";
+    micBtn.title=on?"Listening. Tap to stop.":"Talk to type: tap and talk"}
+  function stopTalk(){try{rec&&rec.stop()}catch(e){}setMic(false)}
+  function putText(el,base,t){
+    var join=base&&!/\s$/.test(base)?" ":"";
+    if(!base.trim()||/[.!?]\s*$/.test(base))t=t.charAt(0).toUpperCase()+t.slice(1);
+    var v=base+join+t;
+    if(el.isContentEditable)el.innerText=v;else{
+      var set=Object.getOwnPropertyDescriptor(el.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,"value");
+      try{set.set.call(el,v)}catch(e){el.value=v}}
+    el.dispatchEvent(new Event("input",{bubbles:true}));return v}
+  function startTalk(){
+    if(demoOn())return;
+    if(!SR){say("Talk to type works in Chrome on a Chromebook or computer. Ask your teacher for help.");return}
+    var ae=document.activeElement;micFor=isField(ae)?ae:(isField(micFor)&&document.contains(micFor)&&micFor===ae?micFor:null);
+    try{rawCancel&&rawCancel()}catch(e){}
+    rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=!!micFor;rec.maxAlternatives=3;
+    var el=micFor,base=el?(el.isContentEditable?el.innerText:el.value)||"":"",done="";
+    rec.onresult=function(e){var fin="",mid="",alts=[];
+      for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal){fin+=r[0].transcript;for(var k=0;k<r.length;k++)alts.push(r[k].transcript)}else mid+=r[0].transcript}
+      if(el){if(fin){base=putText(el,base,fin.trim());}else if(mid.trim()){putText(el,base,mid.trim());el.dispatchEvent(new Event("input",{bubbles:true}))}
+        if(mid.trim())say(mid.trim());}
+      else if(fin){command(alts.length?alts:[fin])}
+      else if(mid.trim())say(mid.trim())};
+    rec.onerror=function(e){setMic(false);
+      say(e.error==="not-allowed"||e.error==="service-not-allowed"?"The microphone is blocked. Ask your teacher to allow the microphone for this site.":e.error==="no-speech"?"I didn’t hear anything. Tap the microphone and try again.":"Talk to type stopped. Tap the microphone to try again.")};
+    rec.onend=function(){setMic(false)};
+    try{rec.start();setMic(true);say(el?"Listening. Talk, and your words will be typed.":"Listening. Say an answer, like “B” or “Next.”")}catch(e){setMic(false)}
+  }
+  /* say an answer: match what was heard to a button, answer or link on the screen */
+  var LETTERS={a:"a",ay:"a",eh:"a",b:"b",be:"b",bee:"b",c:"c",see:"c",sea:"c",si:"c",d:"d",dee:"d",de:"d",e:"e"};
+  var NUMS={one:"1",two:"2",to:"2",too:"2",three:"3",four:"4",for:"4",five:"5",six:"6"};
+  function norm(t){return String(t||"").toLowerCase().replace(/[“”"'’.,!?;:()\[\]]/g," ").replace(/\s+/g," ").trim()}
+  function visible(e){if(mine(e)||e.closest("[aria-hidden=true]"))return false;var r=e.getBoundingClientRect();if(r.width<4||r.height<4)return false;
+    if(r.bottom<0||r.top>innerHeight)return false;var cs=getComputedStyle(e);return cs.visibility!=="hidden"&&cs.display!=="none"&&!e.disabled&&e.getAttribute("aria-disabled")!=="true"}
+  function label(e){return norm(e.getAttribute("aria-label")||e.innerText||e.value||e.title||"")}
+  function command(alts){
+    var els=[].slice.call(document.querySelectorAll(ACT+",[data-g],.sent,[role=button]")).filter(visible);
+    var best=null,bestS=0,said=alts[0];
+    alts.forEach(function(raw){var t=norm(raw).replace(/^(answer|letter|choose|pick|select|the answer is|i choose|i pick)\s+/,"");
+      if(!t)return;
+      /* commands */
+      var cmd=/^(next|go on|continue|keep going|next slide)$/.test(t)?/^(next|continue)\b/:/^(back|go back|previous|prev)$/.test(t)?/^(back|prev|previous)\b/:/^(check|check it|check my answer|check my answers|submit)$/.test(t)?/^(check|submit)\b/:/^(try again|again)$/.test(t)?/try again/:null;
+      if(cmd){els.forEach(function(e){var l=label(e).replace(/[◀▶►←→]/g,"").trim();if(cmd.test(l)&&bestS<3){best=e;bestS=3;said=raw}});return}
+      /* a letter answer, like "B" */
+      var L=LETTERS[t]||(/^[a-e]$/.test(t)?t:null),N=NUMS[t]||(/^\d$/.test(t)?t:null);
+      if(L||N){var key=(L||N);els.forEach(function(e){var k=e.querySelector&&e.querySelector(".k,.key,.letter,.num");
+        var lt=k?norm(k.textContent):(label(e).match(/^([a-e]|\d)[\s).:-]/)||[])[1];
+        if(lt===key&&bestS<2.5){best=e;bestS=2.5;said=raw}});if(bestS>=2.5)return}
+      /* the answer's own words */
+      var tw=t.split(" ").filter(function(w){return w.length>1||/\d/.test(w)});if(!tw.length)return;
+      els.forEach(function(e){var l=label(e);if(!l)return;if(l===t){if(bestS<2){best=e;bestS=2;said=raw}return}
+        var lw=l.split(" "),hit=tw.filter(function(w){return lw.indexOf(w)>=0}).length;
+        var sc=hit/Math.max(tw.length,Math.min(lw.length,tw.length+4));
+        if(sc>bestS&&sc>=0.6){best=e;bestS=sc;said=raw}})});
+    if(best){say("“"+said.trim()+"”");best.classList.add("eca-said");setTimeout(function(){best.classList.remove("eca-said")},900);
+      try{best.focus({preventScroll:true})}catch(e){}best.click()}
+    else say("I heard “"+said.trim()+"”, but I can’t find that on the screen. Try saying the letter or the answer’s words.")}
+  function onTalkFocus(ev){if(S.talk&&isField(ev.target)){micFor=ev.target;if(micBtn&&!listening)micBtn.querySelector(".l").textContent="Talk to type"}}
+  function onTalkBlur(ev){if(!listening&&micBtn)setTimeout(function(){if(!isField(document.activeElement)&&micBtn&&!listening)micBtn.querySelector(".l").textContent="Talk"},250)}
+
   /* ---------------- reading ruler ---------------- */
   var ruler=null;
   function onMove(ev){if(!S.ruler)return;if(!ruler){ruler=document.createElement("div");ruler.id="eca-ruler";ruler.innerHTML="<i></i><b></b><i></i>";document.body.appendChild(ruler)}
@@ -218,7 +298,8 @@
     if(!S.ruler&&ruler){ruler.remove();ruler=null}
     if(!S.read){stopReading();if(chip)chip.classList.remove("on")}
     if(!S.caps&&capBox)capBox.classList.remove("on");
-    var btn=document.querySelector(".eca-btn");if(btn){var n=["read","caps","alerts","font","space","big","ruler"].filter(function(k){return S[k]}).length+(S.tint?1:0);
+    if(S.talk&&document.body&&!demoOn()&&!document.querySelector("[data-eca-own-mic]"))micEl().classList.remove("off");else{if(listening)stopTalk();if(micBtn)micBtn.classList.add("off")}
+    var btn=document.querySelector(".eca-btn");if(btn){var n=["read","talk","caps","alerts","font","space","big","ruler"].filter(function(k){return S[k]}).length+(S.tint?1:0);
       btn.classList.toggle("eca-has",n>0);var c=btn.querySelector(".eca-n");if(c)c.textContent=n?String(n):""}
   }
   function css(){var s=document.createElement("style");s.id="eca-css";s.textContent=
@@ -269,6 +350,15 @@
     "#eca-ruler{position:fixed;inset:0;pointer-events:none;z-index:2147483410;display:flex;flex-direction:column}"+
     "#eca-ruler i{background:rgba(10,16,30,.22);flex:none}#eca-ruler i:first-child{height:calc(var(--y,50vh) - 26px)}#eca-ruler i:last-child{flex:1}"+
     "#eca-ruler b{height:52px;flex:none;border-top:2px solid #f5b301;border-bottom:2px solid #f5b301}"+
+    /* talk to type */
+    "#eca-mic{position:fixed;right:16px;bottom:16px;z-index:2147483510;display:inline-flex;align-items:center;gap:8px;font:800 15px/1 var(--ec-body,system-ui,sans-serif);background:#14213a;color:#fff;border:2px solid #8fd3ff;border-radius:999px;padding:12px 18px;min-height:48px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}"+
+    "#eca-mic.inline{position:static;box-shadow:none;padding:8px 12px;min-height:44px;font-size:14px;border-width:1px}#eca-mic.inline+#eca-heard{bottom:90px}"+
+    "#eca-mic span:first-child{font-size:20px}#eca-mic.off{display:none}#eca-mic:focus-visible{outline:3px solid #f5b301;outline-offset:3px}"+
+    "#eca-mic.on{background:#b4235a;border-color:#ffd1e0;animation:ecamic 1.2s ease-in-out infinite}@keyframes ecamic{0%,100%{box-shadow:0 0 0 0 rgba(180,35,90,.55)}50%{box-shadow:0 0 0 12px rgba(180,35,90,0)}}"+
+    "#eca-heard{position:fixed;right:16px;bottom:76px;z-index:2147483515;max-width:min(420px,calc(100vw - 32px));background:#fff;color:#14213a;border:2px solid #14213a;border-radius:14px;padding:10px 14px;font:700 16px/1.35 var(--ec-body,system-ui,sans-serif);display:flex;gap:8px;align-items:flex-start;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}"+
+    "#eca-heard.on{opacity:1;transform:none}.eca-said{outline:4px solid #f5b301!important;outline-offset:3px}"+
+    "@media(prefers-reduced-motion:reduce){#eca-mic.on{animation:none}}"+
+    "@media print{#eca-mic,#eca-heard{display:none!important}}"+
     "@media print{#eca-ui,#eca-cap,#eca-flash,#eca-tint,#eca-ruler,#eca-chip,.eca-btn{display:none!important}}"+
     "@media(prefers-reduced-motion:reduce){#eca-flash.on{animation-duration:.01s}#eca-flash:before{box-shadow:inset 0 0 0 8px #f5b301}}";
     document.head.appendChild(s)}
@@ -285,6 +375,9 @@
       '<div class="sub2"><button type="button" class="big" id="eca-play">▶ Read this page to me</button></div>'+
       '<div class="sub2"><span>Speed</span><span aria-hidden="true">🐢</span><input type="range" id="eca-rate" min="0.5" max="1.3" step="0.1" value="'+S.rate+'" aria-label="Reading speed"><span aria-hidden="true">🐇</span></div>'+
       '<div class="sub2"><span>Voice</span><select id="eca-voice" aria-label="Reading voice"></select><button type="button" class="foot-b" id="eca-test" style="font:700 12px inherit;border:1.5px solid #c9d2df;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer">Try it</button></div>'+
+      '<h3><span aria-hidden="true">🎤</span> Say it</h3>'+
+      row("talk","Talk to type","Tap the 🎤 and talk. In a box, your words are typed. Anywhere else, say an answer like “B” or “Next.”")+
+      (SR?"":'<div class="sub2" style="color:#b4235a">Talk to type needs Chrome on a Chromebook or computer.</div>')+
       '<h3><span aria-hidden="true">👀</span> See it <small style="text-transform:none;letter-spacing:0;color:#55627a;font-weight:600">· deaf or hard of hearing</small></h3>'+
       row("caps","Captions","Anything the app says out loud also shows as words at the bottom.")+
       row("alerts","Sound alerts","The screen edge flashes and a tag shows when the app plays a sound.")+
@@ -300,7 +393,8 @@
     document.body.appendChild(ui);playBtn=ui.querySelector("#eca-play");
     [].forEach.call(ui.querySelectorAll("input[data-k]"),function(c){c.onchange=function(){S[c.dataset.k]=c.checked;save();apply();
       if(c.dataset.k==="read"&&c.checked)speakText("Read to me is on. Tap any words to hear them.");
-      if(c.dataset.k==="alerts"&&c.checked)setTimeout(function(){flash("Sound")},100)}});
+      if(c.dataset.k==="alerts"&&c.checked)setTimeout(function(){flash("Sound")},100);
+      if(c.dataset.k==="talk"&&c.checked)say("Talk to type is on. Tap the microphone at the bottom right and talk.")}});
     var rate=ui.querySelector("#eca-rate");rate.oninput=function(){S.rate=+rate.value;save()};
     var vsel=ui.querySelector("#eca-voice");function fillV(){var vs=voices(),cur=myVoice();vsel.innerHTML=vs.length?vs.map(function(v){return '<option value="'+esc(v.name)+'"'+(cur&&cur.name===v.name?" selected":"")+'>'+esc(v.name.replace(/^(Microsoft|Google) /,"").replace(/ Online \(Natural\)/," (natural)").replace(/ - English.*$/,""))+'</option>'}).join(""):'<option>Default voice</option>'}
     fillV();if(synth)try{synth.addEventListener("voiceschanged",fillV)}catch(e){}
@@ -320,12 +414,13 @@
   function addButton(){
     if(document.querySelector(".eca-btn")||!document.body)return;
     btn=document.createElement("button");btn.type="button";btn.className="eca-btn";btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-haspopup","dialog");
-    btn.title="Reading tools: read aloud, captions, easier reading";
+    btn.title="Reading tools: read aloud, talk to type, captions, easier reading";
     btn.innerHTML='<span aria-hidden="true">🔊</span><span aria-hidden="true" style="font-weight:800">Aa</span><span class="w"> Reading tools</span><span class="eca-n"></span>';
     btn.onclick=function(){toggle()};
     var bar=document.querySelector(".ec-bar .ec-bar-in"),demo=bar&&bar.querySelector(".ec-demo-btn"),back=bar&&bar.querySelector(".ec-back");
     var float=!bar;
-    if(demo)demo.parentNode.insertBefore(btn,demo);else if(back)back.parentNode.insertBefore(btn,back);else{btn.classList.add("float");document.body.appendChild(btn)}
+    var slot=document.querySelector("[data-eca-btn-slot]");if(slot&&!bar)float=false;
+    if(demo)demo.parentNode.insertBefore(btn,demo);else if(back)back.parentNode.insertBefore(btn,back);else if(slot)slot.appendChild(btn);else{btn.classList.add("float");document.body.appendChild(btn)}
     build(float);apply();
   }
 
@@ -336,6 +431,7 @@
     document.addEventListener("click",onClick,true);
     document.addEventListener("mouseover",onOver,true);document.addEventListener("mouseout",onOut,true);
     document.addEventListener("focusin",onFocus,true);document.addEventListener("focusout",onBlur,true);
+    document.addEventListener("focusin",onTalkFocus,true);document.addEventListener("focusout",onTalkBlur,true);
     document.addEventListener("pointermove",onMove,{passive:true});document.addEventListener("touchmove",onMove,{passive:true});
     window.addEventListener("pagehide",function(){try{rawCancel&&reading&&rawCancel()}catch(e){}});
     /* the bar may be drawn a moment later; wait for it before falling back to the floating button */
