@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lemonade War Question Quest</title>
+<meta name="description" content="All 62 Lemonade War comprehension questions as an interactive app: typed answers with real-word checks, multiple choice that must be correct, sections that unlock in order, and a teacher dashboard.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/shared/favicon.svg">
+<link rel="stylesheet" href="/shared/brand.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Lemonade-stand look. Students sign in (class gate), work the six sections in order; a section is done when every
+   written answer is turned in (real words, enough of them) and every multiple-choice answer is correct.
+   Teacher dashboard (teacher code) shows answers with standards and sample answers, and can mark Good or Redo. */
+:root{--bg:#fff8e1;--paper:#fffdf6;--ink:#2b2414;--muted:#6f6346;--line:#ecdcae;--lemon:#f5c518;--lemon-d:#b8860b;--leaf:#2e7d4f;--leaf-soft:#e2f3e8;--red:#b4314a;--red-soft:#fbe6ea;--blue:#1f4e79;
+  --disp:"Fredoka",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 var(--body)}
+.wrap{max-width:900px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 80px}
+h1,h2,h3{font-family:var(--disp);line-height:1.15}
+h1{font-size:clamp(30px,5vw,42px);margin:0}
+.awning{height:18px;background:repeating-linear-gradient(90deg,var(--lemon) 0 40px,#fff 40px 80px);border-radius:0 0 12px 12px;margin-bottom:18px}
+.sub{color:var(--muted);margin:4px 0 0}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.prog{flex:1;min-width:160px;height:14px;background:#f1e6c4;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--leaf);border-radius:99px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:16px 18px}
+button.sec{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:16px 18px;min-height:150px}
+button.sec:hover:not([disabled]),button.sec:focus-visible{border-color:var(--lemon-d);outline:none;box-shadow:0 0 0 3px var(--lemon)}
+button.sec[disabled]{opacity:.55;cursor:not-allowed}
+.sec .k{font:700 13px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--lemon-d)}
+.sec h3{margin:4px 0 10px;font-size:20px}
+.pill{display:inline-block;font:700 14px var(--body);padding:3px 10px;border-radius:99px;background:#f1e6c4;color:var(--ink)}
+.pill.ok{background:var(--leaf);color:#fff}
+.pill.redo{background:var(--red);color:#fff}
+.btn{font:700 17px var(--body);border:0;border-radius:12px;padding:11px 18px;cursor:pointer;background:var(--blue);color:#fff}
+.btn.lemon{background:var(--lemon);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.btn.small{font-size:15px;padding:7px 12px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,textarea:focus-visible,.opt:focus-visible{outline:3px solid var(--lemon-d);outline-offset:2px}
+.back{all:unset;cursor:pointer;color:var(--blue);font-weight:700}
+.q{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+.q.done{border-color:var(--leaf)}
+.q.redo{border-color:var(--red)}
+.qhead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--lemon);font:700 17px var(--disp)}
+.type{font:700 13px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--lemon-d);margin-left:8px}
+.say{all:unset;cursor:pointer;font:700 14px var(--body);color:var(--blue);border:2px solid var(--blue);border-radius:99px;padding:3px 12px}
+.qt{font-weight:700;margin:10px 0}
+textarea{width:100%;min-height:110px;font:18px/1.5 var(--body);padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
+.opts{display:grid;gap:8px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.opt b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);flex:none}
+.opt[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.opt.right{border-color:var(--leaf);background:var(--leaf-soft)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-weight:700}
+.fb.ok{background:var(--leaf-soft);color:var(--leaf)}
+.fb.no{background:var(--red-soft);color:var(--red)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.wc{color:var(--muted);font-size:15px}
+.lock{text-align:center}
+.done-banner{background:var(--leaf);color:#fff;border-radius:16px;padding:16px 18px;margin:16px 0;font-weight:700}
+footer{margin-top:36px;text-align:center}
+/* teacher */
+table{width:100%;border-collapse:collapse;background:var(--paper);border:2px solid var(--line);border-radius:12px;overflow:hidden;font-size:16px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#f7edcf;font-family:var(--disp)}
+td.c{text-align:center}
+.std{font:700 13px var(--body);color:var(--muted);background:#f1e6c4;border-radius:6px;padding:2px 7px}
+.model{background:var(--leaf-soft);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:16px}
+.stu{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;white-space:pre-wrap}
+.muted{color:var(--muted)}
+dialog{border:2px solid var(--line);border-radius:16px;padding:20px;max-width:360px}
+dialog input{font:20px var(--body);padding:10px;width:100%;margin:8px 0;border:2px solid var(--line);border-radius:10px}
+.bad{color:var(--red);min-height:1.3em;font-size:15px}
+@media print{.noprint,.ec-bar,.ec-nav,#cg-badge{display:none!important}body{background:#fff;font-size:13pt}.q,.card{break-inside:avoid}}
+</style>
+<script src="/shared/standards.js"></script>
+<script src="/shared/frame.js" data-app="Lemonade War Question Quest" data-subject="ela" data-tags="Grades 4–5|Novel study" data-standards="off"></script>
+<script src="/novel-study/realwords.js"></script>
+<script src="/lemonade-war-questions/questions.js"></script>
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in, blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=["james","reading"];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>');
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim();
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){o.querySelector("#cg-msg").textContent="Please type your first name using letters.";return}
+      if(!allow(raw))return;
+      var n=tidy(raw);current=n;ssSet(NAME_KEY,n);close();badge();
+      try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  function sweep(){if(locked)return;
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var all=[ssGet(NAME_KEY),current,denied].concat(saved(),watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return;
+    fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};sweep()}).catch(function(){})}
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    if(WATCH){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||bad)return;if(isBlocked(i.value))bad="b";else if(notAssigned(i.value))bad=i.value;else current=i.value})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;if(isBlocked(nm))bad="b";else if(notAssigned(nm))bad=nm}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else showNotAssigned(bad)}}
+  function start(){
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+<div class="awning" aria-hidden="true"></div>
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<dialog id="tdlg" aria-label="Teacher code">
+  <form id="tform">
+    <strong>Teacher dashboard</strong>
+    <p class="muted" style="margin:4px 0 0;font-size:16px">Type the teacher code.</p>
+    <input id="tcode" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Teacher code">
+    <div class="bad" id="tbad" role="alert"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost small" type="button" id="tcancel">Cancel</button><button class="btn small" type="submit">Open</button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+var S=window.LWQ_S, KEY="lwq-app-v1", MINW=5;
+var app=document.getElementById("app");
+var view={screen:"home",sec:0,teacher:false,stu:null};
+var sel={};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{students:{}}}catch(e){return{students:{}}}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function who(){try{return (window.ClassGate&&ClassGate.name())||""}catch(e){return""}}
+function sk(n){return String(n||"").trim().toLowerCase()}
+function me(d){var n=who();if(!n)return null;var k=sk(n);if(!d.students[k])d.students[k]={name:n,a:{}};return d.students[k]}
+function isMC(q){return !!q[4]}
+function words(t){return (String(t).match(/[A-Za-z][A-Za-z'\-]*/g)||[]).length}
+function realCount(t){try{return window.RealWords?RealWords.countReal(t):words(t)}catch(e){return words(t)}}
+function problems(t){try{return window.RealWords?RealWords.problems(t):[]}catch(e){return[]}}
+function done(a){return !!(a&&a.ok&&a.mark!=="redo")}
+function secCount(st,i){var n=0;S[i].q.forEach(function(q,j){if(done(st.a[i+"-"+j]))n++});return n}
+function secDone(st,i){return secCount(st,i)===S[i].q.length}
+function open(st,i){return i===0||secDone(st,i-1)}
+function shortT(t){return t.split(":")[0]}
+function speak(text){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- student: home ---------- */
+function home(){
+  var d=load(),st=me(d);
+  if(!st){app.innerHTML='<div class="card lock"><h1>Lemonade War Question Quest</h1><p class="sub">Sign in with your first name to start.</p></div>'+teacherLink();return}
+  save(d);
+  var total=0,got=0;S.forEach(function(s,i){total+=s.q.length;got+=secCount(st,i)});
+  var html='<h1>Lemonade War Question Quest</h1><p class="sub">Hi, '+esc(st.name)+'! Answer every question in a section to unlock the next one.</p>'
+   +'<div class="bar"><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+got+'" aria-label="Questions done"><i style="width:'+Math.round(got/total*100)+'%"></i></div><b>'+got+' / '+total+' done</b></div><div class="grid">';
+  S.forEach(function(s,i){
+    var o=open(st,i),c=secCount(st,i),redo=s.q.some(function(_,j){var a=st.a[i+"-"+j];return a&&a.mark==="redo"});
+    html+='<button class="sec" data-sec="'+i+'"'+(o?'':' disabled aria-disabled="true"')+'><div class="k">Section '+(i+1)+'</div><h3>'+esc(s.t)+'</h3>'
+      +(o?'<span class="pill'+(c===s.q.length?' ok':'')+'">'+(c===s.q.length?'Done ✓':c+' of '+s.q.length+' done')+'</span>'+(redo?' <span class="pill redo">Redo needed</span>':''):'<span class="pill">Locked: finish Section '+i+' first</span>')+'</button>';
+  });
+  html+='</div>'+teacherLink();
+  app.innerHTML=html;
+}
+function teacherLink(){return '<footer class="noprint"><button class="btn ghost small" data-act="teacher">Teacher dashboard</button></footer>'}
+
+/* ---------- student: section ---------- */
+function section(){
+  var d=load(),st=me(d),i=view.sec,s=S[i];
+  if(!st||!open(st,i)){view.screen="home";return render()}
+  var html='<button class="back noprint" data-act="home">← All sections</button><h1 style="margin-top:10px">'+esc(s.t)+'</h1>'
+    +'<p class="sub">'+secCount(st,i)+' of '+s.q.length+' done. Written answers need at least '+MINW+' real words. Multiple-choice answers must be correct.</p>';
+  if(secDone(st,i))html+='<div class="done-banner">Section complete! '+(i<S.length-1?'Section '+(i+2)+' is open.':'You finished every section. Great work!')+'</div>';
+  s.q.forEach(function(q,j){
+    var k=i+"-"+j,a=st.a[k]||null,ok=done(a),redo=a&&a.mark==="redo";
+    html+='<div class="q'+(ok?' done':'')+(redo?' redo':'')+'" id="q'+k+'"><div class="qhead"><div><span class="num">'+(j+1)+'</span><span class="type">'+esc(q[0])+'</span></div>'
+      +'<button class="say noprint" data-say="'+k+'" aria-label="Read question '+(j+1)+' aloud">🔊 Read to me</button></div><div class="qt">'+esc(q[2])+'</div>';
+    if(isMC(q)){
+      var pick=sel[k];
+      html+='<div class="opts" role="group" aria-label="Choices">'+q[4].map(function(o,m){var L="ABCD"[m];
+        var right=ok&&a.c===L;
+        return '<button class="opt'+(right?' right':'')+'" data-opt="'+k+'" data-l="'+L+'" aria-pressed="'+(right||pick===L)+'"'+(ok?' disabled':'')+'><b>'+L+'</b><span>'+esc(o)+'</span></button>'}).join("")+'</div>';
+      if(ok)html+='<div class="fb ok">Correct! ✓</div>';
+      else{html+='<div class="row"><button class="btn small" data-check="'+k+'"'+(pick?'':' disabled')+'>Check my answer</button></div>';
+        if(a&&a.wrong)html+='<div class="fb no">Not quite. '+(a.tries>=2?'Look back at the chapter, then try again.':'Try again.')+'</div>';}
+    }else{
+      var txt=(a&&a.t)||"";
+      if(redo)html+='<div class="fb no">Mr. Echols asked you to redo this answer. Add more detail from the book.</div>';
+      html+='<label class="muted" for="t'+k+'" style="font-size:15px">My answer</label><textarea id="t'+k+'" data-ta="'+k+'" spellcheck="true">'+esc(txt)+'</textarea>'
+        +'<div class="row"><button class="btn small" data-turn="'+k+'">'+(ok?'Update my answer':'Turn in')+'</button><span class="wc" id="wc'+k+'">'+realCount(txt)+' real words</span></div>';
+      if(ok)html+='<div class="fb ok">Turned in ✓'+(a.mark==="good"?' Mr. Echols marked this Good!':'')+'</div>';
+      html+='<div class="fb no" id="err'+k+'" hidden></div>';
+    }
+    html+='</div>';
+  });
+  html+='<div class="row noprint"><button class="btn ghost" data-act="home">Back to sections</button>'+(secDone(st,i)&&i<S.length-1?'<button class="btn lemon" data-sec="'+(i+1)+'">Go to Section '+(i+2)+'</button>':'')+'</div>';
+  app.innerHTML=html;
+}
+
+/* ---------- teacher ---------- */
+function teacher(){
+  var d=load(),names=Object.keys(d.students).sort();
+  var html='<div class="row noprint" style="justify-content:space-between"><button class="back" data-act="tclose">← Back to student view</button><span><button class="btn ghost small" data-act="csv">Download CSV</button></span></div>'
+    +'<h1 style="margin-top:10px">Teacher dashboard</h1><p class="sub">Students on this device. Click a name to read answers with standards and sample answers.</p>';
+  if(!names.length){html+='<div class="card" style="margin-top:16px">No students have signed in on this device yet.</div>';app.innerHTML=html;return}
+  html+='<table style="margin-top:16px"><thead><tr><th>Student</th>'+S.map(function(s,i){return'<th class="c" title="'+esc(s.t)+'">S'+(i+1)+'</th>'}).join("")+'<th class="c">To review</th></tr></thead><tbody>';
+  names.forEach(function(k){var st=d.students[k],rev=0;
+    S.forEach(function(s,i){s.q.forEach(function(q,j){var a=st.a[i+"-"+j];if(a&&a.ok&&!isMC(q)&&!a.mark)rev++})});
+    html+='<tr><td><button class="back" data-stu="'+esc(k)+'">'+esc(st.name)+'</button></td>'+S.map(function(s,i){var c=secCount(st,i);return'<td class="c">'+(c===s.q.length?'✓':c+'/'+s.q.length)+'</td>'}).join("")+'<td class="c">'+(rev||'')+'</td></tr>'});
+  html+='</tbody></table>';
+  app.innerHTML=html;
+}
+function tstudent(){
+  var d=load(),st=d.students[view.stu];if(!st){view.stu=null;return render()}
+  var html='<div class="row noprint" style="justify-content:space-between"><button class="back" data-act="tback">← All students</button><span><button class="btn ghost small" data-act="print">Print</button> <button class="btn ghost small" data-act="del">Remove student</button></span></div>'
+    +'<h1 style="margin-top:10px">'+esc(st.name)+'</h1><p class="sub">The Lemonade War Question Quest · Mr. Echols\' Room 2</p>';
+  S.forEach(function(s,i){
+    html+='<h2>'+esc(s.t)+' <span class="muted" style="font-size:16px">('+secCount(st,i)+'/'+s.q.length+')</span></h2>';
+    s.q.forEach(function(q,j){var k=i+"-"+j,a=st.a[k];
+      html+='<div class="q'+(done(a)?' done':'')+(a&&a.mark==="redo"?' redo':'')+'"><div class="qhead"><div><span class="num">'+(j+1)+'</span><span class="type">'+esc(q[0])+'</span> <span class="std">'+esc(q[1])+'</span></div></div><div class="qt">'+esc(q[2])+'</div>';
+      if(isMC(q)){html+='<div class="stu">'+(a&&a.ok?'Chose '+a.c+' ✓ after '+(a.tries+1)+(a.tries?' tries':' try'):a&&a.tries?'Not correct yet ('+a.tries+' wrong '+(a.tries===1?'try':'tries')+')':'Not answered yet')+'</div><div class="model">Answer: '+esc(q[3])+'. '+esc(q[4]["ABCD".indexOf(q[3])])+'</div>'}
+      else{html+='<div class="stu">'+(a&&a.t?esc(a.t):'<span class="muted">Not answered yet</span>')+'</div><div class="model"><b>Sample answer:</b> '+esc(q[3])+'</div>';
+        if(a&&a.ok||a&&a.mark)html+='<div class="row noprint"><button class="btn small'+(a.mark==="good"?'':' ghost')+'" data-mark="good" data-k="'+k+'" aria-pressed="'+(a.mark==="good")+'">✓ Good</button><button class="btn small'+(a.mark==="redo"?'':' ghost')+'" data-mark="redo" data-k="'+k+'" aria-pressed="'+(a.mark==="redo")+'" style="'+(a.mark==="redo"?'background:var(--red)':'color:var(--red);border-color:var(--red)')+'">Redo</button></div>';}
+      html+='</div>'});
+  });
+  app.innerHTML=html;
+}
+function csv(){
+  var d=load(),rows=[["Student","Section","Question","Type","Standard","Answer","Correct/Turned in","Teacher mark"]];
+  Object.keys(d.students).sort().forEach(function(k){var st=d.students[k];
+    S.forEach(function(s,i){s.q.forEach(function(q,j){var a=st.a[i+"-"+j]||{};rows.push([st.name,shortT(s.t),j+1,q[0],q[1],isMC(q)?(a.c||""):(a.t||""),a.ok?"yes":"no",a.mark||""])})})});
+  var text=rows.map(function(r){return r.map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")}).join("\n");
+  var b=new Blob([text],{type:"text/csv"}),u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="lemonade-war-question-quest.csv";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
+}
+
+function render(){
+  if(view.teacher){if(view.stu)tstudent();else teacher();return}
+  if(view.screen==="sec")section();else home();
+}
+
+/* ---------- events ---------- */
+app.addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  var d,st,k;
+  if(t.dataset.sec!=null&&!t.disabled){view.screen="sec";view.sec=+t.dataset.sec;sel={};render();window.scrollTo(0,0);return}
+  if(t.dataset.act==="home"){view.screen="home";render();window.scrollTo(0,0);return}
+  if(t.dataset.act==="teacher"){openTeacher();return}
+  if(t.dataset.act==="tclose"){view.teacher=false;view.stu=null;render();return}
+  if(t.dataset.act==="tback"){view.stu=null;render();return}
+  if(t.dataset.act==="print"){window.print();return}
+  if(t.dataset.act==="csv"){csv();return}
+  if(t.dataset.act==="del"){if(confirm("Remove this student's answers from this device?")){d=load();delete d.students[view.stu];save(d);view.stu=null;render()}return}
+  if(t.dataset.stu){view.stu=t.dataset.stu;render();window.scrollTo(0,0);return}
+  if(t.dataset.mark){d=load();var a=d.students[view.stu].a[t.dataset.k];a.mark=a.mark===t.dataset.mark?"":t.dataset.mark;save(d);var y=window.scrollY;render();window.scrollTo(0,y);return}
+  if(t.dataset.say){k=t.dataset.say.split("-");var q=S[+k[0]].q[+k[1]];speak(q[2]+(isMC(q)?" "+q[4].map(function(o,m){return "ABCD"[m]+". "+o}).join(". "):""));return}
+  if(t.dataset.opt){sel[t.dataset.opt]=t.dataset.l;var y2=window.scrollY;section();window.scrollTo(0,y2);var b=document.querySelector('[data-check="'+t.dataset.opt+'"]');if(b)b.focus();return}
+  if(t.dataset.check){k=t.dataset.check;d=load();st=me(d);if(!st)return;var p=k.split("-"),q2=S[+p[0]].q[+p[1]],L=sel[k];if(!L)return;
+    var a2=st.a[k]||{tries:0};if(L===q2[3]){a2.ok=true;a2.c=L;a2.wrong=false;a2.at=Date.now()}else{a2.tries=(a2.tries||0)+1;a2.wrong=true;delete sel[k]}
+    st.a[k]=a2;save(d);var y3=window.scrollY;section();window.scrollTo(0,y3);return}
+  if(t.dataset.turn){k=t.dataset.turn;var ta=document.getElementById("t"+k),err=document.getElementById("err"+k),txt=ta.value.trim(),pr=problems(txt),n=realCount(txt);
+    if(n<MINW){err.hidden=false;err.textContent="Write at least "+MINW+" real words. Use details from the book.";ta.focus();return}
+    if(pr.length){err.hidden=false;err.textContent=pr[0];ta.focus();return}
+    d=load();st=me(d);if(!st)return;var a3=st.a[k]||{};a3.t=txt;a3.ok=true;a3.at=Date.now();if(a3.mark==="redo")a3.mark="";st.a[k]=a3;save(d);var y4=window.scrollY;section();window.scrollTo(0,y4);return}
+});
+app.addEventListener("input",function(e){var k=e.target.dataset&&e.target.dataset.ta;if(!k)return;var w=document.getElementById("wc"+k);if(w)w.textContent=realCount(e.target.value)+" real words"});
+
+/* teacher code: the class gate's check (3 wrong tries locks code entry for 10 minutes) */
+var dlg=document.getElementById("tdlg"),tcode=document.getElementById("tcode"),tbad=document.getElementById("tbad");
+function openTeacher(){try{if(sessionStorage.getItem("lwq-teacher")==="1"){view.teacher=true;render();return}}catch(e){}tcode.value="";tbad.textContent="";dlg.showModal();tcode.focus()}
+document.getElementById("tcancel").onclick=function(){dlg.close()};
+document.getElementById("tform").onsubmit=function(e){e.preventDefault();
+  var c=tcode.value.trim(),p=window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(c):Promise.resolve(c==="8531"?"ok":"wrong");
+  p.then(function(r){if(r==="ok"){try{sessionStorage.setItem("lwq-teacher","1");sessionStorage.setItem("echols-classgate-teacher","1")}catch(x){}dlg.close();view.teacher=true;view.stu=null;render();window.scrollTo(0,0)}
+    else{tbad.textContent=(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||"That's not the teacher code.";tcode.value="";tcode.focus()}})};
+
+document.addEventListener("classgate:signin",function(){view.screen="home";render()});
+render();
+})();
+</script>
+</body>
+</html>
