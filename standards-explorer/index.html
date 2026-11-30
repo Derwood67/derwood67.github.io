@@ -51,6 +51,11 @@ a.chip:hover{border-color:var(--ink)}
 .qcol{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
 .allhead{font:800 22px/1.2 var(--ec-display);margin:34px 0 12px;padding:8px 0 8px 12px;border-left:6px solid var(--c);background:linear-gradient(90deg,rgba(0,0,0,.035),transparent)}
 .allhead:first-child{margin-top:8px}
+.lessons{margin:6px 0 4px;font-size:12.5px}.lessons summary{cursor:pointer;font-weight:700;color:#1f5fbf;padding:4px 0}
+.lessons ol{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lessons li{line-height:1.35;border-top:1px dashed var(--line);padding-top:5px}
+.lessons .ln{font:700 11px/1 ui-monospace,Menlo,monospace;color:var(--muted);margin-right:3px}
+.lessons .lc{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.lessons .lc span{font:600 10.5px/1 ui-monospace,Menlo,monospace;background:#eef2f7;border-radius:5px;padding:3px 5px}
 .qdates{font:600 12px/1.2 ui-monospace,Menlo,monospace;color:var(--muted);margin:-4px 0 8px}
 .tests{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
 .test{position:relative;border-radius:8px;padding:6px 26px 6px 8px;font-size:12.5px;line-height:1.35;background:#eef2f7;border-left:4px solid #64748b}
@@ -221,13 +226,18 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
     else if(dist)out.push({k:"district",label:"District: "+dist.name.replace(/ \(LAUSD\)/,""),cur:null,dist:dist});
     if(P.state==="nc"&&(!P.d||P.d.pace==="nc"))out.push({k:"dpsm",label:"DPS Montessori",cur:"dpsm"});
     if(st.subj==="math"&&MATHSET!=="vamath")["em2","im"].forEach(function(k){out.push({k:k,label:PC.sources[k].name,cur:k})});
+    if(st.subj==="ela"&&PC.sources.hmh)out.push({k:"hmh",label:PC.sources.hmh.name,cur:"hmh"});
     out.push({k:"mine",label:"My pacing"});return out}
   function pkey(){return "ec-pacing:"+(P.d?P.state+"/"+Object.keys(P.j.districts).filter(function(k){return P.j.districts[k]===P.d})[0]:P.state)+":"+st.subj+":"+st.grade}
   function myPace(){try{return JSON.parse(localStorage.getItem(pkey())||"{}")}catch(e){return {}}}
   function savePace(m){try{localStorage.setItem(pkey(),JSON.stringify(m))}catch(e){}}
   function appsOf(codes,cov){var out=[];codes.forEach(function(c){appsFor(c,cov).forEach(function(x){if(!out.some(function(y){return y.k===x.k}))out.push(x)})});return out}
   function appChips(list){return list.map(function(x){return '<a class="chip app" href="/'+x.k+'/">'+esc(x.name.replace(/\s*[·|—-]\s*Darren Echols.*/,""))+'</a>'}).join("")}
-  function curUnits(cur){var U=PC.units[cur]||{};if(PC.sources[cur]&&PC.sources[cur].subj==="all")U=U[st.subj]||{};return U[st.grade]||[]}
+  function curUnits(cur){var U=PC.units[cur]||{};if(PC.sources[cur]&&PC.sources[cur].subj==="all")U=U[st.subj]||{};var L=U[st.grade]||[];L.forEach(function(u){if(!u.c&&u.l){u.c=[];u.l.forEach(function(x){x[2].forEach(function(c){if(u.c.indexOf(c)<0)u.c.push(c)})})}});return L}
+  function lessonList(cur,u){if(!u.l||!u.l.length)return "";var nat=PC.sources[cur]&&PC.sources[cur].native;
+    return '<details class="lessons"><summary>'+(/^L\d/.test(u.l[0][0])?u.l.length+' lessons':'Weeks and selections')+'</summary><ol>'+u.l.map(function(x){
+      var codes=nat?x[2]:uniq([].concat.apply([],x[2].map(toPlace)));if(!codes.length)codes=x[2];
+      return '<li><span class="ln">'+esc(x[0])+'</span> '+esc(x[1])+'<span class="lc">'+codes.map(function(k){return '<span title="'+esc(stdText(k)||k)+'">'+esc(k)+'</span>'}).join("")+'</span></li>'}).join("")+'</ol></details>'}
   function unitCodes(cur,u){return PC.sources[cur]&&PC.sources[cur].native?u.c.slice():uniq([].concat.apply([],u.c.map(toPlace)))}
   /* testing dates (NC / DPS) */
   function cal(){return P.state==="nc"&&PC.calendar?PC.calendar.nc:null}
@@ -257,14 +267,15 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
     if(!curKey){document.getElementById("out").innerHTML='<div class="pnote"><b>'+esc(cur.dist.name)+'</b>: '+esc(note)+
       '<br><br>There is no public '+NAMES[st.subj]+' pacing guide to show. Use <b>My pacing</b> to set your own, or paste your district guide there.</div>';return}
     var units=curUnits(curKey),byQ={1:[],2:[],3:[],4:[]};units.forEach(function(u){byQ[u.q].push(u)});
-    if(!units.length&&PC.sources[curKey].grades){document.getElementById("out").innerHTML=calNote()+'<div class="pnote"><b>'+esc(PC.sources[curKey].name)+'</b> covers grades '+PC.sources[curKey].grades.join(" and ")+'. Pick one of those grades above.</div>';return}
-    html=calNote()+'<div class="pnote">'+esc(note)+(PC.sources[curKey].kind==="montessori"?'':' Quarters are approximate, based on unit order and length.')+(PC.sources[curKey].url?' <a href="'+PC.sources[curKey].url+'" target="_blank" rel="noopener">Source</a>':'')+'</div><div class="qgrid">';
+    if(!units.length&&PC.sources[curKey].grades){document.getElementById("out").innerHTML=calNote()+'<div class="pnote"><b>'+esc(PC.sources[curKey].name)+'</b> covers grade'+(PC.sources[curKey].grades.length>1?'s ':' ')+PC.sources[curKey].grades.join(" and ")+'. Pick one of those grades above.</div>';return}
+    var hasL=units.some(function(u){return u.l&&u.l.length});
+    html=calNote()+(hasL?'<div class="tools" style="margin:0 0 10px"><button data-pa="expand">Show all lessons</button><button data-pa="collapse">Hide lessons</button><button data-pa="print">Print</button></div>':'')+'<div class="pnote">'+esc(note)+(PC.sources[curKey].kind==="montessori"?'':' Quarters are approximate, based on unit order and length.')+(PC.sources[curKey].url?' <a href="'+PC.sources[curKey].url+'" target="_blank" rel="noopener">Source</a>':'')+'</div><div class="qgrid">';
     [1,2,3,4].forEach(function(q){
       html+='<section class="qcol" aria-label="Quarter '+q+'">'+qHead(q,byQ[q].length+' unit'+(byQ[q].length===1?"":"s"));
       byQ[q].forEach(function(u){var codes=unitCodes(curKey,u),apps=appsOf(codes,c.cov);
         html+='<div class="unit" style="--c:'+col+'"><b>'+esc(u.u)+'</b><div class="ut">'+esc(u.t)+'</div>'+(u.m?'<div class="mont"><span>Montessori</span> '+esc(u.m)+'</div>':'')+
           (codes.length?'<div class="codes">'+codes.map(function(k){return '<span title="'+esc(stdText(k)||k)+'">'+esc(k)+'</span>'}).join("")+'</div>':'<div class="none">Review and projects</div>')+
-          (apps.length?appChips(apps):'')+'</div>'});
+          lessonList(curKey,u)+(apps.length?appChips(apps):'')+'</div>'});
       html+='</section>'});
     document.getElementById("out").innerHTML=html+'</div>';
   }
@@ -289,6 +300,7 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
     if(s.value)m[s.dataset.code]=+s.value;else delete m[s.dataset.code];savePace(m);render()});
   document.getElementById("out").addEventListener("click",function(e){var b=e.target.closest("[data-pa]");if(!b)return;var a=b.dataset.pa,m=myPace();
     var set=setFor(st.subj),rows=((D[dataKey(set)]||{})[st.subj]||{})[st.grade]||[],have=rows.map(function(r){return r[0]});
+    if(a==="expand"||a==="collapse"){document.querySelectorAll("#out details.lessons").forEach(function(d){d.open=a==="expand"});return}
     if(a==="adddate"){var k=(document.getElementById("ad-k").value||"").trim(),d=(document.getElementById("ad-d").value||"").trim();if(!k||!d){document.getElementById(k?"ad-d":"ad-k").focus();return}
       var A=myDates();A.push({i:String(Date.now()),k:k,d:d,t:(document.getElementById("ad-t").value||"").trim(),q:+document.getElementById("ad-q").value});saveDates(A);render();return}
     if(a==="rmdate"){saveDates(myDates().filter(function(t){return t.i!==b.dataset.i}));render();return}
