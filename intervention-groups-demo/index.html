@@ -1,0 +1,1130 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Echols' Intervention Groups (Demo)</title>
+<meta name="description" content="Try Echols' Intervention Groups with sample students: log reading intervention sessions, run 1-minute sprints, and track baselines and goals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="/shared/brand.css">
+<style>
+html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* Layout: a teacher's clipboard, bright and classroom-colorful: entry form left, baselines and log right; stacks on phones.
+   Each intervention type owns a color (solid fill / text-on-fill / ink on paper / soft tint). */
+:root {
+  --bg: #f4f2fb;
+  --paper: #ffffff;
+  --ink: #1f1d33;
+  --muted: #5f5b78;
+  --line: #e0dcef;
+  --accent: #1f7fe0;
+  --accent-ink: #ffffff;
+  --danger: #c4202b;
+  --dec: #ff7a2f;  --dec-on: #2a1200; --dec-ink: #b23a00; --dec-bg: #ffe8da;
+  --flu: #12b8a0;  --flu-on: #002a24; --flu-ink: #0a7a69; --flu-bg: #d6f6f0;
+  --com: #7b3ff2;  --com-on: #ffffff; --com-ink: #6a2fd6; --com-bg: #ece2ff;
+  --mul: #1f7fe0;  --mul-on: #ffffff; --mul-ink: #1565c0; --mul-bg: #dceeff;
+  --non: #e6307a;  --non-on: #ffffff; --non-ink: #c0185e; --non-bg: #ffe0ec;
+  --sig: #ffc21a;  --sig-on: #2b1d00; --sig-ink: #8a5a00; --sig-bg: #fff1c7;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15131f; --paper: #1f1c2c; --ink: #efedf8; --muted: #a7a2c2; --line: #343048;
+    --accent: #5aa8ff; --accent-ink: #06142a; --danger: #ff8a8a; color-scheme: dark;
+    --dec-ink: #ffa070; --dec-bg: #3d1f0f; --flu-ink: #4fe0c8; --flu-bg: #0e3a33;
+    --com-ink: #c4a3ff; --com-bg: #2c1d52; --mul-ink: #7cc0ff; --mul-bg: #10294a;
+    --non-ink: #ff8ab8; --non-bg: #45142b; --sig-ink: #ffd35c; --sig-bg: #3a2c08;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15131f; --paper: #1f1c2c; --ink: #efedf8; --muted: #a7a2c2; --line: #343048;
+  --accent: #5aa8ff; --accent-ink: #06142a; --danger: #ff8a8a; color-scheme: dark;
+  --dec-ink: #ffa070; --dec-bg: #3d1f0f; --flu-ink: #4fe0c8; --flu-bg: #0e3a33;
+  --com-ink: #c4a3ff; --com-bg: #2c1d52; --mul-ink: #7cc0ff; --mul-bg: #10294a;
+  --non-ink: #ff8ab8; --non-bg: #45142b; --sig-ink: #ffd35c; --sig-bg: #3a2c08;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 6% 4%, var(--sig-bg) 0, transparent 26%),
+    radial-gradient(circle at 96% 10%, var(--non-bg) 0, transparent 28%),
+    radial-gradient(circle at 90% 92%, var(--flu-bg) 0, transparent 30%),
+    radial-gradient(circle at 4% 88%, var(--com-bg) 0, transparent 28%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 24px; }
+
+.t-dec { --tc: var(--dec); --ton: var(--dec-on); --tink: var(--dec-ink); --tb: var(--dec-bg); }
+.t-flu { --tc: var(--flu); --ton: var(--flu-on); --tink: var(--flu-ink); --tb: var(--flu-bg); }
+.t-com { --tc: var(--com); --ton: var(--com-on); --tink: var(--com-ink); --tb: var(--com-bg); }
+.t-mul { --tc: var(--mul); --ton: var(--mul-on); --tink: var(--mul-ink); --tb: var(--mul-bg); }
+.t-non { --tc: var(--non); --ton: var(--non-on); --tink: var(--non-ink); --tb: var(--non-bg); }
+.t-sig { --tc: var(--sig); --ton: var(--sig-on); --tink: var(--sig-ink); --tb: var(--sig-bg); }
+
+header.app-head { background: var(--paper); border-radius: 18px; padding: 20px 22px 0; display: grid; gap: 14px; overflow: hidden; box-shadow: 0 6px 24px -14px rgba(60, 40, 120, .35); }
+.head-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--com-ink); font-weight: 700; }
+.app-head h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 5.5vw, 48px); line-height: 1.02; margin: 4px 0 0; text-wrap: balance; letter-spacing: -0.015em; }
+.app-head h1 .pop { color: var(--non-ink); }
+.sample { display: inline-block; margin-top: 8px; background: var(--sig-bg); color: var(--sig-ink); border: 2px solid var(--sig); font-weight: 700; font-size: 13px; border-radius: 999px; padding: 3px 12px; }
+.rainbow { display: grid; grid-template-columns: repeat(6, 1fr); height: 10px; margin: 0 -22px; }
+.rainbow span:nth-child(1) { background: var(--dec); }
+.rainbow span:nth-child(2) { background: var(--sig); }
+.rainbow span:nth-child(3) { background: var(--flu); }
+.rainbow span:nth-child(4) { background: var(--mul); }
+.rainbow span:nth-child(5) { background: var(--com); }
+.rainbow span:nth-child(6) { background: var(--non); }
+.wrap h2 { font-family: var(--font-display); font-weight: 800; font-size: 21px; margin: 0; display: flex; align-items: center; gap: 10px; }
+.wrap h2::before { content: ""; width: 14px; height: 14px; border-radius: 4px; background: var(--card-c, var(--accent)); transform: rotate(8deg); }
+.status { font-size: 13px; color: var(--muted); }
+
+.totals { display: flex; flex-wrap: wrap; gap: 8px; }
+.total { display: flex; align-items: baseline; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 14px; background: var(--tb); color: var(--tink); font-weight: 700; }
+.total b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; }
+.total .dot { width: 10px; height: 10px; border-radius: 50%; align-self: center; background: var(--tc); }
+.week-lbl { align-self: center; font-size: 13px; color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 370px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.card { background: var(--paper); border-radius: 16px; border-top: 6px solid var(--card-c, var(--accent)); padding: 20px; display: grid; gap: 16px; min-width: 0; box-shadow: 0 6px 24px -14px rgba(60, 40, 120, .35); }
+.card-form { --card-c: var(--non); }
+.card-base { --card-c: var(--sig); }
+.card-log { --card-c: var(--flu); }
+form.card { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (max-width: 860px) { form.card { position: static; } }
+
+.field { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.card { grid-template-columns: minmax(0, 1fr); }
+.wrap label, .legend { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+input[type=text], input[type=date], input[type=time], select, textarea {
+  font: inherit; color: var(--ink); background: var(--bg); border: 2px solid var(--line);
+  border-radius: 10px; padding: 8px 11px; width: 100%; min-width: 0;
+}
+input:hover, select:hover, textarea:hover { border-color: var(--mul-bg); }
+textarea { resize: vertical; min-height: 60px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
+}
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.timebox { display: flex; gap: 6px; }
+.timebox input { flex: 1; }
+
+.types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.types input { position: absolute; opacity: 0; pointer-events: none; }
+.types label {
+  display: grid; place-items: center; text-align: center; padding: 10px 6px; border-radius: 12px;
+  border: 2px solid transparent; background: var(--tb); color: var(--tink); cursor: pointer;
+  font-size: 14px; line-height: 1.2; min-height: 52px;
+}
+.types label:hover { border-color: var(--tc); }
+.types input:checked + label { background: var(--tc); color: var(--ton); border-color: var(--tc); box-shadow: 0 4px 12px -4px var(--tc); transform: translateY(-1px); }
+.types input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap button, .reader button { font: inherit; cursor: pointer; border-radius: 10px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); padding: 7px 12px; }
+.wrap button:hover, .reader button:hover { border-color: var(--accent); }
+.wrap .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; padding: 12px; font-size: 17px; box-shadow: 0 6px 16px -8px var(--accent); }
+.wrap .btn-small, .reader .btn-small { font-size: 13px; padding: 5px 10px; white-space: nowrap; }
+.wrap .btn-go, .reader .btn-go { background: var(--flu); color: var(--flu-on); border-color: var(--flu); font-weight: 700; }
+.wrap .btn-go.stop, .reader .btn-go.stop { background: var(--non); color: var(--non-on); border-color: var(--non); }
+.btn-danger { color: var(--danger); }
+.wrap .btn-danger.armed { background: var(--danger); color: var(--paper); border-color: var(--danger); }
+.formmsg { font-size: 14px; min-height: 1.5em; margin: 0; font-weight: 700; color: var(--flu-ink); }
+.formmsg.err { color: var(--danger); }
+
+.loghead { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters select, .filters input { width: auto; padding: 5px 10px; font-size: 14px; }
+.tablebox { overflow-x: auto; }
+.wrap table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 15px; }
+.wrap th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; padding: 4px 10px; white-space: nowrap; }
+.wrap td { padding: 10px; vertical-align: top; background: color-mix(in srgb, var(--tb, var(--bg)) 55%, var(--paper)); }
+.wrap tr td:first-child { border-left: 5px solid var(--tc, var(--line)); border-radius: 10px 0 0 10px; }
+.wrap tr td:last-child { border-radius: 0 10px 10px 0; }
+td.num, td.time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 14px; white-space: nowrap; }
+td.name { font-weight: 700; }
+.notes { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; background: var(--tc, var(--bg)); color: var(--ton, var(--ink)); }
+.actions { display: flex; gap: 6px; justify-content: end; }
+.empty { text-align: center; padding: 36px 12px; color: var(--muted); background: var(--bg); border-radius: 12px; }
+.empty strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 18px; margin-bottom: 4px; }
+tr.editing td { background: var(--tb); box-shadow: inset 0 0 0 2px var(--tc); }
+
+.sprint { border: 2px dashed var(--sig); background: var(--sig-bg); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
+.sprint .legend { color: var(--sig-ink); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
+.sprint input[type=text] { background: var(--paper); }
+.sprint-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.clock { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 38px; line-height: 1; letter-spacing: -0.02em; color: var(--sig-ink); }
+.clock.running { color: var(--flu-ink); }
+.clock.done { color: var(--non-ink); }
+.sprint-btns { display: flex; gap: 6px; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.sprint .hint { color: var(--sig-ink); }
+.preview { font-size: 14px; margin: 0; }
+.preview b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--com-ink); }
+.side { display: grid; gap: 24px; min-width: 0; }
+.base-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.base { border: 2px solid var(--tc, var(--line)); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; background: var(--tb, var(--bg)); }
+.base-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.base-name { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.base-avg { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--tink, var(--ink)); }
+.base-avg small { font-family: var(--font-body); font-weight: 700; font-size: 13px; color: var(--tink, var(--muted)); margin-left: 4px; opacity: .8; }
+.base-meta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.spark { display: block; width: 100%; height: 30px; }
+.stu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.stu { border: 2px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; background: var(--paper); align-content: start; }
+.stu-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.stu-name { font-family: var(--font-display); font-weight: 800; font-size: 18px; min-width: 0; overflow-wrap: anywhere; }
+.wrap .btn-pdf { background: var(--com); color: var(--com-on); border-color: var(--com); font-weight: 700; }
+.stu-types { display: grid; gap: 8px; }
+.stu .base { padding: 10px 12px; gap: 4px; }
+.stu .base-avg { font-size: 26px; }
+.setrow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.setrow select { flex: 1 1 120px; width: auto; background: var(--paper); }
+.goal { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.wrap .goal label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--tink); }
+.goal input { width: 64px; padding: 4px 8px; font-size: 14px; background: var(--paper); font-family: var(--font-mono); }
+.bar { height: 10px; border-radius: 999px; background: var(--paper); overflow: hidden; position: relative; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--tc); border-radius: 999px; }
+.goal-status { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.setnote { display: block; font-size: 12px; color: var(--muted); font-family: var(--font-body); }
+.reader { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; padding: 16px; }
+.reader-inner { max-width: 1100px; margin: 0 auto; display: grid; gap: 20px; }
+.reader-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; background: var(--paper); border-radius: 16px; padding: 12px 16px; border-top: 6px solid var(--tc); }
+.reader-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 22px; }
+.reader-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.reader .clock { font-size: 40px; }
+.items { display: grid; gap: 10px; }
+.items.words { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.items.phrases { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.items.sentences { grid-template-columns: minmax(0, 1fr); }
+.item { background: var(--paper); border-radius: 12px; padding: 14px 16px; font-size: clamp(22px, 3.2vw, 32px); font-weight: 700; text-align: center; border-bottom: 4px solid var(--tb); overflow-wrap: anywhere; }
+.items.phrases .item { font-size: clamp(20px, 2.6vw, 26px); }
+.items.sentences .item { text-align: left; font-size: clamp(19px, 2.4vw, 24px); display: flex; gap: 14px; align-items: baseline; justify-content: space-between; }
+.item .n { font-family: var(--font-mono); font-size: 14px; color: var(--muted); font-weight: 500; margin-right: 10px; }
+.ans { font-size: 14px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.ans.Y { background: var(--flu); color: var(--flu-on); }
+.ans.N { background: var(--non); color: var(--non-on); }
+.reach { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.reach.yes { background: var(--flu); color: var(--flu-on); }
+.reach.no { background: var(--sig); color: var(--sig-on); }
+.reach.none { background: var(--bg); color: var(--muted); }
+.addgoal { width: auto; padding: 4px 8px; font-size: 13px; background: var(--paper); justify-self: start; }
+.pdfmsg { font-size: 13px; font-weight: 700; color: var(--com-ink); min-height: 1.3em; margin: 0; }
+td.base-cell { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 14px; white-space: nowrap; color: var(--tink, var(--accent)); font-weight: 500; }
+@media (prefers-reduced-motion: no-preference) { .wrap button, .types label { transition: background .15s, border-color .15s, transform .15s; } }
+</style>
+<script src="/shared/frame.js" data-app="Echols' Intervention Groups (Demo)" data-subject="tool" data-tags="Sample students|Reading intervention" data-standards="off"></script>
+</head><body>
+
+<div class="wrap">
+  <header class="app-head">
+    <div class="head-row">
+      <div>
+        <div class="eyebrow">Reading intervention · Demo</div>
+        <h1><span class="pop">Echols'</span> Intervention Groups</h1>
+        <span class="sample">Demo: made-up sample students, not real class records. Changes reset when you reload.</span>
+      </div>
+      <div class="totals" id="totals" aria-label="Minutes logged this week"></div>
+    </div>
+    <div class="rainbow" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </header>
+
+  <div class="grid">
+    <form class="card card-form" id="entryForm" autocomplete="off">
+      <h2 id="formTitle">Log a session</h2>
+      <div class="field">
+        <label for="student">Student name</label>
+        <input type="text" id="student" list="studentList" required placeholder="First and last name">
+        <datalist id="studentList"></datalist>
+      </div>
+      <div class="field">
+        <label for="date">Date</label>
+        <input type="date" id="date" required>
+      </div>
+      <div class="field">
+        <span class="legend" id="typeLegend">Intervention type</span>
+        <div class="types" role="radiogroup" aria-labelledby="typeLegend">
+          <input type="radio" name="type" id="tDec" value="Decoding" required><label for="tDec" class="t-dec">Decoding</label>
+          <input type="radio" name="type" id="tFlu" value="Fluency"><label for="tFlu" class="t-flu">Fluency</label>
+          <input type="radio" name="type" id="tCom" value="Comprehension"><label for="tCom" class="t-com">Compre&shy;hension</label>
+          <input type="radio" name="type" id="tMul" value="Multisyllabic"><label for="tMul" class="t-mul">Multi&shy;syllabic</label>
+          <input type="radio" name="type" id="tNon" value="Nonsense Words"><label for="tNon" class="t-non">Nonsense Words</label>
+          <input type="radio" name="type" id="tSig" value="Sight Words"><label for="tSig" class="t-sig">Sight Words</label>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="start">Time started</label>
+          <div class="timebox"><input type="time" id="start" required><button type="button" class="btn-small" data-now="start">Now</button></div>
+        </div>
+        <div class="field">
+          <label for="end">Time ended</label>
+          <div class="timebox"><input type="time" id="end" required><button type="button" class="btn-small" data-now="end">Now</button></div>
+        </div>
+      </div>
+      <div class="sprint" aria-labelledby="sprintTitle">
+        <div class="sprint-top">
+          <div>
+            <div class="legend" id="sprintTitle">1-minute sprint</div>
+            <div class="clock" id="clock" aria-live="off">1:00</div>
+          </div>
+          <div class="sprint-btns">
+            <button type="button" class="btn-small btn-go" id="sprintGo">Start sprint</button>
+            <button type="button" class="btn-small" id="sprintReset">Reset</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="sprintSet">Sprint set</label>
+          <div class="setrow">
+            <select id="sprintSet"><option value="">Choose a type first</option></select>
+            <button type="button" class="btn-small" id="setRandom">Random</button>
+            <button type="button" class="btn-small btn-go" id="setShow">Show set</button>
+            <button type="button" class="btn-small btn-pdf" id="setPdf" data-lbl="Print" hidden>Print</button>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="sprintCorrect">Correct</label>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" id="sprintCorrect" placeholder="e.g. 42">
+          </div>
+          <div class="field">
+            <label for="sprintErrors">Errors</label>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" id="sprintErrors" placeholder="optional">
+          </div>
+        </div>
+        <p class="preview" id="sprintPreview"></p>
+        <p class="hint">Pick one of the 20 sets for this intervention type, show it to the student, and run the sprint at the end of the session. The baseline is the average of this student's sprint scores for this type.</p>
+      </div>
+      <div class="field">
+        <label for="teacher">Teacher</label>
+        <input type="text" id="teacher" list="teacherList" required>
+        <datalist id="teacherList"></datalist>
+      </div>
+      <div class="field">
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes" placeholder="Skill focus, materials, progress"></textarea>
+      </div>
+      <button type="submit" class="btn-primary" id="saveBtn">Save to log</button>
+      <button type="button" id="cancelEdit" hidden>Cancel edit</button>
+      <p class="formmsg" id="formMsg" role="status"></p>
+    </form>
+
+    <div class="side">
+    <section class="card card-base" aria-labelledby="baseTitle">
+      <div class="loghead">
+        <h2 id="baseTitle">Students &amp; sprint baselines</h2>
+        <span class="status">Baseline = average correct in the 1-minute sprint · Goal reached = 3 sprints in a row at or above goal</span>
+      </div>
+      <p class="pdfmsg" id="pdfMsg" role="status"></p>
+      <div class="stu-grid" id="baselines"></div>
+    </section>
+    <section class="card card-log" aria-labelledby="logTitle">
+      <div class="loghead">
+        <h2 id="logTitle">Session log</h2>
+        <div class="filters">
+          <input type="text" id="fName" placeholder="Filter by student" aria-label="Filter by student">
+          <select id="fType" aria-label="Filter by type">
+            <option value="">All types</option>
+            <option>Decoding</option><option>Fluency</option><option>Comprehension</option>
+            <option>Multisyllabic</option><option>Nonsense Words</option><option>Sight Words</option>
+          </select>
+          <button type="button" class="btn-small btn-pdf" id="pdfLogBtn" data-lbl="Log PDF" hidden>Log PDF</button>
+          <button type="button" class="btn-small" id="exportBtn" hidden>Download CSV</button>
+        </div>
+      </div>
+      <div class="status" id="status">Loading sample students…</div>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th>Date</th><th>Student</th><th>Type</th><th>Time</th><th>Min</th><th>Sprint</th><th>Baseline</th><th>Goal</th><th>Teacher</th><th><span hidden>Actions</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+  </div>
+</div>
+
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+  <div class="reader-inner">
+    <div class="reader-bar" id="readerBar">
+      <div class="reader-title" id="readerTitle"></div>
+      <div class="reader-ctrl">
+        <div class="clock" id="rclock">1:00</div>
+        <button type="button" class="btn-small btn-go" id="rGo">Start sprint</button>
+        <button type="button" class="btn-small" id="rAnswers" hidden>Show answers</button>
+        <button type="button" class="btn-small" id="rClose">Close</button>
+      </div>
+    </div>
+    <div class="items" id="readerItems"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const TYPE_CLASS = { "Decoding": "t-dec", "Fluency": "t-flu", "Comprehension": "t-com", "Multisyllabic": "t-mul", "Nonsense Words": "t-non", "Sight Words": "t-sig" };
+  const TYPES = Object.keys(TYPE_CLASS);
+  const typeClass = (t) => TYPE_CLASS[t] || "";
+  const BANKS = {"Decoding": ["ship", "chop", "thin", "when", "bath", "shed", "chip", "much", "rich", "fish", "wish", "dash", "path", "moth", "check", "duck", "black", "stick", "truck", "sled", "flag", "drum", "crab", "grin", "spin", "stop", "swim", "plan", "trip", "frog", "clap", "snap", "slip", "step", "glad", "brick", "crisp", "scrub", "split", "strap", "sprint", "shrimp", "thrill", "stamp", "blend", "crust", "plant", "skunk", "trunk", "chant", "bench", "lunch", "catch", "fetch", "match", "pitch", "bridge", "badge", "fudge", "ledge", "cake", "bike", "hope", "cute", "flame", "slide", "stone", "flute", "shine", "grape", "smile", "broke", "plate", "rule", "theme", "these", "rain", "paint", "train", "day", "stay", "play", "tree", "seed", "sheep", "beach", "team", "read", "boat", "coat", "road", "snow", "grow", "slow", "light", "night", "bright", "pie", "tie", "blue", "glue", "true", "moon", "food", "spoon", "book", "look", "cook", "cow", "town", "found", "shout", "cloud", "boy", "toy", "coin", "point", "saw", "draw", "haul", "cause", "car", "star", "shark", "her", "fern", "bird", "first", "girl", "burn", "turn", "hurt", "corn", "storm", "sport", "more", "chair", "hair", "care", "share", "bear", "deer", "near", "cheer", "cure", "knee", "knot", "write", "wrap", "lamb", "thumb", "phone", "graph", "laugh", "tough", "dodge", "judge", "scratch", "stretch", "strong", "throat", "squeak", "splash", "sprout", "shrink"], "Fluency": ["in the morning", "at the store", "over the hill", "by the door", "on the bus", "up the stairs", "under the bed", "after school", "for a long time", "to the park", "with my friends", "from the top", "into the water", "around the corner", "all day long", "a big dog", "the little cat", "two red apples", "my best friend", "her new shoes", "his old bike", "our class pet", "their green house", "a cold drink", "a warm blanket", "the tall tree", "many good books", "we can go", "I will help", "you should try", "they had fun", "she ran fast", "he looked up", "it was late", "we went home", "I can see you", "come with me", "let me know", "give it back", "take a turn", "read it again", "write your name", "put it away", "close the door", "open the box", "sit down please", "stand in line", "raise your hand", "wait for me", "look at this", "what is that", "where are you going", "how did you know", "who is there", "why not now", "when will we eat", "which one is yours", "this is mine", "that was easy", "here we go", "there it is", "not too fast", "just a little", "one more time", "just in time", "some of them", "each of us", "most of the day", "all of the people", "as fast as you can", "as soon as possible", "more than ever", "less than half", "right after lunch", "before the bell", "during the game", "until next week", "since last year", "near the river", "far from home", "down the road", "across the street", "behind the school", "next to me", "between the trees", "along the path", "through the woods", "above the clouds", "below the surface", "without a sound", "because it rained", "so we could play", "but it was closed", "and then we left", "or we can stay", "if you want", "when the sun came up", "while we waited", "after the storm", "the rain stopped", "the wind blew", "the bell rang", "the dog barked", "the baby laughed", "the team cheered", "the lights went out", "the bus was late", "my turn is next", "I forgot my lunch", "we read a story", "they built a fort", "she found a shell", "he caught the ball", "we planted seeds", "the class was quiet", "a long time ago", "once upon a time", "the end of the day", "at the same time", "in a few minutes", "on the other side", "for the first time", "at the very top", "in the middle", "by the window"], "Comprehension": ["Y|Fish swim in water.", "Y|A dog has four legs.", "Y|The sun is hot.", "Y|Snow is cold.", "Y|Birds have feathers.", "Y|Ice melts when it gets warm.", "Y|A week has seven days.", "Y|You can read a book.", "Y|Apples grow on trees.", "Y|Cows give milk.", "Y|The moon can be seen at night.", "Y|People use umbrellas in the rain.", "Y|A clock tells time.", "Y|Bees make honey.", "Y|Grass is usually green.", "Y|A year has twelve months.", "Y|Firefighters help put out fires.", "Y|Plants need water to grow.", "Y|A triangle has three sides.", "Y|Frogs can jump.", "Y|You wear shoes on your feet.", "Y|Baby cats are called kittens.", "Y|A library has many books.", "Y|Oranges are a kind of fruit.", "Y|Rain falls from clouds.", "Y|A pilot flies airplanes.", "Y|Spiders have eight legs.", "Y|We hear with our ears.", "Y|Summer is usually warmer than winter.", "Y|A bicycle has two wheels.", "Y|Ducks can swim.", "Y|You can use a pencil to write.", "Y|Doctors help sick people.", "Y|Ten is more than five.", "Y|The ocean has salty water.", "Y|A hammer is a tool.", "Y|Lemons taste sour.", "Y|Owls are often awake at night.", "Y|A map shows where places are.", "Y|Some trees lose their leaves in fall.", "Y|A turtle has a shell.", "Y|Penguins are birds.", "Y|Bread is made from flour.", "Y|Mail carriers deliver letters.", "Y|A camera takes pictures.", "Y|People sleep in beds.", "Y|The sky can look blue.", "Y|Elephants are bigger than mice.", "Y|Water can turn into ice.", "Y|Farmers grow food.", "N|Fish can climb trees.", "N|A cat can fly.", "N|Ice is hot.", "N|The sun rises at night.", "N|Dogs have wings.", "N|A week has ten days.", "N|Cars grow in gardens.", "N|Snow is purple.", "N|You eat soup with a hammer.", "N|Rocks can sing songs.", "N|A chair can drive a bus.", "N|Babies are older than grandparents.", "N|A triangle has five sides.", "N|Pigs live in the clouds.", "N|Ripe bananas are blue.", "N|Books are made of soup.", "N|We see with our toes.", "N|Shoes go on your hands.", "N|A mouse is bigger than a horse.", "N|Trees walk to school.", "N|Winter is the hottest season.", "N|A clock is used for cooking.", "N|The moon is made of cheese.", "N|Two is more than nine.", "N|Cows say quack.", "N|Water is dry.", "N|Pencils are used to brush teeth.", "N|A spider has two legs.", "N|Birds live at the bottom of the ocean.", "N|A bicycle has six wheels.", "N|Fire is cold.", "N|Kittens grow up to be dogs.", "N|Lemons taste sweet like candy.", "N|A pillow is as hard as a rock.", "N|People breathe water like fish.", "N|The ocean fits in your backpack.", "N|Feathers are heavier than bricks.", "N|A lion is a kind of plant.", "N|Your nose is on your elbow.", "N|Doctors fix flat tires on cars.", "N|Libraries sell only shoes.", "N|Glass is soft like a pillow.", "N|Rain falls up into the sky.", "N|Turtles run faster than cheetahs.", "N|A year has two months.", "N|Grass grows on the moon.", "N|A camera is used to cook food.", "N|Elephants are tiny.", "N|Snakes have four legs.", "N|Ten is less than one."], "Multisyllabic": ["basket", "napkin", "sunset", "rabbit", "kitten", "picnic", "magnet", "problem", "insect", "contest", "plastic", "fantastic", "invention", "important", "remember", "wonderful", "together", "adventure", "celebrate", "community", "dinosaur", "elephant", "umbrella", "butterfly", "hamburger", "computer", "telephone", "envelope", "vegetable", "calendar", "alphabet", "animal", "hospital", "library", "banana", "tomato", "potato", "gorilla", "volcano", "tornado", "hurricane", "astronaut", "invisible", "impossible", "unhappy", "rebuild", "preview", "careful", "helpless", "kindness", "quickly", "playground", "sunflower", "rainbow", "snowflake", "cupcake", "footprint", "grasshopper", "watermelon", "pumpkin", "mitten", "button", "lemon", "robot", "music", "pilot", "tiger", "spider", "paper", "open", "begin", "silent", "frozen", "humid", "solar", "planet", "river", "seven", "lizard", "wagon", "dragon", "cabin", "chicken", "kitchen", "pencil", "sentence", "history", "mystery", "factory", "energy", "journey", "exercise", "information", "transportation", "celebration", "conversation", "imagination", "temperature", "environment", "experiment", "government", "independent", "disappear", "interesting", "education", "population", "dictionary", "electricity", "mathematics", "opportunity", "refrigerator", "caterpillar", "alligator", "kangaroo", "porcupine", "triangle", "rectangle", "octagon", "centimeter", "thermometer", "microscope", "telescope", "photograph", "paragraph", "character", "chapter", "summary", "compare", "contrast", "describe", "explain", "predict", "organize", "measurement", "multiply", "division", "fraction", "decimal", "equivalent", "estimate", "ecosystem", "habitat", "predator", "survival", "adaptation", "evaporate", "condensation", "precipitation", "continent", "peninsula", "mountain", "democracy", "president", "colonial", "revolution", "explorer", "discovery"], "Nonsense Words": ["vop", "zat", "mib", "kev", "lom", "jeb", "wim", "yad", "rup", "dov", "sep", "bez", "tiv", "hab", "gof", "pid", "zun", "vek", "fip", "nus", "jod", "wef", "rax", "bim", "cug", "laf", "tob", "yeg", "zop", "hux", "shom", "chab", "thup", "whid", "shev", "chot", "thab", "blig", "clem", "frob", "grap", "drem", "plid", "snom", "stup", "trab", "glev", "crup", "swib", "smat", "spov", "bref", "flom", "prit", "skab", "slen", "twib", "nesh", "ruch", "lomp", "bilt", "hesk", "vunt", "jasp", "molk", "zint", "delf", "yath", "zock", "vunk", "bame", "fike", "vope", "tule", "zade", "mipe", "lote", "kune", "shabe", "nibe", "drome", "glete", "stibe", "crope", "frade", "zeep", "moap", "feab", "loat", "voom", "spoom", "dreep", "toub", "poab", "lail", "nool", "ploop", "farb", "gorm", "lerp", "birk", "turv", "starp", "porl", "zurp", "jert", "fird", "korb", "varn"], "Sight Words": ["a", "and", "away", "big", "blue", "can", "come", "down", "find", "for", "funny", "go", "help", "here", "I", "in", "is", "it", "jump", "little", "look", "make", "me", "my", "not", "one", "play", "red", "run", "said", "see", "the", "three", "to", "two", "up", "we", "where", "yellow", "you", "all", "am", "are", "at", "ate", "be", "black", "brown", "but", "came", "did", "do", "eat", "four", "get", "good", "have", "he", "into", "like", "must", "new", "no", "now", "on", "our", "out", "please", "pretty", "ran", "ride", "saw", "say", "she", "so", "soon", "that", "there", "they", "this", "too", "under", "want", "was", "well", "went", "what", "white", "who", "will", "with", "yes", "after", "again", "an", "any", "as", "ask", "by", "could", "every", "fly", "from", "give", "going", "had", "has", "her", "him", "his", "how", "just", "know", "let", "live", "may", "of", "old", "once", "open", "over", "put", "round", "some", "stop", "take", "thank", "them", "then", "think", "walk", "were", "when", "always", "around", "because", "been", "before", "best", "both", "buy", "call", "cold", "does", "don't", "fast", "first", "five", "found", "gave", "goes", "green", "its", "made", "many", "off", "or", "pull", "read", "right", "sing", "sit", "sleep", "tell", "their", "these", "those", "upon", "us", "use", "very", "wash", "which", "why", "wish", "work", "would", "write", "your", "about", "better", "bring", "carry", "clean", "cut", "done", "draw", "drink", "eight", "fall", "far", "full", "got", "grow", "hold", "hot", "hurt", "if", "keep", "kind", "laugh", "light", "long", "much", "myself", "never", "only", "own", "pick", "seven", "shall", "show", "six", "small", "start", "ten", "today", "together", "try", "warm"]};
+  const SET_COUNT = 20;
+  const SET_SIZE = { "Decoding": 40, "Fluency": 24, "Comprehension": 20, "Multisyllabic": 30, "Nonsense Words": 40, "Sight Words": 40 };
+  const SET_KIND = { "Fluency": "phrases", "Comprehension": "sentences" };
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function strHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  // Set N of a type is always the same items, so a set can be repeated later.
+  function getSet(type, n) {
+    const bank = BANKS[type]; if (!bank) return [];
+    const r = mulberry(strHash(type) + n * 7919);
+    const a = bank.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    const out = a.slice(0, SET_SIZE[type]);
+    return SET_KIND[type] === "sentences" ? out.map((x) => ({ text: x.slice(2), answer: x[0] })) : out;
+  }
+  let entries = [];
+  let col = null;
+  let canWrite = true;
+  let editingId = null;
+  let armedDelete = null;
+  let downloads = null;
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => isoOf(new Date());
+  const nowTime = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const toMin = (t) => { const [h, m] = (t || "0:0").split(":").map(Number); return h * 60 + m; };
+  const minutes = (e) => { const m = toMin(e.end) - toMin(e.start); return m >= 0 ? m : null; };
+  const fmtTime = (t) => { if (!t) return ""; let [h, m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${pad(m)} ${ap}`; };
+  const fmtDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); };
+
+  const num = (v) => { const s = String(v ?? "").trim(); if (s === "") return null; const n = Number(s); return Number.isFinite(n) && n >= 0 ? Math.round(n) : NaN; };
+  const hasSprint = (e) => typeof e.sprintCorrect === "number";
+  const keyOf = (e) => (e.student || "").trim().toLowerCase() + "|" + e.type;
+  const round1 = (n) => Math.round(n * 10) / 10;
+  const chrono = (a, b) => (a.date + a.start + (a.createdAt || "")).localeCompare(b.date + b.start + (b.createdAt || ""));
+
+  let goals = new Map(); // key (student|type) -> {id, goal}
+  let goalsCol = null;
+  const TYPE_CODE = (t) => (TYPE_CLASS[t] || "t-x").slice(2);
+  const goalId = (name, type) => (name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "student") + "__" + TYPE_CODE(type);
+  let running = new Map();
+  let groups = new Map();
+  function computeBaselines() {
+    running = new Map(); groups = new Map();
+    entries.filter(hasSprint).slice().sort(chrono).forEach((e) => {
+      const k = keyOf(e);
+      const g = groups.get(k) || { student: e.student, type: e.type, scores: [], ids: [], last: null };
+      g.scores.push(e.sprintCorrect); g.ids.push(e.id); g.student = e.student; g.last = e;
+      groups.set(k, g);
+      const avg = g.scores.reduce((a, b) => a + b, 0) / g.scores.length;
+      running.set(e.id, { avg: round1(avg), n: g.scores.length });
+    });
+  }
+  function baselineWith(rec, excludeId) {
+    const k = keyOf(rec);
+    const prior = entries.filter((e) => hasSprint(e) && keyOf(e) === k && e.id !== excludeId).map((e) => e.sprintCorrect);
+    const all = prior.concat([rec.sprintCorrect]);
+    return { avg: round1(all.reduce((a, b) => a + b, 0) / all.length), n: all.length };
+  }
+
+  function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoOf(d); }
+
+  function resetForm(keepTeacher) {
+    const teacher = $("teacher").value;
+    $("entryForm").reset();
+    $("date").value = today();
+    $("teacher").value = keepTeacher && teacher ? teacher : "Echols";
+    editingId = null;
+    $("formTitle").textContent = "Log a session";
+    $("saveBtn").textContent = "Save to log";
+    $("cancelEdit").hidden = true;
+    resetTimer();
+    fillSetOptions("");
+    updatePreview();
+  }
+
+  // ---- 1-minute sprint timer ----
+  let tick = null, endsAt = 0;
+  function showClock(ms, state) {
+    const sec = Math.max(0, Math.ceil(ms / 1000));
+    const txt = `${Math.floor(sec / 60)}:${pad(sec % 60)}`;
+    ["clock", "rclock"].forEach((id) => { $(id).textContent = txt; $(id).className = "clock" + (state ? " " + state : ""); });
+  }
+  function goLabel(running) { ["sprintGo", "rGo"].forEach((id) => { $(id).textContent = running ? "Stop" : "Start sprint"; $(id).classList.toggle("stop", running); }); }
+  function resetTimer() { clearInterval(tick); tick = null; showClock(60000); goLabel(false); }
+  function beep() {
+    try {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      const ctx = new A(); const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.frequency.value = 880; g.gain.setValueAtTime(0.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.8);
+    } catch (e) {}
+  }
+  function toggleTimer() {
+    if (tick) { resetTimer(); return; }
+    endsAt = Date.now() + 60000; goLabel(true); showClock(60000, "running");
+    tick = setInterval(() => {
+      const left = endsAt - Date.now();
+      if (left <= 0) {
+        clearInterval(tick); tick = null; showClock(0, "done"); goLabel(false); beep();
+        if ($("reader").hidden) $("sprintCorrect").focus();
+      } else showClock(left, "running");
+    }, 200);
+  }
+  $("sprintGo").addEventListener("click", toggleTimer);
+  $("rGo").addEventListener("click", toggleTimer);
+  $("sprintReset").addEventListener("click", resetTimer);
+
+  // ---- Sprint sets ----
+  const selType = () => (document.querySelector('input[name=type]:checked') || {}).value;
+  function fillSetOptions(keep) {
+    const t = selType(); const sel = $("sprintSet"); const prev = keep != null ? String(keep) : sel.value;
+    sel.textContent = "";
+    if (!t) { const o = document.createElement("option"); o.value = ""; o.textContent = "Choose a type first"; sel.append(o); sel.disabled = true; updateSetButtons(); return; }
+    sel.disabled = false;
+    const o0 = document.createElement("option"); o0.value = ""; o0.textContent = `${t}: choose a set`; sel.append(o0);
+    for (let i = 1; i <= SET_COUNT; i++) { const o = document.createElement("option"); o.value = String(i); o.textContent = `Set ${i} (${SET_SIZE[t]} items)`; sel.append(o); }
+    sel.value = prev && Number(prev) >= 1 && Number(prev) <= SET_COUNT ? prev : "";
+    updateSetButtons();
+  }
+  function updateSetButtons() {
+    const ok = !!selType() && !!$("sprintSet").value;
+    $("setShow").disabled = !ok; $("setPdf").disabled = !ok; $("setRandom").disabled = !selType();
+    $("setPdf").hidden = !pdfReady();
+  }
+  $("sprintSet").addEventListener("change", updateSetButtons);
+  document.querySelectorAll('input[name=type]').forEach((r) => r.addEventListener("change", () => fillSetOptions()));
+  $("setRandom").addEventListener("click", () => {
+    if (!selType()) return;
+    let n; do { n = 1 + Math.floor(Math.random() * SET_COUNT); } while (String(n) === $("sprintSet").value);
+    $("sprintSet").value = String(n); updateSetButtons();
+  });
+  let showAnswers = false;
+  function openReader() {
+    const t = selType(), n = Number($("sprintSet").value); if (!t || !n) return;
+    const items = getSet(t, n); const kind = SET_KIND[t] || "words";
+    const bar = $("readerBar"); bar.className = "reader-bar " + typeClass(t);
+    const title = $("readerTitle"); title.textContent = "";
+    const pill = document.createElement("span"); pill.className = "pill " + typeClass(t); pill.textContent = t;
+    title.append(pill, `Set ${n}`);
+    const box = $("readerItems"); box.className = "items " + kind + " " + typeClass(t); box.textContent = "";
+    items.forEach((it, i) => {
+      const d = document.createElement("div"); d.className = "item";
+      if (kind === "sentences") {
+        const left = document.createElement("span"); const num = document.createElement("span"); num.className = "n"; num.textContent = String(i + 1);
+        left.append(num, it.text);
+        const ans = document.createElement("span"); ans.className = "ans " + it.answer; ans.textContent = it.answer === "Y" ? "Yes" : "No"; ans.hidden = !showAnswers;
+        d.append(left, ans);
+      } else d.textContent = it;
+      box.append(d);
+    });
+    $("rAnswers").hidden = kind !== "sentences"; $("rAnswers").textContent = showAnswers ? "Hide answers" : "Show answers";
+    $("reader").hidden = false; document.body.style.overflow = "hidden"; $("rGo").focus();
+  }
+  function closeReader() { $("reader").hidden = true; document.body.style.overflow = ""; $("sprintCorrect").focus(); }
+  $("setShow").addEventListener("click", openReader);
+  $("rClose").addEventListener("click", closeReader);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("reader").hidden) closeReader(); });
+  $("rAnswers").addEventListener("click", () => {
+    showAnswers = !showAnswers; $("rAnswers").textContent = showAnswers ? "Hide answers" : "Show answers";
+    document.querySelectorAll("#readerItems .ans").forEach((x) => { x.hidden = !showAnswers; });
+  });
+
+  function currentDraft() {
+    return { student: $("student").value.trim(), type: (document.querySelector('input[name=type]:checked') || {}).value, sprintCorrect: num($("sprintCorrect").value) };
+  }
+  function updatePreview() {
+    const d = currentDraft(); const p = $("sprintPreview"); p.textContent = "";
+    if (!d.student || !d.type || d.sprintCorrect == null || Number.isNaN(d.sprintCorrect)) return;
+    const b = baselineWith(d, editingId);
+    p.append(`With this sprint, ${d.student}'s ${d.type} baseline will be `);
+    const strong = document.createElement("b"); strong.textContent = String(b.avg); p.append(strong, ` (${b.n} sprint${b.n === 1 ? "" : "s"}).`);
+  }
+  ["student", "sprintCorrect"].forEach((id) => $(id).addEventListener("input", updatePreview));
+  document.querySelectorAll('input[name=type]').forEach((r) => r.addEventListener("change", updatePreview));
+
+  function renderTotals() {
+    const ws = weekStart();
+    const box = $("totals"); box.textContent = "";
+    TYPES.forEach((t) => {
+      const sum = entries.filter((e) => e.type === t && e.date >= ws).reduce((a, e) => a + (minutes(e) || 0), 0);
+      const el = document.createElement("div"); el.className = "total " + typeClass(t);
+      const dot = document.createElement("span"); dot.className = "dot";
+      const name = document.createElement("span"); name.textContent = t;
+      const val = document.createElement("b"); val.textContent = `${sum} min`;
+      el.append(dot, name, val); box.append(el);
+    });
+    const lbl = document.createElement("span"); lbl.className = "week-lbl"; lbl.textContent = "this week";
+    box.append(lbl);
+  }
+
+  function renderLists() {
+    const names = [...new Set(entries.map((e) => e.student).filter(Boolean))].sort();
+    const teachers = [...new Set(["Echols", ...entries.map((e) => e.teacher).filter(Boolean)])].sort();
+    const fill = (id, arr) => { const dl = $(id); dl.textContent = ""; arr.forEach((v) => { const o = document.createElement("option"); o.value = v; dl.append(o); }); };
+    fill("studentList", names); fill("teacherList", teachers);
+  }
+
+  function filtered() {
+    const q = $("fName").value.trim().toLowerCase();
+    const t = $("fType").value;
+    return entries
+      .filter((e) => (!q || (e.student || "").toLowerCase().includes(q)) && (!t || e.type === t))
+      .sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
+  }
+
+  function renderRows() {
+    const tb = $("rows"); tb.textContent = "";
+    const list = filtered();
+    if (!list.length) {
+      const tr = document.createElement("tr"); const td = document.createElement("td"); td.colSpan = 10; td.className = "empty";
+      const s = document.createElement("strong");
+      if (entries.length) { s.textContent = "No sessions match"; td.append(s, "Clear the filters to see the whole log."); }
+      else { s.textContent = "No sessions logged yet"; td.append(s, "Fill in the form to add your first intervention session. Each one appears here with its length in minutes."); }
+      tr.append(td); tb.append(tr); return;
+    }
+    list.forEach((e) => {
+      const tr = document.createElement("tr");
+      tr.className = typeClass(e.type) + (e.id === editingId ? " editing" : "");
+      const cell = (txt, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = txt; return td; };
+      const nameTd = cell(e.student, "name");
+      if (e.notes) { const n = document.createElement("span"); n.className = "notes"; n.textContent = e.notes; nameTd.append(n); }
+      const typeTd = document.createElement("td"); const pill = document.createElement("span"); pill.className = "pill " + typeClass(e.type); pill.textContent = e.type; typeTd.append(pill);
+      const m = minutes(e);
+      const rb = running.get(e.id);
+      const sprintTxt = hasSprint(e) ? String(e.sprintCorrect) + (typeof e.sprintErrors === "number" ? ` / ${e.sprintErrors} err` : "") : "—";
+      const baseTd = cell(rb ? String(rb.avg) : "—", "base-cell");
+      if (rb) baseTd.title = `Average of ${rb.n} sprint${rb.n === 1 ? "" : "s"} through this session`;
+      const sprintTd = cell(sprintTxt, "num");
+      if (hasSprint(e) && typeof e.sprintSet === "number") { const sn = document.createElement("span"); sn.className = "setnote"; sn.textContent = `Set ${e.sprintSet}`; sprintTd.append(sn); }
+      const goalTd = document.createElement("td"); const rg = rowGoal(e);
+      if (rg) { goalTd.append(reachChip(rg.state, rg.label)); const gn = document.createElement("span"); gn.className = "setnote"; gn.textContent = `Goal ${rg.goal}`; goalTd.append(gn); }
+      else goalTd.textContent = "—";
+      tr.append(cell(fmtDate(e.date), "time"), nameTd, typeTd, cell(`${fmtTime(e.start)}–${fmtTime(e.end)}`, "time"), cell(m == null ? "—" : String(m), "num"), sprintTd, baseTd, goalTd, cell(e.teacher));
+      const act = document.createElement("td");
+      if (canWrite) {
+        const box = document.createElement("div"); box.className = "actions";
+        const ed = document.createElement("button"); ed.type = "button"; ed.className = "btn-small"; ed.textContent = "Edit";
+        ed.addEventListener("click", () => startEdit(e));
+        const del = document.createElement("button"); del.type = "button"; del.className = "btn-small btn-danger" + (armedDelete === e.id ? " armed" : "");
+        del.textContent = armedDelete === e.id ? "Confirm delete" : "Delete";
+        del.addEventListener("click", () => onDelete(e.id));
+        box.append(ed, del); act.append(box);
+      }
+      tr.append(act); tb.append(tr);
+    });
+  }
+
+  function studentList() {
+    const m = new Map();
+    entries.forEach((e) => {
+      const k = (e.student || "").trim().toLowerCase(); if (!k) return;
+      const st = m.get(k) || { key: k, name: e.student.trim(), items: [] };
+      st.items.push(e); m.set(k, st);
+    });
+    return [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+  const pdfReady = () => !!(downloads && window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable);
+
+  function renderBaselines() {
+    const box = $("baselines"); box.textContent = "";
+    const studs = studentList();
+    if (!studs.length) {
+      const p = document.createElement("p"); p.className = "hint";
+      p.textContent = "No students yet. Log a session and run the 1-minute sprint at the end. Each student gets a card here with their baselines and a printable PDF.";
+      box.append(p); return;
+    }
+    studs.forEach((st) => {
+      const card = document.createElement("div"); card.className = "stu";
+      const head = document.createElement("div"); head.className = "stu-head";
+      const nm = document.createElement("span"); nm.className = "stu-name"; nm.textContent = st.name;
+      head.append(nm);
+      if (pdfReady()) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn-small btn-pdf"; b.textContent = "PDF";
+        b.setAttribute("aria-label", `Download PDF report for ${st.name}`);
+        b.addEventListener("click", () => studentPdf(st));
+        head.append(b);
+      }
+      const totalMin = st.items.reduce((a, e) => a + (minutes(e) || 0), 0);
+      const meta = document.createElement("div"); meta.className = "base-meta";
+      meta.textContent = `${st.items.length} session${st.items.length === 1 ? "" : "s"} · ${totalMin} min total`;
+      const types = document.createElement("div"); types.className = "stu-types";
+      const opened = extraGoalTypes.get(st.key) || new Set();
+      const shown = TYPES.filter((t) => st.items.some((e) => e.type === t) || goals.has(st.key + "|" + t) || opened.has(t));
+      shown.forEach((t) => {
+        const g = groups.get(st.key + "|" + t);
+        const row = document.createElement("div"); row.className = "base " + typeClass(t);
+        const rh = document.createElement("div"); rh.className = "base-head";
+        const pill = document.createElement("span"); pill.className = "pill " + typeClass(t); pill.textContent = t;
+        rh.append(pill);
+        if (g) {
+          const avg = round1(g.scores.reduce((a, b) => a + b, 0) / g.scores.length);
+          const big = document.createElement("span"); big.className = "base-avg"; big.textContent = String(avg);
+          const sm = document.createElement("small"); sm.textContent = "baseline"; big.append(sm);
+          rh.append(big); row.append(rh);
+          if (g.scores.length > 1) row.append(spark(g.scores, avg));
+          const m2 = document.createElement("div"); m2.className = "base-meta";
+          m2.textContent = `${g.scores.length} sprint${g.scores.length === 1 ? "" : "s"} · latest ${g.scores[g.scores.length - 1]} · range ${Math.min(...g.scores)}–${Math.max(...g.scores)}`;
+          row.append(m2);
+        } else {
+          const none = document.createElement("span"); none.className = "base-meta"; none.textContent = "No sprints yet";
+          rh.append(none); row.append(rh);
+        }
+        row.append(goalUi(st, t, g));
+        types.append(row);
+      });
+      card.append(head, meta, types);
+      const rest = TYPES.filter((t) => !shown.includes(t));
+      if (canWrite && rest.length) {
+        const sel = document.createElement("select"); sel.className = "addgoal"; sel.setAttribute("aria-label", `Add a goal for ${st.name} in another intervention type`);
+        const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "+ Goal for another type"; sel.append(o0);
+        rest.forEach((t) => { const o = document.createElement("option"); o.value = t; o.textContent = t; sel.append(o); });
+        sel.addEventListener("change", () => {
+          if (!sel.value) return;
+          const set = extraGoalTypes.get(st.key) || new Set(); set.add(sel.value); extraGoalTypes.set(st.key, set);
+          const id = "goal-" + goalId(st.name, sel.value);
+          renderBaselines(); const inp = document.getElementById(id); if (inp) inp.focus();
+        });
+        card.append(sel);
+      }
+      box.append(card);
+    });
+  }
+
+  // A goal is Reached when the student's last 3 sprints in that type are all at or above it.
+  const STREAK = 3;
+  function streakAt(scores, idx, goal) { let n = 0; for (let i = idx; i >= 0 && scores[i] >= goal; i--) n++; return n; }
+  function goalStatus(key) {
+    const gl = goals.get(key); if (!gl) return null;
+    const g = groups.get(key);
+    if (!g) return { goal: gl.goal, state: "none", label: "No sprints yet", streak: 0 };
+    const streak = streakAt(g.scores, g.scores.length - 1, gl.goal);
+    const latest = g.scores[g.scores.length - 1];
+    return streak >= STREAK ? { goal: gl.goal, state: "yes", label: "Reached", latest, streak }
+      : { goal: gl.goal, state: "no", label: `Not yet (${streak} of ${STREAK} in a row)`, latest, streak };
+  }
+  // For one session: where the streak stood after that sprint.
+  function rowGoal(e) {
+    const gl = goals.get(keyOf(e)); if (!gl || !hasSprint(e)) return null;
+    const g = groups.get(keyOf(e)); const idx = g ? g.ids.indexOf(e.id) : -1;
+    const streak = idx >= 0 ? streakAt(g.scores, idx, gl.goal) : (e.sprintCorrect >= gl.goal ? 1 : 0);
+    return streak >= STREAK ? { goal: gl.goal, state: "yes", label: "Reached", streak }
+      : { goal: gl.goal, state: "no", label: `Not yet (${streak} of ${STREAK})`, streak };
+  }
+  function reachChip(state, label) { const c = document.createElement("span"); c.className = "reach " + state; c.textContent = (state === "yes" ? "✓ " : "") + label; return c; }
+  const extraGoalTypes = new Map(); // student key -> Set of types opened for a goal before any session
+  function goalUi(st, t, g) {
+    const wrap = document.createElement("div"); wrap.style.display = "grid"; wrap.style.gap = "6px";
+    const gl = goals.get(st.key + "|" + t);
+    const id = "goal-" + goalId(st.name, t);
+    const line = document.createElement("div"); line.className = "goal";
+    const lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = "Goal";
+    const inp = document.createElement("input"); inp.type = "text"; inp.inputMode = "numeric"; inp.id = id; inp.placeholder = "e.g. 60";
+    inp.value = gl ? String(gl.goal) : ""; inp.disabled = !canWrite;
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-small"; btn.textContent = gl ? "Update" : "Set goal"; btn.hidden = !canWrite;
+    btn.addEventListener("click", () => saveGoal(st, t, inp.value, btn));
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveGoal(st, t, inp.value, btn); } });
+    line.append(lab, inp, btn);
+    wrap.append(line);
+    if (gl) {
+      const avg = g ? round1(g.scores.reduce((a, b) => a + b, 0) / g.scores.length) : null;
+      const bar = document.createElement("div"); bar.className = "bar";
+      const fill = document.createElement("i"); fill.style.width = (avg == null ? 0 : Math.min(100, (avg / gl.goal) * 100)) + "%"; bar.append(fill);
+      bar.setAttribute("role", "img"); bar.setAttribute("aria-label", avg == null ? "No sprints yet" : `Baseline ${avg} of goal ${gl.goal}`);
+      const gs = goalStatus(st.key + "|" + t);
+      const stat = document.createElement("div"); stat.className = "goal-status"; stat.style.display = "flex"; stat.style.flexWrap = "wrap"; stat.style.gap = "6px"; stat.style.alignItems = "center";
+      stat.append(reachChip(gs.state, gs.label));
+      const txt = document.createElement("span");
+      if (avg == null) txt.textContent = `Goal ${gl.goal}`;
+      else txt.textContent = `Last ${Math.min(STREAK, g.scores.length)}: ${g.scores.slice(-STREAK).join(", ")} · goal ${gl.goal} · baseline ${avg}`;
+      stat.append(txt);
+      wrap.append(bar, stat);
+    }
+    return wrap;
+  }
+  async function saveGoal(st, t, raw, btn) {
+    const msg = $("pdfMsg");
+    const v = String(raw).trim();
+    if (!goalsCol) { msg.textContent = "Goals can't be saved until the log is connected."; return; }
+    const ref = goalsCol.doc(goalId(st.name, t));
+    btn.disabled = true;
+    try {
+      if (v === "") { await ref.delete(); msg.textContent = `Cleared ${st.name}'s ${t} goal.`; }
+      else {
+        const n = Number(v);
+        if (!Number.isFinite(n) || n <= 0) { msg.textContent = "A goal must be a number above 0."; return; }
+        await ref.set({ student: st.name, type: t, goal: Math.round(n), updatedAt: new Date().toISOString() });
+        msg.textContent = `${st.name}'s ${t} goal is ${Math.round(n)}.`;
+      }
+    } catch (err) { msg.textContent = "Couldn't save the goal. Try again in a moment."; }
+    finally { btn.disabled = false; }
+  }
+
+  // ---- Printable PDFs ----
+  const PDF_COL = {
+    "Decoding": { solid: [255, 122, 47], ink: [178, 58, 0], tint: [255, 232, 218] },
+    "Fluency": { solid: [18, 184, 160], ink: [10, 122, 105], tint: [214, 246, 240] },
+    "Comprehension": { solid: [123, 63, 242], ink: [106, 47, 214], tint: [236, 226, 255] },
+    "Multisyllabic": { solid: [31, 127, 224], ink: [21, 101, 192], tint: [220, 238, 255] },
+    "Nonsense Words": { solid: [230, 48, 122], ink: [192, 24, 94], tint: [255, 224, 236] },
+    "Sight Words": { solid: [255, 194, 26], ink: [138, 90, 0], tint: [255, 241, 199] },
+  };
+  const RAINBOW = ["Decoding", "Sight Words", "Fluency", "Multisyllabic", "Comprehension", "Nonsense Words"];
+  const pdfDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); };
+  const safe = (t) => String(t ?? "").replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+
+  function newDoc(title, subtitle) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "letter" });
+    const W = doc.internal.pageSize.getWidth();
+    const seg = W / RAINBOW.length;
+    RAINBOW.forEach((t, i) => { doc.setFillColor(...PDF_COL[t].solid); doc.rect(i * seg, 0, seg + 1, 12, "F"); });
+    doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(106, 47, 214);
+    doc.text("ECHOLS' INTERVENTION GROUPS  |  DEMO WITH SAMPLE STUDENTS", 40, 38);
+    doc.setFontSize(22); doc.setTextColor(31, 29, 51); doc.text(safe(title), 40, 64);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(95, 91, 120); doc.text(safe(subtitle), 40, 82);
+    return doc;
+  }
+  function footer(doc) {
+    const n = doc.getNumberOfPages(); const W = doc.internal.pageSize.getWidth(); const H = doc.internal.pageSize.getHeight();
+    for (let i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(95, 91, 120);
+      doc.text(`Printed ${pdfDate(today())}  |  Sample data, not real students`, 40, H - 24);
+      doc.text(`Page ${i} of ${n}`, W - 40, H - 24, { align: "right" });
+    }
+  }
+  function colorTypeCell(colIndex) {
+    return (data) => {
+      if (data.section !== "body" || data.column.index !== colIndex) return;
+      const c = PDF_COL[data.cell.raw]; if (!c) return;
+      data.cell.styles.fillColor = c.tint; data.cell.styles.textColor = c.ink; data.cell.styles.fontStyle = "bold";
+    };
+  }
+  function statusCell(colIndex) {
+    return (data) => {
+      if (data.section !== "body" || data.column.index !== colIndex) return;
+      if (data.cell.raw === "Reached") { data.cell.styles.fillColor = [18, 184, 160]; data.cell.styles.textColor = [0, 42, 36]; data.cell.styles.fontStyle = "bold"; }
+      else if (typeof data.cell.raw === "string" && data.cell.raw.startsWith("Not yet")) { data.cell.styles.fillColor = [255, 194, 26]; data.cell.styles.textColor = [43, 29, 0]; data.cell.styles.fontStyle = "bold"; }
+    };
+  }
+  function goalPdfCell(i) {
+    return (d) => {
+      if (d.section !== "body" || d.column.index !== i || typeof d.cell.raw !== "string") return;
+      const lbl = d.cell.raw.startsWith("Not yet") ? "Not yet" : d.cell.raw.split(" |")[0];
+      if (lbl === "Reached") { d.cell.styles.fillColor = [18, 184, 160]; d.cell.styles.textColor = [0, 42, 36]; d.cell.styles.fontStyle = "bold"; }
+      else if (lbl === "Not yet") { d.cell.styles.fillColor = [255, 194, 26]; d.cell.styles.textColor = [43, 29, 0]; d.cell.styles.fontStyle = "bold"; }
+    };
+  }
+  const baseStyles = { font: "helvetica", fontSize: 9.5, cellPadding: 5, lineColor: [224, 220, 239], lineWidth: 0.5, textColor: [31, 29, 51] };
+  const headStyles = { fillColor: [31, 29, 51], textColor: [255, 255, 255], fontStyle: "bold" };
+
+  async function savePdf(doc, filename) {
+    const msg = $("pdfMsg");
+    try { await downloads.save({ filename, data: doc.output("blob") }); msg.textContent = `Saved ${filename}.`; }
+    catch (err) { msg.textContent = "Couldn't create the PDF in this browser."; }
+  }
+  const sprintCellPdf = (e) => hasSprint(e) ? String(e.sprintCorrect) + (typeof e.sprintSet === "number" ? ` (Set ${e.sprintSet})` : "") : "";
+  const goalCellPdf = (e) => { const r = rowGoal(e); return r ? `${r.label} | goal ${r.goal}` : ""; };
+  const fileSafe = (n) => n.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "student";
+
+  function studentPdf(st) {
+    const items = st.items.slice().sort(chrono);
+    const first = items[0], last = items[items.length - 1];
+    const totalMin = items.reduce((a, e) => a + (minutes(e) || 0), 0);
+    const doc = newDoc(st.name, `${items.length} session${items.length === 1 ? "" : "s"}  |  ${totalMin} minutes  |  ${pdfDate(first.date)} to ${pdfDate(last.date)}`);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(31, 29, 51);
+    doc.text("Sprint baselines", 40, 112);
+    const summary = TYPES.filter((t) => items.some((e) => e.type === t) || goals.has(st.key + "|" + t)).map((t) => {
+      const ti = items.filter((e) => e.type === t);
+      const g = groups.get(st.key + "|" + t);
+      const avg = g ? round1(g.scores.reduce((a, b) => a + b, 0) / g.scores.length) : "";
+      const gl = goals.get(st.key + "|" + t);
+      const gs = goalStatus(st.key + "|" + t);
+      const status = gs ? gs.label : "";
+      return [t, ti.length, ti.reduce((a, e) => a + (minutes(e) || 0), 0), g ? g.scores.length : 0, g ? avg : "No sprints",
+        g ? g.scores[g.scores.length - 1] : "", g ? `${Math.min(...g.scores)} - ${Math.max(...g.scores)}` : "", gl ? gl.goal : "", status];
+    });
+    doc.autoTable({
+      startY: 120, margin: { left: 40, right: 40 }, theme: "grid", styles: baseStyles, headStyles,
+      head: [["Intervention", "Sessions", "Minutes", "Sprints", "Baseline (avg correct)", "Latest", "Range", "Goal", "Goal reached?"]],
+      body: summary,
+      columnStyles: { 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "right", fontStyle: "bold" }, 5: { halign: "right" }, 7: { halign: "right", fontStyle: "bold" } },
+      didParseCell: (d) => { colorTypeCell(0)(d); statusCell(8)(d); },
+    });
+    let y = doc.lastAutoTable.finalY + 28;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(31, 29, 51); doc.text("Session log", 40, y);
+    doc.autoTable({
+      startY: y + 8, margin: { left: 40, right: 40, bottom: 44 }, theme: "grid", styles: baseStyles, headStyles,
+      head: [["Date", "Intervention", "Time", "Min", "Sprint", "Errors", "Baseline", "Goal", "Teacher", "Notes"]],
+      body: items.map((e) => { const rb = running.get(e.id); return [pdfDate(e.date), e.type, `${fmtTime(e.start)} - ${fmtTime(e.end)}`, minutes(e) ?? "",
+        sprintCellPdf(e), typeof e.sprintErrors === "number" ? e.sprintErrors : "", rb ? rb.avg : "", goalCellPdf(e), safe(e.teacher), safe(e.notes)]; }),
+      columnStyles: { 3: { halign: "right" }, 4: { halign: "right" }, 5: { halign: "right" }, 6: { halign: "right", fontStyle: "bold" }, 9: { cellWidth: 160 } },
+      didParseCell: (d) => { colorTypeCell(1)(d); goalPdfCell(7)(d); },
+    });
+    footer(doc);
+    savePdf(doc, `${fileSafe(st.name)}-intervention-report-sample.pdf`);
+  }
+
+  function logPdf() {
+    const list = filtered();
+    const q = $("fName").value.trim(), t = $("fType").value;
+    const scope = [q ? `Students matching "${q}"` : "All students", t || "All interventions"].join("  |  ");
+    const doc = newDoc("Session log", `${scope}  |  ${list.length} session${list.length === 1 ? "" : "s"}`);
+    doc.autoTable({
+      startY: 100, margin: { left: 40, right: 40, bottom: 44 }, theme: "grid", styles: baseStyles, headStyles,
+      head: [["Date", "Student", "Intervention", "Time", "Min", "Sprint", "Errors", "Baseline", "Goal", "Teacher", "Notes"]],
+      body: list.map((e) => { const rb = running.get(e.id); return [pdfDate(e.date), safe(e.student), e.type, `${fmtTime(e.start)} - ${fmtTime(e.end)}`, minutes(e) ?? "",
+        sprintCellPdf(e), typeof e.sprintErrors === "number" ? e.sprintErrors : "", rb ? rb.avg : "", goalCellPdf(e), safe(e.teacher), safe(e.notes)]; }),
+      columnStyles: { 1: { fontStyle: "bold" }, 4: { halign: "right" }, 5: { halign: "right" }, 6: { halign: "right" }, 7: { halign: "right", fontStyle: "bold" }, 10: { cellWidth: 130 } },
+      didParseCell: (d) => { colorTypeCell(2)(d); goalPdfCell(8)(d); },
+    });
+    footer(doc);
+    savePdf(doc, `intervention-log-sample.pdf`);
+  }
+  function setPdf(t, n) {
+    const { jsPDF } = window.jspdf;
+    const items = getSet(t, n); const kind = SET_KIND[t] || "words"; const c = PDF_COL[t];
+    const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+    const W = doc.internal.pageSize.getWidth();
+    const head = (sub) => {
+      const seg = W / RAINBOW.length;
+      RAINBOW.forEach((k, i) => { doc.setFillColor(...PDF_COL[k].solid); doc.rect(i * seg, 0, seg + 1, 10, "F"); });
+      doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(106, 47, 214); doc.text("ECHOLS' INTERVENTION GROUPS  |  1-MINUTE SPRINT", 40, 32);
+      doc.setFontSize(20); doc.setTextColor(...c.ink); doc.text(`${t}  |  Set ${n}`, 40, 56);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(95, 91, 120); doc.text(sub, 40, 72);
+      doc.setDrawColor(200, 196, 220); doc.setTextColor(31, 29, 51); doc.setFontSize(10.5);
+      doc.text("Name ______________________   Date __________", W - 40, 56, { align: "right" });
+    };
+    head(kind === "sentences" ? "Read each sentence. Say Yes if it is true and No if it is not." : "Read across each row as fast and as carefully as you can.");
+    const cols = kind === "phrases" ? 2 : kind === "sentences" ? 1 : (t === "Multisyllabic" ? 3 : 4);
+    const left = 40, top = 96, colW = (W - 80) / cols;
+    const rowH = kind === "sentences" ? 30 : kind === "phrases" ? 44 : (Math.ceil(items.length / cols) > 10 ? 50 : 56);
+    const base = kind === "sentences" ? 14 : kind === "phrases" ? 17 : 22;
+    doc.setFont("helvetica", "bold");
+    items.forEach((it, i) => {
+      const r = Math.floor(i / cols), col = i % cols;
+      const x = left + col * colW, y = top + r * rowH;
+      doc.setFillColor(...c.tint); doc.roundedRect(x + 3, y, colW - 6, rowH - 8, 6, 6, "F");
+      const text = kind === "sentences" ? `${i + 1}.  ${it.text}` : it;
+      let fs = base; doc.setFontSize(fs);
+      while (doc.getTextWidth(text) > colW - 26 && fs > 9) { fs -= 1; doc.setFontSize(fs); }
+      doc.setTextColor(31, 29, 51);
+      if (kind === "sentences") { doc.text(text, x + 14, y + (rowH - 8) / 2 + fs / 3); doc.setFontSize(11); doc.setTextColor(...c.ink); doc.text("Yes     No", x + colW - 14, y + (rowH - 8) / 2 + 4, { align: "right" }); }
+      else doc.text(text, x + colW / 2, y + (rowH - 8) / 2 + fs / 3, { align: "center" });
+    });
+    doc.addPage(); head("Teacher copy: mark errors, then count correct when time is up.");
+    const body = [];
+    if (kind === "sentences") items.forEach((it, i) => body.push([i + 1, it.text, it.answer === "Y" ? "Yes" : "No"]));
+    else for (let i = 0; i < items.length; i += cols) { const row = items.slice(i, i + cols); while (row.length < cols) row.push(""); row.push(Math.min(i + cols, items.length)); body.push(row); }
+    const headRow = kind === "sentences" ? ["#", "Sentence", "Answer"] : [...Array(cols).fill(""), "Total"];
+    doc.autoTable({
+      startY: 92, margin: { left: 40, right: 40 }, theme: "grid", head: [headRow], body,
+      styles: { font: "helvetica", fontSize: kind === "words" ? 12 : 11, cellPadding: 6, lineColor: [224, 220, 239], lineWidth: 0.5, textColor: [31, 29, 51] },
+      headStyles: { fillColor: c.solid, textColor: t === "Decoding" || t === "Fluency" || t === "Sight Words" ? [31, 29, 51] : [255, 255, 255], fontStyle: "bold" },
+      columnStyles: kind === "sentences" ? { 0: { cellWidth: 30, halign: "right" }, 2: { cellWidth: 60, fontStyle: "bold" } } : { [cols]: { halign: "right", fontStyle: "bold", cellWidth: 50 } },
+    });
+    let y = doc.lastAutoTable.finalY + 30;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(31, 29, 51);
+    doc.text("Correct ________     Errors ________     Teacher ________________", 40, y);
+    footer(doc);
+    savePdf(doc, `${fileSafe(t)}-set-${n}.pdf`);
+  }
+  $("setPdf").addEventListener("click", () => { const t = selType(), n = Number($("sprintSet").value); if (t && n && pdfReady()) setPdf(t, n); });
+  $("pdfLogBtn").addEventListener("click", () => { if (pdfReady()) logPdf(); });
+
+  function spark(scores, avg) {
+    const NS = "http://www.w3.org/2000/svg"; const w = 200, h = 28, padY = 4;
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.setAttribute("class", "spark");
+    svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Sprint scores over time: " + scores.join(", "));
+    const lo = Math.min(...scores, avg), hi = Math.max(...scores, avg); const span = hi - lo || 1;
+    const x = (i) => 4 + (i * (w - 8)) / (scores.length - 1); const y = (v) => h - padY - ((v - lo) / span) * (h - padY * 2);
+    const base = document.createElementNS(NS, "line"); base.setAttribute("x1", 0); base.setAttribute("x2", w); base.setAttribute("y1", y(avg)); base.setAttribute("y2", y(avg));
+    base.setAttribute("stroke", "var(--muted)"); base.setAttribute("stroke-dasharray", "3 3"); base.setAttribute("vector-effect", "non-scaling-stroke"); base.setAttribute("fill", "none");
+    const pl = document.createElementNS(NS, "polyline"); pl.setAttribute("points", scores.map((v, i) => `${x(i)},${y(v)}`).join(" "));
+    pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "var(--tink)"); pl.setAttribute("stroke-width", "2"); pl.setAttribute("vector-effect", "non-scaling-stroke");
+    svg.append(base, pl); return svg;
+  }
+
+  function render() { computeBaselines(); renderTotals(); renderBaselines(); renderLists(); renderRows(); updatePreview(); }
+
+  function startEdit(e) {
+    editingId = e.id;
+    $("student").value = e.student; $("date").value = e.date; $("start").value = e.start; $("end").value = e.end;
+    $("teacher").value = e.teacher; $("notes").value = e.notes || "";
+    $("sprintCorrect").value = hasSprint(e) ? e.sprintCorrect : ""; $("sprintErrors").value = typeof e.sprintErrors === "number" ? e.sprintErrors : "";
+    resetTimer();
+    document.querySelectorAll('input[name=type]').forEach((r) => { r.checked = r.value === e.type; });
+    fillSetOptions(typeof e.sprintSet === "number" ? e.sprintSet : "");
+    $("formTitle").textContent = "Edit session"; $("saveBtn").textContent = "Save changes"; $("cancelEdit").hidden = false;
+    $("formMsg").textContent = ""; $("formMsg").className = "formmsg";
+    renderRows(); updatePreview();
+    $("student").focus();
+  }
+
+  async function onDelete(id) {
+    if (armedDelete !== id) { armedDelete = id; renderRows(); setTimeout(() => { if (armedDelete === id) { armedDelete = null; renderRows(); } }, 4000); return; }
+    armedDelete = null;
+    try { await col.doc(id).delete(); flash("Session deleted."); if (editingId === id) resetForm(true); }
+    catch (err) { flash("Couldn't delete that session. Try again in a moment.", true); }
+  }
+
+  function flash(msg, err) { const p = $("formMsg"); p.textContent = msg; p.className = "formmsg" + (err ? " err" : ""); }
+
+  document.querySelectorAll("[data-now]").forEach((b) => b.addEventListener("click", () => { $(b.dataset.now).value = nowTime(); }));
+  $("cancelEdit").addEventListener("click", () => { resetForm(true); flash(""); renderRows(); });
+  $("fName").addEventListener("input", renderRows);
+  $("fType").addEventListener("change", renderRows);
+
+  $("entryForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const type = (document.querySelector('input[name=type]:checked') || {}).value;
+    const rec = {
+      student: $("student").value.trim(), date: $("date").value, type,
+      start: $("start").value, end: $("end").value, teacher: $("teacher").value.trim(), notes: $("notes").value.trim(),
+    };
+    if (!rec.student || !rec.date || !rec.type || !rec.start || !rec.end || !rec.teacher) { flash("Fill in every field except notes.", true); return; }
+    if (toMin(rec.end) < toMin(rec.start)) { flash("The end time is before the start time. Check both times.", true); return; }
+    const sc = num($("sprintCorrect").value), se = num($("sprintErrors").value);
+    if (Number.isNaN(sc) || Number.isNaN(se)) { flash("Sprint scores must be whole numbers, 0 or more.", true); return; }
+    if (sc == null && se != null) { flash("Enter the number correct for the sprint, or clear the errors box.", true); return; }
+    if (sc != null) rec.sprintCorrect = sc;
+    if (se != null) rec.sprintErrors = se;
+    const setN = Number($("sprintSet").value);
+    if (sc != null && setN >= 1 && setN <= SET_COUNT) rec.sprintSet = setN;
+    const wasEditing = editingId;
+    const created = wasEditing ? (entries.find((x) => x.id === wasEditing) || {}).createdAt : null;
+    const bl = sc != null ? baselineWith(rec, wasEditing) : null;
+    const gl = goals.get(keyOf(rec));
+    const blText = bl ? ` Sprint ${sc} · ${rec.type} baseline now ${bl.avg} (${bl.n} sprint${bl.n === 1 ? "" : "s"})${gl ? ` · goal ${gl.goal}${sc >= gl.goal ? " (at goal this time)" : ""}` : ""}.` : "";
+    $("saveBtn").disabled = true;
+    try {
+      if (wasEditing) { await col.doc(wasEditing).set({ ...rec, createdAt: created || new Date().toISOString(), updatedAt: new Date().toISOString() }); flash(`Updated ${rec.student}'s session.${blText}`); }
+      else { await col.add({ ...rec, createdAt: new Date().toISOString() }); flash(`Saved ${rec.student} · ${rec.type} · ${minutes(rec)} min.${blText}`); }
+      resetForm(true);
+    } catch (err) { flash("Couldn't save. Try again.", true); }
+    finally { $("saveBtn").disabled = false; render(); }
+  });
+
+  $("exportBtn").addEventListener("click", async () => {
+    if (!downloads) return;
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const head = ["Date", "Student", "Intervention", "Start", "End", "Minutes", "Sprint set", "Sprint correct", "Sprint errors", "Running baseline", "Goal", "Goal status", "Teacher", "Notes"];
+    const lines = [head.join(",")].concat(filtered().map((e) => { const rb = running.get(e.id); return [e.date, e.student, e.type, fmtTime(e.start), fmtTime(e.end), minutes(e) ?? "", typeof e.sprintSet === "number" ? e.sprintSet : "", hasSprint(e) ? e.sprintCorrect : "", typeof e.sprintErrors === "number" ? e.sprintErrors : "", rb ? rb.avg : "", (goals.get(keyOf(e)) || {}).goal ?? "", (rowGoal(e) || {}).label || "", e.teacher, e.notes].map(esc).join(","); }));
+    try { await downloads.save({ filename: `intervention-log-sample.csv`, data: lines.join("\n") }); } catch (e) {}
+  });
+
+  /* ================= DEMO: made-up sample students, kept in this page only ================= */
+  // Same made-up class as the Smart Grading demo. None of these are real students.
+  // Each student: name, [type, starting score, weekly gain, goal] for each group they're in.
+  const SAMPLE = [
+    ["Ava R.",     [["Fluency", 38, 3, 50], ["Comprehension", 11, 1, 15]]],
+    ["Ben T.",     [["Decoding", 22, 4, 35], ["Nonsense Words", 18, 3, 28]]],
+    ["Carlos M.",  [["Multisyllabic", 14, 2, 22], ["Fluency", 41, 2, 50]]],
+    ["Dani K.",    [["Sight Words", 26, 5, 40], ["Decoding", 20, 3, 30]]],
+    ["Eli P.",     [["Comprehension", 12, 1.5, 16]]],
+    ["Fatima S.",  [["Multisyllabic", 17, 2.5, 22], ["Comprehension", 13, 1, 18]]],
+    ["Gus W.",     [["Nonsense Words", 15, 2, 26], ["Sight Words", 30, 3, 40]]],
+    ["Hana L.",    [["Fluency", 44, 3, 52]]],
+  ];
+  const NOTES = {
+    "Decoding": ["Digraphs sh/ch/th", "Short vowels, blends", "Vowel teams ai/ay", "Silent e words", "R-controlled vowels"],
+    "Fluency": ["Phrase-cued reading", "Echo reading, then solo", "Repeated reading, timed", "Worked on expression", "Partner reading"],
+    "Comprehension": ["Main idea and details", "Asked who/what/why questions", "Retell with a story map", "Making inferences", "Summarizing in 3 sentences"],
+    "Multisyllabic": ["Syllable division VC/CV", "Prefixes and suffixes", "Open and closed syllables", "Chunking long words"],
+    "Nonsense Words": ["CVC blending", "Blends and digraphs", "Silent e patterns", "Vowel teams"],
+    "Sight Words": ["Dolch list 2", "Flash card review", "Words in sentences", "Dolch list 3"],
+  };
+  function schoolDaysBack(count) {
+    const out = []; const d = new Date(); d.setHours(0, 0, 0, 0);
+    while (out.length < count) { if (d.getDay() !== 0 && d.getDay() !== 6) out.unshift(isoOf(d)); d.setDate(d.getDate() - 1); }
+    return out;
+  }
+  function buildSample() {
+    const r = mulberry(20261129);
+    const days = schoolDaysBack(24); // about five weeks
+    const out = []; const gl = new Map(); let id = 0;
+    const SLOTS = [["08:45", 20], ["09:15", 25], ["10:30", 20], ["13:10", 25], ["14:00", 20]];
+    SAMPLE.forEach(([name, groupsOf], si) => {
+      groupsOf.forEach(([type, startScore, gain, goal], gi) => {
+        // two or three sessions a week; sprint at the end of most sessions
+        days.forEach((day, di) => {
+          if ((di + si + gi) % 2 === 1 && r() < 0.75) return;
+          const week = di / 5;
+          const slot = SLOTS[(si + gi * 2 + di) % SLOTS.length];
+          const st = toMin(slot[0]); const len = slot[1] + (r() < 0.3 ? 5 : 0);
+          const end = `${pad(Math.floor((st + len) / 60))}:${pad((st + len) % 60)}`;
+          const rec = { id: "s" + (++id), student: name, date: day, type, start: slot[0], end, teacher: si % 3 === 2 && r() < 0.4 ? "Ms. Rivera" : "Echols", createdAt: day + "T" + slot[0] };
+          if (r() < 0.85) {
+            const noise = Math.round((r() - 0.5) * 6);
+            rec.sprintCorrect = Math.max(3, Math.round(startScore + gain * week + noise));
+            rec.sprintErrors = Math.max(0, Math.round(4 - week * 0.6 + (r() - 0.5) * 3));
+            rec.sprintSet = 1 + Math.floor(r() * 20);
+          }
+          if (r() < 0.55) { const ns = NOTES[type]; rec.notes = ns[Math.floor(r() * ns.length)]; }
+          out.push(rec);
+        });
+        gl.set(name.toLowerCase() + "|" + type, { id: goalId(name, type), goal });
+      });
+    });
+    return { entries: out, goals: gl };
+  }
+  function fakeDownloads() {
+    return { save({ filename, data }) {
+      return new Promise((resolve, reject) => {
+        try {
+          const blob = data instanceof Blob ? data : new Blob([data], { type: /\.csv$/.test(filename) ? "text/csv" : "application/octet-stream" });
+          const url = URL.createObjectURL(blob); const a = document.createElement("a");
+          a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000); resolve();
+        } catch (e) { reject(e); }
+      });
+    } };
+  }
+  let nextId = 1000;
+  col = {
+    add: async (rec) => { entries.push({ id: "n" + (++nextId), ...rec }); render(); setStatus(); },
+    doc: (id) => ({
+      set: async (rec) => { const i = entries.findIndex((e) => e.id === id); const v = { id, ...rec }; if (i >= 0) entries[i] = v; else entries.push(v); render(); },
+      delete: async () => { entries = entries.filter((e) => e.id !== id); render(); setStatus(); },
+    }),
+  };
+  goalsCol = {
+    doc: (id) => ({
+      set: async (v) => { goals.set(v.student.trim().toLowerCase() + "|" + v.type, { id, goal: v.goal }); render(); },
+      delete: async () => { for (const [k, v] of goals) if (v.id === id) goals.delete(k); render(); },
+    }),
+  };
+  function setStatus() { const n = entries.length; $("status").textContent = `${n} session${n === 1 ? "" : "s"} logged · sample students · changes reset when you reload`; }
+  downloads = fakeDownloads();
+  const seed = buildSample(); entries = seed.entries; goals = seed.goals;
+  $("exportBtn").hidden = false;
+  resetForm(false);
+  render();
+  const showPdf = () => { $("pdfLogBtn").hidden = !pdfReady(); updateSetButtons(); render(); };
+  if (pdfReady()) showPdf(); else window.addEventListener("load", showPdf);
+  setStatus();
+})();
+</script>
+
+<script>
+window.TK_CONFIG={
+  app:"intervention-groups-demo", name:"Echols' Intervention Groups",
+  features:{dashboard:false,worksheets:false,classCode:false},
+  demo:{intro:"Log reading intervention sessions, run 1-minute sprints, and track each student's baseline and goal. Everything here is made-up sample data.",steps:[
+    {sel:"#totals",title:"This week",text:"Minutes logged this week for each intervention type."},
+    {sel:"#entryForm",title:"Log a session",text:"Enter the student, date, intervention type and start and end times."},
+    {sel:".sprint",title:"1-minute sprint",text:"Pick one of 20 sets, show it full screen, run the timer, and enter the number correct."},
+    {sel:"#baselines",title:"Baselines and goals",text:"Each student's average sprint score, with goals. A goal is reached after 3 sprints in a row at or above it."},
+    {sel:".card-log",title:"Session log",text:"Filter by student or type, edit sessions, and download a PDF or CSV."}]}
+};
+</script>
+<script src="/shared/teacher-kit.js"></script>
+</body></html>

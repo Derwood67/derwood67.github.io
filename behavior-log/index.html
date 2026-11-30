@@ -361,7 +361,8 @@ const mem = { students:[], incidents:[] };
 let memId = 0;
 const LKEY = "weekly-behavior-log-v1";
 const newId = () => "m"+Date.now().toString(36)+(++memId);
-function persist(){ if(db) return; try{ localStorage.setItem(LKEY, JSON.stringify({students:mem.students, incidents:mem.incidents, ratings:S.ratings, types:S.types})); }catch(_){} }
+let DEMO = false; /* portfolio visitors with nothing saved see a made-up sample class that is never saved */
+function persist(){ if(db||DEMO) return; try{ localStorage.setItem(LKEY, JSON.stringify({students:mem.students, incidents:mem.incidents, ratings:S.ratings, types:S.types})); }catch(_){} }
 function loadLocal(){
   try{ const d=JSON.parse(localStorage.getItem(LKEY)||"null"); if(d){
     mem.students=d.students||[]; mem.incidents=d.incidents||[]; S.ratings=d.ratings||[];
@@ -369,8 +370,45 @@ function loadLocal(){
     S.students=[...mem.students]; S.incidents=[...mem.incidents]; return true; } }catch(_){}
   return false;
 }
+const isVisitor = () => { if(/[?&]visitor\b/.test(location.search)) return true; try{ return !!sessionStorage.getItem("ec-visitor"); }catch(_){ return false; } };
+function loadSample(){
+  /* Made-up students (same sample class as the Smart Grading demo). None are real. */
+  const names=["Ava R.","Ben T.","Carlos M.","Dani K.","Eli P.","Fatima S.","Gus W.","Hana L."];
+  let seed=11; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  mem.students=names.map((n,i)=>({id:"demo"+i,name:n,archived:false,createdAt:Date.now()}));
+  const good=["Excellent","Great effort","On task","Following directions","Helping others","Kind words","Active participation","Leadership"];
+  const minor=["Calling out","Out of seat","Off-task","Side talking","Not following directions","Unprepared"];
+  const notesG=["Helped a classmate with fractions","Led the morning meeting","Finished the reading log early","Great questions during science"];
+  const notesM=["Reminded twice","During independent reading","Talked during directions","Back on task after a reminder"];
+  const days=[]; let d=today(); if([0,6].includes(parse(d).getDay())) d=shiftSchoolDay(d,-1);
+  for(let i=0;i<10;i++){ days.unshift(d); d=shiftSchoolDay(d,-1); }
+  const lean=[.9,.7,.8,.55,.85,.9,.6,.8]; /* share of positive entries per student */
+  mem.incidents=[]; S.ratings=[]; let n=0;
+  days.forEach(day=>{
+    mem.students.forEach((st,i)=>{
+      const count=rnd()<.6?1:(rnd()<.5?2:0);
+      for(let k=0;k<count;k++){
+        const pos=rnd()<lean[i];
+        const type=pos?good[Math.floor(rnd()*good.length)]:minor[Math.floor(rnd()*minor.length)];
+        const h=8+Math.floor(rnd()*6), m=Math.floor(rnd()*4)*15;
+        const note=rnd()<.3?(pos?notesG:notesM)[Math.floor(rnd()*4)]:"";
+        mem.incidents.push({id:"demoi"+(++n),studentId:st.id,date:day,time:pad(h)+":"+pad(m),type,note,createdAt:Date.now()});
+      }
+      const r=rnd(); S.ratings.push({id:day+"_"+st.id,date:day,studentId:st.id,rating:r<lean[i]-.1?"Good":(r<lean[i]+.08?"Fair":"Needs improvement")});
+    });
+  });
+  /* one major entry so the major column isn't empty */
+  mem.incidents.push({id:"demoi"+(++n),studentId:"demo3",date:days[days.length-3],time:"11:15",type:"Unsafe behavior",note:"Climbing on the shelf at centers",createdAt:Date.now()});
+  S.students=[...mem.students]; S.incidents=[...mem.incidents]; S.date=days[days.length-1];
+}
 function localMode(){
-  loadLocal(); render();
+  const had = loadLocal() && mem.students.length;
+  if(!had && isVisitor()){
+    DEMO=true; loadSample(); render();
+    setStatus("Demo with made-up sample students. Nothing you add here is saved.", true);
+    return;
+  }
+  render();
   let ok=true; try{ localStorage.setItem(LKEY+"-test","1"); localStorage.removeItem(LKEY+"-test"); }catch(_){ ok=false; }
   setStatus(ok ? "Saved on this device only. Use the same computer and browser to keep your log, and export to CSV for a backup."
                : "This browser is blocking storage, so entries won't be saved. Try a regular (not private) window.", true);
