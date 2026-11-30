@@ -614,7 +614,7 @@ mis:"Counting the diagonals of a rectangle as lines of symmetry."}]}]}
 {
 const A=APP, KEY='em2-ncdpi-g'+A.grade, PIN_HASH='cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285';
 const checkPin=c=>{try{return crypto.subtle.digest('SHA-256',new TextEncoder().encode('echols-room2:'+c)).then(b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')===PIN_HASH).catch(()=>false)}catch(e){return Promise.resolve(false)}};
-let P={done:{},tests:{},miss:{},right:{}};
+let P={solved:{},tests:{},miss:{},right:{}};
 try{const s=localStorage.getItem(KEY);if(s)P=Object.assign(P,JSON.parse(s))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const $=s=>document.querySelector(s), app=$('#app'), ov=$('#ov');
@@ -658,7 +658,12 @@ const norm=s=>String(s).toLowerCase().replace(/[\s,$]/g,'').replace(/^0+(?=\d)/,
 // ---------- data helpers ----------
 const lessons=[];A.modules.forEach((m,mi)=>{let n=0;m.topics.forEach((t,ti)=>t.lessons.forEach((l,li)=>{n++;l.id=`${mi}-${ti}-${li}`;l.n=n;l.mi=mi;l.topic=t.name;lessons.push(l);l.q.forEach((q,qi)=>q.id=`${l.id}-${qi}`)}))});
 const modLessons=mi=>lessons.filter(l=>l.mi===mi);
-const pct=mi=>{const ls=modLessons(mi);return Math.round(100*ls.filter(l=>P.done[l.id]).length/ls.length)};
+P.solved=P.solved||{};
+const lessonDone=l=>l.q.every(q=>P.solved[q.id]);
+const modQs=mi=>modLessons(mi).reduce((a,l)=>a.concat(l.q),[]);
+const solvedCount=mi=>modQs(mi).filter(q=>P.solved[q.id]).length;
+const testOpen=mi=>unlocked||modQs(mi).every(q=>P.solved[q.id]);
+const pct=mi=>{const ls=modLessons(mi);return Math.round(100*ls.filter(lessonDone).length/ls.length)};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const isMC=q=>Array.isArray(q[1]);
 
@@ -667,21 +672,29 @@ function qHTML(q,key){const head=`<div class="qt">${fmt(q[0])}</div>`;
  if(isMC(q)){const order=shuffle(q[1].map((c,i)=>i));return `<div class="q" data-k="${key}">${head}<div class="choices">${order.map(i=>`<button data-c="${i}">${fmt(q[1][i])}</button>`).join('')}</div><div class="fbx"></div></div>`}
  return `<div class="q" data-k="${key}">${head}<form class="num"><input aria-label="Your answer" inputmode="decimal" autocomplete="off" placeholder="Type answer"><button class="btn">Check</button></form><div class="fbx"></div></div>`}
 let QMAP={};
-function bindQs(root,onAns){root.querySelectorAll('.q').forEach(el=>{const q=QMAP[el.dataset.k];let first=true;
- const done=(ok)=>{const fb=el.querySelector('.fbx');fb.innerHTML=`<div class="fb ${ok?'y':'n'}"><b>${ok?'Yes! ':'Not yet. '}</b>${ok?'':'The answer is <b>'+fmt(isMC(q)?q[1][q[2]]:q[1].split('|')[0])+'</b>. '}${fmt(q[3]||q[2])}</div>`;
-  if(first){first=false;if(ok)P.right[q.id]=(P.right[q.id]||0)+1;else P.miss[q.id]=(P.miss[q.id]||0)+1;save();onAns&&onAns(ok,q)}};
- el.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{if(!first)return;const ok=+b.dataset.c===q[2];b.classList.add(ok?'right':'wrong');if(!ok)el.querySelector(`[data-c="${q[2]}"]`).classList.add('right');done(ok)});
- const f=el.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();if(!first)return;const v=f.querySelector('input').value;if(!v.trim())return;done(q[1].split('|').some(a=>norm(a)===norm(v)))}})}
+function bindQs(root,onAns,mode){root.querySelectorAll('.q').forEach(el=>{const q=QMAP[el.dataset.k];let first=true,closed=false;const practice=mode==='lesson';
+ const fb=el.querySelector('.fbx'),why=fmt(isMC(q)?q[3]:q[2]);
+ const lock=()=>{closed=true;el.querySelectorAll('button,input').forEach(x=>x.disabled=true)};
+ const right=()=>{fb.innerHTML=`<div class="fb y"><b>Yes! </b>${why}</div>`;lock();if(practice&&!P.solved[q.id]){P.solved[q.id]=1;save()}};
+ const record=ok=>{if(!first)return;first=false;if(ok)P.right[q.id]=(P.right[q.id]||0)+1;else P.miss[q.id]=(P.miss[q.id]||0)+1;save()};
+ const answer=ok=>{if(closed)return;record(ok);
+  if(ok){right();onAns&&onAns(true,q);return}
+  if(practice){fb.innerHTML=`<div class="fb n"><b>Not yet — try again.</b> ${el._hint?'Hint: '+el._hint:''}</div>`;return}
+  fb.innerHTML=`<div class="fb n"><b>Not yet. </b>The answer is <b>${fmt(isMC(q)?q[1][q[2]]:q[1].split('|')[0])}</b>. ${why}</div>`;lock();onAns&&onAns(false,q)};
+ el.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{if(closed)return;const ok=+b.dataset.c===q[2];b.classList.add(ok?'right':'wrong');
+  if(!ok&&practice)b.disabled=true;if(!ok&&!practice)el.querySelector(`[data-c="${q[2]}"]`).classList.add('right');answer(ok)});
+ const f=el.querySelector('form');if(f)f.onsubmit=ev=>{ev.preventDefault();if(closed)return;const v=f.querySelector('input').value;if(!v.trim())return;answer(q[1].split('|').some(a=>norm(a)===norm(v)))};
+ if(practice&&P.solved[q.id]){if(isMC(q))el.querySelector(`[data-c="${q[2]}"]`).classList.add('right');else f.querySelector('input').value=q[1].split('|')[0];right()}})}
 
 // ---------- views ----------
 function home(){location.hash='';
  app.innerHTML=`<section class="hero"><div><h1>${A.head}</h1><p>Pick a module. Every lesson has a worked example you can open one step at a time, then practice questions that check your work right away. When you're ready, take the module test or the mixed EOG review.</p><div class="row"><button class="btn red" id="mix2">Start mixed EOG review</button></div></div><div class="heroart">${fmt(A.hero)}</div></section>
- <div class="mods">${A.modules.map((m,i)=>`<button class="mod" data-m="${i}"><div class="tab" style="background:${COLORS[i]}"><span>Module ${i+1}</span><span>${modLessons(i).length} lessons</span></div><div class="body"><h3>${m.title}</h3><p>${m.blurb}</p><div class="chips">${m.std.map(s=>`<span class="chip">${s}</span>`).join('')}</div><div class="meter" aria-label="${pct(i)}% done"><i style="width:${pct(i)}%"></i></div><p>${pct(i)}% of lessons done${P.tests[i]?` · last test ${P.tests[i].slice(-1)[0]}%`:''}</p></div></button>`).join('')}</div>`;
+ <div class="mods">${A.modules.map((m,i)=>`<button class="mod" data-m="${i}"><div class="tab" style="background:${COLORS[i]}"><span>Module ${i+1}</span><span>${modLessons(i).length} lessons</span></div><div class="body"><h3>${m.title}</h3><p>${m.blurb}</p><div class="chips">${m.std.map(s=>`<span class="chip">${s}</span>`).join('')}</div><div class="meter" aria-label="${pct(i)}% done"><i style="width:${pct(i)}%"></i></div><p>${pct(i)}% of lessons done · ${testOpen(i)?'Module test open':'Module test locked ('+solvedCount(i)+' of '+modQs(i).length+' correct)'}${P.tests[i]?` · last test ${P.tests[i].slice(-1)[0]}%`:''}</p></div></button>`).join('')}</div>`;
  app.querySelectorAll('.mod').forEach(b=>b.onclick=()=>openModule(+b.dataset.m));$('#mix2').onclick=()=>quiz(null);window.scrollTo(0,0)}
-function openModule(mi,lid){const m=A.modules[mi],ls=modLessons(mi);const cur=lid?lessons.find(l=>l.id===lid):ls.find(l=>!P.done[l.id])||ls[0];
- app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><div><span class="chip" style="background:${COLORS[mi]};color:#fff">Module ${mi+1}</span><h2 style="margin-top:8px">${m.title}</h2></div><button class="btn red" id="mt">Take Module ${mi+1} test</button></div>
- <div class="layout"><nav class="side" aria-label="Lessons">${m.topics.map((t,ti)=>`<h4>${t.name}</h4>${t.lessons.map(l=>`<button data-l="${l.id}" class="${l.id===cur.id?'on':''}"><span class="ck ${P.done[l.id]?'d':''}">${P.done[l.id]?'✓':l.n}</span><span>${l.t}</span></button>`).join('')}`).join('')}</nav><div id="lesson"></div></div>`;
- app.querySelectorAll('nav.side button').forEach(b=>b.onclick=()=>openModule(mi,b.dataset.l));$('#mt').onclick=()=>quiz(mi);
+function openModule(mi,lid){const m=A.modules[mi],ls=modLessons(mi);const cur=lid?lessons.find(l=>l.id===lid):ls.find(l=>!lessonDone(l))||ls[0];
+ app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><div><span class="chip" style="background:${COLORS[mi]};color:#fff">Module ${mi+1}</span><h2 style="margin-top:8px">${m.title}</h2></div><button class="btn ${testOpen(mi)?'red':''}" id="mt">${testOpen(mi)?`Take Module ${mi+1} test`:`Module ${mi+1} test locked · ${solvedCount(mi)} of ${modQs(mi).length} correct`}</button></div><div id="lockmsg"></div>
+ <div class="layout"><nav class="side" aria-label="Lessons">${m.topics.map((t,ti)=>`<h4>${t.name}</h4>${t.lessons.map(l=>`<button data-l="${l.id}" class="${l.id===cur.id?'on':''}"><span class="ck ${lessonDone(l)?'d':''}">${lessonDone(l)?'✓':l.n}</span><span>${l.t}</span></button>`).join('')}`).join('')}</nav><div id="lesson"></div></div>`;
+ app.querySelectorAll('nav.side button').forEach(b=>b.onclick=()=>openModule(mi,b.dataset.l));$('#mt').onclick=()=>tryTest(mi);
  renderLesson(cur);}
 function renderLesson(l){const box=$('#lesson'),ls=modLessons(l.mi),i=ls.indexOf(l);QMAP={};l.q.forEach(q=>QMAP[q.id]=q);
  box.innerHTML=`<article class="card"><div class="row" style="justify-content:space-between"><span class="muted">Lesson ${l.n} · ${l.topic}</span><div class="chips">${l.s.split(' ').map(s=>`<span class="chip">${s}</span>`).join('')}</div></div>
@@ -689,15 +702,21 @@ function renderLesson(l){const box=$('#lesson'),ls=modLessons(l.mi),i=ls.indexOf
  <h3>Worked example</h3><div class="prob">${fmt(l.ex)}</div>${speakBtn(l.ex)}
  <ol class="steps" id="steps"></ol><div id="ans"></div>
  <div class="row" style="margin-top:14px"><button class="btn" id="nx">Show step 1</button><button id="all">Show all steps</button></div></article>
- <section class="card"><h3>Try it</h3><p class="muted">Answer each one. You'll see right away if you got it.</p>${l.q.map(q=>qHTML(q,q.id)).join('')}</section>
+ <section class="card"><h3>Try it</h3><p class="muted">Answer each one correctly. If it's not right yet, try again — get every question in this module right to unlock the module test.</p>${l.q.map(q=>qHTML(q,q.id)).join('')}</section>
  <div class="row" style="justify-content:space-between">${i>0?`<button id="pv">← ${ls[i-1].t}</button>`:'<span></span>'}${i<ls.length-1?`<button class="btn" id="nl">Next: ${ls[i+1].t} →</button>`:`<button class="btn red" id="nl">Take the module test →</button>`}</div>`;
  let k=0;const st=$('#steps'),nx=$('#nx');
  const step=()=>{if(k<l.steps.length){st.insertAdjacentHTML('beforeend',`<li><div>${fmt(l.steps[k])}</div></li>`);k++;nx.textContent=k<l.steps.length?`Show step ${k+1}`:'Show answer'}else{$('#ans').innerHTML=`<div class="answer">Answer: ${fmt(l.ans)}</div>`;nx.disabled=true;$('#all').disabled=true}};
  nx.onclick=step;$('#all').onclick=()=>{while(!nx.disabled)step()};
- let got=0;bindQs(box,()=>{got++;if(got>=l.q.length){P.done[l.id]=1;save();const c=document.querySelector(`nav.side [data-l="${l.id}"] .ck`);if(c){c.className='ck d';c.textContent='✓'}}});
- if($('#pv'))$('#pv').onclick=()=>openModule(l.mi,ls[i-1].id);$('#nl').onclick=()=>i<ls.length-1?openModule(l.mi,ls[i+1].id):quiz(l.mi);
+ box.querySelectorAll('.q').forEach(el=>el._hint=fmt(l.tq[0][2]));
+ bindQs(box,()=>{if(lessonDone(l)){const c=document.querySelector(`nav.side [data-l="${l.id}"] .ck`);if(c){c.className='ck d';c.textContent='✓'}}
+  const mt=$('#mt');if(mt){const o=testOpen(l.mi);mt.className='btn'+(o?' red':'');mt.textContent=o?`Take Module ${l.mi+1} test`:`Module ${l.mi+1} test locked · ${solvedCount(l.mi)} of ${modQs(l.mi).length} correct`;if(o)$('#lockmsg').innerHTML=''}},'lesson');
+ if($('#pv'))$('#pv').onclick=()=>openModule(l.mi,ls[i-1].id);$('#nl').onclick=()=>i<ls.length-1?openModule(l.mi,ls[i+1].id):tryTest(l.mi);
  box.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(decodeURIComponent(b.dataset.say)));window.scrollTo({top:0})}
-function quiz(mi){const pool=mi==null?lessons:modLessons(mi);let qs=[];pool.forEach(l=>l.q.forEach(q=>qs.push([q,l])));qs=shuffle(qs).slice(0,mi==null?20:12);
+function tryTest(mi){if(testOpen(mi))return quiz(mi);
+ const left=modLessons(mi).filter(l=>!lessonDone(l));const box=$('#lockmsg')||app;
+ box.innerHTML=`<div class="card" role="alert"><h3>The Module ${mi+1} test is locked</h3><p>Answer every practice question in this module correctly to unlock it. You have ${solvedCount(mi)} of ${modQs(mi).length} right so far. Finish these lessons:</p><div class="row">${left.map(l=>`<button data-l2="${l.id}">${l.n}. ${l.t}</button>`).join('')}</div></div>`;
+ box.querySelectorAll('[data-l2]').forEach(b=>b.onclick=()=>openModule(mi,b.dataset.l2));box.scrollIntoView({behavior:'smooth',block:'start'})}
+function quiz(mi){if(mi!=null&&!testOpen(mi))return openModule(mi);const pool=mi==null?lessons:modLessons(mi);let qs=[];pool.forEach(l=>l.q.forEach(q=>qs.push([q,l])));qs=shuffle(qs).slice(0,mi==null?20:12);
  let i=0,score=0,missed=[];const title=mi==null?'Mixed EOG Review':`Module ${mi+1} Test`;
  const show=()=>{if(i>=qs.length)return end();const[q,l]=qs[i];QMAP={[q.id]:q};
   app.innerHTML=`<div class="card" style="max-width:820px;margin:0 auto"><div class="row" style="justify-content:space-between"><h2>${title}</h2><span class="muted">Question ${i+1} of ${qs.length}</span></div><div class="quizbar"><i style="width:${100*i/qs.length}%"></i></div><div class="muted">${l.s} · ${mi==null?'Module '+(l.mi+1)+' · ':''}${l.t}</div>${qHTML(q,q.id)}<div class="row" style="justify-content:space-between;margin-top:12px">${speakBtn(q[0])}<button class="btn hide" id="go">${i<qs.length-1?'Next question →':'See my score'}</button></div></div>`;
@@ -729,11 +748,11 @@ function teacher(){if(!unlocked)return pinGate();
   tb.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{tMod=+b.dataset.m;teacher()});
   tb.querySelectorAll('[data-proj]').forEach(b=>b.onclick=()=>{const[id,j]=b.dataset.proj.split('|');const l=lessons.find(x=>x.id===id);project(l,+j)})}
  if(tTab==='prog'){const miss=Object.entries(P.miss).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([id,c])=>{const l=lessons.find(x=>id.startsWith(x.id+'-'));const q=l&&l.q.find(q=>q.id===id);return q?{l,q,c,r:P.right[id]||0}:null}).filter(Boolean);
-  tb.innerHTML=`<p class="muted">Progress is saved in this browser on this device only. On a shared classroom device, it shows everyone who used it here.</p>
-  <div class="card scroll"><table class="st"><tr><th>Module</th><th>Lessons done</th><th>Test scores (latest last)</th></tr>${A.modules.map((m,i)=>`<tr><td>${i+1}. ${m.title}</td><td class="n">${modLessons(i).filter(l=>P.done[l.id]).length} / ${modLessons(i).length}</td><td>${(P.tests[i]||[]).slice(-6).map(s=>s+'%').join(', ')||'—'}</td></tr>`).join('')}<tr><td>Mixed EOG review</td><td></td><td>${(P.tests.mix||[]).slice(-6).map(s=>s+'%').join(', ')||'—'}</td></tr></table></div>
+  tb.innerHTML=`<p class="muted">Module tests unlock for a student once every practice question in that module is answered correctly. While the dashboard is unlocked, you can open any module test to preview it. Progress is saved in this browser on this device only. On a shared classroom device, it shows everyone who used it here.</p>
+  <div class="card scroll"><table class="st"><tr><th>Module</th><th>Lessons done</th><th>Practice correct</th><th>Test</th><th>Test scores (latest last)</th></tr>${A.modules.map((m,i)=>`<tr><td>${i+1}. ${m.title}</td><td class="n">${modLessons(i).filter(lessonDone).length} / ${modLessons(i).length}</td><td class="n">${solvedCount(i)} / ${modQs(i).length}</td><td>${modQs(i).every(q=>P.solved[q.id])?'Unlocked':'Locked'}</td><td>${(P.tests[i]||[]).slice(-6).map(s=>s+'%').join(', ')||'—'}</td></tr>`).join('')}<tr><td>Mixed EOG review</td><td></td><td></td><td>Open</td><td>${(P.tests.mix||[]).slice(-6).map(s=>s+'%').join(', ')||'—'}</td></tr></table></div>
   <h3>Most-missed questions</h3>${miss.length?miss.map(x=>`<div class="tq"><div class="muted">Module ${x.l.mi+1} · ${x.l.t} · ${x.l.s} · missed ${x.c}×, right ${x.r}×</div><div style="font-weight:500">${fmt(x.q[0])}</div><div class="lab">Answer</div><div>${fmt(isMC(x.q)?x.q[1][x.q[2]]:x.q[1].split('|')[0])}</div><div class="lab">Reteach with</div><div>${fmt(x.l.tq[0][2])}</div></div>`).join(''):'<p class="muted">No missed questions yet.</p>'}`}
- if(tTab==='set'){tb.innerHTML=`<div class="card"><h3>Reset progress on this device</h3><p class="muted">Clears lesson checkmarks, test scores and the most-missed list for Grade ${A.grade}.</p><div id="rs"><button class="btn red" id="r1">Reset progress</button></div></div><div class="card"><h3>About the PIN</h3><p class="muted">The dashboard PIN keeps students from wandering in during class. It is the same teacher code as your other apps. It keeps students out during class; it is not meant to protect sensitive data.</p></div>`;
-  $('#r1').onclick=()=>{$('#rs').innerHTML=`<p>Are you sure? This can't be undone.</p><div class="row"><button class="btn red" id="r2">Yes, reset</button><button id="r3">Cancel</button></div>`;$('#r2').onclick=()=>{P={done:{},tests:{},miss:{},right:{}};save();teacher()};$('#r3').onclick=teacher}}
+ if(tTab==='set'){tb.innerHTML=`<div class="card"><h3>Reset progress on this device</h3><p class="muted">Clears lesson checkmarks, practice answers (this re-locks module tests), test scores and the most-missed list for Grade ${A.grade}.</p><div id="rs"><button class="btn red" id="r1">Reset progress</button></div></div><div class="card"><h3>About the PIN</h3><p class="muted">The dashboard PIN keeps students from wandering in during class. It is the same teacher code as your other apps. It keeps students out during class; it is not meant to protect sensitive data.</p></div>`;
+  $('#r1').onclick=()=>{$('#rs').innerHTML=`<p>Are you sure? This can't be undone.</p><div class="row"><button class="btn red" id="r2">Yes, reset</button><button id="r3">Cancel</button></div>`;$('#r2').onclick=()=>{P={solved:{},tests:{},miss:{},right:{}};save();teacher()};$('#r3').onclick=teacher}}
  window.scrollTo(0,0)}
 function project(l,j){const t=l.tq[j];let stage=0;ov.classList.remove('hide');
  const draw=()=>{ov.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><span class="muted">${l.s} · ${l.t}</span><button id="cx">Close</button></div><div class="proj" style="margin:18px 0">${fmt(t[0])}</div>${stage>0?`<div class="answer proj">${fmt(t[1])}</div>`:''}${stage>1?`<div class="idea proj" style="font-size:clamp(18px,2.6vw,28px)">${fmt(t[2])}</div>`:''}<div class="row" style="margin-top:16px">${stage<2?`<button class="btn red" id="nx2">${stage===0?'Reveal answer':'Show easy explanation'}</button>`:''}${speakBtn(stage>1?t[2]:t[0])}</div></div>`;
