@@ -53,7 +53,7 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
   var APPS=window.EC_STUDENT_APPS||[];
   var NAME_KEY="echols-classgate-name", LOCK_KEY="echols-classgate-lock";
   var COL={ela:"var(--ela)",flu:"var(--flu)",math:"var(--math)",sci:"var(--sci)",rev:"var(--rev)",tool:"var(--tool)"};
-  var CFG={blocked:["james"],lockAll:false,apps:{}}, loaded=false;
+  var CFG={blocked:["james","reading"],lockAll:false,apps:{}}, loaded=false;
   function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
   function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -77,7 +77,7 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
   function render(){
     var n=ssGet(NAME_KEY), o=document.getElementById("out");
     if(!n){if(!document.getElementById("f"))signIn();return}
-    if(lsGet(LOCK_KEY)||blocked(n)){o.innerHTML='<div class="empty"><b>Apps are not available to you right now.</b><br>Please check with Mr. Echols.</div>';return}
+    if(lsGet(LOCK_KEY)||blocked(n)){o.innerHTML='<div class="empty"><b>You have been locked out until further notice.</b></div>';return}
     var me=first(n), mine=[], open=[], locked=0;
     APPS.forEach(function(a){var s=setting(a.id);
       if(a.lead&&s.mode!=="assigned")return;

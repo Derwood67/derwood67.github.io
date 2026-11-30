@@ -108,7 +108,7 @@ select,input[type=text]{font:inherit;padding:8px 10px;border-radius:8px;border:1
 </style>
 <script data-login>
 (function(){
-  var BLOCKED=["james"];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var BLOCKED=["james","reading"];          /* fallback list; /classgate.json on the site replaces it when it loads */
   var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
   var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
   var TRY_KEY="echols-classgate-tries";
@@ -155,7 +155,7 @@ select,input[type=text]{font:inherit;padding:8px 10px;border-radius:8px;border:1
   function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
   function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
   function showBlocked(){shown="blocked";
-    var o=overlay('<h2>This activity is not available</h2><p>This app is not open to you right now. Please check with Mr. Echols.</p>'+
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
       '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
     o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
       checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}

@@ -304,7 +304,7 @@
     var b=document.createElement("button");b.type="button";b.className="ec-demo-btn";b.title="Watch a short demo with a voice guide";
     b.innerHTML='<span aria-hidden="true">▶</span>Demo';b.setAttribute("aria-label","Watch a demo");
     b.onclick=function(){
-      var locked=document.querySelector("#cg-ov")&&/not available/i.test(document.querySelector("#cg-ov").innerText||"");
+      var locked=document.querySelector("#cg-ov")&&/not available|locked out/i.test(document.querySelector("#cg-ov").innerText||"");
       if(locked)return;
       b.disabled=true;
       /* unlock the voice on this click (some browsers need a click before speaking) */

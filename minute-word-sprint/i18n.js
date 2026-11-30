@@ -7,6 +7,7 @@ window.I18N_SKIP="#q, #choices, #miss";
 if(window.__i18nOn)return;window.__i18nOn=1;
 var KEY="echols-lang",LANGS=[["en","English"],["es","Español"],["fr","Français"],["pt","Português"]];
 var C=[
+["You have been locked out until further notice.","Has sido bloqueado hasta nuevo aviso.","Tu as été bloqué jusqu’à nouvel ordre.","Você foi bloqueado até novo aviso."],
 ["This activity is not available","Esta actividad no está disponible","Cette activité n’est pas disponible","Esta atividade não está disponível"],
 ["This app is not open to you right now. Please check with Mr. Echols.","Esta aplicación no está abierta para ti ahora. Pregúntale al Sr. Echols.","Cette application ne t’est pas ouverte pour le moment. Demande à M. Echols.","Este aplicativo não está aberto para você agora. Fale com o Sr. Echols."],
 ["Teacher unlock","Desbloqueo del maestro","Déverrouillage par l’enseignant","Desbloqueio do professor"],
