@@ -19,7 +19,7 @@
     cangss:{name:"California NGSS", url:"https://www.cde.ca.gov/pd/ca/sc/ngssstandards.asp"},
     c3:   {name:"C3 Framework for Social Studies", url:"https://www.socialstudies.org/standards/c3"},
     cahss:{name:"California History–Social Science Content Standards", url:"https://www.cde.ca.gov/be/st/ss/"},
-    /* Virginia, Maryland and DC (grades K–6). summary:true = short plain-language summaries; the link has the exact wording. */
+    /* Virginia, Maryland and DC (grades K–12; MD and DC math/ELA/science use Common Core and NGSS). summary:true = short plain-language summaries; the link has the exact wording. */
     vamath:{name:"Virginia 2023 Mathematics SOL", url:"https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction/mathematics/standards-of-learning/2023-mathematics-sol", summary:true},
     vaela: {name:"Virginia 2024 English SOL", url:"https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction/english-reading-literacy/standards-of-learning", summary:true},
     vasci: {name:"Virginia 2018 Science SOL", url:"https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction/science/standards-of-learning", summary:true},

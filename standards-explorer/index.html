@@ -129,6 +129,7 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
 <script src="/shared/standards.js"></script>
 <script src="/shared/std-data.js"></script>
 <script src="/shared/std-states.js"></script>
+<script src="/shared/std-upper.js"></script>
 <script src="/shared/pacing.js"></script>
 <script src="/shared/frame.js" data-app="States Standards &amp; Pacing Guides" data-subject="tool" data-tags="Grades 4–5"></script>
 </head>
@@ -156,7 +157,7 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
         <button class="s-ela" data-v="ela">ELA</button><button class="s-math" data-v="math">Math</button>
         <button class="s-sci" data-v="sci">Science</button><button class="s-ss" data-v="ss">Social Studies</button><button data-v="all">All subjects</button>
       </div>
-      <div class="seg" id="grade" role="group" aria-label="Grade"><button data-v="K">K</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="all">All grades</button></div>
+      <div class="seg" id="grade" role="group" aria-label="Grade"><button data-v="K">K</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="10">10</button><button data-v="11">11</button><button data-v="12">12</button><button data-v="all">All grades</button></div>
       <div class="seg" id="view" role="group" aria-label="View" style="margin-left:auto"><button data-v="list">Standards</button><button data-v="pacing">Pacing guide</button></div>
     </div>
     <div class="row" id="pacerow" hidden><div class="seg" id="psrc" role="group" aria-label="Pacing source"></div></div>
@@ -452,19 +453,22 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
     var v=P.state+(b.dataset.pick?"/"+b.dataset.pick:"");try{localStorage.setItem("ec-standards",v)}catch(x){}location.reload()};
 
   /* "All subjects" / "All grades": draw each subject and grade in turn and stack them */
-  var SUBS=["ela","math","sci","ss"],GRS=["K","1","2","3","4","5","6"],noCal=false;
+  var SUBS=["ela","math","sci","ss"],GRS=["K","1","2","3","4","5","6","7","8","9","10","11","12"],noCal=false;
   function render(){
     var allS=st.subj==="all",allG=st.grade==="all";
     if(st.view==="recip"||(!allS&&!allG))return renderOne();
     var S0=st.subj,G0=st.grade,parts=[],tot=0,cov=0,first=true,out=document.getElementById("out");
-    (allS?SUBS:[S0]).forEach(function(sb){(allG?GRS:[G0]).forEach(function(g){
+    (allS?SUBS:[S0]).forEach(function(sb){var prev=null,prevG=null,prevI=-1;(allG?GRS:[G0]).forEach(function(g){
+      var ref=((D[dataKey(setFor(sb))]||{})[sb]||{})[g];
+      if(allG&&st.view!=="pacing"&&ref&&ref===prev&&prevI>=0){parts[prevI]=parts[prevI].replace(/(<h2 class="allhead"[^>]*>[^<]*· )(Grades? )([^<–]+)(?:–[^<]*)?<\/h2>/,function(m,a,b,c){return a+"Grades "+c+"–"+g+"</h2>"});return}
+      prev=ref;prevG=g;
       st.subj=sb;st.grade=g;noCal=!first;renderOne();
       var has=st.view==="pacing"?out.querySelector(".unit,.prow,.qcol .codes"):out.querySelector("article.std");
       if(st.view!=="pacing"){var bs=document.querySelectorAll("#sum b");if(bs.length>1){tot+=+bs[0].textContent||0;cov+=+bs[1].textContent||0}}
       if(!has)return;
       out.querySelectorAll(".tools,#paste").forEach(function(x){x.remove()});out.querySelectorAll("select[data-code]").forEach(function(x){x.disabled=true;x.title="Pick one subject and grade to edit"});
       var html=out.innerHTML;if(first)first=false;
-      parts.push('<h2 class="allhead" style="--c:var(--'+sb+')">'+esc(NAMES[sb])+' · '+esc(GNAME(g))+'</h2>'+html)})});
+      prevI=parts.length;parts.push('<h2 class="allhead" style="--c:var(--'+sb+')">'+esc(NAMES[sb])+' · '+esc(GNAME(g))+'</h2>'+html)})});
     noCal=false;st.subj=S0;st.grade=G0;
     document.querySelectorAll("#subj button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===st.subj)});
     document.querySelectorAll("#grade button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===st.grade)});
@@ -503,7 +507,7 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
         (P.state!=="nc"&&ncm.length?'<span class="chip nc" title="North Carolina standards that match">NC: '+esc(ncm.slice(0,4).join(", "))+(ncm.length>4?" +"+(ncm.length-4):"")+'</span>':'')+
         '</div></article>';
     });
-    document.getElementById("out").innerHTML=shown?'<div class="list">'+html+'</div>':(!rows.length?'<div class="empty">'+esc(setInfo0.name)+' for '+esc(NAMES[st.subj])+', '+esc(GNAME(st.grade))+' aren\u2019t in the Explorer yet. Grades K–6 are ready for Common Core, California, Virginia, Maryland and DC; other sets cover the grades their documents list.</div>':'<div class="empty">No standards match. Try another word or turn off “Only standards my apps practice.”</div>');
+    document.getElementById("out").innerHTML=shown?'<div class="list">'+html+'</div>':(!rows.length?'<div class="empty">'+esc(setInfo0.name)+' for '+esc(NAMES[st.subj])+', '+esc(GNAME(st.grade))+' aren\u2019t in the Explorer yet. Grades K–12 are ready for Common Core and Virginia, and Maryland and DC have K–12 social studies; other sets cover the grades their documents list.</div>':'<div class="empty">No standards match. Try another word or turn off “Only standards my apps practice.”</div>');
     var who=P.d?P.d.label:P.j.label, setInfo=S.SETS[set]||{name:"NC Standard Course of Study"};
     document.getElementById("sum").innerHTML='<span class="setname">'+esc(who)+' · '+NAMES[st.subj]+' · '+GNAME(st.grade)+'</span>'+
       '<span><b>'+rows.length+'</b> standards in '+esc(setInfo.name)+'</span><span><b>'+covered+'</b> practiced in the apps</span>'+
@@ -511,7 +515,8 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
       (set==="c3"?'<span>C3 lists grades 3–5 together; shown here are the indicators the apps match.</span>':'')+
       (set==="cahss"?'<span>Main standards shown; each has numbered sub-standards on the CDE site.</span>':'')+
       (set==="nc"&&st.subj==="sci"?'<span>NC 2023 science standards.</span>':'')+
-      (setInfo.summary&&rows.length?'<span style="flex-basis:100%">Shown as short summaries in plain words, not the official wording. <a href="'+esc(setInfo.url)+'" target="_blank" rel="noopener">'+esc(setInfo.name)+'</a> has the exact text.</span>':'')+
+      (setInfo.summary&&rows.length&&!(set==="mdmath"&&/^([789]|1[012])$/.test(st.grade))?'<span style="flex-basis:100%">Shown as short summaries in plain words, not the official wording. <a href="'+esc(setInfo.url)+'" target="_blank" rel="noopener">'+esc(setInfo.name)+'</a> has the exact text.</span>':'')+
+      ((window.ECStdNotes||{})[set+"|"+st.subj+"|"+st.grade]||(window.ECStdNotes||{})[dataKey(set)+"|"+st.subj+"|"+st.grade]?'<span style="flex-basis:100%">'+esc((window.ECStdNotes||{})[set+"|"+st.subj+"|"+st.grade]||(window.ECStdNotes||{})[dataKey(set)+"|"+st.subj+"|"+st.grade])+'</span>':'')+
       (dataKey(set)==="ngss"&&st.grade==="6"?'<span style="flex-basis:100%">NGSS groups grades 6–8 together; grade 6 shows all middle school standards (short summaries). Your district decides which are taught in grade 6.</span>':'')+
       (dataKey(set)==="ngss"&&/^[K123]$/.test(st.grade)?'<span style="flex-basis:100%">Grades K–3 are shown as short summaries; nextgenscience.org has the exact wording.</span>':'')+
       (set==="mdccrs"?'<span style="flex-basis:100%">Maryland revised these in 2025 with the same codes and small wording changes; the Common Core text is shown.</span>':'');
@@ -525,7 +530,7 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
   var q=document.getElementById("q");q.value=st.q;q.oninput=function(){st.q=q.value;render()};
   var only=document.getElementById("only");only.checked=st.only;only.onchange=function(){st.only=only.checked;render()};
   /* ?subject=sci&grade=5 links */
-  var u=new URLSearchParams(location.search);if(NAMES[u.get("subject")]||u.get("subject")==="all")st.subj=u.get("subject");if(/^([K1-6]|all)$/.test(u.get("grade")||""))st.grade=u.get("grade");if(u.get("view")==="pacing")st.view="pacing";
+  var u=new URLSearchParams(location.search);if(NAMES[u.get("subject")]||u.get("subject")==="all")st.subj=u.get("subject");if(/^([K1-9]|1[012]|all)$/.test(u.get("grade")||""))st.grade=u.get("grade");if(u.get("view")==="pacing")st.view="pacing";
   render();
 })();
 </script>
