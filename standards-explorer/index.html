@@ -49,6 +49,18 @@ a.chip:hover{border-color:var(--ink)}
 .qcol .chip{font-size:12px;padding:3px 8px;display:inline-block;margin:2px 2px 0 0}
 .qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
 .qcol{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.qdates{font:600 12px/1.2 ui-monospace,Menlo,monospace;color:var(--muted);margin:-4px 0 8px}
+.tests{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.test{position:relative;border-radius:8px;padding:6px 26px 6px 8px;font-size:12.5px;line-height:1.35;background:#eef2f7;border-left:4px solid #64748b}
+.test b{font-size:12px;letter-spacing:.03em}
+.test .td{font-weight:700}
+.test .by{position:absolute;right:6px;top:6px;font:700 10px/1 ui-monospace,Menlo,monospace;color:var(--muted)}
+.test.k-eog{background:#fde8e4;border-color:#c0392b}.test.k-moy,.test.k-eoy,.test.k-boy{background:#fff4d6;border-color:#b08a06}
+.test .rm{position:absolute;right:4px;top:3px;border:0;background:none;cursor:pointer;font-size:13px;color:var(--muted);min-width:24px;min-height:24px}
+.mont{font-size:12.5px;color:var(--muted);margin:4px 0 2px}.mont span{font:700 10.5px/1 ui-monospace,Menlo,monospace;background:#e9e2f7;color:#4b2a82;border-radius:999px;padding:2px 6px;margin-right:4px}
+.calnote .adddate{margin-top:8px}.calnote summary{cursor:pointer;font-weight:700;color:#1f5fbf}
+.calnote input,.calnote select{font:14px inherit;font-family:inherit;border:2px solid var(--line);border-radius:8px;padding:6px 8px;min-height:38px}
+.calnote input#ad-t{flex:1 1 220px}
 .qcol h3{margin:0 0 8px;font:800 16px/1.2 var(--ec-display);display:flex;justify-content:space-between}
 .qcol h3 small{font:600 12px var(--ec-body);color:var(--muted)}
 .unit{border:1px solid var(--line);border-left:4px solid var(--c,var(--ink));border-radius:10px;padding:10px;margin-bottom:10px;background:#fbfcfd}
@@ -205,6 +217,7 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
     if(P.d&&!P.d.pace)dist={name:P.d.label,note:P.d.note+" Its quarter-by-quarter pacing guide isn't public here; paste it into My pacing, or open the district page from the links above.",math:null};
     if(dist&&st.subj==="math")out.push({k:"district",label:"District: "+dist.name.replace(/ \(LAUSD\)/,""),cur:dist.math,dist:dist});
     else if(dist)out.push({k:"district",label:"District: "+dist.name.replace(/ \(LAUSD\)/,""),cur:null,dist:dist});
+    if(P.state==="nc"&&(!P.d||P.d.pace==="nc"))out.push({k:"dpsm",label:"DPS Montessori",cur:"dpsm"});
     if(st.subj==="math"&&MATHSET!=="vamath")["em2","im"].forEach(function(k){out.push({k:k,label:PC.sources[k].name,cur:k})});
     out.push({k:"mine",label:"My pacing"});return out}
   function pkey(){return "ec-pacing:"+(P.d?P.state+"/"+Object.keys(P.j.districts).filter(function(k){return P.j.districts[k]===P.d})[0]:P.state)+":"+st.subj+":"+st.grade}
@@ -212,7 +225,23 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
   function savePace(m){try{localStorage.setItem(pkey(),JSON.stringify(m))}catch(e){}}
   function appsOf(codes,cov){var out=[];codes.forEach(function(c){appsFor(c,cov).forEach(function(x){if(!out.some(function(y){return y.k===x.k}))out.push(x)})});return out}
   function appChips(list){return list.map(function(x){return '<a class="chip app" href="/'+x.k+'/">'+esc(x.name.replace(/\s*[·|—-]\s*Darren Echols.*/,""))+'</a>'}).join("")}
-  function curUnits(cur){return ((PC.units[cur]||{})[st.grade])||[]}
+  function curUnits(cur){var U=PC.units[cur]||{};if(PC.sources[cur]&&PC.sources[cur].subj==="all")U=U[st.subj]||{};return U[st.grade]||[]}
+  function unitCodes(cur,u){return PC.sources[cur]&&PC.sources[cur].native?u.c.slice():uniq([].concat.apply([],u.c.map(toPlace)))}
+  /* testing dates (NC / DPS) */
+  function cal(){return P.state==="nc"&&PC.calendar?PC.calendar.nc:null}
+  function myDates(){try{return JSON.parse(localStorage.getItem("ec-pacing-dates:"+P.state)||"[]")}catch(e){return []}}
+  function saveDates(a){try{localStorage.setItem("ec-pacing-dates:"+P.state,JSON.stringify(a))}catch(e){}}
+  function testsIn(q){var C=cal();if(!C)return "";var T=C.tests.filter(function(t){return t.q===q&&t.g.indexOf(st.grade)>=0}).map(function(t){return {d:t.d,k:t.k,t:t.t,by:t.by}})
+      .concat(myDates().filter(function(t){return +t.q===q}).map(function(t,i){return {d:t.d,k:t.k||"Date",t:t.t,by:"Mine",i:t.i}}));
+    return T.length?'<div class="tests">'+T.map(function(t){return '<div class="test k-'+esc(String(t.k).toLowerCase())+'"><b>'+esc(t.k)+'</b> <span class="td">'+esc(t.d)+'</span><div>'+esc(t.t)+'</div>'+
+      (t.by==="Mine"?'<button class="rm" data-pa="rmdate" data-i="'+esc(t.i)+'" aria-label="Remove '+esc(t.k)+'">✕</button>':'<span class="by">'+esc(t.by)+'</span>')+'</div>'}).join("")+'</div>':""}
+  function qHead(q,count){var C=cal();return '<h3>Quarter '+q+'<small>'+count+'</small></h3>'+(C?'<div class="qdates">'+esc(C.quarters[q])+'</div>':'')+testsIn(q)}
+  function calNote(){var C=cal();if(!C)return "";
+    return '<div class="pnote calnote"><b>Testing dates, '+esc(C.name)+'.</b> '+esc(C.note)+' '+C.links.map(function(l){return '<a href="'+l[1]+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>'}).join(" · ")+
+      '<details class="adddate"><summary>Add a date (CDAs, check-ins, field trips)</summary><div class="tools"><input id="ad-k" placeholder="Label, like CDA 2" maxlength="20" aria-label="Label">'+
+      '<input id="ad-d" placeholder="Date, like Nov 12" maxlength="24" aria-label="Date"><input id="ad-t" placeholder="What it covers" maxlength="80" aria-label="What it covers">'+
+      '<select id="ad-q" aria-label="Quarter"><option value="1">Q1</option><option value="2">Q2</option><option value="3">Q3</option><option value="4">Q4</option></select><button class="pri" data-pa="adddate">Add</button></div>'+
+      '<p class="note" style="margin:4px 0 0">Saved in this browser and shown for every subject and grade.</p></details></div>'}
   function stdText(code){var set=setFor(st.subj),rows=((D[dataKey(set)]||{})[st.subj]||{})[st.grade]||[],r=rows.filter(function(x){return x[0]===code})[0];return r?r[1]:""}
   function renderPacing(){
     var src=sources(); if(!src.some(function(s){return s.k===st.src}))st.src=src[0].k;
@@ -226,11 +255,12 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
     if(!curKey){document.getElementById("out").innerHTML='<div class="pnote"><b>'+esc(cur.dist.name)+'</b>: '+esc(note)+
       '<br><br>There is no public '+NAMES[st.subj]+' pacing guide to show. Use <b>My pacing</b> to set your own, or paste your district guide there.</div>';return}
     var units=curUnits(curKey),byQ={1:[],2:[],3:[],4:[]};units.forEach(function(u){byQ[u.q].push(u)});
-    html='<div class="pnote">'+esc(note)+' Quarters are approximate, based on unit order and length.'+(PC.sources[curKey].url?' <a href="'+PC.sources[curKey].url+'" target="_blank" rel="noopener">Source</a>':'')+'</div><div class="qgrid">';
+    if(!units.length&&PC.sources[curKey].grades){document.getElementById("out").innerHTML=calNote()+'<div class="pnote"><b>'+esc(PC.sources[curKey].name)+'</b> covers grades '+PC.sources[curKey].grades.join(" and ")+'. Pick one of those grades above.</div>';return}
+    html=calNote()+'<div class="pnote">'+esc(note)+(PC.sources[curKey].kind==="montessori"?'':' Quarters are approximate, based on unit order and length.')+(PC.sources[curKey].url?' <a href="'+PC.sources[curKey].url+'" target="_blank" rel="noopener">Source</a>':'')+'</div><div class="qgrid">';
     [1,2,3,4].forEach(function(q){
-      html+='<section class="qcol" aria-label="Quarter '+q+'"><h3>Quarter '+q+'<small>'+byQ[q].length+' unit'+(byQ[q].length===1?"":"s")+'</small></h3>';
-      byQ[q].forEach(function(u){var codes=uniq([].concat.apply([],u.c.map(toPlace))),apps=appsOf(codes,c.cov);
-        html+='<div class="unit" style="--c:'+col+'"><b>'+esc(u.u)+'</b><div class="ut">'+esc(u.t)+'</div>'+
+      html+='<section class="qcol" aria-label="Quarter '+q+'">'+qHead(q,byQ[q].length+' unit'+(byQ[q].length===1?"":"s"));
+      byQ[q].forEach(function(u){var codes=unitCodes(curKey,u),apps=appsOf(codes,c.cov);
+        html+='<div class="unit" style="--c:'+col+'"><b>'+esc(u.u)+'</b><div class="ut">'+esc(u.t)+'</div>'+(u.m?'<div class="mont"><span>Montessori</span> '+esc(u.m)+'</div>':'')+
           (codes.length?'<div class="codes">'+codes.map(function(k){return '<span title="'+esc(stdText(k)||k)+'">'+esc(k)+'</span>'}).join("")+'</div>':'<div class="none">Review and projects</div>')+
           (apps.length?appChips(apps):'')+'</div>'});
       html+='</section>'});
@@ -238,14 +268,14 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
   }
   function renderMine(c,col){
     var set=setFor(st.subj),rows=((D[dataKey(set)]||{})[st.subj]||{})[st.grade]||[],m=myPace(),srcs=sources().filter(function(s,i,a){return s.cur&&a.findIndex(function(x){return x.cur===s.cur})===i});
-    var html='<div class="pnote"><b>My pacing</b> is saved in this browser. Set a quarter for each standard, start from a curriculum, or paste your district pacing guide. Print or copy it when you\'re done.</div>'+
+    var html=calNote()+'<div class="pnote"><b>My pacing</b> is saved in this browser. Set a quarter for each standard, start from a curriculum, or paste your district pacing guide. Print or copy it when you\'re done.</div>'+
       '<div class="tools">'+srcs.map(function(s){return '<button data-pa="from" data-c="'+s.cur+'">Start from '+esc(PC.sources[s.cur].name)+'</button>'}).join("")+
       '<button data-pa="paste">Paste a pacing guide</button><button data-pa="copy">Copy for a spreadsheet</button><button data-pa="print">Print</button><button data-pa="clear">Clear</button></div>'+
       '<div id="paste" hidden><label for="pastebox"><b>Paste rows with a standard code and a quarter</b>, like <code>4.NF.1, Q2</code> or <code>NC.4.NF.1 [tab] 2</code>. One per line; copy two columns from your district guide spreadsheet.</label>'+
       '<textarea class="paste" id="pastebox"></textarea><div class="tools"><button class="pri" data-pa="apply">Add to my pacing</button><span class="note" id="pastemsg"></span></div></div>';
     var byQ={1:[],2:[],3:[],4:[],0:[]};rows.forEach(function(r){var q=+m[r[0]]||0;byQ[q].push(r)});
     html+='<div class="qgrid">'+[1,2,3,4].map(function(q){var apps=appsOf(byQ[q].map(function(r){return r[0]}),c.cov);
-      return '<section class="qcol"><h3>Quarter '+q+'<small>'+byQ[q].length+' standards</small></h3>'+
+      return '<section class="qcol">'+qHead(q,byQ[q].length+' standards')+
         (byQ[q].length?'<div class="codes">'+byQ[q].map(function(r){return '<span title="'+esc(r[1])+'">'+esc(r[0])+'</span>'}).join("")+'</div>':'<div class="none">None yet</div>')+
         (apps.length?'<div style="margin-top:6px">'+appChips(apps)+'</div>':'')+'</section>'}).join("")+'</div>';
     html+='<h2 class="strand" style="margin-top:26px">Set the quarter for each standard</h2><div>'+rows.map(function(r){var q=m[r[0]]||"";
@@ -257,7 +287,10 @@ textarea.paste{width:100%;min-height:120px;font:13px ui-monospace,Menlo,monospac
     if(s.value)m[s.dataset.code]=+s.value;else delete m[s.dataset.code];savePace(m);render()});
   document.getElementById("out").addEventListener("click",function(e){var b=e.target.closest("[data-pa]");if(!b)return;var a=b.dataset.pa,m=myPace();
     var set=setFor(st.subj),rows=((D[dataKey(set)]||{})[st.subj]||{})[st.grade]||[],have=rows.map(function(r){return r[0]});
-    if(a==="from"){curUnits(b.dataset.c).forEach(function(u){u.c.forEach(function(cc){toPlace(cc).forEach(function(k){
+    if(a==="adddate"){var k=(document.getElementById("ad-k").value||"").trim(),d=(document.getElementById("ad-d").value||"").trim();if(!k||!d){document.getElementById(k?"ad-d":"ad-k").focus();return}
+      var A=myDates();A.push({i:String(Date.now()),k:k,d:d,t:(document.getElementById("ad-t").value||"").trim(),q:+document.getElementById("ad-q").value});saveDates(A);render();return}
+    if(a==="rmdate"){saveDates(myDates().filter(function(t){return t.i!==b.dataset.i}));render();return}
+    if(a==="from"){curUnits(b.dataset.c).forEach(function(u){unitCodes(b.dataset.c,u).forEach(function(cc){[cc].forEach(function(k){
         var t=have.indexOf(k)>=0?k:(have.indexOf(baseCode(k))>=0?baseCode(k):null);if(t&&!m[t])m[t]=u.q})})});savePace(m);render()}
     if(a==="clear"){if(confirm("Clear your pacing for this subject and grade?")){savePace({});render()}}
     if(a==="paste"){var p=document.getElementById("paste");p.hidden=!p.hidden;if(!p.hidden)document.getElementById("pastebox").focus()}
