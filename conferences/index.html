@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parent Conference Sign-Up</title>
+<link rel="icon" href="/shared/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE: warm, welcoming, school-office clear — a parent should book in under a minute.
+   IDEA: the paper sign-up sheet taped outside a classroom door, with times you claim.
+   PICTURE: the sheet itself — every weekday as a row, four 15-minute time slots to tap.
+   COLOUR and TYPE: cobalt band, white paper, tomato accent for "booked"; Lexend throughout.
+   LAYOUT: band with title + note, then the sheet grouped by week, form in a modal. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a2b);--paper:light-dark(#f6f7fb,#16243a);--ink:light-dark(#14213a,#eef2fa);
+--soft:light-dark(#56627a,#a9b5cc);--line:light-dark(#dfe3ee,#2a3b57);--blue:light-dark(#1f4fb5,#7ea6ff);
+--band:light-dark(#1f4fb5,#132a55);--bandInk:#ffffff;--tom:light-dark(#d9452b,#ff7b63);--tomBg:light-dark(#fde9e4,#3a1f1c);
+--open:light-dark(#ffffff,#1c2d48);--note:light-dark(#fff5d6,#2e2814);--noteInk:light-dark(#5a4300,#f2dc9b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.top{background:var(--band);color:var(--bandInk)}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700;text-wrap:balance}
+.sub{margin:0;font-size:17px;opacity:.92}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:15px}
+.facts b{font-weight:600}
+.note{background:var(--note);color:var(--noteInk);border-radius:14px;padding:16px 18px;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.note p{margin:0;max-width:62ch}
+.btn{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--blue);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.btn.tom{background:var(--tom)}
+.btn:focus-visible,.slot:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft);margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:16px;height:16px;border-radius:5px;display:inline-block;border:2px solid var(--line);background:var(--open)}
+.sw.b{background:var(--tomBg);border-color:var(--tom)}
+.sw.p{background:var(--paper);border-style:dashed}
+.week{margin:0 0 26px}
+.week h2{font-size:18px;margin:0 0 10px;font-weight:600;color:var(--soft)}
+.sheet{background:var(--paper);border-radius:16px;padding:6px 14px}
+.day{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.day:last-child{border-bottom:0}
+.dl b{display:block;font-size:17px;font-weight:600;line-height:1.2}
+.dl small{color:var(--soft);font-size:14px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{font:inherit;font-size:15px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--open);color:var(--ink);cursor:pointer;padding:6px 8px;text-align:center;line-height:1.2;transition:transform .12s}
+.slot:hover:not(:disabled){border-color:var(--blue);transform:translateY(-1px)}
+.slot .t{font-weight:600;white-space:nowrap;display:block}
+.slot .s{font-size:13px;color:var(--soft);display:block}
+.slot.booked{background:var(--tomBg);border-color:var(--tom);cursor:not-allowed}
+.slot.booked .s{color:var(--tom);font-weight:600}
+.slot.past{background:transparent;border-style:dashed;color:var(--soft);cursor:not-allowed}
+.slot.teach{cursor:pointer}
+.count{font-size:15px;color:var(--soft);margin:0 0 18px}
+.teacher{border-top:4px solid var(--blue)}
+.teacher h2{font-size:24px;margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0 24px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+td.nw{white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 6px}
+.lnk{color:var(--blue);font-weight:600;background:none;border:0;font:inherit;font-size:14px;cursor:pointer;padding:4px 0;text-decoration:underline}
+.lnk.del{color:var(--tom)}
+.empty{color:var(--soft);font-style:italic}
+dialog{border:0;border-radius:18px;padding:0;max-width:520px;width:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,40,.55)}
+.dlg{padding:24px}
+.dlg h3{margin:0 0 4px;font-size:24px;line-height:1.15}
+.when{color:var(--blue);font-weight:600;margin:0 0 16px}
+label{display:block;font-weight:500;font-size:15px;margin:12px 0 5px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--open);color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.req{color:var(--tom)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:20px}
+.err{color:var(--tom);font-weight:500;margin:10px 0 0;min-height:1em}
+.find{background:var(--paper);border-radius:14px;padding:14px 18px;margin:0 0 22px}.find label{margin-top:0}.frow{display:flex;gap:8px}.frow input{flex:1}.hit{border-top:1px solid var(--line);padding:12px 0 2px;margin-top:12px}.hit b{display:block;font-size:19px;color:var(--blue)}.hit span{color:var(--soft);font-size:14px}
+.ok{background:var(--paper);border-left:5px solid var(--blue);border-radius:12px;padding:18px 20px;margin:0 0 24px}
+.ok h3{margin:0 0 6px;font-size:21px}
+.ok p{margin:0 0 10px}
+.foot{color:var(--soft);font-size:14px}
+.setup{background:var(--tomBg);border-left:5px solid var(--tom);border-radius:12px;padding:16px 18px;margin:0 0 22px}
+.mail{font-weight:600;color:var(--blue);overflow-wrap:anywhere}
+@media(max-width:640px){.day{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.dl{display:flex;gap:8px;align-items:baseline}.dl b{display:inline}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.slot{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+{
+const CONFIG={teacher:"Mr. Echols",room:"Room 2",school:"Morehead Montessori Elementary",email:"darren_echols@dpsnc.net",
+  first:"2026-11-30",last:"2026-12-15",times:["14:30","14:45","15:00","15:15"],minutes:15};
+const SHEET_URL=String(window.CONFERENCE_SHEET_URL||"").trim();
+const HAS_SHEET=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(SHEET_URL);
+let booked=new Set(),loaded=false,offline=false,lookup='',hits=null,teach=null,teachKey='',teachErr='',busy=false;
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function days(){const out=[];const [y,m,d]=CONFIG.first.split('-').map(Number);let t=Date.UTC(y,m-1,d);
+  const [ly,lm,ld]=CONFIG.last.split('-').map(Number);const end=Date.UTC(ly,lm-1,ld);
+  while(t<=end){const dt=new Date(t),w=dt.getUTCDay();if(w>0&&w<6)out.push({iso:`${dt.getUTCFullYear()}-${pad(dt.getUTCMonth()+1)}-${pad(dt.getUTCDate())}`,w,mo:dt.getUTCMonth(),d:dt.getUTCDate()});t+=864e5}return out}
+const DAYS=days();
+const validKey=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(k);
+const t12=h=>{const [H,M]=h.split(':').map(Number);return `${(H+11)%12+1}:${pad(M)}`};
+const endOf=h=>{const [H,M]=h.split(':').map(Number);const x=H*60+M+CONFIG.minutes;return `${pad(Math.floor(x/60))}:${pad(x%60)}`};
+const longDate=iso=>{const [y,m,dd]=iso.split('-').map(Number);const w=new Date(Date.UTC(y,m-1,dd)).getUTCDay();return `${WD[w]}, ${MON[m-1]} ${dd}`};
+const label=key=>{const [iso,h]=key.split('T');return `${longDate(iso)} · ${t12(h)}–${t12(endOf(h))} PM`};
+function nowNY(){try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`}catch(e){return ''}}
+const store={get(){try{const v=JSON.parse(localStorage.getItem('echolsConf')||'null');return v&&validKey(v.key)?v:null}catch(e){return null}},
+  set(v){try{localStorage.setItem('echolsConf',JSON.stringify(v))}catch(e){}}};
+const teacherMode=()=>location.hash==='#teacher';
+
+/* ---- Google Sheet web app ---- */
+async function apiGet(params){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
+  try{const r=await fetch(SHEET_URL+'?'+new URLSearchParams(params)+'&t='+Date.now(),{redirect:'follow',cache:'no-store',signal:ctl.signal});return await r.json()}
+  catch(e){return {ok:false,error:'offline'}}finally{clearTimeout(tm)}}
+async function apiPost(body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
+  try{const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify(body),redirect:'follow',signal:ctl.signal});return await r.json()}
+  catch(e){return {ok:false,error:'offline'}}finally{clearTimeout(tm)}}
+async function refresh(){if(!HAS_SHEET){loaded=true;render();return}
+  const j=await apiGet({action:'slots'});
+  if(j&&j.ok){booked=new Set((j.booked||[]).filter(validKey));offline=false}else offline=true;
+  loaded=true;if(teacherMode()&&teachKey)await loadTeacher();render()}
+async function loadTeacher(){const j=await apiGet({action:'all',key:teachKey});
+  if(j&&j.ok){teach={bookings:Array.isArray(j.bookings)?j.bookings:[],requests:Array.isArray(j.requests)?j.requests:[]};teachErr=''}
+  else{teach=null;teachErr=j&&j.error==='code'?'That teacher code is not right.':j&&j.error==='setup'?'Set TEACHER_CODE in the Apps Script and deploy a new version.':'Could not reach the sheet. Try again.';if(j&&j.error==='code')teachKey=''}}
+
+/* ---- Calendar helpers (EST, UTC-5, for these dates) ---- */
+const utc=(iso,h)=>{const [y,m,d]=iso.split('-').map(Number);const [H,M]=h.split(':').map(Number);const t=new Date(Date.UTC(y,m-1,d,H+5,M));return `${t.getUTCFullYear()}${pad(t.getUTCMonth()+1)}${pad(t.getUTCDate())}T${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}00Z`};
+const icsEsc=s=>String(s??'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function vevent(key,b,forTeacher){const [iso,h]=key.split('T');const who=b.student?`${b.student}'s family (${b.parent||''})`:b.parent;
+  const sum=forTeacher?`Parent conference: ${who}`:`Parent-teacher conference with ${CONFIG.teacher}`;
+  const desc=forTeacher?`Parent: ${b.parent||''}\nStudent: ${b.student||''}\nContact: ${b.contact||''}\nNotes: ${b.note||''}`:`Conference about ${b.student||'your child'} with ${CONFIG.teacher}, ${CONFIG.room}, ${CONFIG.school}. Questions: ${CONFIG.email}`;
+  return ['BEGIN:VEVENT',`UID:conf-${key.replace(/[^0-9]/g,'')}@echols-room2`,`DTSTAMP:${utc('2026-11-30','09:00')}`,`DTSTART:${utc(iso,h)}`,`DTEND:${utc(iso,endOf(h))}`,
+    `SUMMARY:${icsEsc(sum)}`,`DESCRIPTION:${icsEsc(desc)}`,`LOCATION:${icsEsc(CONFIG.room+', '+CONFIG.school)}`,'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:Conference reminder','END:VALARM','END:VEVENT'].join('\r\n')}
+const ics=evs=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Echols Room 2//Conferences//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...evs,'END:VCALENDAR'].join('\r\n');
+function outlookLink(key,b,forTeacher){const [iso,h]=key.split('T');const who=b.student?`${b.student}'s family`:(b.parent||'family');
+  const q=new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',
+    subject:forTeacher?`Parent conference: ${who}`:`Parent-teacher conference with ${CONFIG.teacher}`,
+    startdt:`${iso}T${h}:00-05:00`,enddt:`${iso}T${endOf(h)}:00-05:00`,location:`${CONFIG.room}, ${CONFIG.school}`,
+    body:forTeacher?`Parent: ${b.parent||''}\nStudent: ${b.student||''}\nContact: ${b.contact||''}\nNotes: ${b.note||''}`:`Conference about ${b.student||'my child'}. Booked through the class sign-up page.`});
+  if(!forTeacher)q.set('to',CONFIG.email);
+  return 'https://outlook.office.com/calendar/0/deeplink/compose?'+q.toString().replace(/\+/g,'%20')}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+/* ---- Rendering ---- */
+function render(){const now=nowNY(),T=teacherMode();
+  const total=DAYS.length*CONFIG.times.length,taken=booked.size;
+  const mine=store.get();const conf=mine&&(booked.has(mine.key)||!loaded)?mine:null;
+  const weeks=[];DAYS.forEach(d=>{const last=weeks[weeks.length-1];if(!last||d.w===1)weeks.push([d]);else last.push(d)});
+  const tb={};(teach?.bookings||[]).forEach(b=>{if(validKey(b.key))tb[b.key]=b});
+  const sheet=weeks.map(w=>`<section class="week"><h2>Week of ${MON[w[0].mo]} ${w[0].d}</h2><div class="sheet">${w.map(d=>`
+    <div class="day"><div class="dl"><b>${WD[d.w]}</b><small>${MON[d.mo]} ${d.d}</small></div><div class="slots">${CONFIG.times.map(h=>{
+      const key=`${d.iso}T${h}`,past=now&&key<=now;
+      if(booked.has(key)){const nm=T&&tb[key]?esc(tb[key].student||tb[key].parent):(mine&&mine.key===key?'Yours':'Booked');
+        return `<button class="slot booked" disabled aria-label="${t12(h)} booked"><span class="t">${t12(h)}</span><span class="s">${nm}</span></button>`}
+      if(past)return `<button class="slot past" disabled><span class="t">${t12(h)}</span><span class="s">Passed</span></button>`;
+      const can=HAS_SHEET&&loaded&&!offline;
+      return `<button class="slot open" data-k="${key}" ${can?'':'disabled'} aria-label="Book ${label(key)}"><span class="t">${t12(h)}</span><span class="s">${loaded?'Open':'…'}</span></button>`}).join('')}</div></div>`).join('')}</div></section>`).join('');
+  const okBox=conf&&!T?`<div class="ok" id="ok"><h3>Your conference is booked</h3><p style="font-size:22px;font-weight:700;color:var(--blue);margin:4px 0 8px">${esc(label(conf.key))}</p><p>For ${esc(conf.student)} with ${CONFIG.teacher}. This time is now blocked out for other families.</p>
+    <div class="row"><a class="btn" href="${esc(outlookLink(conf.key,conf,false))}" target="_blank" rel="noopener">Add to Outlook</a><button class="btn ghost" id="myIcs">Download calendar file</button></div>
+    <p class="foot">Need to change it? Email ${CONFIG.teacher} at <span class="mail">${CONFIG.email}</span>.</p></div>`:'';
+  const setup=!HAS_SHEET?`<div class="setup"><b>Sign-ups are not turned on yet.</b> The teacher needs to connect the Google Sheet (see conferences/SETUP.md). Until then, please email <span class="mail">${CONFIG.email}</span>.</div>`
+    :offline?`<div class="setup"><b>Can't reach the sign-up sheet right now.</b> Check your connection and reload, or email <span class="mail">${CONFIG.email}</span>.</div>`:'';
+  document.getElementById('app').innerHTML=`
+  <header class="band top"><div class="wrap"><h1>Parent–Teacher Conferences</h1>
+    <p class="sub">${CONFIG.teacher} · ${CONFIG.room} · ${CONFIG.school}</p>
+    <div class="facts"><span><b>15-minute</b> meetings</span><span><b>2:30–3:30 PM</b> after school</span><span><b>Mon–Fri</b> through Dec 15</span></div></div></header>
+  <main class="band"><div class="wrap">
+    ${T?teacherPanel():''}${setup}${okBox}${T||!HAS_SHEET?'':findBox()}
+    <div class="note"><p><b>Can't make 2:30–3:30?</b> If <b>12:15–1:00</b> or <b>after 3:30</b> works better for you, please let me know and I'll do my best to find a time.</p><button class="btn ghost" id="reqBtn" ${HAS_SHEET?'':'disabled'}>Request another time</button></div>
+    <p class="count">${loaded?`${total-taken} of ${total} times still open. Tap an open time to claim it.`:'Loading open times…'}</p>
+    <div class="legend"><span><i class="sw"></i>Open</span><span><i class="sw b"></i>Booked</span><span><i class="sw p"></i>Already passed</span></div>
+    ${sheet}
+    <p class="foot">Questions? Email <span class="mail">${CONFIG.email}</span>.</p>
+  </div></main>
+  <dialog id="dlg"></dialog>`;
+  bind()}
+
+function findBox(){let res='';
+  if(hits)res=hits.length?hits.map(h=>`<div class="hit"><b>${esc(label(h.key))}</b><span>${esc(h.student)}</span><div class="row"><a class="btn" href="${esc(outlookLink(h.key,h,false))}" target="_blank" rel="noopener">Add to Outlook</a><button class="btn ghost" data-ics="${esc(h.key)}">Calendar file</button></div></div>`).join('')
+    :`<p class="empty">No booking found for “${esc(lookup)}”. Use the full name you booked with, or email ${CONFIG.email}.</p>`;
+  return `<form class="find" id="findF"><label for="findQ">Already booked? Find your date and time</label><div class="frow"><input id="findQ" value="${esc(lookup)}" placeholder="Your name or your child's name"><button class="btn">Find</button></div>${res}</form>`}
+
+function teacherPanel(){
+  if(!teachKey)return `<form class="ok teacher" id="tf"><h2>Teacher view</h2><label for="tCode">Teacher code</label><div class="frow"><input id="tCode" type="password" autocomplete="off"><button class="btn">Open</button></div><p class="err">${esc(teachErr)}</p></form>`;
+  if(!teach)return `<section class="ok teacher"><h2>Teacher view</h2><p class="err">${esc(teachErr||'Loading…')}</p></section>`;
+  const bk=[...teach.bookings].filter(b=>validKey(b.key)).sort((a,b)=>a.key<b.key?-1:1);
+  const rows=bk.map(b=>`<tr><td class="nw">${esc(label(b.key))}</td><td>${esc(b.parent)}</td><td>${esc(b.student)}</td><td>${esc(b.contact)}</td><td>${esc(b.note)}</td>
+    <td><a class="lnk" href="${esc(outlookLink(b.key,b,true))}" target="_blank" rel="noopener">Outlook</a> · <button class="lnk del" data-del="${esc(b.key)}">Remove</button></td></tr>`).join('');
+  const reqs=teach.requests.map(r=>`<tr><td class="nw">${esc(/^\d{4}-\d\d-\d\d$/.test(r.date)?longDate(r.date):r.date)}</td><td>${esc(r.window)}</td><td>${esc(r.parent)}</td><td>${esc(r.student)}</td><td>${esc(r.contact)}</td><td>${esc(r.note)}</td></tr>`).join('');
+  return `<section class="ok teacher"><h2>Teacher view</h2><p class="foot">Names, contacts and requests are also in your Google Sheet.</p>
+  <div class="row"><button class="btn" id="allIcs" ${rows?'':'disabled'}>Download all bookings for Outlook (.ics)</button><button class="btn ghost" id="tOut">Close teacher view</button></div>
+  <h3>Booked conferences</h3>${rows?`<table class="stack"><thead><tr><th>When</th><th>Parent</th><th>Student</th><th>Contact</th><th>Notes</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="empty">No bookings yet.</p>'}
+  <h3>Requests for other times</h3>${reqs?`<table class="stack"><thead><tr><th>Date</th><th>Time</th><th>Parent</th><th>Student</th><th>Contact</th><th>Notes</th></tr></thead><tbody>${reqs}</tbody></table>`:'<p class="empty">No requests yet.</p>'}</section>`}
+
+function field(id,lab,req,type='text',ph=''){return `<label for="${id}">${lab}${req?' <span class="req">*</span>':''}</label><input id="${id}" type="${type}" ${ph?`placeholder="${ph}"`:''} autocomplete="off">`}
+function openBook(key){const d=document.getElementById('dlg');
+  d.innerHTML=`<form class="dlg" id="bf"><h3>Book this time</h3><p class="when">${esc(label(key))}</p>
+  ${field('fParent','Parent/guardian name',1)}${field('fStudent',"Student's name",1)}${field('fContact','Email or phone',1,'text','So Mr. Echols can reach you')}
+  <label for="fNote">Anything you'd like to discuss? (optional)</label><textarea id="fNote"></textarea>
+  <p class="err" id="fErr" role="alert"></p><div class="acts"><button type="button" class="btn ghost" id="fCancel">Cancel</button><button class="btn" id="fGo">Confirm booking</button></div></form>`;
+  d.showModal();d.querySelector('#fParent').focus();d.querySelector('#fCancel').onclick=()=>d.close();
+  d.querySelector('#bf').onsubmit=async e=>{e.preventDefault();if(busy)return;const v=id=>d.querySelector(id).value.trim();
+    const b={parent:v('#fParent'),student:v('#fStudent'),contact:v('#fContact'),note:v('#fNote')};
+    const err=d.querySelector('#fErr'),go=d.querySelector('#fGo');if(!b.parent||!b.student||!b.contact){err.textContent='Please fill in the starred fields.';return}
+    busy=true;go.disabled=true;go.textContent='Saving…';
+    const j=await apiPost(Object.assign({action:'book',key},b));busy=false;
+    if(j&&j.ok){store.set({key,student:b.student,parent:b.parent});booked.add(key);d.close();render();document.getElementById('ok')?.scrollIntoView({block:'start',behavior:'smooth'});return}
+    go.disabled=false;go.textContent='Try again';
+    if(j&&j.error==='taken'){err.textContent='Sorry — someone just took this time. Please pick another.';booked.add(key);setTimeout(()=>{d.close();render()},1800)}
+    else if(j&&j.error==='closed')err.textContent='That time is no longer available.';
+    else err.textContent=`Could not save. Check your connection and try again, or email ${CONFIG.email}.`}}
+function openReq(){const d=document.getElementById('dlg');
+  d.innerHTML=`<form class="dlg" id="rf"><h3>Request another time</h3><p class="when">12:15–1:00 or after 3:30</p>
+  ${field('rParent','Parent/guardian name',1)}${field('rStudent',"Student's name",1)}${field('rContact','Email or phone',1)}
+  <label for="rDate">Preferred day <span class="req">*</span></label><select id="rDate">${DAYS.map(x=>`<option value="${x.iso}">${WD[x.w]}, ${MON[x.mo]} ${x.d}</option>`).join('')}</select>
+  <label for="rWin">Preferred time <span class="req">*</span></label><select id="rWin"><option>12:15–1:00 PM</option><option>After 3:30 PM</option></select>
+  <label for="rNote">Other days or times that work (optional)</label><textarea id="rNote"></textarea>
+  <p class="err" id="rErr" role="alert"></p><div class="acts"><button type="button" class="btn ghost" id="rCancel">Cancel</button><button class="btn" id="rGo">Send request</button></div></form>`;
+  d.showModal();d.querySelector('#rParent').focus();d.querySelector('#rCancel').onclick=()=>d.close();
+  d.querySelector('#rf').onsubmit=async e=>{e.preventDefault();if(busy)return;const v=id=>d.querySelector(id).value.trim();
+    const r={parent:v('#rParent'),student:v('#rStudent'),contact:v('#rContact'),date:v('#rDate'),window:v('#rWin'),note:v('#rNote')};
+    const err=d.querySelector('#rErr'),go=d.querySelector('#rGo');if(!r.parent||!r.student||!r.contact){err.textContent='Please fill in the starred fields.';return}
+    busy=true;go.disabled=true;go.textContent='Sending…';const j=await apiPost(Object.assign({action:'request'},r));busy=false;
+    if(j&&j.ok){err.style.color='var(--blue)';err.textContent='Request sent! Mr. Echols will reach out to set a time.';go.textContent='Sent';d.querySelector('#rCancel').textContent='Close'}
+    else{go.disabled=false;go.textContent='Try again';err.textContent=`Could not send. Try again, or email ${CONFIG.email}.`}}}
+
+function bind(){const app=document.getElementById('app');
+  app.querySelectorAll('.slot.open').forEach(b=>b.onclick=()=>openBook(b.dataset.k));
+  app.querySelector('#reqBtn').onclick=openReq;
+  const fb=app.querySelector('#findF');if(fb)fb.onsubmit=async e=>{e.preventDefault();lookup=app.querySelector('#findQ').value.trim();
+    if(lookup.length<3){hits=[];render();return}const j=await apiGet({action:'find',q:lookup});
+    hits=j&&j.ok?(j.found||[]).filter(h=>validKey(h.key)):[];render();document.getElementById('findF')?.scrollIntoView({block:'center'})};
+  app.querySelectorAll('[data-ics]').forEach(x=>x.onclick=()=>{const h=(hits||[]).find(y=>y.key===x.dataset.ics);if(h)download('conference.ics',ics([vevent(h.key,h,false)]))});
+  const my=app.querySelector('#myIcs');if(my)my.onclick=()=>{const c=store.get();if(c)download('conference.ics',ics([vevent(c.key,c,false)]))};
+  const tf=app.querySelector('#tf');if(tf)tf.onsubmit=async e=>{e.preventDefault();teachKey=app.querySelector('#tCode').value.trim();teach=null;teachErr='';render();await loadTeacher();render()};
+  const out=app.querySelector('#tOut');if(out)out.onclick=()=>{teachKey='';teach=null;history.replaceState(null,'',location.pathname+location.search);render()};
+  const all=app.querySelector('#allIcs');if(all)all.onclick=()=>download('echols-conferences.ics',ics(teach.bookings.filter(b=>validKey(b.key)).sort((a,b)=>a.key<b.key?-1:1).map(b=>vevent(b.key,b,true))));
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to remove';return}
+    b.textContent='Removing…';const j=await apiPost({action:'cancel',key:b.dataset.del,teacherKey:teachKey});
+    if(j&&j.ok){booked.delete(b.dataset.del);await loadTeacher();render()}else b.textContent='Could not remove'})}
+
+window.addEventListener('hashchange',()=>{if(!teacherMode()){teachKey='';teach=null}render()});
+render();refresh();
+setInterval(()=>{if(!document.querySelector('dialog[open]'))refresh()},60000);
+}
+</script>
+</body>
+</html>
