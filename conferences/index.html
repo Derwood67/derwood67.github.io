@@ -165,8 +165,7 @@ function render(){const now=nowNY(),T=teacherMode();
       if(booked.has(key)){const nm=T&&tb[key]?esc(tb[key].student||tb[key].parent):(mine&&mine.key===key?'Yours':'Booked');
         return `<button class="slot booked" disabled aria-label="${t12(h)} booked"><span class="t">${t12(h)}</span><span class="s">${nm}</span></button>`}
       if(past)return `<button class="slot past" disabled><span class="t">${t12(h)}</span><span class="s">Passed</span></button>`;
-      const can=HAS_SHEET&&loaded&&!offline;
-      return `<button class="slot open" data-k="${key}" ${can?'':'disabled'} aria-label="Book ${label(key)}"><span class="t">${t12(h)}</span><span class="s">${loaded?'Open':'…'}</span></button>`}).join('')}</div></div>`).join('')}</div></section>`).join('');
+      return `<button class="slot open" data-k="${key}" aria-label="Book ${label(key)}"><span class="t">${t12(h)}</span><span class="s">${loaded?'Open':'…'}</span></button>`}).join('')}</div></div>`).join('')}</div></section>`).join('');
   const okBox=conf&&!T?`<div class="ok" id="ok"><h3>Your conference is booked</h3><p style="font-size:22px;font-weight:700;color:var(--blue);margin:4px 0 8px">${esc(label(conf.key))}</p><p>For ${esc(conf.student)} with ${CONFIG.teacher}. This time is now blocked out for other families.</p>
     <div class="row"><a class="btn" href="${esc(outlookLink(conf.key,conf,false))}" target="_blank" rel="noopener">Add to Outlook</a><button class="btn ghost" id="myIcs">Download calendar file</button></div>
     <p class="foot">Need to change it? Email ${CONFIG.teacher} at <span class="mail">${CONFIG.email}</span>.</p></div>`:'';
@@ -206,6 +205,10 @@ function teacherPanel(){
 
 function field(id,lab,req,type='text',ph=''){return `<label for="${id}">${lab}${req?' <span class="req">*</span>':''}</label><input id="${id}" type="${type}" ${ph?`placeholder="${ph}"`:''} autocomplete="off">`}
 function openBook(key){const d=document.getElementById('dlg');
+  if(!HAS_SHEET||offline||!loaded){d.innerHTML=`<div class="dlg"><h3>${!loaded?'Still loading…':'Online sign-ups aren\'t open yet'}</h3><p class="when">${esc(label(key))}</p>
+    <p>${!loaded?'Give it a moment, then tap the time again.':offline?'The sign-up sheet can\'t be reached right now. Please try again later, or email Mr. Echols to ask for this time:':'To ask for this time, please email Mr. Echols:'}</p>
+    <p><a class="mail" href="mailto:${CONFIG.email}?subject=${encodeURIComponent('Conference request: '+label(key))}">${CONFIG.email}</a></p>
+    <div class="acts"><button type="button" class="btn" id="fCancel">OK</button></div></div>`;d.showModal();d.querySelector('#fCancel').onclick=()=>d.close();return}
   d.innerHTML=`<form class="dlg" id="bf"><h3>Book this time</h3><p class="when">${esc(label(key))}</p>
   ${field('fParent','Parent/guardian name',1)}${field('fStudent',"Student's name",1)}${field('fContact','Email or phone',1,'text','So Mr. Echols can reach you')}
   <label for="fNote">Anything you'd like to discuss? (optional)</label><textarea id="fNote"></textarea>
