@@ -112,6 +112,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
       <div class="links"><a class="btn gh" href="/control/assign/">Class list, blocked names & GitHub key</a><a class="btn gh" href="/portfolio/" target="_blank" rel="noopener">Portfolio ↗</a></div>
       <p class="note" style="margin:0">Post <b>My Apps</b> in Google Classroom once. Students see only the apps you open or assign to them.</p>
     </section>
+    <section class="panel" aria-label="Parent conferences" id="conf" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Teacher-code watch" id="watch" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Reading and hearing supports" id="supports" style="grid-column:1/-1">
       <h2>Reading tool box</h2>
@@ -166,8 +167,10 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
 
   /* ---------- student access (class gate) ---------- */
   var GATE=null, SAVED="", editing=GA&&GA.teacher(), live="", TCODE="";  /* TCODE: teacher code typed on this page, kept in memory only (reads the Teacher Watch list) */
-  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:["james"],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);if(j.tools&&typeof j.tools==="object")c.tools=JSON.parse(JSON.stringify(j.tools));
+  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:["james"],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);if(j.confUrl)c.confUrl=String(j.confUrl);if(j.tools&&typeof j.tools==="object")c.tools=JSON.parse(JSON.stringify(j.tools));
     Object.keys(j.apps||{}).forEach(function(k){var s=j.apps[k]||{};c.apps[k]={mode:/^(open|locked|assigned)$/.test(s.mode)?s.mode:"open",students:Array.isArray(s.students)?s.students.slice():[]}});return c}
+  /* the Parent conferences panel saves its sheet address on its own; keep this page's copy in step so a lock save never drops it */
+  window.EC_CONF_SAVED=function(u){if(GATE)GATE.confUrl=u;var sv=JSON.parse(SAVED||"{}");sv.confUrl=u;SAVED=JSON.stringify(sv)};
   function sOf(id){return (GATE&&GATE.apps[id])||{mode:"open",students:[]}}
   function setS(id,s){GATE.apps[id]={mode:s.mode,students:s.students||[]}}
   function gid(a){if(a.where!=="site")return null;var m=SA.filter(function(x){return x.u===a.u||(a.u==="/science-lab/"&&x.id==="science-lab")})[0];return m?m.id:null}
@@ -390,6 +393,104 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
     [].forEach.call(box.querySelectorAll("#supPick input"),function(i){i.checked=!off&&v.indexOf(i.value)>-1});show()}});
   document.getElementById("copySup").onclick=function(){var u=url();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){var t=document.getElementById("toast");if(t){t.textContent="Student link copied";t.classList.add("on");setTimeout(function(){t.classList.remove("on")},1800)}},function(){prompt("Copy this link:",u)})};
   show()})();
+</script>
+<script>
+/* ---------- Parent conferences: setup + sign-up list (page: /conferences/, sheet address saved as confUrl in classgate.json) ---------- */
+(function(){var P=document.getElementById("conf"),GA=window.GateAdmin;if(!P||!GA)return;
+  var RX=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+  var LAST="https://script.google.com/a/macros/dpsnc.net/s/AKfycbzOrwUHOlcgcGgGm7ZjMxvnT58EVNvzqstTkfg12m2Um-7U8xOqxrNxVHQBZkMxHjWq/exec";
+  var EMAIL="darren_echols@dpsnc.net",ROOM="Room 2, Morehead Montessori Elementary",MIN=15;
+  var C={url:"",loaded:false,code:"",codeOk:false,data:null,err:"",busy:false,setup:false,msg:"",msgBad:false,showPast:false};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function toast(t){var e=document.getElementById("toast");if(!e)return;e.textContent=t;e.classList.add("on");setTimeout(function(){e.classList.remove("on")},2600)}
+  function pad(n){return String(n).padStart(2,"0")}
+  var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  function vk(k){return typeof k==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(k)}
+  function t12(h){var a=h.split(":").map(Number);return ((a[0]+11)%12+1)+":"+pad(a[1])}
+  function endOf(h){var a=h.split(":").map(Number),x=a[0]*60+a[1]+MIN;return pad(Math.floor(x/60))+":"+pad(x%60)}
+  function day(iso){var a=iso.split("-").map(Number),w=new Date(Date.UTC(a[0],a[1]-1,a[2])).getUTCDay();return WD[w]+", "+MON[a[1]-1]+" "+a[2]}
+  function label(k){var p=k.split("T");return day(p[0])+" · "+t12(p[1])+"–"+t12(endOf(p[1]))+" PM"}
+  function nowNY(){try{var o={};new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value});return o.year+"-"+o.month+"-"+o.day+"T"+o.hour+":"+o.minute}catch(e){return ""}}
+  function utc(iso,h){var a=iso.split("-").map(Number),b=h.split(":").map(Number),t=new Date(Date.UTC(a[0],a[1]-1,a[2],b[0]+5,b[1]));return t.getUTCFullYear()+pad(t.getUTCMonth()+1)+pad(t.getUTCDate())+"T"+pad(t.getUTCHours())+pad(t.getUTCMinutes())+"00Z"}
+  function ie(s){return String(s==null?"":s).replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
+  function ics(list){return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Echols Room 2//Conferences//EN","METHOD:PUBLISH"].concat(list.map(function(b){var p=b.key.split("T");
+    return ["BEGIN:VEVENT","UID:conf-"+b.key.replace(/\D/g,"")+"@echols-room2","DTSTAMP:"+utc("2026-11-30","09:00"),"DTSTART:"+utc(p[0],p[1]),"DTEND:"+utc(p[0],endOf(p[1])),
+      "SUMMARY:"+ie("Parent conference: "+(b.student||b.parent)+"'s family"),"DESCRIPTION:"+ie("Parent: "+b.parent+"\nStudent: "+b.student+"\nContact: "+b.contact+"\nNotes: "+b.note),
+      "LOCATION:"+ie(ROOM),"BEGIN:VALARM","TRIGGER:-PT30M","ACTION:DISPLAY","DESCRIPTION:Conference reminder","END:VALARM","END:VEVENT"].join("\r\n")}),["END:VCALENDAR"]).join("\r\n")}
+  function outlook(b){var p=b.key.split("T");return "https://outlook.office.com/calendar/0/deeplink/compose?"+new URLSearchParams({path:"/calendar/action/compose",rru:"addevent",
+    subject:"Parent conference: "+(b.student||b.parent)+"'s family",startdt:p[0]+"T"+p[1]+":00-05:00",enddt:p[0]+"T"+endOf(p[1])+":00-05:00",location:ROOM,
+    body:"Parent: "+b.parent+"\nStudent: "+b.student+"\nContact: "+b.contact+"\nNotes: "+b.note}).toString().replace(/\+/g,"%20")}
+  function get(params){return fetch(C.url+"?"+new URLSearchParams(params)+"&t="+Date.now(),{cache:"no-store",redirect:"follow"}).then(function(r){return r.json()})}
+  function post(body){return fetch(C.url,{method:"POST",body:JSON.stringify(body),redirect:"follow"}).then(function(r){return r.json()})}
+  function pull(){if(!C.url||!C.code||C.busy)return;C.busy=true;C.err="";draw();
+    get({action:"all",key:C.code}).then(function(j){C.busy=false;
+      if(j&&j.ok){C.data={b:(j.bookings||[]).filter(function(x){return vk(x.key)}).sort(function(a,b){return a.key<b.key?-1:1}),r:j.requests||[]}}
+      else{C.data=null;C.err=j&&j.error==="code"?"The sheet's teacher code doesn't match. Use “Set up again” to copy a fresh script.":j&&j.error==="setup"?"The script in your sheet still says change-me. Use “Set up again”.":"The sheet answered with an error. Use “Set up again”."}
+      draw()},function(){C.busy=false;C.err="Could not reach your sign-up sheet. Check your internet, or use “Set up again”.";draw()})}
+
+  function stepsHTML(){var ok=C.codeOk;
+    return '<ol style="margin:4px 0 0;padding-left:22px;line-height:1.65;font-size:15px">'+
+      '<li><b>Your teacher code</b> (fills it into the script for you):<form class="row" id="cfCode" style="margin:4px 0"><input id="cfc" type="password" inputmode="numeric" autocomplete="off" aria-label="Teacher code" placeholder="Teacher code" style="font:15px var(--ec-body);border:2px solid var(--line);border-radius:8px;padding:9px 10px;width:170px"'+(ok?' disabled value="••••"':'')+'><button class="btn gh" '+(ok?'disabled':'')+'>'+(ok?'✓ Code OK':'Check')+'</button></form></li>'+
+      '<li><button class="btn pri" type="button" id="cfCopy" '+(ok?'':'disabled')+'>Copy the script</button> <span class="note">It already has your code in it.</span></li>'+
+      '<li>Open <a href="https://sheets.new" target="_blank" rel="noopener"><b>a new Google Sheet</b> ↗</a>. Use a <b>personal Gmail</b> account if you can: school accounts are often blocked from letting parents in.</li>'+
+      '<li>In the sheet: <b>Extensions → Apps Script</b>. Press <b>Ctrl+A</b>, then <b>Delete</b>, so the box is empty. Press <b>Ctrl+V</b> to paste, then click the 💾 <b>Save</b> icon.</li>'+
+      '<li><b>Deploy → New deployment</b>. Click the ⚙ gear next to “Select type” and pick <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b> (not “Anyone with Google account”, not “Anyone within dpsnc.net”). Click <b>Deploy</b>.</li>'+
+      '<li>Google asks for permission: <b>Authorize access</b> → pick your account → if you see “Google hasn’t verified this app”, click <b>Advanced</b> → <b>Go to … (unsafe)</b> → <b>Allow</b>. It’s your own script.</li>'+
+      '<li>Copy the <b>Web app URL</b> (ends in <b>/exec</b>), paste it here, and press <b>Test &amp; save</b>:'+
+      '<form class="row" id="cfUrl" style="margin:4px 0"><input id="cfu" type="url" aria-label="Web app URL" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(C.url||LAST)+'" style="font:14px var(--ec-body);border:2px solid var(--line);border-radius:8px;padding:9px 10px;flex:1 1 340px;min-width:0"><button class="btn pri">Test &amp; save</button></form>'+
+      '<span class="note" id="cfMsg" style="'+(C.msgBad?'color:#a83226;':'')+'font-weight:600">'+esc(C.msg)+'</span></li></ol>'}
+
+  function draw(){var h='<div class="mrow"><h2>Parent conferences</h2><div class="links"><a class="btn gh" href="/conferences/" target="_blank" rel="noopener">Sign-up page ↗</a><button class="btn gh" type="button" id="cfLink">Copy parent link</button></div></div>';
+    if(!C.loaded){P.innerHTML=h+'<p class="note">Loading…</p>';return}
+    if(!C.url||C.setup){P.innerHTML=h+'<p class="note" style="margin:0">'+(C.url?'Set up the sign-up sheet again.':'<b>Parents can’t book yet.</b> Connect a sign-up sheet once (about 5 minutes). After that, every booking shows up right here; you never have to open the sheet.')+'</p>'+stepsHTML()+(C.url?'<div class="links"><button class="btn gh" type="button" id="cfBack">Cancel</button></div>':'');return}
+    if(!C.code){P.innerHTML=h+'<form class="row" id="cfCode"><input id="cfc" type="password" inputmode="numeric" autocomplete="off" placeholder="Teacher code" aria-label="Teacher code" style="font:15px var(--ec-body);border:2px solid var(--line);border-radius:8px;padding:9px 10px;width:170px"><button class="btn pri">Show sign-ups</button><span class="note" style="color:#a83226">'+esc(C.err)+'</span></form>';return}
+    if(C.err){P.innerHTML=h+'<p class="note" style="color:#a83226;font-weight:600">'+esc(C.err)+'</p><div class="links"><button class="btn gh" type="button" id="cfRe">Try again</button><button class="btn gh" type="button" id="cfSetup">Set up again</button></div>';return}
+    if(!C.data){P.innerHTML=h+'<p class="note">Loading sign-ups…</p>';return}
+    var now=nowNY(),all=C.data.b,up=all.filter(function(b){return b.key>now}),past=all.filter(function(b){return b.key<=now}),show=C.showPast?all:up;
+    h=h.replace('<h2>Parent conferences</h2>','<h2>Parent conferences</h2><span class="tag lk-open">'+up.length+' upcoming</span>'+(C.data.r.length?'<span class="tag lk-assigned">'+C.data.r.length+' time requests</span>':''));
+    h+='<div class="links"><button class="btn gh" type="button" id="cfRe">'+(C.busy?'Refreshing…':'Refresh')+'</button><button class="btn pri" type="button" id="cfIcs" '+(up.length?'':'disabled')+'>Download for Outlook (.ics)</button>'+(past.length?'<button class="btn gh" type="button" id="cfPast">'+(C.showPast?'Hide past':'Show past ('+past.length+')')+'</button>':'')+'<button class="btn gh" type="button" id="cfSetup">Set up again</button></div>';
+    var th='style="padding:6px;text-align:left"',td='style="padding:6px;vertical-align:top"';
+    h+=show.length?'<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14.5px"><thead><tr style="border-bottom:2px solid var(--line)"><th '+th+'>When</th><th '+th+'>Student</th><th '+th+'>Parent</th><th '+th+'>Contact</th><th '+th+'>Notes</th><th '+th+'></th></tr></thead><tbody>'+
+      show.map(function(b){return '<tr style="border-bottom:1px solid var(--line)'+(b.key<=now?';opacity:.5':'')+'"><td '+td+'><b style="white-space:nowrap">'+esc(label(b.key))+'</b></td><td '+td+'>'+esc(b.student)+'</td><td '+td+'>'+esc(b.parent)+'</td><td '+td+'>'+esc(b.contact)+'</td><td '+td+'>'+esc(b.note)+'</td>'+
+        '<td '+td+' style="white-space:nowrap;padding:6px"><a href="'+esc(outlook(b))+'" target="_blank" rel="noopener">Outlook</a> · <button type="button" class="cfDel" data-k="'+esc(b.key)+'" style="background:none;border:0;color:#a83226;font:inherit;font-weight:700;cursor:pointer;padding:0">Remove</button></td></tr>'}).join('')+'</tbody></table></div>'
+      :'<p class="note">'+(all.length?'No upcoming conferences.':'No sign-ups yet. Send parents the link with “Copy parent link”.')+'</p>';
+    if(C.data.r.length)h+='<h3 style="margin:8px 0 0;font-size:16px">Requests for 12:15–1:00 or after 3:30</h3><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr style="border-bottom:2px solid var(--line)"><th '+th+'>Day</th><th '+th+'>Time</th><th '+th+'>Student</th><th '+th+'>Parent</th><th '+th+'>Contact</th><th '+th+'>Notes</th></tr></thead><tbody>'+
+      C.data.r.map(function(r){return '<tr style="border-bottom:1px solid var(--line)"><td '+td+'>'+esc(/^\d{4}-\d\d-\d\d$/.test(r.date)?day(r.date):r.date)+'</td><td '+td+'>'+esc(r.window)+'</td><td '+td+'>'+esc(r.student)+'</td><td '+td+'>'+esc(r.parent)+'</td><td '+td+'>'+esc(r.contact)+'</td><td '+td+'>'+esc(r.note)+'</td></tr>'}).join('')+'</tbody></table></div>';
+    P.innerHTML=h}
+
+  function testAndSave(u){var m=function(t,bad){C.msg=t;C.msgBad=!!bad;var e=document.getElementById("cfMsg");if(e){e.textContent=t;e.style.color=bad?"#a83226":""}};
+    if(!RX.test(u))return m("That isn’t a Web app URL. It starts with https://script.google.com/ and ends with /exec.",true);
+    m("Testing as a parent would…");
+    fetch(u+"?action=ping&t="+Date.now(),{cache:"no-store",redirect:"follow"}).then(function(r){return r.json()}).then(function(j){
+      if(!j||j.app!=="conferences"||!(j.version>=2))return m("This link is an older version of the script. Do steps 2–7 again: paste the new script, then make a New deployment and use its new link.",true);
+      if(!j.codeSet)return m("The script still says change-me. Do step 1 and 2 again, then paste and deploy.",true);
+      if(!GA.hasKey())return m("Works! One more thing: this computer needs your GitHub key to save it. Add it on the “Class list, blocked names & GitHub key” page, then press Test & save again.",true);
+      m("Works for parents ✓ Saving…");
+      return GA.load().then(function(g){g=g||{};g.confUrl=u;return GA.save(g)}).then(function(){if(window.EC_CONF_SAVED)window.EC_CONF_SAVED(u);C.url=u;C.setup=false;C.msg="";
+        toast("Saved. The sign-up page is live for parents in about a minute.");C.code=C.code||"";draw();pull()},function(){m("It works, but saving failed. Check your GitHub key, then try again.",true)})
+    },function(){m("Parents can’t reach this link. In Apps Script: Deploy → Manage deployments → ✏ edit → Who has access: Anyone → Deploy. If “Anyone” isn’t offered, your school account blocks it: do the steps with a personal Gmail.",true)})}
+
+  P.addEventListener("click",function(e){var id=e.target.id;
+    if(id==="cfLink"){var v=location.origin+"/conferences/";(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){toast("Parent link copied")},function(){window.prompt("Copy this link:",v)})}
+    if(id==="cfCopy")fetch("/conferences/Code.gs",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
+      var s=t.replace("const TEACHER_CODE = 'change-me';","const TEACHER_CODE = '"+C.code.replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"';");return navigator.clipboard.writeText(s)})
+      .then(function(){toast("Script copied with your code. Paste it into Apps Script.")},function(){toast("Could not copy. Try again.")});
+    if(id==="cfRe")pull();
+    if(id==="cfSetup"){C.setup=true;C.msg="";draw()}
+    if(id==="cfBack"){C.setup=false;draw()}
+    if(id==="cfPast"){C.showPast=!C.showPast;draw()}
+    if(id==="cfIcs"){var now=nowNY(),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics(C.data.b.filter(function(b){return b.key>now}))],{type:"text/calendar"}));a.download="parent-conferences.ics";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
+    if(e.target.classList.contains("cfDel")){var b=e.target;if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again to remove";return}
+      b.textContent="Removing…";post({action:"cancel",key:b.dataset.k,teacherKey:C.code}).then(function(j){if(j&&j.ok){toast("Removed. That time is open again.");pull()}else b.textContent="Could not remove"},function(){b.textContent="Could not remove"})}});
+  P.addEventListener("submit",function(e){e.preventDefault();
+    if(e.target.id==="cfCode"){var v=document.getElementById("cfc").value.trim();GA.checkCode(v).then(function(r){
+      if(r==="ok"){C.code=v;C.codeOk=true;C.err="";draw();if(C.url&&!C.setup)pull()}else{C.err=r==="wait"?"Too many tries. Wait 10 minutes.":"That code is not right.";C.msg=C.err;C.msgBad=true;draw()}})}
+    if(e.target.id==="cfUrl")testAndSave(document.getElementById("cfu").value.trim())});
+  GA.load().then(function(j){C.loaded=true;if(j&&RX.test(j.confUrl||""))C.url=j.confUrl;draw()},function(){C.loaded=true;draw()});
+  setInterval(function(){if(C.code&&C.url&&!C.setup&&!document.hidden)pull()},60000);
+  if(location.hash==="#conf")setTimeout(function(){P.scrollIntoView({block:"start"})},300);
+  draw();
+})();
 </script>
 </body>
 </html>

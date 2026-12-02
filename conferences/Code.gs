@@ -1,26 +1,28 @@
-// Parent Conference Sign-Up → Google Sheet
+// Parent Conference Sign-Up → Google Sheet  (version 2)
 //
-// 1. Change TEACHER_CODE below to a code only you know. The teacher view on the page asks for it.
-// 2. Paste this into Extensions > Apps Script in a new Google Sheet, Save, then run "setup" once.
-// 3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
-// 4. Copy the web app URL into conferences/config.js.
+// Easiest setup: open Control Center → Parent conferences, and follow the steps there.
+// Its "Copy the script" button fills in your teacher code for you.
 //
-// Each booking adds a row to "Bookings"; each request for 12:15–1:00 or after 3:30 adds a row to "Requests".
-// To free a time, use Remove in the teacher view, or delete that row in the sheet.
+// By hand: change TEACHER_CODE below, paste into Extensions > Apps Script in a new Google Sheet, Save,
+// then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
+//
+// The sign-up page decides which days are offered, so adding days never needs a change here.
 
 const TEACHER_CODE = 'change-me';
-const FIRST_DAY = '2026-11-30', LAST_DAY = '2026-12-15';
 const TIMES = ['14:30', '14:45', '15:00', '15:15'];
 const TZ = 'America/New_York';
+const VERSION = 2;
 
 const BOOK_HEADERS = ['Booked at', 'Slot', 'Date', 'Time', 'Parent', 'Student', 'Contact', 'Notes'];
 const REQ_HEADERS = ['Sent at', 'Preferred date', 'Preferred time', 'Parent', 'Student', 'Contact', 'Notes'];
 
+// Optional: run once to make the tabs now (they are also made with the first booking).
 function setup() { sheet_('Bookings', BOOK_HEADERS); sheet_('Requests', REQ_HEADERS); }
 
 // Page reads: ?action=slots | find&q=name | all&key=TEACHER_CODE
 function doGet(e) {
   const p = e.parameter || {};
+  if (!p.action || p.action === 'ping') return json_({ ok: true, app: 'conferences', version: VERSION, codeSet: !keyProblem_(TEACHER_CODE) });
   if (p.action === 'slots') return json_({ ok: true, booked: bookings_().map(function (b) { return b.key; }) });
   if (p.action === 'find') {
     const q = String(p.q || '').trim().toLowerCase();
@@ -70,7 +72,7 @@ function doPost(e) {
 
 function validSlot_(key) {
   const m = /^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/.exec(key); if (!m) return false;
-  if (m[1] < FIRST_DAY || m[1] > LAST_DAY || TIMES.indexOf(m[2]) < 0) return false;
+  if (TIMES.indexOf(m[2]) < 0) return false;
   const p = m[1].split('-').map(Number), wd = new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
   if (wd === 0 || wd === 6) return false;
   return key > Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm");

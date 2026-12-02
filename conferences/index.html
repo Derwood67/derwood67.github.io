@@ -95,9 +95,9 @@ textarea{min-height:76px;resize:vertical}
 <script>
 {
 const CONFIG={teacher:"Mr. Echols",room:"Room 2",school:"Morehead Montessori Elementary",email:"darren_echols@dpsnc.net",
-  first:"2026-11-30",last:"2026-12-15",times:["14:30","14:45","15:00","15:15"],minutes:15};
-const SHEET_URL=String(window.CONFERENCE_SHEET_URL||"").trim();
-const HAS_SHEET=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(SHEET_URL);
+  first:"2026-11-30",last:"2026-12-17",times:["14:30","14:45","15:00","15:15"],minutes:15};
+const URL_RX=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+let SHEET_URL=String(window.CONFERENCE_SHEET_URL||"").trim(),HAS_SHEET=URL_RX.test(SHEET_URL);
 let booked=new Set(),loaded=false,offline=false,lookup='',hits=null,teach=null,teachKey='',teachErr='',busy=false;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -125,13 +125,15 @@ async function apiGet(params){const ctl=new AbortController(),tm=setTimeout(()=>
 async function apiPost(body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
   try{const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify(body),redirect:'follow',signal:ctl.signal});return await r.json()}
   catch(e){return {ok:false,error:'offline'}}finally{clearTimeout(tm)}}
-async function refresh(){if(!HAS_SHEET){loaded=true;render();return}
+/* The sheet address is saved from Control Center into /classgate.json (confUrl); config.js is only a fallback. */
+async function findSheet(){try{const r=await fetch('/classgate.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&URL_RX.test(j.confUrl||'')){SHEET_URL=j.confUrl;HAS_SHEET=true}}}catch(e){}}
+async function refresh(){if(!SHEET_URL||SHEET_URL===String(window.CONFERENCE_SHEET_URL||'').trim())await findSheet();if(!HAS_SHEET){loaded=true;render();return}
   const j=await apiGet({action:'slots'});
   if(j&&j.ok){booked=new Set((j.booked||[]).filter(validKey));offline=false}else offline=true;
   loaded=true;if(teacherMode()&&teachKey)await loadTeacher();render()}
 async function loadTeacher(){const j=await apiGet({action:'all',key:teachKey});
   if(j&&j.ok){teach={bookings:Array.isArray(j.bookings)?j.bookings:[],requests:Array.isArray(j.requests)?j.requests:[]};teachErr=''}
-  else{teach=null;teachErr=j&&j.error==='code'?'That teacher code is not right.':j&&j.error==='setup'?'Set TEACHER_CODE in the Apps Script and deploy a new version.':'Could not reach the sheet. Try again.';if(j&&j.error==='code')teachKey=''}}
+  else{teach=null;teachErr=j&&j.error==='code'?'That teacher code is not right.':j&&j.error==='setup'?'Finish setup in Control Center.':'Could not reach the sheet. Try again.';if(j&&j.error==='code')teachKey=''}}
 
 /* ---- Calendar helpers (EST, UTC-5, for these dates) ---- */
 const utc=(iso,h)=>{const [y,m,d]=iso.split('-').map(Number);const [H,M]=h.split(':').map(Number);const t=new Date(Date.UTC(y,m-1,d,H+5,M));return `${t.getUTCFullYear()}${pad(t.getUTCMonth()+1)}${pad(t.getUTCDate())}T${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}00Z`};
@@ -168,12 +170,12 @@ function render(){const now=nowNY(),T=teacherMode();
   const okBox=conf&&!T?`<div class="ok" id="ok"><h3>Your conference is booked</h3><p style="font-size:22px;font-weight:700;color:var(--blue);margin:4px 0 8px">${esc(label(conf.key))}</p><p>For ${esc(conf.student)} with ${CONFIG.teacher}. This time is now blocked out for other families.</p>
     <div class="row"><a class="btn" href="${esc(outlookLink(conf.key,conf,false))}" target="_blank" rel="noopener">Add to Outlook</a><button class="btn ghost" id="myIcs">Download calendar file</button></div>
     <p class="foot">Need to change it? Email ${CONFIG.teacher} at <span class="mail">${CONFIG.email}</span>.</p></div>`:'';
-  const setup=!HAS_SHEET?`<div class="setup"><b>Sign-ups are not turned on yet.</b> The teacher needs to connect the Google Sheet (see conferences/SETUP.md). Until then, please email <span class="mail">${CONFIG.email}</span>.</div>`
+  const setup=!HAS_SHEET?`<div class="setup"><b>Sign-ups are not turned on yet.</b> The teacher still needs to connect them. Until then, please email <span class="mail">${CONFIG.email}</span>.</div>`
     :offline?`<div class="setup"><b>Can't reach the sign-up sheet right now.</b> Check your connection and reload, or email <span class="mail">${CONFIG.email}</span>.</div>`:'';
   document.getElementById('app').innerHTML=`
   <header class="band top"><div class="wrap"><h1>Parent–Teacher Conferences</h1>
     <p class="sub">${CONFIG.teacher} · ${CONFIG.room} · ${CONFIG.school}</p>
-    <div class="facts"><span><b>15-minute</b> meetings</span><span><b>2:30–3:30 PM</b> after school</span><span><b>Mon–Fri</b> through Dec 15</span></div></div></header>
+    <div class="facts"><span><b>15-minute</b> meetings</span><span><b>2:30–3:30 PM</b> after school</span><span><b>Mon–Fri</b> through Dec 17</span></div></div></header>
   <main class="band"><div class="wrap">
     ${T?teacherPanel():''}${setup}${okBox}${T||!HAS_SHEET?'':findBox()}
     <div class="note"><p><b>Can't make 2:30–3:30?</b> If <b>12:15–1:00</b> or <b>after 3:30</b> works better for you, please let me know and I'll do my best to find a time.</p><button class="btn ghost" id="reqBtn" ${HAS_SHEET?'':'disabled'}>Request another time</button></div>
@@ -197,7 +199,7 @@ function teacherPanel(){
   const rows=bk.map(b=>`<tr><td class="nw">${esc(label(b.key))}</td><td>${esc(b.parent)}</td><td>${esc(b.student)}</td><td>${esc(b.contact)}</td><td>${esc(b.note)}</td>
     <td><a class="lnk" href="${esc(outlookLink(b.key,b,true))}" target="_blank" rel="noopener">Outlook</a> · <button class="lnk del" data-del="${esc(b.key)}">Remove</button></td></tr>`).join('');
   const reqs=teach.requests.map(r=>`<tr><td class="nw">${esc(/^\d{4}-\d\d-\d\d$/.test(r.date)?longDate(r.date):r.date)}</td><td>${esc(r.window)}</td><td>${esc(r.parent)}</td><td>${esc(r.student)}</td><td>${esc(r.contact)}</td><td>${esc(r.note)}</td></tr>`).join('');
-  return `<section class="ok teacher"><h2>Teacher view</h2><p class="foot">Names, contacts and requests are also in your Google Sheet.</p>
+  return `<section class="ok teacher"><h2>Teacher view</h2><p class="foot">Your full sign-up list is also in <a href="/control/#conf">Control Center</a>.</p>
   <div class="row"><button class="btn" id="allIcs" ${rows?'':'disabled'}>Download all bookings for Outlook (.ics)</button><button class="btn ghost" id="tOut">Close teacher view</button></div>
   <h3>Booked conferences</h3>${rows?`<table class="stack"><thead><tr><th>When</th><th>Parent</th><th>Student</th><th>Contact</th><th>Notes</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="empty">No bookings yet.</p>'}
   <h3>Requests for other times</h3>${reqs?`<table class="stack"><thead><tr><th>Date</th><th>Time</th><th>Parent</th><th>Student</th><th>Contact</th><th>Notes</th></tr></thead><tbody>${reqs}</tbody></table>`:'<p class="empty">No requests yet.</p>'}</section>`}
