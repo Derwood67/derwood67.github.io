@@ -34,7 +34,7 @@ input,select,textarea{min-height:48px;padding:10px 14px;border-radius:12px;borde
 <script src="/shared/frame.js" data-app="Tomb of World Treasures" data-subject="ela" data-tags="Grades 3–12|Spelling|Grammar|English learners" data-guest="#nm"></script>
 </head>
 <body>
-<!-- Class sign-in gate: first-name sign-in, blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
 <style>
 #cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 #cg-ov *{box-sizing:border-box}
@@ -60,6 +60,12 @@ input,select,textarea{min-height:48px;padding:10px 14px;border-radius:12px;borde
 (function(){
   var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
   var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
   var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
   var TRY_KEY="echols-classgate-tries";
   function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
@@ -86,6 +92,12 @@ input,select,textarea{min-height:48px;padding:10px 14px;border-radius:12px;borde
   var current="", locked=false, shown="", denied="";
   function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
   function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
   /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
   function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
   /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
@@ -122,17 +134,38 @@ input,select,textarea{min-height:48px;padding:10px 14px;border-radius:12px;borde
     var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
       '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
     o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
   function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
   /* One name check for every sign-in path: false when the name may not use this app. */
-  function allow(n){if(isBlocked(n)){lock();return false}if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}return true}
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
   function showLogin(){shown="login";
-    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>');
-    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();
-      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim();
-      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){o.querySelector("#cg-msg").textContent="Please type your first name using letters.";return}
-      if(!allow(raw))return;
-      var n=tidy(raw);current=n;ssSet(NAME_KEY,n);close();badge();
-      try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
     };
   }
   window.ClassGate={
@@ -150,28 +183,41 @@ input,select,textarea{min-height:48px;padding:10px 14px;border-radius:12px;borde
   function sweep(){if(locked)return;
     if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
     if(appLocked()){showAppLocked();return}
-    var all=[ssGet(NAME_KEY),current,denied].concat(saved(),watched());
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
     for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
     for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
     /* reopened by the teacher while the lock screen was up */
     if(shown==="applocked"||shown==="notassigned")location.reload()}
-  function refresh(){if(!window.fetch)return;
-    fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
       if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
       CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
   function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
-    if(WATCH){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||bad)return;if(isBlocked(i.value))bad="b";else if(notAssigned(i.value))bad=i.value;else current=i.value})}catch(x){}}
-    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;if(isBlocked(nm))bad="b";else if(notAssigned(nm))bad=nm}}
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
     if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
-    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else showNotAssigned(bad)}}
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
   function start(){
     if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
     var n=ssGet(NAME_KEY);
     if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
     if(needLogin&&!n&&!teacher())showLogin();else badge();
     if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
       document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
-    sweep();refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,30000);
     document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
   }
   if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
@@ -673,7 +719,7 @@ function corridor(k){
   if(hasP){const bank=PASS[Math.min(2,band(P.grade))];let pp=bank.filter(x=>!(P.usedP||[]).includes(x[0]));if(!pp.length)pp=bank;tasks.push({type:'p',p:shuffle(pp)[0]})}
   const back=P.current===k;
   if(!back){P.current=k;save()}
-  let step=0;
+  let step=0,DONE=false;
   speak((back?['You cannot leave this corridor until you finish it.']:['Welcome to the']).concat([`${h[0]}.`,'@name',`Unscramble ${count} words, then fix one sentence.`]).concat(hasP?['This corridor hides a secret passage. Read two secret passages correctly, and you will bypass the spelling test at the gate.']:[]));
   const gold=()=>P.gold||0;
   const hintPrice=()=>P.done.length===0?0:10*((P.hintsBought||0)+1);
@@ -706,10 +752,12 @@ function corridor(k){
       DEMO.word=word;
       $('#hn').onclick=()=>buyHint(()=>{hints++;$('#hb').innerHTML=`<div class="hint"><b>Meaning:</b> ${esc(task.w[1])}${hints>1?`<br><b>First letter:</b> ${word[0].toUpperCase()}`:''}</div>`;if(hints>1){$('#hn').disabled=true;$('#hn').textContent='No more hints';$('#hr').hidden=false}});
       $('#hr').onclick=()=>speak(word,'Helper','The helper is saying the word. Listen carefully.');
+      let solved=false;
       const ck=()=>{
+        if(solved||DONE)return;
         const a=ans.value.toLowerCase().replace(/[^a-z]/g,'');
         if(!a){$('#fb').className='fb no';$('#fb').textContent='Build the word first.';return}
-        if(a===word){P.usedW.push(word);gain(10);$('#fb').className='fb ok';$('#fb').textContent=`Yes! "${word}" means ${task.w[1]}. +10 coins`;speak('Correct.');step++;setTimeout(next,1400)}
+        if(a===word){solved=true;main.querySelectorAll('#ck,#hn,#clr,.tile').forEach(b=>b.disabled=true);ans.readOnly=true;P.usedW.push(word);gain(10);$('#fb').className='fb ok';$('#fb').textContent=`Yes! "${word}" means ${task.w[1]}. +10 coins`;speak('Correct.');step++;setTimeout(next,1400)}
         else{miss++;if(miss>=2)return kickOut();$('#tl2').textContent=2-miss;$('#fb').className='fb no';$('#fb').textContent=(a.length!==word.length?`Use all ${word.length} letters, once each.`:'That is not the hidden word.')+(hintPrice()?` One try left. A hint costs ${hintPrice()} coins.`:' One try left. Hints are free in this corridor.');speak(['@name','Not quite. One try left.'])}
       };
       $('#ck').onclick=ck;ans.onkeydown=e=>{if(e.key==='Enter')ck()};
@@ -726,10 +774,12 @@ function corridor(k){
       DEMO.sent=ok[0];
       $('#hn').onclick=()=>buyHint(()=>{$('#hb').innerHTML=`<div class="hint"><b>Hint:</b> ${esc(hint)}</div>`;$('#hn').disabled=true;$('#hn').textContent='Hint shown'});
       $('#mic').onclick=()=>listen($('#mic'),(alts,err)=>{if(err){$('#fb').className='fb no';$('#fb').textContent=err;return}let t=alts[0].trim();t=t.charAt(0).toUpperCase()+t.slice(1);$('#sx').value=t;$('#fb').className='fb';$('#fb').textContent='Now check the capitals and punctuation, then press Check.'});
+      let solved=false;
       $('#ck').onclick=()=>{
+        if(solved||DONE)return;
         const a=norm($('#sx').value),good=ok.map(norm);
         const loose=x=>x.toLowerCase().replace(/[^a-z' ]/g,'').replace(/\s+/g,' ').trim();
-        if(good.includes(a)){P.usedS.push(s);gain(20);step++;speak(['Well done,','@name']);return step<tasks.length?setTimeout(next,900):finish()}
+        if(good.includes(a)){solved=true;main.querySelectorAll('#ck,#hn,#mic').forEach(b=>b.disabled=true);$('#sx').readOnly=true;P.usedS.push(s);gain(20);step++;speak(['Well done,','@name']);return step<tasks.length?setTimeout(next,900):finish()}
         $('#fb').className='fb no';
         if(a===norm(s)){$('#fb').textContent='You have not changed anything yet. Find the mistakes.';return}
         miss++;if(miss>=2)return kickOut();$('#tl2').textContent=2-miss;speak(['@name','Not quite. One try left.']);
@@ -745,7 +795,7 @@ function corridor(k){
   const lcs=(a,b)=>{const m=Array(b.length+1).fill(0);for(const x of a){let prev=0;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=x===b[j-1]?prev+1:Math.max(m[j],m[j-1]);prev=t}}return m[b.length]};
   const passage=task=>{
     const[good,bad]=task.p,gw=wordsOf(good),badSet=wordsOf(bad).filter((w,i)=>w!==gw[i]);
-    let miss=0;const have=P.passages||0;
+    let miss=0,over=false;const have=P.passages||0;
     main.innerHTML=head()+`<div class="card"><h3>Secret passage</h3>
      <p>This scroll is written <b>backwards</b>, and a few words have <b>a wrong letter</b>. Read it from right to left. Then write it the right way, with every word spelled correctly, or read it out loud.</p>
      <p class="small">Read <b>two</b> secret passages correctly and you will skip the spelling test at the gate. Passages read: <b>${have} of 2</b>${P.gatePass?' · You already have a Gate Pass':''}. This is a bonus: missing it will not kick you out.</p>
@@ -756,17 +806,20 @@ function corridor(k){
      <div id="hb"></div><p class="fb" id="fb"></p><p class="small">Tries left: <b id="tl2">2</b></p></div>`;
     DEMO.pass=good;
     $('#hn').onclick=()=>buyHint(()=>{$('#hn').disabled=true;$('#hn').textContent='Hint shown';$('#hb').innerHTML=`<div class="hint"><b>Hint:</b> it starts with "${esc(good.split(' ').slice(0,3).join(' '))}…" Look for ${badSet.length} words with a wrong letter.</div>`});
+    const shut=()=>{over=true;main.querySelectorAll('#ck,#mic,#hn,#sk').forEach(b=>b.disabled=true);const x=$('#px');if(x)x.readOnly=true};
     const win=()=>{
+      if(over||DONE)return;shut();
       P.passages=have+1;P.usedP=(P.usedP||[]).concat([good]);gain(30);
       const earned=!P.gatePass&&P.passages>=2;if(earned)P.gatePass=true;save();
       $('#fb').className='fb ok';$('#fb').textContent=earned?'You read it! You earned a Gate Pass.':'You read it perfectly!';
       speak(earned?['@name','You have earned a gate pass. You may now bypass the spelling test.']:P.gatePass?'Correct.':'Well read. One more passage earns your gate pass.');
       step++;setTimeout(finish,3200);
     };
-    const lose=msg=>{miss++;$('#tl2').textContent=Math.max(0,2-miss);$('#fb').className='fb no';
-      if(miss>=2){$('#fb').textContent='The passage has closed. No coins this time.';speak('The passage has closed.');step++;setTimeout(finish,4200);return}
+    const lose=msg=>{if(over||DONE)return;miss++;$('#tl2').textContent=Math.max(0,2-miss);$('#fb').className='fb no';
+      if(miss>=2){shut();$('#fb').textContent='The passage has closed. No coins this time.';speak('The passage has closed.');step++;setTimeout(finish,4200);return}
       $('#fb').textContent=msg+' One try left.';speak(['@name','Not quite. One try left.'])};
     $('#ck').onclick=()=>{
+      if(over||DONE)return;
       const aw=wordsOf($('#px').value);
       if(aw.length<3){$('#fb').className='fb no';$('#fb').textContent='Write the whole passage first.';return}
       if(aw.join(' ')===gw.join(' '))return win();
@@ -777,11 +830,12 @@ function corridor(k){
       const best=Math.max(...alts.map(x=>lcs(wordsOf(x),gw)));$('#px').value=alts[0];
       if(best>=Math.ceil(gw.length*.9))return win();
       lose(`I heard ${best} of ${gw.length} words. Read slowly and clearly.`)});
-    $('#sk').onclick=()=>{step++;finish()};
+    $('#sk').onclick=()=>{if(over||DONE)return;shut();step++;finish()};
   };
   const kickOut=()=>{P.passed=false;save();setLock(5,'corridor');speak(['@name','You have been kicked out of the portal. Try again in 5 minutes.']);locked()};
   const finish=()=>{
-    P.done.push(k);P.current=null;P.gold=gold()+50;P.earned=(P.earned||0)+50;save();
+    if(DONE)return;DONE=true;
+    if(!P.done.includes(k)){P.done.push(k);P.gold=gold()+50;P.earned=(P.earned||0)+50}P.current=null;save();
     main.innerHTML=head()+`<div class="card" style="text-align:center"><span class="coin" style="width:90px;height:90px;font-size:30px;margin:0 auto">${h[1]}</span>
      <h2 style="margin-top:14px">Corridor cleared!</h2><p>You won the ${h[2]} and 50 bonus coins. You now have ${gold()} coins.${P.gatePass?' You hold a Gate Pass.':''} ${12-P.done.length?`${12-P.done.length} corridors left.`:'The tomb is open!'}</p>
      <button class="btn" id="mv">Move on</button></div>`;

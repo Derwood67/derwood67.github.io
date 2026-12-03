@@ -54,6 +54,14 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
   var NAME_KEY="echols-classgate-name", LOCK_KEY="echols-classgate-lock";
   var COL={ela:"var(--ela)",flu:"var(--flu)",math:"var(--math)",sci:"var(--sci)",rev:"var(--rev)",tool:"var(--tool)"};
   var CFG={blocked:[],lockAll:false,apps:{}}, loaded=false;
+  /* same class list and one-name-per-Chromebook rule as the sign-in gate in every app */
+  var ROSTER_KEY="echols-classgate-roster", DEV_KEY="echols-classgate-device";
+  var ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function dev(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");return b&&b.day===today()&&b.n?b:null}catch(e){return null}}
+  function guest(){return ssGet("echols-classgate-teacher")==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  function onRoster(n){return guest()||!ROSTER.length||ROSTER.indexOf(first(n))>-1}
+  function otherName(n){var b=dev();return !guest()&&!!(b&&b.n!==first(n))}
   function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
   function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -69,7 +77,14 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
     var i=document.getElementById("nm");setTimeout(function(){i.focus()},30);
     document.getElementById("f").onsubmit=function(e){e.preventDefault();var raw=i.value.replace(/\s+/g," ").trim();
       if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){document.getElementById("msg").textContent="Please type your first name using letters.";return}
-      ssSet(NAME_KEY,tidy(raw));render()};
+      var m=document.getElementById("msg");m.textContent="";
+      var go=function(){
+        if(!onRoster(raw)){m.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";i.select();return}
+        if(otherName(raw)){var b=dev();m.textContent="This Chromebook is signed in as "+(b.name||tidy(b.n))+" today. Only one name can use the apps on a Chromebook each day. Ask Mr. Echols if this is wrong.";i.value=b.name||tidy(b.n);return}
+        var n=tidy(raw.split(" ")[0]);if(!guest()){try{localStorage.setItem(DEV_KEY,JSON.stringify({n:first(n),day:today(),name:n}))}catch(e){}}
+        ssSet(NAME_KEY,n);render()};
+      loaded?go():Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(go)};
+    var b=dev();if(b)i.value=b.name||tidy(b.n);
   }
   function card(a,assigned){
     return '<a class="app" style="--c:'+COL[a.s]+'" href="'+esc(a.u)+'">'+(assigned?'<span class="pill">Assigned to you</span>':'')+
@@ -78,13 +93,14 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
     var n=ssGet(NAME_KEY), o=document.getElementById("out");
     if(!n){if(!document.getElementById("f"))signIn();return}
     if(lsGet(LOCK_KEY)||blocked(n)){o.innerHTML='<div class="empty"><b>You have been locked out until further notice.</b></div>';return}
+    if(!onRoster(n)||otherName(n)){ssSet(NAME_KEY,null);signIn();return}
     var me=first(n), mine=[], open=[], locked=0;
     APPS.forEach(function(a){var s=setting(a.id);
       if(a.lead&&s.mode!=="assigned")return;
       if(CFG.lockAll||s.mode==="locked"){locked++;return}
       if(s.mode==="assigned"){if((s.students||[]).map(first).indexOf(me)>-1)mine.push(a);else locked++;return}
       open.push(a)});
-    var html='<div class="who"><span>Signed in as</span><b>'+esc(n)+'</b><span class="sp"></span><button class="btn gh" type="button" id="out-btn">Not you? Sign out</button></div>';
+    var html='<div class="who"><span>Signed in as</span><b>'+esc(n)+'</b><span class="sp"></span><button class="btn gh" type="button" id="out-btn">Sign out</button></div>';
     if(CFG.lockAll)html+='<h2>&nbsp;</h2><div class="lockall"><span class="i" aria-hidden="true">🔒</span><div><b>All apps are locked right now.</b><br>Mr. Echols will open them when it’s time. This page will update by itself.</div></div>';
     else if(!mine.length&&!open.length)html+='<h2>&nbsp;</h2><div class="empty">No apps are open for you right now. Check with Mr. Echols.</div>';
     else{
@@ -95,11 +111,13 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
     o.innerHTML=html;
     document.getElementById("out-btn").onclick=function(){ssSet(NAME_KEY,null);render()};
   }
-  function refresh(){if(!window.fetch){loaded=true;render();return}
-    fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  var ready=Promise.resolve();
+  function refresh(){if(!window.fetch){loaded=true;render();return Promise.resolve()}
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+      if(j&&Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);try{localStorage.setItem(ROSTER_KEY,JSON.stringify(ROSTER))}catch(e){}}
       if(j){CFG={blocked:Array.isArray(j.blocked)?j.blocked:CFG.blocked,lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}}}
       loaded=true;if(ssGet(NAME_KEY))render()}).catch(function(){loaded=true;if(ssGet(NAME_KEY))render()})}
-  render();refresh();setInterval(refresh,30000);
+  render();ready=refresh();setInterval(refresh,30000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
 })();
 </script>
