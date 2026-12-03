@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tomb of World Treasures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;800&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful quest, warm and loud, simple English for learners
+   IDEA: a painted desert temple — each corridor door its own jewel colour
+   PICTURE: the gate with its guardian, then a wall of 12 coloured doors, then a coin-filled tomb
+   COLOUR and TYPE: sandstone ground, deep earth ink, jewel doors; Bungee titles, Nunito body, Lexend for dyslexia mode
+   LAYOUT: one centred stage under a slim top bar, caption strip pinned to the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#fff1d6,#1f140e);--panel:light-dark(#fffaf0,#2c1e15);--ink:light-dark(#2b1a10,#fbead0);--soft:light-dark(#7a5a40,#cdb294);--line:light-dark(#ead3ad,#4a3526);--good:#0f9d6b;--bad:#d93a3a;--gold:#f4b400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+body.dys{font-family:Lexend,Nunito,sans-serif;letter-spacing:.04em;word-spacing:.12em;line-height:1.75}
+h1,h2,h3{font-family:Bungee,Nunito,sans-serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);width:100%}
+.btn{background:#e2502a;color:#fff}.btn2{background:#1b8fd1;color:#fff}.btn3{background:var(--line);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px)}
+.fb{min-height:1.6em;font-weight:800;margin:10px 0}.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Tomb of World Treasures" data-subject="ela" data-tags="Grades 6–12|Spelling|Grammar|English learners" data-guest="#nm"></script>
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in, blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-watch="#nm" data-app="tomb-of-world-treasures">
+(function(){
+  var BLOCKED=["james","reading"];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>');
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim();
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){o.querySelector("#cg-msg").textContent="Please type your first name using letters.";return}
+      if(!allow(raw))return;
+      var n=tidy(raw);current=n;ssSet(NAME_KEY,n);close();badge();
+      try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  function sweep(){if(locked)return;
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var all=[ssGet(NAME_KEY),current,denied].concat(saved(),watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return;
+    fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};sweep()}).catch(function(){})}
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    if(WATCH){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||bad)return;if(isBlocked(i.value))bad="b";else if(notAssigned(i.value))bad=i.value;else current=i.value})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;if(isBlocked(nm))bad="b";else if(notAssigned(nm))bad=nm}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else showNotAssigned(bad)}}
+  function start(){
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px max(4vw,16px);background:linear-gradient(90deg,#e2502a,#f4b400 35%,#0fae8f 70%,#1b8fd1);color:#fff}
+.top b{font-family:Bungee,sans-serif;font-weight:400;font-size:18px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.top .row button{background:rgba(255,255,255,.22);color:#fff;min-height:40px;padding:0 12px;font-size:14px}
+.top .row button[aria-pressed=true]{background:#fff;color:#2b1a10}
+</style>
+<header class="top">
+  <b>Tomb of World Treasures</b>
+  <div class="row">
+    <button id="tVoice" aria-pressed="true">Voice on</button>
+    <button id="tSlow" aria-pressed="false">Slow voice</button>
+    <button id="tDys" aria-pressed="false">Easy-read font</button>
+    <button id="tTeach">Teacher</button>
+  </div>
+</header>
+
+<p id="vw" hidden style="margin:0;padding:10px max(4vw,16px);background:#fff3c4;color:#5a3a00;font-weight:700"></p>
+<main id="main" class="wrap" aria-live="polite"></main>
+
+<style>
+.cap{position:fixed;left:0;right:0;bottom:0;background:#2b1a10;color:#fff3dc;padding:12px max(4vw,16px);display:flex;gap:12px;align-items:center;z-index:5;border-top:4px solid var(--gold)}
+.cap .who{font-family:Bungee,sans-serif;color:var(--gold);flex:none;font-size:14px}
+.cap p{margin:0;font-size:17px}
+</style>
+<div class="cap" role="status"><span class="who">Guardian</span><p id="cap">Welcome, traveler. Tell me your name.</p></div>
+
+<style>
+.gate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.gate svg{width:100%;height:auto;display:block}
+@media(max-width:700px){.gate{grid-template-columns:1fr}}
+.blink{animation:blink 6s infinite;transform-box:fill-box;transform-origin:center}@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+#gOpen,#gTeeth{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.05)}#gJaw{transform-box:fill-box}
+body.talking #gOpen{animation:mOpen .62s infinite}body.talking #gTeeth{animation:mTeeth .62s infinite}body.talking #gJaw{animation:mJaw .62s infinite}
+@keyframes mOpen{0%,100%{transform:scaleY(.1)}20%{transform:scaleY(1)}35%{transform:scaleY(.45)}55%{transform:scaleY(.95)}75%{transform:scaleY(.25)}88%{transform:scaleY(.7)}}
+@keyframes mTeeth{0%,100%{transform:scaleY(.1)}20%,55%{transform:scaleY(1)}35%,75%{transform:scaleY(.5)}}
+@keyframes mJaw{0%,100%{transform:translateY(0)}20%{transform:translateY(4px)}35%{transform:translateY(1.5px)}55%{transform:translateY(3.6px)}75%{transform:translateY(.8px)}88%{transform:translateY(2.6px)}}
+.fl{animation:flick .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes flick{to{transform:scale(.9,1.08);opacity:.85}}
+.lockbig{font-family:Bungee,sans-serif;font-size:clamp(48px,10vw,88px);color:var(--bad);margin:8px 0}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:18px 0}
+.door{position:relative;border-radius:80px 80px 14px 14px;padding:26px 12px 14px;color:#fff;text-align:center;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.18),0 6px 0 rgba(0,0,0,.15);border:0;font-weight:800;transition:transform .15s}
+.door:hover{transform:translateY(-4px)}
+.door .sym{font-family:Bungee,sans-serif;font-size:38px;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.door .nm{font-size:15px;line-height:1.2}
+.door.done{filter:saturate(.55)}.door.done::after{content:"Cleared";position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fff;color:#2b1a10;border-radius:20px;padding:2px 10px;font-size:12px}
+.purse{display:flex;flex-wrap:wrap;gap:8px}
+.coin{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffe58a,#f4b400 55%,#b57d00);color:#5a3a00;font-weight:800;font-size:14px;box-shadow:0 3px 0 #8a5d00}
+.coin.empty{background:var(--line);box-shadow:none;color:transparent}
+.tombdoor{width:100%;background:linear-gradient(135deg,#3a2414,#6b3f1d);color:#ffd76a;border-radius:20px;min-height:84px;font-family:Bungee,sans-serif;font-weight:400;font-size:20px}
+.tombdoor:disabled{opacity:.6;cursor:not-allowed}
+.meter{height:14px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#e2502a,#f4b400,#0fae8f)}
+</style>
+
+<style>
+.hall{border-radius:22px;padding:clamp(18px,3vw,30px);color:#fff;margin-bottom:18px}
+.hall h2{font-size:clamp(26px,5vw,40px);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.steps{display:flex;gap:6px;margin-top:8px}.steps i{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.35)}.steps i.on{background:#fff}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tile{width:48px;height:56px;border-radius:10px;display:grid;place-items:center;font-family:Bungee,sans-serif;font-size:24px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);text-transform:uppercase;border:0;padding:0;min-height:0}
+.tile.used{opacity:.3}
+.bad{background:light-dark(#ffe4e0,#4a1f1a);border-left:6px solid var(--bad);padding:12px 16px;border-radius:10px;font-size:19px;margin:12px 0}
+.hint{background:light-dark(#e3f5ff,#14303f);border-radius:10px;padding:10px 14px;margin-top:10px}
+textarea{min-height:110px;resize:vertical}
+.rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.rain span{position:absolute;top:-60px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+.big{font-size:clamp(40px,9vw,84px);color:var(--gold);text-shadow:0 4px 0 #8a5d00}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:9;padding:16px}
+.modal.on{display:grid}.modal .card{max-width:420px;width:100%}
+</style>
+<div class="modal" id="teach"><div class="card">
+  <h3>Teacher tools</h3>
+  <p class="small">Enter the teacher code to unlock the gate or reset a student.</p>
+  <input id="tCode" type="password" inputmode="numeric" placeholder="Teacher code" aria-label="Teacher code">
+  <input id="tName" placeholder="Student first name" aria-label="Student first name" style="margin-top:10px">
+  <div class="row" style="margin-top:12px">
+    <button class="btn2" id="tUnlock">Lift lockout</button>
+    <button class="btn" id="tReset">Reset progress</button>
+    <button class="btn3" id="tClose">Close</button>
+  </div>
+  <p class="fb" id="tMsg"></p>
+</div></div>
+<div class="rain" id="rain"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TEACHER='8531', BLOCKED=['james','reading'];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- content ---------- */
+const GATE=[
+ [['necessary','Water is necessary for life.'],['separate','Please separate the red cards from the blue cards.'],['believe','I believe you can do it.'],['February','February is the shortest month.'],['receive','Did you receive my letter?'],['beautiful','The sunset was beautiful.'],['library','We borrowed books from the library.'],['friend','My friend helped me study.'],['government','The government builds roads.'],['calendar','Mark the date on the calendar.']],
+ [['accommodate','The hotel can accommodate fifty guests.'],['conscience','Her conscience told her to return the wallet.'],['rhythm','Clap to the rhythm of the song.'],['occasionally','We occasionally eat dinner outside.'],['embarrass','Please do not embarrass me in front of my friends.'],['privilege','Voting is a privilege and a right.'],['restaurant','The restaurant serves rice and beans.'],['guarantee','I guarantee you will enjoy this book.'],['mischievous','The mischievous cat knocked over the cup.'],['definitely','I will definitely be there.']],
+ [['conscientious','A conscientious student checks every answer.'],['onomatopoeia','Buzz and sizzle are examples of onomatopoeia.'],['entrepreneur','The entrepreneur started her own bakery.'],['bureaucracy','The bureaucracy made the process slow.'],['millennium','A millennium is one thousand years.'],['pharaoh','The pharaoh ruled ancient Egypt.'],['surveillance','The museum is under surveillance at night.'],['liaison','She was the liaison between the two teams.'],['connoisseur','He is a connoisseur of fine art.'],['idiosyncrasy','Humming while reading is his idiosyncrasy.']]
+];
+const WORDS=[
+ [['planet','a large round object that moves around a star'],['castle','a big strong building where kings and queens lived'],['silver','a shiny grey metal'],['garden','a place where people grow plants'],['rocket','a machine that flies into space'],['thunder','the loud sound after lightning'],['pencil','a tool for writing or drawing'],['window','glass in a wall that lets in light'],['market','a place where people buy and sell things'],['bridge','something built so you can cross over water'],['jungle','a hot forest with many trees and animals'],['desert','a very dry place with little rain']],
+ [['ancient','very, very old'],['journey','a long trip'],['captain','the leader of a ship or team'],['treasure','gold, jewels, or other valuable things'],['lantern','a light you can carry'],['compass','a tool that shows north, south, east, and west'],['harvest','the time when crops are picked'],['mystery','something no one can explain yet'],['volcano','a mountain that can explode with hot lava'],['whisper','to speak very quietly'],['citizen','a person who belongs to a country'],['balance','to stay steady without falling']],
+ [['courage','being brave when you are afraid'],['explore','to travel somewhere to learn about it'],['festival','a big celebration with music and food'],['horizon','the line where the sky meets the land or sea'],['pyramid','a stone building with a square base and pointed top'],['gravity','the force that pulls things down to Earth'],['kingdom','a land ruled by a king or queen'],['pioneer','one of the first people to do something new'],['scholar','a person who studies and knows a lot'],['curious','wanting to know or learn something'],['triumph','a great win or success'],['monument','a structure built to remember a person or event']],
+ [['adventure','an exciting and sometimes dangerous experience'],['discovery','finding something for the first time'],['labyrinth','a maze that is hard to find your way through'],['hieroglyph','a picture symbol used in ancient Egyptian writing'],['expedition','a trip made for a special purpose, like exploring'],['artifact','an object made by people long ago'],['mysterious','strange and hard to understand'],['persevere','to keep trying even when it is hard'],['conquest','taking control of a place by force'],['chronicle','a written record of events in time order'],['navigator','the person who plans the route of a trip'],['archaeology','the study of the past by digging up old objects']],
+ [['magnificent','extremely beautiful or impressive'],['perseverance','continuing to try until you succeed'],['archaeologist','a scientist who digs up and studies old objects'],['extraordinary','very unusual or special'],['civilization','a large society with cities, laws, and culture'],['inscription','words carved into stone or metal'],['sarcophagus','a stone coffin from ancient times'],['mesmerizing','so interesting you cannot look away'],['unprecedented','never happened before'],['catastrophe','a terrible disaster'],['phenomenon','an event or fact that can be seen or studied'],['resilience','the ability to recover after something hard']]
+];
+/* [sentence with errors, [accepted answers], hint] */
+const SENT=[
+ [['my brother and me went to the park.',['My brother and I went to the park.'],'Start with a capital letter. Use I when you are part of the subject.'],
+  ['She dont like apples.',["She doesn't like apples.","She does not like apples."],'With she, use does, not do.'],
+  ['The dogs is barking loudly.',['The dogs are barking loudly.'],'Dogs is plural. Plural subjects use are.'],
+  ['We goed to the museum yesterday.',['We went to the museum yesterday.'],'Go has an irregular past tense.'],
+  ['Their is a map on the table.',['There is a map on the table.'],'Their means belongs to them. Which word shows a place?'],
+  ['i have two cat.',['I have two cats.'],'Capitalize I. Two means more than one.']],
+ [['Me and him found the key',['He and I found the key.'],'Use subject pronouns, and end with a period.'],
+  ['The explorers was tired, but they kept walking',['The explorers were tired, but they kept walking.'],'Explorers is plural. Check the end mark too.'],
+  ['Its a long way to the tomb.',["It's a long way to the tomb.","It is a long way to the tomb."],'Its with no apostrophe means belongs to it.'],
+  ['Each of the students have a map.',['Each of the students has a map.'],'Each is singular.'],
+  ['She runned faster then her brother.',['She ran faster than her brother.'],'Run is irregular. Then is about time; use the comparing word.'],
+  ['We seen the golden door last night.',['We saw the golden door last night.'],'Seen needs a helper like have. Use the simple past.']],
+ [['Neither the guide nor the explorers knows the way.',['Neither the guide nor the explorers know the way.'],'With neither/nor, the verb agrees with the closer subject.'],
+  ['The treasure, that was hidden for centuries was finally found.',['The treasure, which was hidden for centuries, was finally found.'],'Extra information uses which and needs a comma on both sides.'],
+  ['Your going to need a torch, a rope and a map.',["You're going to need a torch, a rope, and a map.","You're going to need a torch, a rope and a map."],'Your shows ownership. You need you are.'],
+  ['Between you and I, the tunnel looks dangerous.',['Between you and me, the tunnel looks dangerous.'],'After a preposition, use an object pronoun.'],
+  ["The team lost it's way in the dark corridor.",['The team lost its way in the dark corridor.'],"It's means it is."],
+  ['If I was the guardian, I would open the gate.',['If I were the guardian, I would open the gate.'],'Imaginary situations use were.']],
+ [["The archaeologist who's notes were lost, retraced her steps.",['The archaeologist whose notes were lost retraced her steps.'],"Who's means who is. Remove the comma between subject and verb."],
+  ['There was less explorers in the tomb than we expected.',['There were fewer explorers in the tomb than we expected.'],'Explorers can be counted. Fix the verb too.'],
+  ['The coins, along with the crown, was buried beneath the floor.',['The coins, along with the crown, were buried beneath the floor.'],'The subject is coins. Ignore the phrase between commas.'],
+  ['Whom do you think opened the gate?',['Who do you think opened the gate?'],'The pronoun is the subject of opened.'],
+  ['She lay the map on the table and studied it.',['She laid the map on the table and studied it.'],'Lay means to put something down. Its past tense is laid.'],
+  ["The guide said stay close and then he disappeared.",['The guide said, "Stay close," and then he disappeared.'],'Put the guide\'s exact words in quotation marks with a comma before and after.']],
+ [['The criteria for entering the tomb is strict.',['The criteria for entering the tomb are strict.'],'Criteria is plural.'],
+  ['Having finished the final puzzle, the gate was opened by the students.',['Having finished the final puzzle, the students opened the gate.'],'Who finished the puzzle? Put them right after the comma.'],
+  ['The phenomena was observed by every member of the team.',['The phenomenon was observed by every member of the team.'],'Phenomena is plural. Use the singular form.'],
+  ['Irregardless of the danger, the explorers continued.',['Regardless of the danger, the explorers continued.'],'Irregardless is not standard English.'],
+  ['The ancient scroll, which had been laying in the tomb for centuries, crumbled.',['The ancient scroll, which had been lying in the tomb for centuries, crumbled.'],'The scroll was resting, not putting something down.'],
+  ['The treasure was divided between the five explorers.',['The treasure was divided among the five explorers.'],'Use between for two. What do we use for more than two?']]
+];
+const HALLS=[
+ ['Corridor of Echoes','¥','Japanese yen','#e2502a'],['Hall of Mirrors','€','Euro','#0fae8f'],['Serpent Stairs','₹','Indian rupee','#e89400'],
+ ['Sunstone Passage','$','Mexican peso','#d6247a'],['Lantern Tunnel','₦','Nigerian naira','#22a03a'],['Whispering Vault','£','British pound','#2a5bd7'],
+ ['Crystal Bridge','R$','Brazilian real','#7aa800'],['Jade Gallery','元','Chinese yuan','#0d8a6a'],['River of Ink','E£','Egyptian pound','#d1601a'],
+ ['Starfall Chamber','₩','Korean won','#c2389e'],['Copper Labyrinth','Fr','Swiss franc','#0b8fa8'],['Moonlit Archive','A$','Australian dollar','#7652c9']
+];
+
+/* ---------- voice & settings ---------- */
+let opts=store.get('tomb:opts')||{voice:true,slow:false,dys:false};
+function applyOpts(){
+  $('#tVoice').setAttribute('aria-pressed',opts.voice);$('#tVoice').textContent=opts.voice?'Voice on':'Voice off';
+  $('#tSlow').setAttribute('aria-pressed',opts.slow);$('#tDys').setAttribute('aria-pressed',opts.dys);
+  document.body.classList.toggle('dys',opts.dys);store.set('tomb:opts',opts);
+}
+let voice=null,unlocked=false,warned=false;
+const FEMALE=/zira|aria|jenny|samantha|karen|moira|tessa|victoria|allison|ava|susan|serena|fiona|joanna|salli|kendra|kimberly|female|woman|google us english|google uk english female/i;
+function pickVoice(){
+  try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&FEMALE.test(v.name)&&!/male$/i.test(v.name.replace(/female/i,'')))||vs.find(v=>FEMALE.test(v.name))||vs[0]||null}catch(e){}
+}
+if('speechSynthesis' in window){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){speechSynthesis.onvoiceschanged=pickVoice}}
+function voiceWarn(){
+  if(warned||!opts.voice)return;warned=true;
+  const v=$('#vw');v.hidden=false;
+  v.textContent=('speechSynthesis' in window)?"Can't hear the Guardian? Turn the volume up. On a phone or iPad, turn off silent mode. Then tap Hear the word. Every spoken line also shows in the caption bar.":"This browser has no voice. Read the Guardian's words in the caption bar at the bottom.";
+}
+/* first tap anywhere wakes up the voice (phones need this) */
+document.addEventListener('pointerdown',()=>{if(unlocked||!('speechSynthesis' in window))return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{capture:true});
+const CLIPS={"Welcome, traveler. Tell me your name. Then pick your grade.": "g000.mp3", "You have been locked out until further notice.": "g001.mp3", "Word 1.": "g002.mp3", "Word 2.": "g003.mp3", "Word 3.": "g004.mp3", "Welcome.": "g005.mp3", "Correct.": "g006.mp3", "Your entry has been denied for 15 minutes.": "g007.mp3", "Not quite. Try once more.": "g008.mp3", "Choose your next corridor.": "g009.mp3", "Choose any corridor to begin.": "g010.mp3", "Unscramble 3 words, then fix one sentence.": "g011.mp3", "Unscramble 4 words, then fix one sentence.": "g012.mp3", "Not quite. One try left.": "g013.mp3", "You have been kicked out of the portal. Try again in 5 minutes.": "g014.mp3", "Move on.": "g015.mp3", "You're now rich!": "g016.mp3", "necessary. Water is necessary for life. necessary.": "g017.mp3", "separate. Please separate the red cards from the blue cards. separate.": "g018.mp3", "believe. I believe you can do it. believe.": "g019.mp3", "February. February is the shortest month. February.": "g020.mp3", "receive. Did you receive my letter? receive.": "g021.mp3", "beautiful. The sunset was beautiful. beautiful.": "g022.mp3", "library. We borrowed books from the library. library.": "g023.mp3", "friend. My friend helped me study. friend.": "g024.mp3", "government. The government builds roads. government.": "g025.mp3", "calendar. Mark the date on the calendar. calendar.": "g026.mp3", "accommodate. The hotel can accommodate fifty guests. accommodate.": "g027.mp3", "conscience. Her conscience told her to return the wallet. conscience.": "g028.mp3", "rhythm. Clap to the rhythm of the song. rhythm.": "g029.mp3", "occasionally. We occasionally eat dinner outside. occasionally.": "g030.mp3", "embarrass. Please do not embarrass me in front of my friends. embarrass.": "g031.mp3", "privilege. Voting is a privilege and a right. privilege.": "g032.mp3", "restaurant. The restaurant serves rice and beans. restaurant.": "g033.mp3", "guarantee. I guarantee you will enjoy this book. guarantee.": "g034.mp3", "mischievous. The mischievous cat knocked over the cup. mischievous.": "g035.mp3", "definitely. I will definitely be there. definitely.": "g036.mp3", "conscientious. A conscientious student checks every answer. conscientious.": "g037.mp3", "onomatopoeia. Buzz and sizzle are examples of onomatopoeia. onomatopoeia.": "g038.mp3", "entrepreneur. The entrepreneur started her own bakery. entrepreneur.": "g039.mp3", "bureaucracy. The bureaucracy made the process slow. bureaucracy.": "g040.mp3", "millennium. A millennium is one thousand years. millennium.": "g041.mp3", "pharaoh. The pharaoh ruled ancient Egypt. pharaoh.": "g042.mp3", "surveillance. The museum is under surveillance at night. surveillance.": "g043.mp3", "liaison. She was the liaison between the two teams. liaison.": "g044.mp3", "connoisseur. He is a connoisseur of fine art. connoisseur.": "g045.mp3", "idiosyncrasy. Humming while reading is his idiosyncrasy. idiosyncrasy.": "g046.mp3", "Corridor of Echoes.": "g047.mp3", "Hall of Mirrors.": "g048.mp3", "Serpent Stairs.": "g049.mp3", "Sunstone Passage.": "g050.mp3", "Lantern Tunnel.": "g051.mp3", "Whispering Vault.": "g052.mp3", "Crystal Bridge.": "g053.mp3", "Jade Gallery.": "g054.mp3", "River of Ink.": "g055.mp3", "Starfall Chamber.": "g056.mp3", "Copper Labyrinth.": "g057.mp3", "Moonlit Archive.": "g058.mp3", "planet": "g059.mp3", "castle": "g060.mp3", "silver": "g061.mp3", "garden": "g062.mp3", "rocket": "g063.mp3", "thunder": "g064.mp3", "pencil": "g065.mp3", "window": "g066.mp3", "market": "g067.mp3", "bridge": "g068.mp3", "jungle": "g069.mp3", "desert": "g070.mp3", "ancient": "g071.mp3", "journey": "g072.mp3", "captain": "g073.mp3", "treasure": "g074.mp3", "lantern": "g075.mp3", "compass": "g076.mp3", "harvest": "g077.mp3", "mystery": "g078.mp3", "volcano": "g079.mp3", "whisper": "g080.mp3", "citizen": "g081.mp3", "balance": "g082.mp3", "courage": "g083.mp3", "explore": "g084.mp3", "festival": "g085.mp3", "horizon": "g086.mp3", "pyramid": "g087.mp3", "gravity": "g088.mp3", "kingdom": "g089.mp3", "pioneer": "g090.mp3", "scholar": "g091.mp3", "curious": "g092.mp3", "triumph": "g093.mp3", "monument": "g094.mp3", "adventure": "g095.mp3", "discovery": "g096.mp3", "labyrinth": "g097.mp3", "hieroglyph": "g098.mp3", "expedition": "g099.mp3", "artifact": "g100.mp3", "mysterious": "g101.mp3", "persevere": "g102.mp3", "conquest": "g103.mp3", "chronicle": "g104.mp3", "navigator": "g105.mp3", "archaeology": "g106.mp3", "magnificent": "g107.mp3", "perseverance": "g108.mp3", "archaeologist": "g109.mp3", "extraordinary": "g110.mp3", "civilization": "g111.mp3", "inscription": "g112.mp3", "sarcophagus": "g113.mp3", "mesmerizing": "g114.mp3", "unprecedented": "g115.mp3", "catastrophe": "g116.mp3", "phenomenon": "g117.mp3", "resilience": "g118.mp3", "my brother and me went to the park.": "g119.mp3", "She dont like apples.": "g120.mp3", "The dogs is barking loudly.": "g121.mp3", "We goed to the museum yesterday.": "g122.mp3", "Their is a map on the table.": "g123.mp3", "i have two cat.": "g124.mp3", "Me and him found the key": "g125.mp3", "The explorers was tired, but they kept walking": "g126.mp3", "Its a long way to the tomb.": "g127.mp3", "Each of the students have a map.": "g128.mp3", "She runned faster then her brother.": "g129.mp3", "We seen the golden door last night.": "g130.mp3", "Neither the guide nor the explorers knows the way.": "g131.mp3", "The treasure, that was hidden for centuries was finally found.": "g132.mp3", "Your going to need a torch, a rope and a map.": "g133.mp3", "Between you and I, the tunnel looks dangerous.": "g134.mp3", "The team lost it's way in the dark corridor.": "g135.mp3", "If I was the guardian, I would open the gate.": "g136.mp3", "The archaeologist who's notes were lost, retraced her steps.": "g137.mp3", "There was less explorers in the tomb than we expected.": "g138.mp3", "The coins, along with the crown, was buried beneath the floor.": "g139.mp3", "Whom do you think opened the gate?": "g140.mp3", "She lay the map on the table and studied it.": "g141.mp3", "The guide said stay close and then he disappeared.": "g142.mp3", "The criteria for entering the tomb is strict.": "g143.mp3", "Having finished the final puzzle, the gate was opened by the students.": "g144.mp3", "The phenomena was observed by every member of the team.": "g145.mp3", "Irregardless of the danger, the explorers continued.": "g146.mp3", "The ancient scroll, which had been laying in the tomb for centuries, crumbled.": "g147.mp3", "The treasure was divided between the five explorers.": "g148.mp3"};
+let talkT=0;
+function mouth(text,who){
+  if(who&&who!=='Guardian')return;
+  document.body.classList.add('talking');clearTimeout(talkT);
+  const ms=Math.max(1100,text.split(/\s+/).length*(opts.slow?560:420));
+  talkT=setTimeout(()=>document.body.classList.remove('talking'),ms);
+}
+const player=new Audio();player.preload='auto';
+let seq=0,audioOK=true;
+document.addEventListener('pointerdown',()=>{if(player.dataset.woke)return;player.dataset.woke=1;unlocked=true;try{player.src='audio/silent.mp3';player.play().catch(()=>{})}catch(e){}},{capture:true});
+function stopAll(){seq++;try{player.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}clearTimeout(talkT);document.body.classList.remove('talking')}
+function speak(parts,who){
+  parts=Array.isArray(parts)?parts:[parts];
+  const text=parts.join(' ');
+  $('#cap').textContent=text;document.querySelector('.cap .who').textContent=who||'Guardian';
+  stopAll();
+  if(!opts.voice||!unlocked){mouth(text,who);return}
+  const files=parts.map(x=>CLIPS[x]);
+  if(audioOK&&files.every(Boolean))return playClips(files,text,who);
+  mouth(text,who);synth(text,who);
+}
+function playClips(files,text,who){
+  const my=++seq,me=!who||who==='Guardian';let k=0;
+  player.playbackRate=opts.slow?.8:1;
+  const next=()=>{
+    if(my!==seq)return;
+    if(k>=files.length){document.body.classList.remove('talking');return}
+    player.src='audio/'+files[k++];
+    player.onended=()=>{if(my!==seq)return;document.body.classList.remove('talking');setTimeout(next,220)};
+    const pr=player.play();
+    if(me)document.body.classList.add('talking');
+    if(pr&&pr.catch)pr.catch(err=>{if(my!==seq)return;document.body.classList.remove('talking');if(err&&err.name!=='AbortError'){audioOK=err.name==='NotAllowedError';mouth(text,who);synth(text,who)}});
+  };
+  next();
+}
+function synth(text,who){
+  if(!('speechSynthesis' in window))return voiceWarn();
+  if(!unlocked)return;
+  const go=()=>{
+    let started=false;
+    try{
+      const u=new SpeechSynthesisUtterance(text);
+      if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-US';
+      u.rate=opts.slow?.7:.86;u.pitch=.82;u.volume=1;
+      u.onstart=()=>{started=true;clearTimeout(talkT);if(!who||who==='Guardian')document.body.classList.add('talking')};
+      u.onend=()=>{clearTimeout(talkT);document.body.classList.remove('talking')};
+      u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')voiceWarn()};
+      speechSynthesis.resume();speechSynthesis.speak(u);
+      setTimeout(()=>{if(!started&&!speechSynthesis.speaking)voiceWarn()},3000);
+    }catch(e){voiceWarn()}
+  };
+  try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,120)}else go()}catch(e){voiceWarn()}
+}
+
+$('#tVoice').onclick=()=>{opts.voice=!opts.voice;applyOpts();if(!opts.voice)stopAll()};
+$('#tSlow').onclick=()=>{opts.slow=!opts.slow;applyOpts()};
+$('#tDys').onclick=()=>{opts.dys=!opts.dys;applyOpts()};
+
+/* speech to text */
+const LET={a:'a',aye:'a',ay:'a',eh:'a',b:'b',bee:'b',be:'b',c:'c',see:'c',sea:'c',d:'d',dee:'d',e:'e',ee:'e',f:'f',ef:'f',eff:'f',g:'g',gee:'g',h:'h',aitch:'h',age:'h',i:'i',eye:'i',j:'j',jay:'j',k:'k',kay:'k',okay:'k',l:'l',el:'l',ell:'l',m:'m',em:'m',n:'n',en:'n',o:'o',oh:'o',owe:'o',p:'p',pee:'p',pea:'p',q:'q',queue:'q',cue:'q',r:'r',are:'r',ar:'r',s:'s',es:'s',ess:'s',t:'t',tee:'t',tea:'t',u:'u',you:'u',v:'v',vee:'v',w:'w',x:'x',ex:'x',y:'y',why:'y',z:'z',zee:'z',zed:'z'};
+function spokenToWord(t){
+  t=t.toLowerCase().replace(/double[ -]?(you|u)/g,' w ').replace(/[.,\-!?]/g,' ').trim();
+  const parts=t.split(/\s+/).filter(Boolean);
+  if(parts.length===1)return parts[0];
+  return parts.map(p=>LET[p]!==undefined?LET[p]:p).join('');
+}
+function listen(btn,cb){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){cb(null,'This browser cannot listen. Please type your answer.');return}
+  let r;try{r=new SR()}catch(e){cb(null,'The microphone is not available here. Please type your answer.');return}
+  r.lang='en-US';r.interimResults=false;r.maxAlternatives=3;
+  const old=btn.textContent;btn.textContent='Listening…';btn.disabled=true;
+  r.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);cb(alts)};
+  r.onerror=e=>cb(null,e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone is blocked here. Please type your answer.':'I did not hear you. Try again or type it.');
+  r.onend=()=>{btn.textContent=old;btn.disabled=false};
+  try{r.start()}catch(e){btn.textContent=old;btn.disabled=false;cb(null,'The microphone is not available here. Please type your answer.')}
+}
+
+/* ---------- player state ---------- */
+let P=null;
+const keyOf=n=>'tomb:p:'+n.toLowerCase();
+const lockKey=n=>'tomb:lock:'+n.toLowerCase();
+const lockInfo=n=>{const v=store.get(lockKey(n));return typeof v==='number'?{until:v,why:'gate'}:(v||{until:0,why:'gate'})};
+const setLock=(mins,why)=>store.set(lockKey(P.name),{until:Date.now()+mins*60000,why});
+const save=()=>store.set(keyOf(P.name),P);
+const band=g=>g<=7?0:g<=9?1:2;
+const tier=()=>Math.min(4,band(P.grade)+Math.floor(P.done.length/3));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
+const main=$('#main');
+
+/* ---------- screens ---------- */
+const GATE_SVG=`<svg viewBox="0 0 360 320" role="img" aria-label="A stone temple gate guarded by a queen in a tall blue and gold crown">
+<defs>
+<linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4915a"/><stop offset="1" stop-color="#6a4022"/></linearGradient>
+<pattern id="gBlk" width="60" height="30" patternUnits="userSpaceOnUse"><path d="M0 .75H60M0 15.75H60M.75 0V15M30.75 15V30" stroke="#4a2a12" stroke-opacity=".4" stroke-width="1.5" fill="none"/></pattern>
+<filter id="gGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .15 0 0 0 0 .06 0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
+<radialGradient id="gDoor" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#3e2614"/><stop offset="1" stop-color="#0b0603"/></radialGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#e0aa2a"/><stop offset="1" stop-color="#7a5000"/></linearGradient>
+<radialGradient id="gSkin" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#d99a5e"/><stop offset=".6" stop-color="#9c5a28"/><stop offset="1" stop-color="#55290c"/></radialGradient>
+<linearGradient id="gCrown" x1="0" x2="1"><stop offset="0" stop-color="#0d2558"/><stop offset=".4" stop-color="#2f66c4"/><stop offset=".6" stop-color="#2557ad"/><stop offset="1" stop-color="#0a1d47"/></linearGradient>
+<linearGradient id="gShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+<radialGradient id="gGlow"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+<linearGradient id="gFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d1a"/><stop offset=".55" stop-color="#ffae00"/><stop offset="1" stop-color="#fff6c0"/></linearGradient>
+</defs>
+<rect width="360" height="320" fill="url(#gWall)" filter="url(#gGrain)"/><rect width="360" height="320" fill="url(#gBlk)"/>
+<ellipse cx="36" cy="118" rx="80" ry="95" fill="url(#gGlow)"/><ellipse cx="324" cy="118" rx="80" ry="95" fill="url(#gGlow)"/>
+<path d="M88 320V132a92 92 0 0 1 184 0v188z" fill="#4a2a12"/><path d="M100 320V134a80 80 0 0 1 160 0v186z" fill="url(#gDoor)"/>
+${[118,138,158,178,198,218,238].map(x=>`<rect x="${x}" y="64" width="5" height="256" rx="2" fill="url(#gGold)" opacity=".75"/>`).join('')}
+<rect x="104" y="20" width="152" height="20" rx="3" fill="#8a5a30" filter="url(#gGrain)"/><circle cx="180" cy="30" r="7" fill="url(#gGold)"/><path d="M172 30c-20-6-38-4-52 2 16 4 34 4 52 0zM188 30c20-6 38-4 52 2-16 4-34 4-52 0z" fill="url(#gGold)"/>
+<rect x="28" y="128" width="16" height="70" rx="3" fill="#3a2010"/><path d="M22 128h28l-5 12H27z" fill="url(#gGold)"/><path class="fl" d="M36 126c-15-13-8-30 0-44 4 12 17 22 0 44z" fill="url(#gFlame)"/>
+<rect x="316" y="128" width="16" height="70" rx="3" fill="#3a2010"/><path d="M310 128h28l-5 12h-18z" fill="url(#gGold)"/><path class="fl" d="M324 126c-15-13-8-30 0-44 4 12 17 22 0 44z" fill="url(#gFlame)"/>
+<path d="M62 320c6-46 42-70 118-70s112 24 118 70z" fill="url(#gSkin)"/><path d="M62 320c6-46 42-70 118-70s112 24 118 70z" fill="url(#gShade)"/>
+<path d="M163 182l-4 70h42l-4-70z" fill="url(#gSkin)"/><path d="M163 182l-4 70h42l-4-70z" fill="url(#gShade)"/>
+<path d="M84 252A96 69 0 0 0 276 252" stroke="#a8301c" stroke-width="10" fill="none"/><path d="M94 252A86 62 0 0 0 266 252" stroke="url(#gGold)" stroke-width="10" fill="none"/><path d="M104 252A76 55 0 0 0 256 252" stroke="#169e98" stroke-width="10" fill="none"/><path d="M114 252A66 48 0 0 0 246 252" stroke="#1f4e9c" stroke-width="10" fill="none"/><path d="M124 252A56 40 0 0 0 236 252" stroke="url(#gGold)" stroke-width="10" fill="none"/><path d="M84 252A96 69 0 0 0 276 252" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="2 5" fill="none"/>
+<path d="M150 128c-10 22-8 46 4 62l8-30zM210 128c10 22 8 46-4 62l-8-30z" fill="#1a0f08"/>
+<path d="M180 100C156 100 146 122 147 144C148 170 162 192 180 197C198 192 212 170 213 144C214 122 204 100 180 100Z" fill="url(#gSkin)"/>
+<ellipse cx="156" cy="160" rx="9" ry="16" fill="#000" opacity=".12"/><ellipse cx="204" cy="160" rx="9" ry="16" fill="#000" opacity=".12"/>
+<circle cx="148" cy="166" r="5" fill="none" stroke="url(#gGold)" stroke-width="2.5"/><circle cx="212" cy="166" r="5" fill="none" stroke="url(#gGold)" stroke-width="2.5"/>
+<path d="M155 133q11-6 22-1" stroke="#1d0f05" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M183 132q11-5 22 1" stroke="#1d0f05" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<g class="blink"><path d="M157 143q10-8 20 0q-10 6-20 0z" fill="#f1e2c6"/><circle cx="167.5" cy="142.5" r="3.8" fill="#3a1d0a"/><circle cx="167.5" cy="142.5" r="1.7" fill="#000"/><circle cx="168.8" cy="141.2" r="1" fill="#fff"/><path d="M157 143q10-8 20 0q-10 6-20 0zM157 143l-9 3" stroke="#120802" stroke-width="1.8" fill="none"/>
+<path d="M183 143q10-8 20 0q-10 6-20 0z" fill="#f1e2c6"/><circle cx="192.5" cy="142.5" r="3.8" fill="#3a1d0a"/><circle cx="192.5" cy="142.5" r="1.7" fill="#000"/><circle cx="193.8" cy="141.2" r="1" fill="#fff"/><path d="M183 143q10-8 20 0q-10 6-20 0zM203 143l9 3" stroke="#120802" stroke-width="1.8" fill="none"/></g>
+<path d="M180 142c-1.5 12-4 20-7 24q7 4 14 0c-3-4-5.5-12-7-24" fill="#000" opacity=".13"/><path d="M174 167q6 3 12 0" stroke="#4a220a" stroke-width="1.4" opacity=".6" fill="none"/>
+<ellipse cx="172" cy="124" rx="13" ry="5" fill="#fff" opacity=".1"/>
+<g id="gMouth"><ellipse id="gOpen" cx="180" cy="180.5" rx="8.5" ry="4" fill="#2a0c04"/><path id="gTeeth" d="M172.5 178.6h15v1.6h-15z" fill="#f3e6d0"/><path d="M169 178q5-4 11-1.5q6-2.5 11 1.5q-11 3-22 0z" fill="#6a2a10"/><g id="gJaw"><path d="M169 178q11 9 22 0q-11 3.5-22 0z" fill="#8c3a18"/><path d="M175 181q5 2 10 0" stroke="#fff" stroke-opacity=".25" stroke-width="1" fill="none"/><path d="M168 186q12 14 24 0" stroke="#000" stroke-opacity=".12" stroke-width="3" fill="none"/></g></g>
+<path d="M146 122L136 44Q180 30 224 44L214 122Q180 112 146 122Z" fill="url(#gCrown)"/><path d="M146 122L136 44Q180 30 224 44L214 122Q180 112 146 122Z" fill="url(#gShade)"/>
+<path d="M162 40Q180 36 186 38L184 112Q176 111 168 112Z" fill="#fff" opacity=".08"/>
+<path d="M141 98Q180 88 219 98L217 108Q180 99 143 108Z" fill="url(#gGold)"/><path d="M141 98Q180 88 219 98" stroke="#7a5000" stroke-width="1" fill="none"/>
+${[150,160,170,190,200,210].map(x=>`<circle cx="${x}" cy="${100-(x>180?(210-x):(x-150))*.12}" r="2" fill="#c2271b"/>`).join('')}
+<path d="M180 84c-6 7-6 15 0 21 6-6 6-14 0-21z" fill="url(#gGold)" stroke="#7a5000" stroke-width=".8"/><circle cx="180" cy="85" r="2.6" fill="url(#gGold)" stroke="#7a5000" stroke-width=".6"/>
+</svg>`;
+
+function login(){
+  main.innerHTML=`<div class="gate"><div>${GATE_SVG}</div><div class="card">
+  <h1 style="font-size:clamp(30px,5vw,46px)">Enter the Gate</h1>
+  <p>Spell the Guardian's words to open the gate. Clear all 12 corridors to reach the tomb of world treasures.</p>
+  <label for="nm"><b>Your first name</b></label><input id="nm" autocomplete="given-name" maxlength="20">
+  <label for="gr" style="display:block;margin-top:12px"><b>Your grade</b></label>
+  <select id="gr">${[6,7,8,9,10,11,12].map(g=>`<option value="${g}">Grade ${g}</option>`).join('')}</select>
+  <div class="row" style="margin-top:16px"><button class="btn" id="go">Approach the gate</button></div>
+  <p class="fb no" id="lfb"></p></div></div>`;
+  speak('Welcome, traveler. Tell me your name. Then pick your grade.');
+  const go=()=>{
+    const n=$('#nm').value.trim().replace(/\s+/g,' ');
+    if(!/^[A-Za-z][A-Za-z' -]{0,19}$/.test(n)){$('#lfb').textContent='Please type your first name.';return}
+    const first=n.split(' ')[0];
+    if(BLOCKED.includes(first.toLowerCase())&&!store.get('tomb:ok:'+first.toLowerCase())){$('#lfb').textContent='You have been locked out until further notice.';speak('You have been locked out until further notice.');return}
+    const g=+$('#gr').value;
+    P=store.get(keyOf(first))||{name:first,grade:g,done:[],passed:false,usedW:[],usedS:[]};
+    P.grade=g;save();
+    if(P.passed)hub();else gate();
+  };
+  $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+
+function gate(){
+  if(lockInfo(P.name).until>Date.now())return locked();
+  const words=shuffle(GATE[band(P.grade)]).slice(0,3);
+  let i=0,tries=0;
+  const ask=()=>speak([`Word ${i+1}.`,`${words[i][0]}. ${words[i][1]} ${words[i][0]}.`]);
+  const draw=()=>{
+    main.innerHTML=`<div class="gate"><div>${GATE_SVG}</div><div class="card">
+    <h2 style="font-size:clamp(24px,4vw,34px)">Word ${i+1} of 3</h2>
+    <p>Listen to the Guardian. Then <b>spell the word out loud</b>, letter by letter. You have two tries.</p>
+    <div class="row"><button class="btn2" id="hear">Hear the word</button><button class="btn" id="mic">Spell it out loud</button></div>
+    <label for="sp" style="display:block;margin-top:14px" class="small">Or type the spelling:</label>
+    <div class="row"><input id="sp" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1 1 200px"><button class="btn3" id="chk">Check</button></div>
+    <p class="fb" id="gfb"></p><p class="small">Tries left: ${2-tries}</p></div></div>`;
+    $('#hear').onclick=ask;
+    $('#chk').onclick=()=>check([$('#sp').value]);
+    $('#sp').onkeydown=e=>{if(e.key==='Enter')check([$('#sp').value])};
+    $('#mic').onclick=()=>listen($('#mic'),(alts,err)=>{if(err){$('#gfb').className='fb no';$('#gfb').textContent=err;return}$('#sp').value=spokenToWord(alts[0]);check(alts.map(spokenToWord))});
+  };
+  const check=answers=>{
+    const w=words[i][0].toLowerCase();
+    const ans=answers.map(a=>a.toLowerCase().replace(/[^a-z]/g,''));
+    if(!ans[0]){$('#gfb').className='fb no';$('#gfb').textContent='Please spell the word first.';return}
+    if(ans.includes(w)){
+      i++;tries=0;
+      if(i===3){P.passed=true;save();speak('Welcome.');return welcome()}
+      draw();speak('Correct.');setTimeout(ask,1200);
+    }else{
+      tries++;
+      if(tries>=2){setLock(15,'gate');speak('Your entry has been denied for 15 minutes.');return locked()}
+      draw();$('#gfb').className='fb no';$('#gfb').textContent=`You spelled "${ans[0]}". Not quite. Try once more.`;speak('Not quite. Try once more.');setTimeout(ask,1600);
+    }
+  };
+  draw();ask();
+}
+
+function welcome(){
+  main.innerHTML=`<div class="card" style="text-align:center"><p class="big" style="font-family:Bungee">Welcome</p>
+  <p>The gate opens, ${esc(P.name)}. Twelve corridors wait inside. Each one holds money from a different country.</p>
+  <button class="btn" id="in">Go inside</button></div>`;
+  $('#in').onclick=hub;
+}
+
+function locked(){
+  const kick=lockInfo(P.name).why==='corridor';
+  main.innerHTML=`<div class="gate"><div>${GATE_SVG}</div><div class="card" style="text-align:center">
+  ${kick?`<h2>Kicked out!</h2><p>${esc(P.name)}, you missed a corridor challenge twice, so the portal threw you out. Your coins are safe. Try again in 5 minutes, then pass the gate to get back in.</p>`:`<h2>Entry denied</h2><p>The gate is closed to ${esc(P.name)}. Practice your spelling and come back.</p>`}
+  <div class="lockbig" id="cd">${kick?'5:00':'15:00'}</div><button class="btn" id="again" hidden>Try the gate again</button>
+  <p class="small" style="margin-top:12px">Not you? <a href="#" id="sw">Change name</a></p></div></div>`;
+  $('#sw').onclick=e=>{e.preventDefault();clearInterval(window._cd);login()};
+  const tick=()=>{
+    const left=lockInfo(P.name).until-Date.now();
+    if(left<=0){clearInterval(window._cd);$('#cd').textContent='Open';$('#again').hidden=false;return}
+    const s=Math.ceil(left/1000);$('#cd').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  };
+  $('#again').onclick=()=>{store.del(lockKey(P.name));gate()};
+  clearInterval(window._cd);tick();window._cd=setInterval(tick,1000);
+}
+
+function hub(){
+  const n=P.done.length,all=n>=HALLS.length;
+  main.innerHTML=`<div class="card">
+   <div class="row" style="justify-content:space-between"><h1 style="font-size:clamp(28px,5vw,42px);margin:0">Choose a corridor</h1><span class="small">${esc(P.name)} · Grade ${P.grade} · Level ${tier()+1} of 5</span></div>
+   <p style="margin:.4em 0">Unscramble the words and fix the sentence to win each coin. Corridors get harder as you go.</p>
+   <div class="meter" aria-label="${n} of 12 corridors cleared"><i style="width:${n/12*100}%"></i></div>
+   <p class="small">${n} of 12 corridors cleared</p>
+   <div class="purse">${HALLS.map((h,k)=>P.done.includes(k)?`<span class="coin" title="${h[2]}">${h[1]}</span>`:`<span class="coin empty"></span>`).join('')}</div>
+   <div class="doors">${HALLS.map((h,k)=>`<button class="door${P.done.includes(k)?' done':''}" data-k="${k}" style="background:${h[3]}" ${P.done.includes(k)?'disabled':''}><span class="sym">${h[1]}</span><span class="nm">${h[0]}</span><span class="small" style="color:#fff">${h[2]}</span></button>`).join('')}</div>
+   <button class="tombdoor" id="tomb" ${all?'':'disabled'}>${all?'Enter the Tomb':'The Tomb is sealed · clear all 12'}</button>
+  </div>`;
+  main.querySelectorAll('.door:not(.done)').forEach(b=>b.onclick=()=>corridor(+b.dataset.k));
+  $('#tomb').onclick=tomb;
+  if(!all)speak(n?'Choose your next corridor.':'Choose any corridor to begin.');
+}
+
+function pick(bank,used,count){
+  let pool=bank.filter(x=>!used.includes(x[0]));
+  if(pool.length<count)pool=bank.slice();
+  return shuffle(pool).slice(0,count);
+}
+
+function corridor(k){
+  const h=HALLS[k],t=tier(),count=P.done.length>=6?4:3;
+  const words=pick(WORDS[t],P.usedW,count),sent=pick(SENT[t],P.usedS,1)[0];
+  const tasks=[...words.map(w=>({type:'w',w})),{type:'s',s:sent}];
+  let step=0;
+  speak([`${h[0]}.`,`Unscramble ${count} words, then fix one sentence.`]);
+  const head=()=>`<div class="hall" style="background:${h[3]}"><div class="row" style="justify-content:space-between"><h2>${h[0]}</h2><span class="coin">${h[1]}</span></div>
+     <div>Prize: ${h[2]} · Level ${t+1}</div><div class="steps">${tasks.map((_,j)=>`<i class="${j<step?'on':''}"></i>`).join('')}</div></div>`;
+  const draw=()=>{
+    const task=tasks[step];
+    if(task.type==='w'){
+      const word=task.w[0];let sc;do{sc=shuffle(word.split(''))}while(sc.join('')===word&&word.length>1);
+      let hints=0,miss=0;
+      main.innerHTML=head()+`<div class="card"><h3>Unscramble word ${step+1} of ${count}</h3>
+       <p class="small">Tap the letters in order, or type the word.</p>
+       <div class="tiles" id="tl">${sc.map((c,j)=>`<button class="tile" data-j="${j}" style="background:${h[3]}">${esc(c)}</button>`).join('')}</div>
+       <div class="row"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1 1 200px" aria-label="Your word"><button class="btn" id="ck">Check</button></div>
+       <div class="row" style="margin-top:10px"><button class="btn3" id="clr">Clear</button><button class="btn3" id="hn">Hint</button><button class="btn3" id="hr" hidden>Hear it</button></div>
+       <div id="hb"></div><p class="fb" id="fb"></p><p class="small">Tries left: <b id="tl2">2</b> · Two misses and you are kicked out for 5 minutes.</p></div>`;
+      const ans=$('#ans');
+      main.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(b.classList.contains('used'))return;b.classList.add('used');ans.value+=b.textContent.toLowerCase()});
+      $('#clr').onclick=()=>{ans.value='';main.querySelectorAll('.tile').forEach(b=>b.classList.remove('used'))};
+      $('#hn').onclick=()=>{hints++;$('#hb').innerHTML=`<div class="hint"><b>Meaning:</b> ${esc(task.w[1])}${hints>1?`<br><b>First letter:</b> ${word[0].toUpperCase()}`:''}</div>`;if(hints>1){$('#hn').disabled=true;$('#hr').hidden=false}};
+      $('#hr').onclick=()=>speak(word,'Helper');
+      const ck=()=>{
+        const a=ans.value.toLowerCase().replace(/[^a-z]/g,'');
+        if(!a){$('#fb').className='fb no';$('#fb').textContent='Build the word first.';return}
+        if(a===word){P.usedW.push(word);save();$('#fb').className='fb ok';$('#fb').textContent=`Yes! "${word}" means ${task.w[1]}.`;speak('Correct.');step++;setTimeout(next,1400)}
+        else{miss++;if(miss>=2)return kickOut();$('#tl2').textContent=2-miss;$('#fb').className='fb no';$('#fb').textContent=(a.length!==word.length?`Use all ${word.length} letters, once each.`:'That is not the hidden word.')+' One try left. Use a hint!';speak('Not quite. One try left.')}
+      };
+      $('#ck').onclick=ck;ans.onkeydown=e=>{if(e.key==='Enter')ck()};
+    }else{
+      const[s,ok,hint]=task.s;let miss=0;
+      main.innerHTML=head()+`<div class="card"><h3>Fix the sentence</h3>
+       <p class="small">This sentence has mistakes. Rewrite it correctly in the box. Check capitals, spelling, grammar, and punctuation.</p>
+       <div class="bad">${esc(s)}</div>
+       <label for="sx" class="small">Your corrected sentence:</label>
+       <textarea id="sx" spellcheck="false">${esc(s)}</textarea>
+       <div class="row" style="margin-top:10px"><button class="btn" id="ck">Check</button><button class="btn3" id="hr">Hear it</button><button class="btn3" id="mic">Say it</button><button class="btn3" id="hn">Hint</button></div>
+       <div id="hb"></div><p class="fb" id="fb"></p><p class="small">Tries left: <b id="tl2">2</b> · Two misses and you are kicked out for 5 minutes.</p></div>`;
+      $('#hr').onclick=()=>speak(s,'Helper');
+      $('#hn').onclick=()=>{$('#hb').innerHTML=`<div class="hint"><b>Hint:</b> ${esc(hint)}</div>`};
+      $('#mic').onclick=()=>listen($('#mic'),(alts,err)=>{if(err){$('#fb').className='fb no';$('#fb').textContent=err;return}let t=alts[0].trim();t=t.charAt(0).toUpperCase()+t.slice(1);$('#sx').value=t;$('#fb').className='fb';$('#fb').textContent='Now check the capitals and punctuation, then press Check.'});
+      $('#ck').onclick=()=>{
+        const a=norm($('#sx').value),good=ok.map(norm);
+        const loose=x=>x.toLowerCase().replace(/[^a-z' ]/g,'').replace(/\s+/g,' ').trim();
+        if(good.includes(a)){P.usedS.push(s);save();step++;return finish()}
+        $('#fb').className='fb no';
+        if(a===norm(s)){$('#fb').textContent='You have not changed anything yet. Find the mistakes.';return}
+        miss++;if(miss>=2)return kickOut();$('#tl2').textContent=2-miss;speak('Not quite. One try left.');
+        if(good.some(g=>g.toLowerCase()===a.toLowerCase()))$('#fb').textContent='So close! Check your capital letters.';
+        else if(good.some(g=>loose(g)===loose(a)))$('#fb').textContent='The words are right. Check your punctuation.';
+        else $('#fb').textContent='Not yet. Read it again slowly.';
+        $('#fb').textContent+=' One try left.';$('#hn').click();
+      };
+    }
+  };
+  const next=()=>draw();
+  const kickOut=()=>{P.passed=false;save();setLock(5,'corridor');speak('You have been kicked out of the portal. Try again in 5 minutes.');locked()};
+  const finish=()=>{
+    P.done.push(k);save();
+    main.innerHTML=head()+`<div class="card" style="text-align:center"><span class="coin" style="width:90px;height:90px;font-size:30px;margin:0 auto">${h[1]}</span>
+     <h2 style="margin-top:14px">Corridor cleared!</h2><p>You won the ${h[2]}. ${12-P.done.length?`${12-P.done.length} corridors left.`:'The tomb is open!'}</p>
+     <button class="btn" id="mv">Move on</button></div>`;
+    speak('Move on.');rain(h[1],14);
+    $('#mv').onclick=hub;
+  };
+  draw();
+}
+
+function rain(sym,n){
+  const r=$('#rain');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let j=0;j<n;j++){const s=document.createElement('span');s.className='coin';s.textContent=Array.isArray(sym)?sym[j%sym.length]:sym;s.style.left=Math.random()*95+'vw';s.style.animationDuration=2+Math.random()*2.5+'s';s.style.animationDelay=Math.random()*1.2+'s';r.appendChild(s);setTimeout(()=>s.remove(),6000)}
+}
+
+function tomb(){
+  main.innerHTML=`<div class="card" style="text-align:center;background:linear-gradient(160deg,#3a2414,#6b3f1d);color:#fff3dc;border:0">
+   <svg viewBox="0 0 320 180" style="width:min(100%,480px)" role="img" aria-label="An open wooden treasure chest overflowing with gold coins and jewels"><defs><linearGradient id="tWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5526"/><stop offset="1" stop-color="#43200b"/></linearGradient><linearGradient id="tGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#e0aa2a"/><stop offset="1" stop-color="#7a5000"/></linearGradient><radialGradient id="tCoin" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff6c4"/><stop offset=".5" stop-color="#e8b52e"/><stop offset="1" stop-color="#8a5d00"/></radialGradient><radialGradient id="tGlow"><stop offset="0" stop-color="#ffd76a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient></defs><ellipse cx="160" cy="70" rx="160" ry="70" fill="url(#tGlow)"/><ellipse cx="160" cy="168" rx="110" ry="9" fill="#000" opacity=".35"/><path d="M78 86L84 22Q160 2 236 22L242 86Z" fill="url(#tWood)"/><path d="M90 84l5-54Q160 14 225 30l5 54z" fill="#2a1206"/><path d="M120 24v62M200 24v62" stroke="url(#tGold)" stroke-width="10"/><ellipse cx="92" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="107" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="122" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="137" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="152" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="167" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="182" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="197" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="212" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="227" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="106" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="121" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="136" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="151" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="166" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="181" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="196" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="211" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="120" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="135" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="150" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="165" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="180" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="195" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="134" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="149" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="164" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="179" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="148" cy="47" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="163" cy="47" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><circle cx="128" cy="62" r="4.5" fill="#d0192e"/><circle cx="186" cy="58" r="4.5" fill="#12a35a"/><circle cx="160" cy="44" r="4.5" fill="#2a64e0"/><path d="M104 74l6-10 6 10-6 4z" fill="#7fe3ff"/><rect x="72" y="86" width="176" height="76" rx="6" fill="url(#tWood)"/><path d="M72 112H248M72 138H248" stroke="#2a1206" stroke-opacity=".5" stroke-width="2"/><rect x="72" y="86" width="176" height="10" fill="url(#tGold)"/><rect x="94" y="86" width="12" height="76" fill="url(#tGold)"/><rect x="214" y="86" width="12" height="76" fill="url(#tGold)"/><rect x="148" y="104" width="24" height="28" rx="4" fill="url(#tGold)" stroke="#7a5000"/><circle cx="160" cy="115" r="3.5" fill="#2a1206"/><path d="M160 116v8" stroke="#2a1206" stroke-width="3"/></svg>
+   <p class="big" style="font-family:Bungee;margin:.2em 0">You're now rich!</p>
+   <p>${esc(P.name)}, you opened the tomb and claimed money from twelve countries.</p>
+   <div class="purse" style="justify-content:center;margin:14px 0">${HALLS.map(h=>`<span class="coin" title="${h[2]}">${h[1]}</span>`).join('')}</div>
+   <p class="small" style="color:#f1d9b5">${HALLS.map(h=>h[2]).join(' · ')}</p>
+   <button class="btn" id="pa">Play a new quest</button></div>`;
+  speak("You're now rich!");rain(HALLS.map(h=>h[1]),40);
+  $('#pa').onclick=()=>{P.done=[];save();hub()};
+}
+
+/* ---------- teacher ---------- */
+$('#tTeach').onclick=()=>{$('#teach').classList.add('on');$('#tMsg').textContent='';$('#tCode').focus()};
+$('#tClose').onclick=()=>$('#teach').classList.remove('on');
+const tCheck=()=>{const n=$('#tName').value.trim().split(' ')[0];if($('#tCode').value!==TEACHER){$('#tMsg').className='fb no';$('#tMsg').textContent='Wrong code.';return null}if(!n){$('#tMsg').className='fb no';$('#tMsg').textContent='Type the student\'s first name.';return null}return n};
+$('#tUnlock').onclick=()=>{const n=tCheck();if(!n)return;store.del(lockKey(n));if(BLOCKED.includes(n.toLowerCase()))store.set('tomb:ok:'+n.toLowerCase(),true);$('#tMsg').className='fb ok';$('#tMsg').textContent=`${n} can try again now.`;if(P&&P.name.toLowerCase()===n.toLowerCase()){clearInterval(window._cd);gate()}};
+$('#tReset').onclick=()=>{const n=tCheck();if(!n)return;store.del(keyOf(n));store.del(lockKey(n));$('#tMsg').className='fb ok';$('#tMsg').textContent=`${n}'s progress was reset.`};
+
+applyOpts();login();
+}
+</script>
+</body>
+</html>
