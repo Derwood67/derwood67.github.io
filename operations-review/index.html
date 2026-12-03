@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Place Value &amp; Operations Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear classroom coach for 4th and 5th graders getting ready for a module check
+   IDEA: base-ten blocks and a place value chart: every answer is worked out place by place
+   COLOUR and TYPE: deep teal, block gold, green right / coral wrong; Baloo 2 + Atkinson Hyperlegible
+   LAYOUT: one centred column; Group Review widens for the board */
+:root{color-scheme:light dark;--bg:light-dark(#f2f8f8,#0f1b1d);--card:light-dark(#fff,#182a2d);--ink:light-dark(#10292d,#e8f5f6);--soft:light-dark(#4c6a6e,#a6c3c6);--red:#16707a;--red2:light-dark(#dcf0f1,#1d3e42);--gold:#f2b632;--ok:#2f7d32;--okbg:light-dark(#e3f4e3,#173a1a);--no:#c6402f;--nobg:light-dark(#fde5e1,#47201a);--line:light-dark(#cfe3e5,#2d4a4e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;padding:8px 18px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Place Value &amp; Operations Review" data-subject="math" data-tags="Grade 5|NC.5.NBT.1|NC.5.NBT.5|NC.5.NBT.6|NC.5.MD.1|Group review"></script>
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in, blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>');
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim();
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){o.querySelector("#cg-msg").textContent="Please type your first name using letters.";return}
+      if(!allow(raw))return;
+      var n=tidy(raw);current=n;ssSet(NAME_KEY,n);close();badge();
+      try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  function sweep(){if(locked)return;
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var all=[ssGet(NAME_KEY),current,denied].concat(saved(),watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return;
+    fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};sweep()}).catch(function(){})}
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    if(WATCH){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||bad)return;if(isBlocked(i.value))bad="b";else if(notAssigned(i.value))bad=i.value;else current=i.value})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;if(isBlocked(nm))bad="b";else if(notAssigned(nm))bad=nm}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else showNotAssigned(bad)}}
+  function start(){
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+<style>
+header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 26px}
+.hd{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+body.wide .hd,body.wide main{max-width:1180px}
+header h1{font-size:clamp(30px,6vw,44px)}
+header p{margin:2px 0 0;opacity:.92}
+main{max-width:780px;margin:0 auto;padding:24px max(4vw,14px) 48px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px);box-shadow:0 6px 0 var(--line)}
+label{font-weight:700;display:block;margin:14px 0 6px}
+input[type=text],input[type=password]{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.modes,.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cnt{grid-template-columns:repeat(3,72px)}
+.modes button,.cnt button{background:var(--red2);color:var(--ink);text-align:left;padding:12px 14px;border-color:var(--line)}
+.cnt button{text-align:center}
+.modes button small{display:block;font-weight:400;color:var(--soft)}
+.modes button[aria-pressed=true],.cnt button[aria-pressed=true]{border-color:var(--red);background:var(--gold);color:#10292d}
+.modes button[aria-pressed=true] small{color:#2d4a4e}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.go{display:block;width:100%;margin-top:22px;background:var(--red);color:#fff;font-size:19px;min-height:54px}
+.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:400}
+.chk input{width:22px;height:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--soft);font-weight:700}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--no)}.dots i.now{outline:2px solid var(--red);outline-offset:1px}
+.tag{display:inline-block;background:var(--red2);color:var(--ink);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;margin:14px 0 4px}
+.stem p{margin:10px 0;font-size:19px}
+body.wide .stem p{font-size:26px}
+.stem .ask{font-weight:700}
+.box{display:inline-block;min-width:78px;min-height:46px;border:2px dashed var(--red);border-radius:10px;vertical-align:middle;text-align:center;padding:2px 8px;margin:0 4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tl{background:var(--red2);color:var(--ink);border-color:var(--line);font-size:15px;min-height:40px;padding:6px 14px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opts.tiles{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+.opts.pies{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opt{display:flex;align-items:center;gap:14px;background:var(--card);color:var(--ink);border:2px solid var(--line);text-align:left;font-size:19px;font-weight:400;padding:10px 14px;min-height:58px}
+body.wide .opt{font-size:26px;min-height:76px}
+.opt b.L{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--red2);font-family:"Baloo 2",sans-serif}
+.tiles .opt,.pies .opt{justify-content:center;flex-direction:column;gap:6px;font-size:24px}
+.opt:hover:not(:disabled){border-color:var(--red)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--no);background:var(--nobg)}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default}
+.inrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:16px}
+.inrow input{max-width:220px;font-size:22px;text-align:center}
+.inrow button{background:var(--red);color:#fff}
+.err{color:var(--no);font-weight:700;min-height:1.4em;margin:6px 0 0}
+/* stacked fractions */
+.mx{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.8em;line-height:1.05;margin:0 .12em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.fr>span:last-child{padding:0 .15em}
+.mx>.w{margin-right:.08em}
+.exp{margin-top:18px;border-radius:16px;padding:16px 18px;border:2px solid}
+.exp.ok{border-color:var(--ok);background:var(--okbg)}.exp.no{border-color:var(--no);background:var(--nobg)}
+.exp h3{font-size:26px}
+.exp .ans{font-weight:700;margin:4px 0 8px}
+.exp ol{margin:6px 0;padding-left:24px}.exp li{margin:4px 0}
+.exp .wo{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+body.wide .exp{font-size:22px}
+.next{background:var(--red);color:#fff;margin-top:14px}
+.hint{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--red2);border:1px solid var(--line)}
+.stem table.dt{border-collapse:collapse;margin:8px 0;font-size:18px}
+.stem table.dt th,.stem table.dt td{border:2px solid var(--line);padding:6px 16px;text-align:center}
+.stem table.dt th{background:var(--red2)}
+.ld .ov{border-top:2.5px solid currentColor}
+.ld{font:700 22px/1.25 ui-monospace,Menlo,monospace;white-space:pre;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 16px;display:inline-block;margin:6px 0}
+.am{display:grid;grid-template-columns:auto auto;gap:0;font-size:17px;align-items:center}
+.am .tp{grid-column:2;text-align:center;color:var(--soft);font-weight:700}
+.am .sd{padding-right:6px;text-align:right;color:var(--soft);font-weight:700}
+.am .cl{border:2px solid var(--ink);margin-top:-2px;padding:4px 14px;text-align:center;min-width:70px}
+.opts.ams{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ams .opt{justify-content:center;flex-direction:column;gap:8px}
+.mrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:20px}
+.mrow .ex1{min-width:150px;font-weight:700;border:2px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--bg)}
+.mrow select{min-height:48px;font-size:19px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:var(--ink);min-width:150px}
+.mrow select.ok{border-color:var(--ok);background:var(--okbg)}.mrow select.no{border-color:var(--no);background:var(--nobg)}
+.mrow .fix{color:var(--ok);font-weight:700}
+/* group */
+.board{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.board div{flex:1 1 150px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--bg)}
+.board div.on{border-color:var(--red);background:var(--gold);color:#10292d}
+.board b{display:block;font-family:"Baloo 2",sans-serif;font-size:30px;line-height:1}
+.turn{font-family:"Baloo 2",sans-serif;font-size:26px;color:var(--red);margin-top:6px}
+.timer{font-weight:800;font-size:22px;color:var(--red)}
+.stealbar{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--nobg);border:2px solid var(--no);font-weight:700;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stealbar button{background:var(--no);color:#fff}
+/* done */
+.res{text-align:center}
+.big{font:800 64px "Baloo 2",sans-serif;color:var(--red)}
+.badge{display:inline-block;background:var(--gold);color:#2b1a12;font-weight:800;border-radius:999px;padding:4px 16px}
+.miss{text-align:left;margin-top:16px}
+.miss button{background:var(--red2);color:var(--ink);border-color:var(--line);margin:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.foot{text-align:center;margin-top:26px}
+.foot button{background:none;color:var(--soft);text-decoration:underline;font-weight:400}
+.tt{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.tt th,.tt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.note{font-size:14px;color:var(--soft)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--no)}
+</style>
+
+<header><div class="hd">
+  <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect x="3" y="6" width="22" height="22" rx="3" fill="#f2b632" stroke="#fff" stroke-width="2"/><rect x="29" y="6" width="8" height="22" rx="2" fill="#fff"/><rect x="41" y="6" width="8" height="22" rx="2" fill="#fff"/><rect x="3" y="34" width="8" height="8" rx="2" fill="#fff"/><rect x="15" y="34" width="8" height="8" rx="2" fill="#fff"/><rect x="29" y="34" width="20" height="14" rx="3" fill="none" stroke="#f2b632" stroke-width="3"/></svg>
+  <div><h1>Place Value &amp; Operations Review</h1><p>10 times and 1/10, metric units, multiplying and dividing · 20 questions</p></div>
+</div></header>
+
+<main>
+<section id="start" class="card">
+  <h2 style="font-size:30px">Get ready for the module check</h2>
+  <p style="margin:6px 0 0;color:var(--soft)">20 questions like the ones on the assessment. After every answer you will see the steps and the mistake to watch out for.</p>
+  <label id="ml">How are we reviewing?</label>
+  <div class="modes" role="group" aria-labelledby="ml">
+    <button type="button" data-m="solo" aria-pressed="true">Practice on my own<small>Answer all 18 at your own pace</small></button>
+    <button type="button" data-m="group" aria-pressed="false">Group Review<small>Teams on the board, steals and a scoreboard</small></button>
+  </div>
+  <div id="gset" class="hide">
+    <label id="tl">Number of teams</label>
+    <div class="cnt" id="tcount" role="group" aria-labelledby="tl"><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button></div>
+    <div class="teams" id="tnames"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="mix"> Mix up the order of the questions</label>
+  <button class="go" id="startBtn" type="button">Start practice</button>
+</section>
+
+<section id="quiz" class="card hide">
+  <div id="board" class="board hide"></div>
+  <div class="top"><span id="qn"></span><div class="dots" id="dots"></div></div>
+  <div class="turn hide" id="turn"></div>
+  <span class="tag" id="qtag"></span>
+  <div class="stem" id="stem"></div>
+  <div class="tools"><button class="tl" id="readB" type="button">🔊 Read it to me</button><button class="tl" id="hintB" type="button">Need a hint?</button><button class="tl hide" id="timerB" type="button">Start 30-second timer</button><span class="timer" id="clock" aria-live="polite"></span></div>
+  <div class="hint hide" id="hint"></div>
+  <div id="opts"></div>
+  <div class="stealbar hide" id="steal" aria-live="polite"></div>
+  <div id="ex"></div>
+</section>
+
+<section id="done" class="card res hide">
+  <h2 id="dh" style="font-size:32px"></h2>
+  <div class="big" id="sc"></div>
+  <span class="badge" id="bd"></span>
+  <p id="dm" style="color:var(--soft);max-width:540px;margin:14px auto 0"></p>
+  <div class="miss" id="miss"></div>
+  <div class="row"><button class="go" style="width:auto;margin:0" id="again" type="button">Review again</button><button class="ghost" id="home" type="button">Back to start</button></div>
+</section>
+
+<section id="teach" class="hide">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-size:30px">Teacher dashboard</h2><button class="ghost" id="tclose" type="button">Close</button></div>
+    <form id="tf">
+      <label for="tc">Teacher code</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="tc" type="password" inputmode="numeric" autocomplete="off" style="max-width:220px"><button class="go" style="width:auto;margin:0" type="submit">Open</button></div>
+      <p class="err" id="terr" role="alert"></p>
+    </form>
+    <div id="tbody" class="hide">
+      <p class="note" style="margin:4px 0 0">Reading tools (read aloud, talk to type, captions, easy-read font) are assigned to each student in Control Center. Results below are saved on this device and browser only.</p>
+      <h3 style="font-size:22px;margin-top:18px">Questions missed most</h3>
+      <div id="tq"></div>
+      <h3 style="font-size:22px;margin-top:22px">Practice rounds</h3>
+      <div id="tres"></div>
+      <h3 style="font-size:22px;margin-top:22px">Group reviews</h3>
+      <div id="tgrp"></div>
+      <div class="row" style="justify-content:flex-start"><button class="ghost" id="tclr" type="button">Clear all results</button></div>
+    </div>
+  </div>
+</section>
+<div class="foot"><button id="tbtn" type="button">Teacher</button></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* "6 2/3" and "5/12" become stacked fractions; everything else is escaped */
+const F=s=>esc(s).replace(/(\d+) (\d+)\/(\d+)|(\d+)\/(\d+)/g,(m,w,n,d,n2,d2)=>w?`<span class="mx" aria-label="${w} and ${n} over ${d}"><span class="w">${w}</span><span class="fr"><span>${n}</span><span>${d}</span></span></span>`:`<span class="fr" aria-label="${n2} over ${d2}"><span>${n2}</span><span>${d2}</span></span>`);
+const B=s=>F(s).replace(/\[box\]/g,'<span class="box" id="boxv"></span>');
+const say=s=>String(s).replace(/(\d+) (\d+)\/(\d+)/g,'$1 and $2 over $3').replace(/(\d+)\/(\d+)/g,'$1 over $2').replace(/−/g,' minus ').replace(/÷/g,' divided by ').replace(/×/g,' times ').replace(/\[box\]/g,' blank ');
+function obj(p){if(p.table){const t=p.table;return`<table class="dt"><thead><tr>${t[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+  const d=p.ldiv;return`<div class="ld" role="img" aria-label="${esc(d.dividend)} divided by ${esc(d.divisor)}: the first step puts ${esc(d.q)} in the quotient above the hundreds digit">      ${esc(d.q)}\n${esc(d.divisor)} )<span class="ov"> ${esc(d.dividend)}</span>\n    -${esc(d.sub)}\n      ${esc(d.rem)}</div>`}
+function am(a){return`<div class="am"><span class="tp">${esc(a.top)}</span>${a.rows.map(r=>`<span class="sd">${esc(r[0])}</span><span class="cl">${esc(r[1])}</span>`).join('')}</div>`}
+function pie(n){let p='';for(let k=0;k<8;k++){const a=-Math.PI/2+k*Math.PI/4,b=a+Math.PI/4,x0=40+34*Math.cos(a),y0=40+34*Math.sin(a),x1=40+34*Math.cos(b),y1=40+34*Math.sin(b);p+=`<path d="M40 40L${x0.toFixed(2)} ${y0.toFixed(2)}A34 34 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${k<n?'#f2b632':'none'}" stroke="currentColor" stroke-width="1.5"/>`}return`<svg width="96" height="96" viewBox="0 0 80 80" role="img" aria-label="${n} of 8 slices shaded">${p}</svg>`}
+
+const Q=[{"tag": "Place value: 10 times and 1/10", "type": "mc", "stem": ["The school basketball team won last night's game by a score of 253 to 235. Which is true about the digit 3 in each number?"], "opts": ["The 3 in 253 represents a greater value than the 3 in 235 because 253 > 235.", "The 3 in 253 represents a greater value than the 3 in 235 because it is farther right.", "The 3 in 253 represents 1/10 of the value of the 3 in 235.", "The 3 in 253 represents 10 times the value of the 3 in 235."], "ans": 2, "hint": "Find the place of each 3. Which one is in the ones place and which is in the tens place?", "steps": ["In 253, the 3 is in the ones place, so it is worth 3.", "In 235, the 3 is in the tens place, so it is worth 30.", "3 is 1/10 of 30, because 30 ÷ 10 = 3.", "So the 3 in 253 is 1/10 the value of the 3 in 235."], "watch": "The bigger number does not make the digit worth more; only its place does. Moving right makes a digit worth less, not more."}, {"tag": "Place value: 10 times", "type": "mc", "stem": ["In which number does the 6 have a value that is 10 times as great as its value in 46?"], "opts": ["4.6", "460", "0.46", "4,600"], "ans": 1, "hint": "In 46 the 6 is worth 6. What is 10 times 6? Find where the 6 is worth that much.", "steps": ["In 46, the 6 is in the ones place, so it is worth 6.", "10 times as great means 6 × 10 = 60.", "A 6 worth 60 is in the tens place.", "In 460, the 6 is in the tens place. That is the answer."], "watch": "4.6 and 0.46 move the 6 to the right, which makes it smaller (1/10 and 1/100). In 4,600 the 6 is worth 600, which is 100 times as great."}, {"tag": "Place value: 10 times", "type": "mc", "stem": ["How many times the value of the 6 in 265 is the value of the 6 in 3,642, and why?"], "opts": ["1; the value of a digit does not change with its place in a number.", "1/10; the value of a digit in the hundreds place is 1/10 times the value of the digit in the tens place.", "2; the value of a digit in the hundreds place is 2 times greater than its value in the tens place.", "10; the value of a digit in the hundreds place is 10 times greater than its value in the tens place."], "ans": 3, "hint": "Which place is the 6 in for each number? Compare 60 and 600.", "steps": ["In 265, the 6 is in the tens place, so it is worth 60.", "In 3,642, the 6 is in the hundreds place, so it is worth 600.", "600 ÷ 60 = 10.", "So the 6 in 3,642 is 10 times the value of the 6 in 265. Each place to the left is worth 10 times more."], "watch": "A digit's value DOES change with its place. Moving one place to the left multiplies the value by 10, not by 2."}, {"tag": "Place value: 1/10", "type": "mc", "stem": ["How many times the 3 in 4,371 is the value of the 3 in 932?"], "opts": ["1/10", "1", "10", "100"], "ans": 0, "hint": "Find what each 3 is worth. Then ask: the second value is what part of the first?", "steps": ["In 4,371, the 3 is in the hundreds place, so it is worth 300.", "In 932, the 3 is in the tens place, so it is worth 30.", "30 is 1/10 of 300, because 300 ÷ 10 = 30.", "So the 3 in 932 is 1/10 the value of the 3 in 4,371."], "watch": "Read the question carefully: it asks about the 3 in 932 compared to the 3 in 4,371. The 3 in 932 is the smaller one, so the answer is less than 1."}, {"tag": "Place value: 1/10", "type": "mc", "stem": ["Malik bought a ticket for a concert that has the number 6,849 on it. On which ticket does the 4 have one-tenth the value of the 4 on Malik's ticket?"], "opts": ["Ticket number 4,968", "Ticket number 6,894", "Ticket number 9,846", "Ticket number 8,469"], "ans": 1, "hint": "In 6,849 the 4 is in the tens place. One-tenth of that is one place to the right.", "steps": ["In 6,849, the 4 is in the tens place, so it is worth 40.", "One-tenth of 40 is 4. A 4 worth 4 is in the ones place.", "Check each ticket: 4,968 (thousands), 6,894 (ones), 9,846 (tens), 8,469 (hundreds).", "Only 6,894 has the 4 in the ones place."], "watch": "9,846 has the 4 in the same place, so it has the SAME value. 8,469 has the 4 one place to the LEFT, which is 10 times the value."}, {"tag": "Compare digit values", "type": "mc", "stem": ["How does the digit 7 in the number 347 compare with the digit 7 in the number 572?"], "opts": ["The digit 7 in the number 347 represents 1/10 as much as the digit 7 in the number 572.", "The digit 7 in the number 347 represents 10 times as much as it represents in the number 572.", "The digit 7 in the number 347 represents 100 times as much as it represents in the number 572.", "The digit 7 in the number 347 represents the same amount as it represents in the number 572."], "ans": 0, "hint": "In 347 the 7 is in the ones place. Where is the 7 in 572?", "steps": ["In 347, the 7 is in the ones place, so it is worth 7.", "In 572, the 7 is in the tens place, so it is worth 70.", "7 is 1/10 of 70.", "So the 7 in 347 represents 1/10 as much as the 7 in 572."], "watch": "347 is the smaller number here, so its 7 cannot be worth 10 or 100 times as much. Always find the place of the digit, not the size of the number."}, {"tag": "Compare digit values", "type": "mc", "stem": ["Which statement is true about the two 5s in this number?", "35,503   (the first 5 is the one on the left; the second 5 is the one on the right)"], "opts": ["The first five is 1/10 the value of the second five.", "The first five is 10 times the value of the second five.", "The first five is 100 times the value of the second five.", "The first five is 1,000 times the value of the second five."], "ans": 1, "hint": "The first 5 is worth 5,000. What is the second 5 worth?", "steps": ["The first 5 is in the thousands place: it is worth 5,000.", "The second 5 is in the hundreds place: it is worth 500.", "5,000 ÷ 500 = 10.", "The places are side by side, so the first 5 is 10 times the value of the second 5."], "watch": "Two digits next to each other are always 10 times apart. 100 times would need two places between them."}, {"tag": "Patterns with powers of 10", "type": "mc", "stem": ["A park keeps track of the number of visitors to its website each year. The numbers are shown in the table.", {"table": [["Year", "Visitors"], ["2018", "4"], ["2019", "40"], ["2020", "400"], ["2021", "4,000"]]}, "If the pattern continued, how many visitors did the website have in 2024?"], "opts": ["400,000,000 visitors", "40,000,000 visitors", "4,000,000 visitors", "400,000 visitors"], "ans": 2, "hint": "What happens to the number each year? Keep the pattern going one year at a time until 2024.", "steps": ["Each year the number is 10 times the year before (4 → 40 → 400 → 4,000).", "2022: 4,000 × 10 = 40,000.", "2023: 40,000 × 10 = 400,000.", "2024: 400,000 × 10 = 4,000,000 visitors."], "watch": "Count the years carefully: 2022, 2023 and 2024 are three more years, so add three more zeros. 400,000 stops one year too early."}, {"tag": "Metric conversion", "type": "mc", "stem": ["Maria's backpack weighs 4,000 grams. How many kilograms does her backpack weigh?"], "opts": ["40 kilograms", "4 kilograms", "400 kilograms", "1,000 kilograms"], "ans": 1, "hint": "1 kilogram = 1,000 grams. How many groups of 1,000 are in 4,000?", "steps": ["1 kilogram = 1,000 grams.", "Going from a small unit (grams) to a big unit (kilograms) means divide.", "4,000 ÷ 1,000 = 4.", "The backpack weighs 4 kilograms."], "watch": "Kilograms are bigger than grams, so the number of kilograms must be smaller. 40 and 400 divide by the wrong number."}, {"tag": "Place value: 1/10", "type": "tiles", "stem": ["Choose the number that best completes the sentence.", "In the number [box], the digit 7 has 1/10 the value of the digit 7 in 36,712."], "opts": ["2,573", "4,175", "17,206", "7,031"], "ans": 1, "hint": "In 36,712 the 7 is in the hundreds place. One-tenth of that is one place to the right.", "steps": ["In 36,712, the 7 is in the hundreds place, so it is worth 700.", "1/10 of 700 is 70. A 7 worth 70 is in the tens place.", "Check each choice: 2,573 (ones), 4,175 (tens), 17,206 (thousands), 7,031 (thousands).", "Only 4,175 has the 7 in the tens place."], "watch": "2,573 moves the 7 two places to the right, which is 1/100 the value. 1/10 is exactly one place to the right."}, {"tag": "Metric conversion", "type": "mc", "stem": ["Keisha has 7 liters of water in her cooler. Andre has 5 liters of water in his cooler. If there are 1,000 milliliters in 1 liter, how many milliliters of water do Keisha and Andre have in both coolers?"], "opts": ["120 milliliters", "1,200 milliliters", "12,000 milliliters", "120,000 milliliters"], "ans": 2, "hint": "Add the liters first. Then change liters to milliliters.", "steps": ["Add the liters: 7 + 5 = 12 liters.", "Each liter is 1,000 milliliters, so multiply: 12 × 1,000.", "12 × 1,000 = 12,000 (add three zeros).", "They have 12,000 milliliters."], "watch": "Multiplying by 1,000 adds three zeros, not one or two. 1,200 is 12 × 100."}, {"tag": "Metric conversion", "type": "input", "unit": "centimeters", "stem": ["How many centimeters are in 7 meters?", "(Note: 1 meter = 100 centimeters)"], "ans": "700", "accept": ["700"], "hint": "Each meter is 100 centimeters. You have 7 meters.", "steps": ["1 meter = 100 centimeters.", "Going from a big unit (meters) to a small unit (centimeters) means multiply.", "7 × 100 = 700.", "There are 700 centimeters in 7 meters."], "watch": "Meters are bigger than centimeters, so the number of centimeters must be bigger. 70 multiplies by 10 instead of 100."}, {"tag": "Multi-digit multiplication", "type": "match", "stem": ["Match each expression to its product. Answers may be used more than once."], "rows": ["246 × 8", "29 × 365"], "opts": ["254", "1,648", "1,968", "4,015", "10,485", "10,585"], "ans": [2, 5], "hint": "Multiply one place at a time. For 29 × 365, find 9 × 365 and 20 × 365, then add.", "steps": ["246 × 8: 200 × 8 = 1,600, 40 × 8 = 320, 6 × 8 = 48. Add: 1,600 + 320 + 48 = 1,968.", "29 × 365: 9 × 365 = 3,285 and 20 × 365 = 7,300.", "Add the partial products: 3,285 + 7,300 = 10,585.", "So 246 × 8 = 1,968 and 29 × 365 = 10,585."], "watch": "4,015 forgets that the 2 in 29 means 20, so it adds 2 × 365 instead of 20 × 365. 254 adds instead of multiplies."}, {"tag": "Compare metric lengths", "type": "mc", "stem": ["Ms. Lee has four ribbons. The length of each ribbon is shown in the table.", {"table": [["Ribbon", "Length"], ["1", "2 meters"], ["2", "2,500 millimeters"], ["3", "150 centimeters"], ["4", "30 centimeters"]]}, "Which ribbon has the greatest length?"], "opts": ["Ribbon 1", "Ribbon 2", "Ribbon 3", "Ribbon 4"], "ans": 1, "hint": "Change every length to centimeters before you compare. 1 m = 100 cm and 10 mm = 1 cm.", "steps": ["Change all lengths to centimeters.", "Ribbon 1: 2 meters = 200 cm.", "Ribbon 2: 2,500 mm ÷ 10 = 250 cm.", "Ribbon 3: 150 cm. Ribbon 4: 30 cm.", "250 cm is the greatest, so Ribbon 2 is the longest."], "watch": "Do not compare the numbers without the units. 2,500 looks biggest and 2 looks smallest, but you have to convert first."}, {"tag": "Area model for division", "type": "am", "stem": ["Daniela wants to draw an area model to represent the division expression 156 ÷ 12. Which area model CORRECTLY represents Daniela's expression?"], "opts": [{"top": "12", "rows": [["10", "120"], ["3", "36"]]}, {"top": "156", "rows": [["10", "120"], ["1", "12"], ["1", "12"]]}, {"top": "156", "rows": [["10", "10"], ["3", "3"]]}, {"top": "12", "rows": [["100", "1,200"], ["30", "360"]]}], "ans": 0, "hint": "The divisor (12) is one side of the rectangle. The areas inside must add up to 156.", "steps": ["In a division area model, the divisor (12) is the side length on top.", "The areas inside must add up to the dividend, 156.", "Model A: 12 × 10 = 120 and 12 × 3 = 36. 120 + 36 = 156. ✓", "The side numbers 10 + 3 = 13, so 156 ÷ 12 = 13."], "watch": "Models B and C put 156 on top instead of the divisor, 12, and their parts add to 144 and 13, not 156. Model D's parts add to 1,560, which is ten times too big."}, {"tag": "Multi-digit multiplication", "type": "mc", "stem": ["Jada sold 258 boxes of pencils for a school fundraiser. Each box contained 24 pencils. How many total pencils did Jada sell?"], "opts": ["282 pencils", "1,548 pencils", "6,192 pencils", "6,912 pencils"], "ans": 2, "hint": "Total pencils = boxes × pencils in each box. Find 258 × 4 and 258 × 20.", "steps": ["Total = 258 × 24.", "258 × 4 = 1,032.", "258 × 20 = 5,160.", "Add the partial products: 1,032 + 5,160 = 6,192 pencils."], "watch": "282 adds the numbers. 1,548 forgets that the 2 in 24 means 20 (it uses 258 × 2). 6,912 switches the digits."}, {"tag": "Multi-digit multiplication", "type": "mc", "stem": ["A movie theater has 34 rows. Each row can hold a maximum of 106 people.", "If every row is completely filled, how many people can the theater hold?"], "opts": ["3,504 people", "3,594 people", "3,604 people", "3,704 people"], "ans": 2, "hint": "Find 106 × 34. Break it into 106 × 30 and 106 × 4.", "steps": ["Total = 106 × 34.", "106 × 30 = 3,180.", "106 × 4 = 424.", "3,180 + 424 = 3,604 people."], "watch": "Line up the place values when you add the partial products. A slip in the hundreds place gives 3,504 or 3,704."}, {"tag": "Division: finding an average", "type": "input", "unit": "dollars each day", "stem": ["Enter the answer in the space provided.", "Marcus earns $3,528 in the month of February.", "How much did Marcus earn on average for the 28 days in February?"], "ans": "126", "accept": ["126", "$126", "126.00", "$126.00"], "hint": "On average for each day means share the total equally: $3,528 ÷ 28.", "steps": ["Average per day = total ÷ number of days = 3,528 ÷ 28.", "28 goes into 35 one time (28). 35 − 28 = 7. Bring down the 2: 72.", "28 goes into 72 two times (56). 72 − 56 = 16. Bring down the 8: 168.", "28 goes into 168 six times (168). 168 − 168 = 0.", "Marcus earned $126 each day. Check: 126 × 28 = 3,528."], "watch": "Do not multiply. \"On average for each day\" means share the total among the days, so divide."}, {"tag": "Multi-digit division", "type": "match", "stem": ["Match each expression to its quotient. Answers may be used more than once."], "rows": ["384 ÷ 6", "4,232 ÷ 8"], "opts": ["54", "64", "74", "519", "529", "629"], "ans": [1, 4], "hint": "Use multiplication to check: which choice times 6 makes 384? Which times 8 makes 4,232?", "steps": ["384 ÷ 6: 6 goes into 38 six times (36), 2 left. Bring down 4: 24 ÷ 6 = 4. The quotient is 64.", "Check: 64 × 6 = 384. ✓", "4,232 ÷ 8: 8 goes into 42 five times (40), 2 left. Bring down 3: 23 ÷ 8 = 2 (16), 7 left. Bring down 2: 72 ÷ 8 = 9.", "The quotient is 529. Check: 529 × 8 = 4,232. ✓"], "watch": "Always check a quotient by multiplying. 54 × 6 = 324 and 519 × 8 = 4,152, so those are wrong."}, {"tag": "Place value in long division", "type": "mc", "stem": ["When finding the quotient of 3,672 ÷ 12, Lena first divides 36 by 12 as shown.", {"ldiv": {"q": "3", "divisor": "12", "dividend": "3672", "sub": "36", "rem": "0"}}, "What value does the digit 3 have in the quotient?"], "opts": ["3", "30", "3,000", "300"], "ans": 3, "hint": "36 means 36 hundreds. So 36 hundreds ÷ 12 = 3 what?", "steps": ["The 36 in 3,672 is really 36 hundreds (3,600).", "36 hundreds ÷ 12 = 3 hundreds.", "The 3 sits above the hundreds digit (the 6), so it is in the hundreds place.", "The 3 has a value of 300. (The full answer is 3,672 ÷ 12 = 306.)"], "watch": "The digit 3 alone looks like 3, but where it sits matters. Look at which digit of the dividend it is written above."}];
+Q.forEach((q,i)=>q.n=i+1);
+
+const KEY='echols-operations-review';
+const S={mode:'solo',order:[],i:0,res:[],q:null,locked:false};
+const G={teams:[],turn:0,steal:-1,tried:[],timer:null};
+const who=()=>{try{const g=(sessionStorage.getItem('echols-classgate-name')||'').trim().split(/\s+/)[0];if(g&&!/^guest$/i.test(g))return g}catch(e){}return 'Student'};
+function show(id){for(const s of['start','quiz','done','teach'])$(s).classList.toggle('hide',s!==id);document.body.classList.toggle('wide',id==='quiz'&&S.mode==='group');scrollTo(0,0)}
+function press(sel,el){document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===el))}
+
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{press('.modes button',b);S.mode=b.dataset.m;$('gset').classList.toggle('hide',S.mode!=='group');$('startBtn').textContent=S.mode==='group'?'Start Group Review':'Start practice';teamInputs()});
+document.querySelectorAll('#tcount button').forEach(b=>b.onclick=()=>{press('#tcount button',b);teamInputs()});
+function teamInputs(){const old=[...document.querySelectorAll('#tnames input')].map(i=>i.value);const n=+document.querySelector('#tcount [aria-pressed=true]').dataset.n;
+  $('tnames').innerHTML=[...Array(n)].map((_,i)=>`<div><label for="tn${i}">Team ${i+1} name</label><input type="text" id="tn${i}" maxlength="20" value="${esc(old[i]||'')}" placeholder="Team ${i+1}"></div>`).join('')}
+teamInputs();
+
+$('startBtn').onclick=()=>{
+  S.order=Q.map((_,i)=>i);if($('mix').checked)shuffle(S.order);
+  S.i=0;S.res=[];
+  if(S.mode==='group'){G.teams=[...document.querySelectorAll('#tnames input')].map((x,i)=>({name:x.value.trim()||`Team ${i+1}`,pts:0}));G.turn=0}
+  show('quiz');render()};
+
+function boardHTML(){return G.teams.map((t,i)=>`<div class="${i===curTeam()?'on':''}">${esc(t.name)}<b>${t.pts}</b></div>`).join('')}
+function curTeam(){return G.steal>=0?G.steal:G.turn%G.teams.length}
+function dots(){$('dots').innerHTML=S.order.map((_,i)=>`<i class="${S.res[i]===true?'ok':S.res[i]===false?'no':''} ${i===S.i?'now':''}"></i>`).join('')}
+
+function render(){
+  const q=S.q=Q[S.order[S.i]];S.locked=false;G.steal=-1;G.tried=[];stopTimer();
+  const grp=S.mode==='group';
+  $('board').classList.toggle('hide',!grp);$('turn').classList.toggle('hide',!grp);$('timerB').classList.toggle('hide',!grp);
+  if(grp){$('board').innerHTML=boardHTML();$('turn').textContent=`${G.teams[curTeam()].name}, it's your turn!`}
+  $('qn').textContent=`Question ${S.i+1} of ${Q.length}`;dots();
+  $('qtag').textContent=q.tag;
+  $('stem').innerHTML=q.stem.map((p,j)=>typeof p==='object'?obj(p):`<p class="${j===q.stem.length-1?'ask':''}">${B(p)}</p>`).join('');
+  $('hint').classList.add('hide');$('hint').innerHTML=F(q.hint);$('ex').innerHTML='';$('steal').classList.add('hide');
+  const box=$('opts');
+  if(q.type==='input'){box.className='';box.innerHTML=`<form class="inrow" id="inf"><div><label for="inv" style="margin:0 0 6px">Your answer${q.unit?' ('+esc(q.unit)+')':''}</label><input type="text" id="inv" autocomplete="off" inputmode="text"></div><button type="submit">Check</button></form><p class="err" id="inerr"></p>`;
+    $('inf').onsubmit=e=>{e.preventDefault();checkInput()};return}
+  if(q.type==='match'){box.className='';box.innerHTML=q.rows.map((r,i)=>`<div class="mrow"><span class="ex1">${F(r)}</span><span aria-hidden="true">→</span><select aria-label="Answer for ${esc(r)}"><option value="">Choose…</option>${q.opts.map((o,j)=>`<option value="${j}">${esc(o)}</option>`).join('')}</select></div>`).join('')+`<div class="inrow"><button type="button" id="mchk">Check</button></div><p class="err" id="inerr"></p>`;
+    $('mchk').onclick=checkMatch;return}
+  box.className='opts'+(q.type==='tiles'?' tiles':q.type==='pies'?' pies':q.type==='am'?' ams':'');
+  box.innerHTML=q.opts.map((o,j)=>{const L=q.type==='tiles'?'':`<b class="L">${'ABCDE'[j]}</b>`;const body=q.type==='pies'?pie(o):q.type==='am'?am(o):F(o);return`<button type="button" class="opt" data-j="${j}">${L}<span>${body}</span></button>`}).join('');
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.j));
+}
+
+function choose(j){
+  if(S.locked)return;const q=S.q,good=j===q.ans;
+  const b=$('opts').querySelector(`[data-j="${j}"]`);
+  if(q.type==='tiles'&&good)$('boxv').innerHTML=F(q.opts[j]);
+  if(S.mode==='group'){
+    if(good){G.teams[curTeam()].pts++;finish(true,j)}
+    else{b.classList.add('no');b.disabled=true;G.tried.push(curTeam());
+      const left=G.teams.map((_,i)=>i).filter(i=>!G.tried.includes(i));
+      if(G.steal<0&&left.length){stopTimer();$('steal').classList.remove('hide');$('steal').innerHTML=`Not quite! Another team can steal. <span style="display:flex;gap:8px;flex-wrap:wrap">${left.map(i=>`<button type="button" data-t="${i}">${esc(G.teams[i].name)} steals</button>`).join('')}<button type="button" class="ghost" data-t="-1" style="background:var(--card);color:var(--ink)">No steal, show the answer</button></span>`;
+        $('steal').querySelectorAll('button').forEach(x=>x.onclick=()=>{$('steal').classList.add('hide');const t=+x.dataset.t;if(t<0)return finish(false,j);G.steal=t;$('board').innerHTML=boardHTML();$('turn').textContent=`${G.teams[t].name}, steal it!`})}
+      else finish(false,j)}
+    return}
+  finish(good,j)}
+
+function checkInput(){
+  if(S.locked)return;const q=S.q,v=$('inv').value.trim(),c=v.replace(/[\s,$]/g,'').replace(/\.0+$/,'');
+  if(!v){$('inerr').textContent='Type your answer first.';return}
+  if(!/^\d+$/.test(c)){$('inerr').textContent='Type a whole number, like 250.';return}
+  $('inerr').textContent='';
+  const good=c===q.ans;let note='';
+  $('inv').disabled=true;$('inf').querySelector('button').disabled=true;
+  if(S.mode==='group'&&good)G.teams[curTeam()].pts++;
+  finish(good,null,note)}
+
+function checkMatch(){
+  if(S.locked)return;const q=S.q,sel=[...document.querySelectorAll('#opts select')];
+  if(sel.some(x=>x.value==='')){$('inerr').textContent='Choose an answer for each expression.';return}
+  $('inerr').textContent='';
+  const good=sel.every((x,i)=>+x.value===q.ans[i]);
+  sel.forEach((x,i)=>{x.disabled=true;const ok=+x.value===q.ans[i];x.classList.add(ok?'ok':'no');if(!ok)x.insertAdjacentHTML('afterend',`<span class="fix">→ ${esc(q.opts[q.ans[i]])}</span>`)});
+  $('mchk').disabled=true;
+  if(S.mode==='group'&&good)G.teams[curTeam()].pts++;
+  finish(good,null,'')}
+
+function finish(good,j,note){
+  S.locked=true;stopTimer();const q=S.q;S.res[S.i]=good;dots();
+  if(q.type!=='input'&&q.type!=='match')$('opts').querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k===q.ans)x.classList.add('ok');else if(k===j)x.classList.add('no');else x.classList.add('dim')});
+  if(q.type==='tiles')$('boxv').innerHTML=F(q.opts[q.ans]);
+  if(S.mode==='group'){$('board').innerHTML=boardHTML();$('turn').textContent=good?`Point for ${G.teams[curTeam()].name}!`:'No points this time.'}
+  const ansTxt=q.type==='input'?(q.unit&&q.unit.startsWith('dollars')?'$'+q.ans:q.ans+' '+q.unit):q.type==='match'?q.rows.map((r,i)=>r+' = '+q.opts[q.ans[i]]).join(';  '):q.type==='am'?`${'ABCD'[q.ans]} (top side ${q.opts[q.ans].top}; ${q.opts[q.ans].rows.map(r=>r[0]+' → '+r[1]).join(', ')})`:(q.type==='tiles'?'':`${'ABCDE'[q.ans]}. `)+q.opts[q.ans];
+  const last=S.i===S.order.length-1;
+  $('ex').innerHTML=`<div class="exp ${good?'ok':'no'}" aria-live="polite"><h3>${good?pick(['You got it!','Correct!','Nice work!',"That's right!"]):pick(['Not quite.','Almost!','Good try.'])}</h3>
+    ${note?`<p>${F(note)}</p>`:''}<p class="ans">Answer: ${F(ansTxt)}</p><ol>${q.steps.map(s=>`<li>${F(s)}</li>`).join('')}</ol><p class="wo"><b>Watch out:</b> ${F(q.watch)}</p></div>
+    <button class="next" id="nextB" type="button">${last?'See results':'Next question'}</button>`;
+  $('nextB').onclick=next;$('nextB').focus({preventScroll:true});
+  speechSynthesis&&speechSynthesis.cancel()}
+
+function next(){if(S.mode==='group')G.turn++;S.i++;if(S.i<S.order.length)render();else done()}
+
+function done(){
+  const score=S.res.filter(Boolean).length,n=S.order.length,missed=S.order.filter((_,i)=>S.res[i]===false).map(i=>Q[i].n);
+  const all=store.get(KEY,{solo:[],group:[],miss:{}});
+  missed.forEach(m=>all.miss[m]=(all.miss[m]||0)+1);
+  if(S.mode==='group'){
+    const top=Math.max(...G.teams.map(t=>t.pts)),win=G.teams.filter(t=>t.pts===top);
+    $('dh').textContent=win.length>1?"It's a tie!":`${win[0].name} wins!`;
+    $('sc').innerHTML=G.teams.map(t=>`${esc(t.name)} ${t.pts}`).join(' · ');$('sc').style.fontSize='34px';
+    $('bd').textContent=`Class got ${score} of ${n} right`;
+    $('dm').textContent='Go back over the questions the class missed before the assessment.';
+    all.group.unshift({d:Date.now(),teams:G.teams.map(t=>({name:t.name,pts:t.pts})),score,n,missed});
+  }else{
+    const pct=score/n;$('sc').style.fontSize='';
+    $('dh').textContent=`${who()==='Student'?'Great work':'Great work, '+who()}!`;$('sc').textContent=`${score} / ${n}`;
+    $('bd').textContent=pct>=.89?'Mastery':pct>=.7?'Almost':pct>=.5?'Not yet':'Keep practicing';
+    $('dm').textContent=missed.length?'Tap a question you missed to look at it again.':'You got every question right. You are ready!';
+    all.solo.unshift({d:Date.now(),name:who(),score,n,missed});
+  }
+  store.set(KEY,all);
+  $('miss').innerHTML=missed.length?`<p style="font-weight:700;margin:0">Questions to look at again:</p>${missed.map(m=>`<button type="button" data-q="${m}">Question ${m}</button>`).join('')}`:'';
+  $('miss').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=+b.dataset.q-1;S.mode='solo';S.order=[k];S.i=0;S.res=[];show('quiz');render()});
+  show('done')}
+$('again').onclick=()=>$('startBtn').click();
+$('home').onclick=()=>{show('start')};
+
+$('hintB').onclick=()=>$('hint').classList.toggle('hide');
+$('readB').onclick=()=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const q=S.q;
+  let t=q.stem.map(p=>typeof p==='string'?p:p.table?p.table.map(r=>r.join(', ')).join('. '):`${p.ldiv.dividend} divided by ${p.ldiv.divisor}. The first step writes ${p.ldiv.q} in the quotient above the hundreds digit.`).join(' ');
+  if(q.type==='mc')t+=' '+q.opts.map((o,j)=>'ABCD'[j]+'. '+o).join('. ');if(q.type==='tiles'||q.type==='match')t+=(q.rows?' '+q.rows.join(', and ')+'.':'')+' The choices are: '+q.opts.join(', ');
+  if(q.type==='am')t+=' '+q.opts.map((a,j)=>'ABCD'[j]+'. Top side '+a.top+'. '+a.rows.map(r=>r[0]+' and '+r[1]).join(', ')).join('. ');
+  const u=new SpeechSynthesisUtterance(say(t));u.rate=.9;speechSynthesis.speak(u)};
+function stopTimer(){clearInterval(G.timer);G.timer=null;$('clock').textContent=''}
+$('timerB').onclick=()=>{stopTimer();let s=30;$('clock').textContent=s+'s';G.timer=setInterval(()=>{s--;$('clock').textContent=s>0?s+'s':"Time's up!";if(s<=0){clearInterval(G.timer);G.timer=null}},1000)};
+
+/* teacher */
+$('tbtn').onclick=()=>{show('teach');$('tc').value='';$('terr').textContent='';$('tf').classList.remove('hide');$('tbody').classList.add('hide');$('tc').focus()};
+$('tclose').onclick=()=>show('start');
+$('tf').addEventListener('submit',e=>{e.preventDefault();if($('tc').value==='8531'){$('tf').classList.add('hide');$('tbody').classList.remove('hide');renderT()}else $('terr').textContent='That code is not right.'});
+const day=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function renderT(){const all=store.get(KEY,{solo:[],group:[],miss:{}});
+  const rows=Object.entries(all.miss).sort((a,b)=>b[1]-a[1]).slice(0,8),mx=rows.length?rows[0][1]:1;
+  $('tq').innerHTML=rows.length?`<table class="tt"><thead><tr><th>Question</th><th>Skill</th><th>Times missed</th></tr></thead><tbody>${rows.map(([k,v])=>`<tr><td>Question ${k}</td><td>${esc(Q[k-1].tag)}</td><td style="display:flex;gap:8px;align-items:center"><div class="bar" style="width:120px"><i style="width:${v/mx*100}%"></i></div>${v}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No misses saved yet.</p>';
+  $('tres').innerHTML=all.solo.length?`<table class="tt"><thead><tr><th>Student</th><th>When</th><th>Score</th><th>Missed</th></tr></thead><tbody>${all.solo.map(r=>`<tr><td>${esc(r.name)}</td><td>${day(r.d)}</td><td>${r.score}/${r.n}</td><td>${r.missed.join(', ')||'None'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No practice rounds yet.</p>';
+  $('tgrp').innerHTML=all.group.length?`<table class="tt"><thead><tr><th>When</th><th>Teams</th><th>Class right</th><th>Missed</th></tr></thead><tbody>${all.group.map(r=>`<tr><td>${day(r.d)}</td><td>${r.teams.map(t=>esc(t.name)+' '+t.pts).join(' · ')}</td><td>${r.score}/${r.n}</td><td>${r.missed.join(', ')||'None'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No group reviews yet.</p>'}
+$('tclr').onclick=()=>{if(confirm('Delete every saved result on this device?')){store.set(KEY,{solo:[],group:[],miss:{}});renderT()}};
+</script>
+</body>
+</html>
