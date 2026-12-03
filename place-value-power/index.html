@@ -287,6 +287,8 @@ input[type=text],input[type=password],select{width:100%;min-height:48px;border:2
 .gtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
 .timer{font:800 30px "Baloo 2",sans-serif;min-width:70px;text-align:center}
 .timer.out{color:var(--no)}
+.stealbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--nobg);border:2px solid var(--no);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-weight:700;font-size:20px}
+.stealb{background:var(--no);color:#fff;font:800 22px "Baloo 2",sans-serif;min-height:52px;padding:6px 22px}
 </style>
 <section id="group" class="card hide">
   <div class="board" id="board"></div>
@@ -294,6 +296,7 @@ input[type=text],input[type=password],select{width:100%;min-height:48px;border:2
   <div class="turn" id="turn"></div>
   <p class="q" id="gqt"></p>
   <div class="gtools"><button class="tl" id="gtimer" type="button">Start 30-second timer</button><span class="timer" id="tclock" aria-live="polite"></span><button class="tl" id="ghint" type="button">Show hint</button><button class="tl" id="gend" type="button">End game</button></div>
+  <div class="stealbar hide" id="gsteal" aria-live="polite"></div>
   <div class="opts" id="gopts"></div>
   <div class="hint hide" id="gh"></div>
   <div id="gex"></div>
@@ -571,7 +574,8 @@ function board(){
 }
 function turnLabel(){
   const t=$('turn');
-  if(G.phase==='steal'){t.textContent=`Steal! ${G.teams[G.steal].n}, pick another answer`;t.classList.add('steal')}
+  if(G.phase==='missed'){t.textContent=`${G.teams[G.turn].n} missed it!`;t.classList.add('steal')}
+  else if(G.phase==='steal'){t.textContent=`Steal! ${G.teams[G.steal].n}, pick another answer`;t.classList.add('steal')}
   else if(G.phase==='done'){t.textContent=`${G.teams[G.turn].n}'s question`;t.classList.remove('steal')}
   else{t.textContent=`${G.teams[G.turn].n}, it's your turn`;t.classList.remove('steal')}
 }
@@ -580,10 +584,10 @@ function gNext(){
   $('gqn').textContent=`Question ${G.i+1} of ${G.total} · ${LV[S.lvl]}`;$('gtag').textContent=q.tag||'';
   $('gqt').innerHTML=qText(q).replace(' Then tap Check my answer.',' Then tap Check answer.');
   $('gh').classList.add('hide');$('gh').textContent=hintText(q);$('gex').innerHTML='';
-  renderOpts($('gopts'),q,'Check answer');board();turnLabel();
+  renderOpts($('gopts'),q,'Check answer');$('gsteal').classList.add('hide');board();turnLabel();
 }
 $('gopts').addEventListener('click',e=>{
-  if(G.phase==='done')return;
+  if(G.phase==='done'||G.phase==='missed')return;
   const q=G.q,b=e.target.closest('.opt');
   if(q.type==='multi'){
     if(b&&!b.disabled){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
@@ -595,12 +599,20 @@ $('gopts').addEventListener('click',e=>{
   if(!b||b.disabled)return;const i=+b.dataset.i;
   if(i===q.ans){G.teams[G.phase==='steal'?G.steal:G.turn].s++;gReveal(i);return}
   if(G.phase==='answer'&&G.teams.length>1){
-    b.disabled=true;b.classList.add('no');G.phase='steal';G.steal=(G.turn+1)%G.teams.length;G.firstWrong=i;board();turnLabel();stopTimer();return;
+    b.disabled=true;b.classList.add('no');G.phase='missed';G.firstWrong=i;stopTimer();
+    $('gsteal').innerHTML='<span>Who wants to steal?</span>'+G.teams.map((t,j)=>j===G.turn?'':`<button type="button" class="stealb" data-t="${j}">${esc(t.n)} steals</button>`).join('')+'<button type="button" class="tl" data-t="-1">No steal, show the answer</button>';
+    $('gsteal').classList.remove('hide');board();turnLabel();return;
   }
   gReveal(i);
 });
+$('gsteal').addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]');if(!b||G.phase!=='missed')return;const t=+b.dataset.t;
+  $('gsteal').classList.add('hide');
+  if(t<0){gReveal(G.firstWrong);return}
+  G.phase='steal';G.steal=t;board();turnLabel();
+});
 function gReveal(pickI){
-  stopTimer();const q=G.q,last=G.i===G.total-1;
+  stopTimer();$('gsteal').classList.add('hide');const q=G.q,last=G.i===G.total-1;
   const r=explain(q,pickI,last?'See final scores':'Next question');
   markOpts($('gopts'),q,G.phase==='steal'&&!Array.isArray(pickI)?[G.firstWrong,pickI]:pickI);
   G.phase='done';board();turnLabel();
