@@ -21,7 +21,7 @@
   if(window.ECDemo)return;
   var ME=document.currentScript;
   var SLUG=(ME&&ME.getAttribute("data-demo"))||decodeURIComponent(location.pathname).replace(/index\.html?$/,"").replace(/\.html?$/,"").toLowerCase().replace(/\s+/g,"-").split("/").filter(Boolean).join("-")||"home";
-  var HAS=["behavior-log","brain-blast","check-in-challenge","control","eog-road-trip","fluency-sprints","fraction-bingo","fraction-hacktion",
+  var HAS=["tomb-of-world-treasures","behavior-log","brain-blast","check-in-challenge","control","eog-road-trip","fluency-sprints","fraction-bingo","fraction-hacktion",
     "fraction-summit","frog-hop-fractions","landform-word-match","lemonade-war","love-amalia","minute-math-sprint","minute-reading-sprint",
     "note-taking-lab","novel-study","paragraph-quest","phonics-sprint","phonics-voice","research-lab","science-lab","science-lab-echols","spelling",
     "standards","standards-explorer","story-trail","text-analyzer","water-cycle-games","word-parts","honeycomb-hustle","crack-the-code","smart-grading-demo","reading-level-check"];

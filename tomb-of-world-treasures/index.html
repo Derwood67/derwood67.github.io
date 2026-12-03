@@ -260,9 +260,12 @@ textarea{min-height:110px;resize:vertical}
   <div class="row" style="margin-top:12px">
     <button class="btn2" id="tUnlock">Lift lockout</button>
     <button class="btn" id="tReset">Reset progress</button>
+    <button class="btn3" id="tRep">Student report</button>
     <button class="btn3" id="tClose">Close</button>
   </div>
   <p class="fb" id="tMsg"></p>
+  <div id="tOut" class="small"></div>
+  <p class="small">On the class site, this game stays locked for students until you release it in Control Center, under Lock &amp; Assign. Use the Demo button to show it first.</p>
 </div></div>
 <div class="rain" id="rain"></div>
 
@@ -403,11 +406,16 @@ function capText(parts){
   });
   return out.trim();
 }
-function speak(parts,who){
+const demoOK=()=>{try{const r=JSON.parse(localStorage.getItem('ec-demo-run')||'null');return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}};
+const DEMO={gate:'',word:'',sent:'',pass:''};
+window.TombDemo={gate:()=>demoOK()?DEMO.gate:'',word:()=>demoOK()?DEMO.word:'',sentence:()=>demoOK()?DEMO.sent:'',passage:()=>demoOK()?DEMO.pass:''};
+function speak(parts,who,capShown){
   parts=Array.isArray(parts)?parts:[parts];
   const text=capText(parts);
-  $('#cap').textContent=text;document.querySelector('.cap .who').textContent=who||'Guardian';
+  /* the caption never shows an answer: callers pass a safe caption when the spoken line holds one */
+  $('#cap').textContent=capShown||text;document.querySelector('.cap .who').textContent=who||'Guardian';
   stopAll();
+  if(document.documentElement.classList.contains('ecd-on'))return;
   if(!opts.voice||!unlocked)return;
   const clips=parts.map(x=>x==='@name'?(NAMES[(curName||'').toLowerCase()]||CLIPS['Traveler.']):CLIPS[x]);
   if(audioOK&&clips.every(Boolean))return playClips(clips,text,who);
@@ -570,7 +578,10 @@ function gate(){
   if(P.gatePass){P.passed=true;save();speak(['Welcome back,','@name','Your gate pass lets you in.']);return welcome(true)}
   const words=shuffle(GATE[band(P.grade)]).slice(0,3);
   let i=0,tries=0;
-  const ask=(pre=[])=>speak([...pre,`Word ${i+1}.`,`${words[i][0]}. ${words[i][1]} ${words[i][0]}.`]);
+  const ask=(pre=[])=>{
+    const w=words[i][0],blank=words[i][1].replace(new RegExp(w,'ig'),'_____');DEMO.gate=w;
+    speak([...pre,`Word ${i+1}.`,`${w}. ${words[i][1]} ${w}.`],null,(pre.length?capText(pre)+' ':'')+`Word ${i+1}. Listen, then spell the word. Sentence: ${blank}`);
+  };
   const draw=()=>{
     main.innerHTML=`<div class="gate"><div class="scene">${GATE_SVG}</div><div class="card">
     <h2 style="font-size:clamp(24px,4vw,34px)">Word ${i+1} of 3</h2>
@@ -633,7 +644,7 @@ function hub(){
    <div class="row" style="justify-content:space-between"><h1 style="font-size:clamp(28px,5vw,42px);margin:0">Choose a corridor</h1><span class="small">${esc(P.name)} · Grade ${P.grade} · Level ${tier()+1} of 6</span></div>
    <p style="margin:.4em 0">Unscramble the words and fix the sentence to win each coin. Corridors get harder as you go.</p>
    <div class="meter" aria-label="${n} of 12 corridors cleared"><i style="width:${n/12*100}%"></i></div>
-   <p class="small">${n} of 12 corridors cleared · Secret passages read: ${Math.min(2,P.passages||0)} of 2${P.gatePass?' · <b>Gate Pass</b>: you skip the spelling test':''} · Once you enter a corridor, you must finish it.</p>
+   <p class="small"><b>Coins: ${P.gold||0}</b> · ${n} of 12 corridors cleared · Secret passages read: ${Math.min(2,P.passages||0)} of 2${P.gatePass?' · <b>Gate Pass</b>: you skip the spelling test':''} · Once you enter a corridor, you must finish it.</p>
    <div class="purse">${HALLS.map((h,k)=>P.done.includes(k)?`<span class="coin" title="${h[2]}">${h[1]}</span>`:`<span class="coin empty"></span>`).join('')}</div>
    <div class="doors">${shuffle(HALLS.map((_,k)=>k)).map(k=>{const h=HALLS[k];return `<button class="door${P.done.includes(k)?' done':''}" data-k="${k}" style="background:${h[3]}" ${P.done.includes(k)?'disabled':''}><span class="sym">${h[1]}</span><span class="nm">${h[0]}</span><span class="small" style="color:#fff">${h[2]}${PASS_HALLS.includes(k)?' · secret passage':''}</span></button>`}).join('')}</div>
    <button class="tombdoor" id="tomb" ${all?'':'disabled'}>${all?'Enter the Tomb':'The Tomb is sealed · clear all 12'}</button>
@@ -664,8 +675,19 @@ function corridor(k){
   if(!back){P.current=k;save()}
   let step=0;
   speak((back?['You cannot leave this corridor until you finish it.']:['Welcome to the']).concat([`${h[0]}.`,'@name',`Unscramble ${count} words, then fix one sentence.`]).concat(hasP?['This corridor hides a secret passage. Read two secret passages correctly, and you will bypass the spelling test at the gate.']:[]));
-  const head=()=>`<div class="hall" style="background:${h[3]}"><div class="row" style="justify-content:space-between"><h2>${h[0]}</h2><span class="coin">${h[1]}</span></div>
-     <div>Prize: ${h[2]} · Level ${t+1}${hasP?' · Secret passage inside':''}</div><div class="small" style="color:#fff;opacity:.9">No turning back: finish this corridor to leave it.</div><div class="steps">${tasks.map((_,j)=>`<i class="${j<step?'on':''}"></i>`).join('')}</div></div>`;
+  const gold=()=>P.gold||0;
+  const hintPrice=()=>P.done.length===0?0:10*((P.hintsBought||0)+1);
+  const hintLabel=()=>{const c=hintPrice();return c?`Hint · ${c} coins`:'Hint (free here)'};
+  const showWal=()=>{const w=$('#wal');if(w)w.textContent=`Coins: ${gold()}`;const b=$('#hn');if(b&&!b.disabled)b.textContent=hintLabel()};
+  const gain=n=>{P.gold=gold()+n;P.earned=(P.earned||0)+n;save();showWal()};
+  const buyHint=show=>{
+    const c=hintPrice();
+    if(c>gold()){$('#fb').className='fb no';$('#fb').textContent=`A hint costs ${c} coins. You have ${gold()}. Earn more by solving on your own.`;return}
+    if(c){P.gold=gold()-c;P.hintsBought=(P.hintsBought||0)+1;P.spent=(P.spent||0)+c;save()}
+    show();showWal();
+  };
+  const head=()=>`<div class="hall" style="background:${h[3]}"><div class="row" style="justify-content:space-between"><h2>${h[0]}</h2><span class="row" style="gap:8px"><b id="wal" style="background:rgba(0,0,0,.22);border-radius:20px;padding:4px 12px">Coins: ${gold()}</b><span class="coin">${h[1]}</span></span></div>
+     <div>Prize: ${h[2]} · Level ${t+1}${hasP?' · Secret passage inside':''}</div><div class="small" style="color:#fff;opacity:.9">No turning back: finish this corridor to leave it. ${P.done.length?'Hints cost coins, and each hint costs more than the last.':'Hints are free in your first corridor.'}</div><div class="steps">${tasks.map((_,j)=>`<i class="${j<step?'on':''}"></i>`).join('')}</div></div>`;
   const draw=()=>{
     const task=tasks[step];
     if(task.type==='p')return passage(task);
@@ -676,18 +698,19 @@ function corridor(k){
        <p class="small">Tap the letters in order, or type the word.</p>
        <div class="tiles" id="tl">${sc.map((c,j)=>`<button class="tile" data-j="${j}" style="background:${h[3]}">${esc(c)}</button>`).join('')}</div>
        <div class="row"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1 1 200px" aria-label="Your word"><button class="btn" id="ck">Check</button></div>
-       <div class="row" style="margin-top:10px"><button class="btn3" id="clr">Clear</button><button class="btn3" id="hn">Hint</button><button class="btn3" id="hr" hidden>Hear it</button></div>
+       <div class="row" style="margin-top:10px"><button class="btn3" id="clr">Clear</button><button class="btn3" id="hn">${hintLabel()}</button><button class="btn3" id="hr" hidden>Hear it</button></div>
        <div id="hb"></div><p class="fb" id="fb"></p><p class="small">Tries left: <b id="tl2">2</b> · Two misses and you are kicked out for 5 minutes.</p></div>`;
       const ans=$('#ans');
       main.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(b.classList.contains('used'))return;b.classList.add('used');ans.value+=b.textContent.toLowerCase()});
       $('#clr').onclick=()=>{ans.value='';main.querySelectorAll('.tile').forEach(b=>b.classList.remove('used'))};
-      $('#hn').onclick=()=>{hints++;$('#hb').innerHTML=`<div class="hint"><b>Meaning:</b> ${esc(task.w[1])}${hints>1?`<br><b>First letter:</b> ${word[0].toUpperCase()}`:''}</div>`;if(hints>1){$('#hn').disabled=true;$('#hr').hidden=false}};
-      $('#hr').onclick=()=>speak(word,'Helper');
+      DEMO.word=word;
+      $('#hn').onclick=()=>buyHint(()=>{hints++;$('#hb').innerHTML=`<div class="hint"><b>Meaning:</b> ${esc(task.w[1])}${hints>1?`<br><b>First letter:</b> ${word[0].toUpperCase()}`:''}</div>`;if(hints>1){$('#hn').disabled=true;$('#hn').textContent='No more hints';$('#hr').hidden=false}});
+      $('#hr').onclick=()=>speak(word,'Helper','The helper is saying the word. Listen carefully.');
       const ck=()=>{
         const a=ans.value.toLowerCase().replace(/[^a-z]/g,'');
         if(!a){$('#fb').className='fb no';$('#fb').textContent='Build the word first.';return}
-        if(a===word){P.usedW.push(word);save();$('#fb').className='fb ok';$('#fb').textContent=`Yes! "${word}" means ${task.w[1]}.`;speak('Correct.');step++;setTimeout(next,1400)}
-        else{miss++;if(miss>=2)return kickOut();$('#tl2').textContent=2-miss;$('#fb').className='fb no';$('#fb').textContent=(a.length!==word.length?`Use all ${word.length} letters, once each.`:'That is not the hidden word.')+' One try left. Use a hint!';speak(['@name','Not quite. One try left.'])}
+        if(a===word){P.usedW.push(word);gain(10);$('#fb').className='fb ok';$('#fb').textContent=`Yes! "${word}" means ${task.w[1]}. +10 coins`;speak('Correct.');step++;setTimeout(next,1400)}
+        else{miss++;if(miss>=2)return kickOut();$('#tl2').textContent=2-miss;$('#fb').className='fb no';$('#fb').textContent=(a.length!==word.length?`Use all ${word.length} letters, once each.`:'That is not the hidden word.')+(hintPrice()?` One try left. A hint costs ${hintPrice()} coins.`:' One try left. Hints are free in this corridor.');speak(['@name','Not quite. One try left.'])}
       };
       $('#ck').onclick=ck;ans.onkeydown=e=>{if(e.key==='Enter')ck()};
     }else{
@@ -697,22 +720,23 @@ function corridor(k){
        <div class="bad">${esc(s)}</div>
        <label for="sx" class="small">Your corrected sentence:</label>
        <textarea id="sx" spellcheck="false">${esc(s)}</textarea>
-       <div class="row" style="margin-top:10px"><button class="btn" id="ck">Check</button><button class="btn3" id="hr">Hear it</button><button class="btn3" id="mic">Say it</button><button class="btn3" id="hn">Hint</button></div>
+       <div class="row" style="margin-top:10px"><button class="btn" id="ck">Check</button><button class="btn3" id="hr">Hear it</button><button class="btn3" id="mic">Say it</button><button class="btn3" id="hn">${hintLabel()}</button></div>
        <div id="hb"></div><p class="fb" id="fb"></p><p class="small">Tries left: <b id="tl2">2</b> · Two misses and you are kicked out for 5 minutes.</p></div>`;
       $('#hr').onclick=()=>speak(s,'Helper');
-      $('#hn').onclick=()=>{$('#hb').innerHTML=`<div class="hint"><b>Hint:</b> ${esc(hint)}</div>`};
+      DEMO.sent=ok[0];
+      $('#hn').onclick=()=>buyHint(()=>{$('#hb').innerHTML=`<div class="hint"><b>Hint:</b> ${esc(hint)}</div>`;$('#hn').disabled=true;$('#hn').textContent='Hint shown'});
       $('#mic').onclick=()=>listen($('#mic'),(alts,err)=>{if(err){$('#fb').className='fb no';$('#fb').textContent=err;return}let t=alts[0].trim();t=t.charAt(0).toUpperCase()+t.slice(1);$('#sx').value=t;$('#fb').className='fb';$('#fb').textContent='Now check the capitals and punctuation, then press Check.'});
       $('#ck').onclick=()=>{
         const a=norm($('#sx').value),good=ok.map(norm);
         const loose=x=>x.toLowerCase().replace(/[^a-z' ]/g,'').replace(/\s+/g,' ').trim();
-        if(good.includes(a)){P.usedS.push(s);save();step++;speak(['Well done,','@name']);return step<tasks.length?setTimeout(next,900):finish()}
+        if(good.includes(a)){P.usedS.push(s);gain(20);step++;speak(['Well done,','@name']);return step<tasks.length?setTimeout(next,900):finish()}
         $('#fb').className='fb no';
         if(a===norm(s)){$('#fb').textContent='You have not changed anything yet. Find the mistakes.';return}
         miss++;if(miss>=2)return kickOut();$('#tl2').textContent=2-miss;speak(['@name','Not quite. One try left.']);
         if(good.some(g=>g.toLowerCase()===a.toLowerCase()))$('#fb').textContent='So close! Check your capital letters.';
         else if(good.some(g=>loose(g)===loose(a)))$('#fb').textContent='The words are right. Check your punctuation.';
         else $('#fb').textContent='Not yet. Read it again slowly.';
-        $('#fb').textContent+=' One try left.';$('#hn').click();
+        $('#fb').textContent+=' One try left.';
       };
     }
   };
@@ -728,18 +752,19 @@ function corridor(k){
      <div class="scrollp" dir="ltr">${esc([...bad].reverse().join(''))}</div>
      <label for="px" class="small">The passage, the right way:</label>
      <textarea id="px" spellcheck="false" autocomplete="off"></textarea>
-     <div class="row" style="margin-top:10px"><button class="btn" id="ck">Check</button><button class="btn2" id="mic">Read it out loud</button><button class="btn3" id="hn">Hint</button><button class="btn3" id="sk">Skip passage</button></div>
+     <div class="row" style="margin-top:10px"><button class="btn" id="ck">Check</button><button class="btn2" id="mic">Read it out loud</button><button class="btn3" id="hn">${hintLabel()}</button><button class="btn3" id="sk">Skip passage</button></div>
      <div id="hb"></div><p class="fb" id="fb"></p><p class="small">Tries left: <b id="tl2">2</b></p></div>`;
-    $('#hn').onclick=()=>{$('#hb').innerHTML=`<div class="hint"><b>Hint:</b> it starts with "${esc(good.split(' ').slice(0,3).join(' '))}…" Look for ${badSet.length} words with a wrong letter.</div>`};
+    DEMO.pass=good;
+    $('#hn').onclick=()=>buyHint(()=>{$('#hn').disabled=true;$('#hn').textContent='Hint shown';$('#hb').innerHTML=`<div class="hint"><b>Hint:</b> it starts with "${esc(good.split(' ').slice(0,3).join(' '))}…" Look for ${badSet.length} words with a wrong letter.</div>`});
     const win=()=>{
-      P.passages=have+1;P.usedP=(P.usedP||[]).concat([good]);
+      P.passages=have+1;P.usedP=(P.usedP||[]).concat([good]);gain(30);
       const earned=!P.gatePass&&P.passages>=2;if(earned)P.gatePass=true;save();
       $('#fb').className='fb ok';$('#fb').textContent=earned?'You read it! You earned a Gate Pass.':'You read it perfectly!';
       speak(earned?['@name','You have earned a gate pass. You may now bypass the spelling test.']:P.gatePass?'Correct.':'Well read. One more passage earns your gate pass.');
       step++;setTimeout(finish,3200);
     };
     const lose=msg=>{miss++;$('#tl2').textContent=Math.max(0,2-miss);$('#fb').className='fb no';
-      if(miss>=2){$('#fb').textContent='The passage has closed. It said: '+good;speak('The passage has closed.');step++;setTimeout(finish,4200);return}
+      if(miss>=2){$('#fb').textContent='The passage has closed. No coins this time.';speak('The passage has closed.');step++;setTimeout(finish,4200);return}
       $('#fb').textContent=msg+' One try left.';speak(['@name','Not quite. One try left.'])};
     $('#ck').onclick=()=>{
       const aw=wordsOf($('#px').value);
@@ -756,9 +781,9 @@ function corridor(k){
   };
   const kickOut=()=>{P.passed=false;save();setLock(5,'corridor');speak(['@name','You have been kicked out of the portal. Try again in 5 minutes.']);locked()};
   const finish=()=>{
-    P.done.push(k);P.current=null;save();
+    P.done.push(k);P.current=null;P.gold=gold()+50;P.earned=(P.earned||0)+50;save();
     main.innerHTML=head()+`<div class="card" style="text-align:center"><span class="coin" style="width:90px;height:90px;font-size:30px;margin:0 auto">${h[1]}</span>
-     <h2 style="margin-top:14px">Corridor cleared!</h2><p>You won the ${h[2]}.${P.gatePass?' You hold a Gate Pass.':''} ${12-P.done.length?`${12-P.done.length} corridors left.`:'The tomb is open!'}</p>
+     <h2 style="margin-top:14px">Corridor cleared!</h2><p>You won the ${h[2]} and 50 bonus coins. You now have ${gold()} coins.${P.gatePass?' You hold a Gate Pass.':''} ${12-P.done.length?`${12-P.done.length} corridors left.`:'The tomb is open!'}</p>
      <button class="btn" id="mv">Move on</button></div>`;
     speak(['Well done,','@name','Move on.']);rain(h[1],14);
     $('#mv').onclick=hub;
@@ -777,12 +802,12 @@ function tomb(){
   main.innerHTML=`<div class="card" style="text-align:center;background:linear-gradient(160deg,#3a2414,#6b3f1d);color:#fff3dc;border:0">
    <svg viewBox="0 0 320 180" style="width:min(100%,480px)" role="img" aria-label="An open wooden treasure chest overflowing with gold coins and jewels"><defs><linearGradient id="tWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5526"/><stop offset="1" stop-color="#43200b"/></linearGradient><linearGradient id="tGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#e0aa2a"/><stop offset="1" stop-color="#7a5000"/></linearGradient><radialGradient id="tCoin" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff6c4"/><stop offset=".5" stop-color="#e8b52e"/><stop offset="1" stop-color="#8a5d00"/></radialGradient><radialGradient id="tGlow"><stop offset="0" stop-color="#ffd76a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient></defs><ellipse cx="160" cy="70" rx="160" ry="70" fill="url(#tGlow)"/><ellipse cx="160" cy="168" rx="110" ry="9" fill="#000" opacity=".35"/><path d="M78 86L84 22Q160 2 236 22L242 86Z" fill="url(#tWood)"/><path d="M90 84l5-54Q160 14 225 30l5 54z" fill="#2a1206"/><path d="M120 24v62M200 24v62" stroke="url(#tGold)" stroke-width="10"/><ellipse cx="92" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="107" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="122" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="137" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="152" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="167" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="182" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="197" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="212" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="227" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="106" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="121" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="136" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="151" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="166" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="181" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="196" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="211" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="120" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="135" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="150" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="165" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="180" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="195" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="134" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="149" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="164" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="179" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="148" cy="47" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="163" cy="47" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><circle cx="128" cy="62" r="4.5" fill="#d0192e"/><circle cx="186" cy="58" r="4.5" fill="#12a35a"/><circle cx="160" cy="44" r="4.5" fill="#2a64e0"/><path d="M104 74l6-10 6 10-6 4z" fill="#7fe3ff"/><rect x="72" y="86" width="176" height="76" rx="6" fill="url(#tWood)"/><path d="M72 112H248M72 138H248" stroke="#2a1206" stroke-opacity=".5" stroke-width="2"/><rect x="72" y="86" width="176" height="10" fill="url(#tGold)"/><rect x="94" y="86" width="12" height="76" fill="url(#tGold)"/><rect x="214" y="86" width="12" height="76" fill="url(#tGold)"/><rect x="148" y="104" width="24" height="28" rx="4" fill="url(#tGold)" stroke="#7a5000"/><circle cx="160" cy="115" r="3.5" fill="#2a1206"/><path d="M160 116v8" stroke="#2a1206" stroke-width="3"/></svg>
    <p class="big" style="font-family:Bungee;margin:.2em 0">You are now super rich!</p>
-   <p>${esc(P.name)}, you opened the tomb and claimed money from twelve countries.</p>
+   <p>${esc(P.name)}, you opened the tomb and claimed money from twelve countries, plus <b>${P.gold||0} coins</b> in your purse.</p>
    <div class="purse" style="justify-content:center;margin:14px 0">${HALLS.map(h=>`<span class="coin" title="${h[2]}">${h[1]}</span>`).join('')}</div>
    <p class="small" style="color:#f1d9b5">${HALLS.map(h=>h[2]).join(' · ')}</p>
    <button class="btn" id="pa">Play a new quest</button></div>`;
   speak(['Congratulations,','@name','Excellent, explorer. You are now super rich!']);rain(HALLS.map(h=>h[1]),40);
-  $('#pa').onclick=()=>{P.done=[];P.current=null;save();hub()};
+  $('#pa').onclick=()=>{P.done=[];P.current=null;P.gold=0;P.hintsBought=0;save();hub()};
 }
 
 /* ---------- teacher ---------- */
@@ -790,6 +815,8 @@ $('#tTeach').onclick=()=>{$('#teach').classList.add('on');$('#tMsg').textContent
 $('#tClose').onclick=()=>$('#teach').classList.remove('on');
 const tCheck=()=>{const n=$('#tName').value.trim().split(' ')[0];if($('#tCode').value!==TEACHER){$('#tMsg').className='fb no';$('#tMsg').textContent='Wrong code.';return null}if(!n){$('#tMsg').className='fb no';$('#tMsg').textContent='Type the student\'s first name.';return null}return n};
 $('#tUnlock').onclick=()=>{const n=tCheck();if(!n)return;store.del(lockKey(n));if(BLOCKED.includes(n.toLowerCase()))store.set('tomb:ok:'+n.toLowerCase(),true);$('#tMsg').className='fb ok';$('#tMsg').textContent=`${n} can try again now.`;if(P&&P.name.toLowerCase()===n.toLowerCase()){clearInterval(window._cd);gate()}};
+$('#tRep').onclick=()=>{const n=tCheck();if(!n)return;const q=store.get(keyOf(n));const L=lockInfo(n);
+  $('#tMsg').textContent='';$('#tOut').innerHTML=q?`<b>${esc(q.name)}</b> · Grade ${q.grade}<br>Corridors cleared: ${q.done.length} of 12${q.current!=null&&!q.done.includes(q.current)?` (inside ${esc(HALLS[q.current][0])})`:''}<br>Coins: ${q.gold||0} · earned ${q.earned||0} · spent on hints ${q.spent||0} (${q.hintsBought||0} hints)<br>Secret passages read: ${q.passages||0} · Gate Pass: ${q.gatePass?'yes':'no'}<br>${L.until>Date.now()?`Locked out for ${Math.ceil((L.until-Date.now())/60000)} more minutes`:'Not locked out'}`:`No game saved for ${esc(n)} on this device.`};
 $('#tReset').onclick=()=>{const n=tCheck();if(!n)return;store.del(keyOf(n));store.del(lockKey(n));$('#tMsg').className='fb ok';$('#tMsg').textContent=`${n}'s progress was reset.`};
 
 applyOpts();login();
