@@ -5,18 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Place Value Power</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: friendly, clear classroom coach for 4th and 5th graders
    IDEA: the pocket place value chart on the classroom wall
-   PICTURE: every question is shown on a live place value chart with the digits lit up
+   PICTURE: every question is shown on a place value chart with the digits lit up
    COLOUR and TYPE: deep chart blue, sunny yellow accent, teal right / coral wrong; Baloo 2 + Atkinson Hyperlegible
-   LAYOUT: one centred column: question, chart, choices, explanation */
+   LAYOUT: one centred column; Group Review widens for the board */
 :root{color-scheme:light dark;--bg:light-dark(#f6f8fd,#0d1530);--card:light-dark(#fff,#16214a);--ink:light-dark(#14204a,#eef2ff);--soft:light-dark(#53608a,#aab5dc);--blue:#1f3fa8;--blue2:light-dark(#e6ecfb,#22306a);--sun:#ffc83d;--ok:#0f8a5f;--okbg:light-dark(#e2f6ee,#123d31);--no:#d9473a;--nobg:light-dark(#fde9e6,#4a1f1c);--line:light-dark(#d7def2,#2c3a78)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-body.easy{font-family:Lexend,system-ui,sans-serif;letter-spacing:.03em;word-spacing:.12em;line-height:1.75}
 h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
 button,input,select{font:inherit;font-size:16px}
 button{min-height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;padding:8px 18px;font-weight:700}
@@ -25,7 +24,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="/shared/brand.css">
-<script src="/shared/frame.js" data-app="Place Value Power" data-subject="math" data-tags="Grades 4–5|NC.4.NBT.1|NC.5.NBT.1" data-guest="#nm"></script>
+<script src="/shared/frame.js" data-app="Place Value Power" data-subject="math" data-tags="Grades 4–5|NC.4.NBT.1|NC.5.NBT.1|Group review"></script>
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
@@ -178,6 +177,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <style>
 header{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 26px}
 .hd{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+body.wide .hd,body.wide main{max-width:1180px}
 .logo{display:flex;gap:4px}
 .logo span{width:38px;height:48px;border-radius:8px;background:#fff;color:var(--blue);display:grid;place-items:center;font:800 28px "Baloo 2",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .logo span.lit{background:var(--sun)}
@@ -201,29 +201,46 @@ input[type=text],input[type=password],select{width:100%;min-height:48px;border:2
 .lv button[aria-pressed=true] small{color:#14204a}
 .go{background:var(--blue);color:#fff;margin-top:20px;width:100%;font-size:19px;min-height:54px}
 .err{color:var(--no);font-weight:700;min-height:1.5em;margin:8px 0 0}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.mode{background:var(--blue2);color:var(--ink);border-color:var(--line);text-align:left;padding:16px 18px;min-height:96px}
+.mode b{display:block;font:800 24px "Baloo 2",sans-serif}
+.mode span{font-weight:400;color:var(--soft)}
+.mode[aria-pressed=true]{background:var(--sun);border-color:var(--blue);color:#14204a}.mode[aria-pressed=true] span{color:#14204a}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cnt{display:flex;gap:8px;flex-wrap:wrap}
+.cnt button{background:var(--blue2);color:var(--ink);border-color:var(--line);min-width:56px}
+.cnt button[aria-pressed=true]{background:var(--sun);color:#14204a;border-color:var(--blue)}
+@media(max-width:520px){.modes{grid-template-columns:1fr}}
 </style>
 <main>
-<section id="login" class="card">
-  <h2 style="font-size:32px">Ready to practice?</h2>
-  <p style="color:var(--soft);margin:6px 0 0">Each round has 10 questions. After every answer you'll see the steps.</p>
-  <form id="lf">
-    <label for="nm">Your first name</label>
-    <input id="nm" type="text" autocomplete="given-name" maxlength="20">
-    <label id="lvl">Choose your level</label>
-    <div class="lv" role="group" aria-labelledby="lvl">
-      <button type="button" data-k="whole" aria-pressed="true">Whole numbers<small>4th grade · up to 999,999</small></button>
-      <button type="button" data-k="dec" aria-pressed="false">Decimals<small>5th grade · to thousandths</small></button>
-      <button type="button" data-k="mix" aria-pressed="false">Mixed<small>Both kinds</small></button>
-      <button type="button" data-k="cda" aria-pressed="false">CDA Practice<small>5th grade · NC.5.NBT.1 test style</small></button>
-    </div>
-    <p class="err" id="lerr" role="alert"></p>
-    <button class="go" type="submit">Start</button>
-  </form>
+<section id="start" class="card">
+  <h2 style="font-size:32px">How do you want to play?</h2>
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" class="mode" data-m="solo" aria-pressed="true"><b>Practice</b><span>On my own, 10 questions with steps after each answer</span></button>
+    <button type="button" class="mode" data-m="group" aria-pressed="false"><b>Group Review</b><span>Teams on the board, steals, scoreboard</span></button>
+  </div>
+  <label id="lvl">Question set</label>
+  <div class="lv" role="group" aria-labelledby="lvl">
+    <button type="button" data-k="whole" aria-pressed="true">Whole numbers<small>4th grade · up to 999,999</small></button>
+    <button type="button" data-k="dec" aria-pressed="false">Decimals<small>5th grade · to thousandths</small></button>
+    <button type="button" data-k="mix" aria-pressed="false">Mixed<small>Both kinds</small></button>
+    <button type="button" data-k="cda" aria-pressed="false">CDA Practice<small>5th grade · NC.5.NBT.1 test style</small></button>
+  </div>
+  <div id="gset" class="hide">
+    <label id="tl">Number of teams</label>
+    <div class="cnt" id="tcount" role="group" aria-labelledby="tl"><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button></div>
+    <label>Team names</label>
+    <div class="teams" id="tnames"></div>
+    <label id="ql">Number of questions</label>
+    <div class="cnt" id="qcount" role="group" aria-labelledby="ql"><button type="button" data-n="10" aria-pressed="true">10</button><button type="button" data-n="15" aria-pressed="false">15</button><button type="button" data-n="20" aria-pressed="false">20</button></div>
+    <p class="err" id="cdanote" style="color:var(--soft);font-weight:400"></p>
+  </div>
+  <button class="go" id="startBtn" type="button">Start practice</button>
 </section>
 
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;color:var(--soft);font-weight:700}
-.dots{display:flex;gap:5px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
 .dots i.ok{background:var(--ok)}.dots i.no{background:var(--no)}.dots i.now{outline:3px solid var(--sun)}
 .q{font-size:clamp(21px,3.6vw,27px);font-weight:700;line-height:1.35;margin:0 0 16px}
@@ -234,22 +251,19 @@ input[type=text],input[type=password],select{width:100%;min-height:48px;border:2
 .opt{background:var(--card);color:var(--ink);border:2px solid var(--line);font:800 clamp(22px,4vw,30px) "Baloo 2",sans-serif;min-height:72px;letter-spacing:.04em;display:flex;align-items:center;gap:12px;text-align:left;transition:transform .15s}
 .opt:hover:not(:disabled){border-color:var(--blue);transform:translateY(-2px)}
 .opt em{font:700 15px "Atkinson Hyperlegible",sans-serif;background:var(--blue2);border-radius:8px;width:30px;height:30px;display:grid;place-items:center;font-style:normal;flex:none}
-.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--nobg);border-color:var(--no)}
 .opt:disabled{cursor:default}
 .opts.long{grid-template-columns:1fr}
 .opts.long .opt{font-family:inherit;font-weight:700;font-size:18px;line-height:1.4;letter-spacing:0;min-height:60px;padding:10px 14px}
 .opt[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
 .opt[aria-pressed=true] em{background:var(--blue);color:#fff}
-.opt.ok{background:var(--okbg)!important;border-color:var(--ok)!important}.opt.no{background:var(--nobg)!important;border-color:var(--no)!important}
+.opt.ok{background:var(--okbg)!important;border-color:var(--ok)!important}.opt.no{background:var(--nobg)!important;border-color:var(--no)!important;opacity:.85}
 .tag{font-size:13px;font-weight:700;color:var(--soft);margin:0 0 4px}
 .hint{background:var(--blue2);border-radius:12px;padding:12px 16px;margin-top:14px}
 @media(max-width:520px){.opts{grid-template-columns:1fr}}
 </style>
 <section id="quiz" class="card hide">
   <div class="top"><span id="qn">Question 1 of 10</span><div class="dots" id="dots"></div></div>
-  <div class="tools" id="tools">
-        <button class="tl" id="hb" type="button">Need a hint?</button>
-  </div>
+  <div class="tools"><button class="tl" id="hb" type="button">Need a hint?</button></div>
   <p class="tag" id="qtag"></p>
   <p class="q" id="qt"></p>
   <div class="opts" id="opts"></div>
@@ -258,10 +272,39 @@ input[type=text],input[type=password],select{width:100%;min-height:48px;border:2
 </section>
 
 <style>
+.board{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.team{flex:1 1 150px;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.team b{font:800 20px "Baloo 2",sans-serif;overflow-wrap:anywhere}
+.team span{font:800 36px "Baloo 2",sans-serif;color:var(--blue)}
+:root[data-theme=dark] .team span{color:var(--sun)}
+.team.on{border-color:var(--blue);background:var(--sun);color:#14204a}.team.on span{color:#14204a}
+.turn{display:inline-block;background:var(--blue);color:#fff;border-radius:999px;padding:6px 18px;font:800 22px "Baloo 2",sans-serif;margin-bottom:12px}
+.turn.steal{background:var(--no)}
+#group .q{font-size:clamp(26px,3.6vw,42px)}
+#group .opt{font-size:clamp(26px,3.4vw,44px);min-height:96px}
+#group .opt em{width:44px;height:44px;font-size:22px}
+#group .opts.long .opt{font-size:clamp(19px,2vw,26px);min-height:72px}
+.gtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.timer{font:800 30px "Baloo 2",sans-serif;min-width:70px;text-align:center}
+.timer.out{color:var(--no)}
+</style>
+<section id="group" class="card hide">
+  <div class="board" id="board"></div>
+  <div class="top"><span id="gqn">Question 1 of 10</span><span class="tag" id="gtag" style="margin:0"></span></div>
+  <div class="turn" id="turn"></div>
+  <p class="q" id="gqt"></p>
+  <div class="gtools"><button class="tl" id="gtimer" type="button">Start 30-second timer</button><span class="timer" id="tclock" aria-live="polite"></span><button class="tl" id="ghint" type="button">Show hint</button><button class="tl" id="gend" type="button">End game</button></div>
+  <div class="opts" id="gopts"></div>
+  <div class="hint hide" id="gh"></div>
+  <div id="gex"></div>
+</section>
+
+<style>
 .exp{margin-top:20px;border-radius:16px;padding:18px 20px;border:2px solid}
 .exp.ok{background:var(--okbg);border-color:var(--ok)}.exp.no{background:var(--nobg);border-color:var(--no)}
 .exp h3{font-size:26px;margin-bottom:6px}
 .exp ol{margin:8px 0;padding-left:1.3em}.exp li{margin:6px 0}
+#group .exp{font-size:clamp(17px,1.6vw,22px)}
 .scroll{overflow-x:auto;margin:12px 0}
 table.pv{border-collapse:separate;border-spacing:4px;margin:0 auto}
 .pv th{font-size:12px;font-weight:700;color:var(--soft);width:58px;line-height:1.15;vertical-align:bottom;padding:2px}
@@ -281,26 +324,26 @@ table.pv{border-collapse:separate;border-spacing:4px;margin:0 auto}
 .badge{display:inline-block;font:800 26px "Baloo 2",sans-serif;padding:4px 20px;border-radius:999px;background:var(--sun);color:#14204a}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .ghost{background:var(--blue2);color:var(--ink);border-color:var(--line)}
+.podium{display:grid;gap:10px;max-width:560px;margin:16px auto 0;text-align:left}
+.podium div{display:flex;justify-content:space-between;gap:10px;background:var(--blue2);border-radius:14px;padding:12px 18px;font:800 26px "Baloo 2",sans-serif}
+.podium div.win{background:var(--sun);color:#14204a}
 </style>
 <section id="done" class="card res hide">
   <div class="face" id="face"></div>
   <h2 id="dh" style="font-size:32px;margin-top:8px"></h2>
   <div class="big" id="sc"></div>
   <span class="badge" id="bd"></span>
+  <div class="podium" id="podium"></div>
   <p id="dm" style="color:var(--soft);max-width:520px;margin:14px auto 0"></p>
-  <div class="row"><button class="go" style="width:auto;margin:0" id="again" type="button">Play another round</button><button class="ghost" id="out" type="button">Sign out</button></div>
+  <div class="row"><button class="go" style="width:auto;margin:0" id="again" type="button">Play again</button><button class="ghost" id="home" type="button">Change mode</button></div>
 </section>
 
 <style>
 .foot{text-align:center;margin-top:26px}
 .foot button{background:none;color:var(--soft);text-decoration:underline;font-weight:400}
-#teach .card{margin-top:0}
 .tt{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
 .tt th,.tt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
 .tt td.n{text-align:right;white-space:nowrap}
-.chk{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
-.chk label{display:flex;gap:8px;align-items:center;font-weight:400;margin:0}
-.chk input{width:22px;height:22px}
 .flex{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
 .flex>div{flex:1 1 200px}
 .note{font-size:14px;color:var(--soft)}
@@ -315,10 +358,11 @@ table.pv{border-collapse:separate;border-spacing:4px;margin:0 auto}
       <p class="err" id="terr" role="alert"></p>
     </form>
     <div id="tbody" class="hide">
-      <p class="note" style="margin:4px 0 0">Reading tools (read aloud, talk to type, captions, easy-read font) are assigned to each student in Control Center.</p>
-      <h3 style="font-size:22px;margin-top:22px">Round results</h3>
-      <p class="note" style="margin:4px 0 0">Saved on this device and browser only.</p>
+      <p class="note" style="margin:4px 0 0">Reading tools (read aloud, talk to type, captions, easy-read font) are assigned to each student in Control Center. Results below are saved on this device and browser only.</p>
+      <h3 style="font-size:22px;margin-top:18px">Practice rounds</h3>
       <div id="tres"></div>
+      <h3 style="font-size:22px;margin-top:22px">Group reviews</h3>
+      <div id="tgrp"></div>
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="tclr" type="button">Clear all results</button></div>
       <div id="tconf" class="hint hide">Delete every saved result on this device? <button class="ghost" id="tyes" type="button" style="margin-left:8px">Yes, delete</button> <button class="ghost" id="tno" type="button">Cancel</button></div>
     </div>
@@ -391,7 +435,7 @@ const CDA=[
  {type:'fixed',tag:'NC.5.MD.1 · Conversions',prompt:'A ribbon is <b>3.5 meters</b> long. How many <b>centimeters</b> long is the ribbon?',opts:['350 centimeters','35 centimeters','3,500 centimeters','0.35 centimeters'],ans:0,hint:'1 meter = 100 centimeters. Are centimeters bigger or smaller than meters?',steps:['1 meter = 100 centimeters.','To change meters to centimeters, multiply by 100: 3.5 × 100.','Multiplying by 100 moves each digit 2 places to the left: 3.5 → <b>350</b>.','The ribbon is <b>350 centimeters</b> long.']},
  {type:'multi',tag:'NC.5.NBT.1 · Select all',prompt:'Select <b>all</b> the statements that are true. Then tap Check my answer.',opts:['0.7 is 10 times as much as 0.07.','50 is 1/10 of 500.','0.03 is 10 times as much as 0.3.','8 is 100 times as much as 0.08.','0.006 is 1/10 of 0.06.','200 is 1/100 of 2.'],ans:[0,1,3,4],hint:'Test each one: is the first number bigger or smaller? How many places did the digit move?',steps:['0.7 × 10 = 7 tenths ✔ <b>true</b>.','500 ÷ 10 = 50 ✔ <b>true</b>.','0.3 × 10 = 3, not 0.03. 0.03 is actually 1/10 of 0.3 ✘ <b>false</b>.','0.08 × 100 = 8 ✔ <b>true</b>.','0.06 ÷ 10 = 0.006 ✔ <b>true</b>.','2 ÷ 100 = 0.02, not 200. 200 is 100 times 2 ✘ <b>false</b>.']}
 ];
-const gen=lvl=>lvl==='cda'?CDA[S.i]:Math.random()<.7?genWhich(kindFor(lvl)):genCompare(kindFor(lvl));
+const gen=(lvl,i)=>lvl==='cda'?CDA[i%CDA.length]:Math.random()<.7?genWhich(kindFor(lvl)):genCompare(kindFor(lvl));
 const isFixed=q=>q.type==='fixed'||q.type==='multi';
 
 function chart(rows){
@@ -413,108 +457,189 @@ function hintText(q){
   if(q.type==='which')return q.r>0?`Find the value of the ${q.d} in ${q.src.str}. "${REL[q.r]}" means the digit moves ${dir(q.r)}.`:`Find the value of the ${q.d} in ${q.src.str}. "${REL[q.r]} the value" means the digit moves ${dir(q.r)}.`;
   return`Write the value of each ${q.d}. Is the ${PN[q.a]} place to the left (worth more) or to the right (worth less) of the ${PN[q.b]} place?`;
 }
-function explain(q,pickI){
+function explain(q,pickI,nextLabel){
   let good=pickI===q.ans,steps,ch='',extra='';
   if(q.type==='multi'){
     good=pickI.length===q.ans.length&&q.ans.every(a=>pickI.includes(a));steps=q.steps;
     if(!good)extra='<p>The true statements are <b>'+q.ans.map(a=>'ABCDEF'[a]).join(', ')+'</b>. Read each step below.</p>';
   }else if(q.type==='fixed'){
-    steps=q.steps;if(!good)extra=`<p>You chose <b>${'ABCD'[pickI]}</b>. The correct answer is <b>${'ABCD'[q.ans]}</b>.</p>`;
+    steps=q.steps;if(!good)extra=`<p>The answer picked was <b>${'ABCD'[pickI]}</b>. The correct answer is <b>${'ABCD'[q.ans]}</b>.</p>`;
   }else if(q.type==='which'){
     const V=val(q.d,q.s),W=val(q.d,q.t),c=q.opts[q.ans],k=10**Math.abs(q.r);
     steps=[`In <b>${q.src.str}</b>, the ${q.d} is in the <b>${PN[q.s]}</b> place, so it is worth <b>${V}</b>.`,
       q.r>0?`${REL[q.r]} the value means multiply: ${V} × ${k.toLocaleString()} = <b>${W}</b>.`:`${REL[q.r]} the value means divide: ${V} ÷ ${k} = <b>${W}</b>.`,
       `A ${q.d} worth ${W} must be in the <b>${PN[q.t]}</b> place, ${dir(q.r)}.`,
       `In <b>${c.n.str}</b>, the ${q.d} is in the ${PN[q.t]} place. That's the answer!`];
-    if(!good){const w=q.opts[pickI];extra=`<p>You chose <b>${w.n.str}</b>. There the ${q.d} is in the ${PN[w.p]} place, so it is worth ${val(q.d,w.p)}${w.p===q.s?', the same value, not '+REL[q.r]:''}.</p>`}
+    if(!good){const w=q.opts[pickI];extra=`<p>In <b>${w.n.str}</b> (the answer picked), the ${q.d} is in the ${PN[w.p]} place, so it is worth ${val(q.d,w.p)}${w.p===q.s?', the same value, not '+REL[q.r]:''}.</p>`}
     ch=chart([{label:'Given',n:q.src,mark:{[q.s]:'a'}},{label:'Answer',n:c.n,mark:{[q.t]:'b'}}]);
   }else{
     const A=val(q.d,q.a),B=val(q.d,q.b),k=10**Math.abs(q.r);
     steps=[`The ${q.d} in the ${PN[q.a]} place is worth <b>${A}</b>.`,`The ${q.d} in the ${PN[q.b]} place is worth <b>${B}</b>.`,
       `The ${PN[q.a]} place is ${dir(q.r)} of the ${PN[q.b]} place.`,
       q.r>0?`${B} × ${k} = ${A}, so the answer is <b>${REL[q.r]}</b>.`:`${A} × ${k} = ${B}, so ${A} is <b>${REL[q.r]}</b> of ${B}.`];
-    if(!good)extra=`<p>You chose <b>${q.opts[pickI]}</b>. Check which digit is worth more, then count the places between them.</p>`;
+    if(!good)extra=`<p><b>${q.opts[pickI]}</b> is not right. Check which digit is worth more, then count the places between them.</p>`;
     ch=chart([{label:'',n:q.n,mark:{[q.a]:'a',[q.b]:'b'}}]);
   }
-  return{good,html:`<div class="exp ${good?'ok':'no'}" aria-live="polite"><h3>${good?pick(['You got it!','Correct!','Nice work!','That\'s right!']):pick(['Not quite.','Almost!','Good try.'])}</h3>${extra}${ch}<ol>${steps.map(s=>'<li>'+s+'</li>').join('')}</ol><button class="next" id="nx" type="button">${S.i===9?'See my score':'Next question'}</button></div>`,speech:steps.join(' ')};
+  return{good,html:`<div class="exp ${good?'ok':'no'}" aria-live="polite"><h3>${good?pick(['You got it!','Correct!','Nice work!','That\'s right!']):pick(['Not quite.','Almost!','Good try.'])}</h3>${extra}${ch}<ol>${steps.map(s=>'<li>'+s+'</li>').join('')}</ol><button class="next" id="nx" type="button">${nextLabel}</button></div>`,speech:steps.join(' ')};
 }
 
-try{const g=(sessionStorage.getItem('echols-classgate-name')||'').trim().split(/\s+/)[0];if(g&&!/^guest$/i.test(g))document.getElementById('nm').value=g}catch(e){}
-const S={name:'',lvl:'whole',i:0,score:0,res:[],q:null,lastSpeech:''};
-const toolsFor=n=>store.get('pvp-tools',{})[n.toLowerCase()]||{};
+/* ---------- app state ---------- */
+const S={mode:'solo',lvl:'whole',i:0,score:0,res:[],q:null};
+const G={teams:[],total:10,i:0,turn:0,q:null,phase:'answer',steal:-1,timer:null};
+let nTeams=2,nQs=10;
+const LV={whole:'Whole numbers',dec:'Decimals',mix:'Mixed',cda:'CDA Practice'};
+const who=()=>{try{const g=(sessionStorage.getItem('echols-classgate-name')||'').trim().split(/\s+/)[0];if(g&&!/^guest$/i.test(g))return g}catch(e){}return 'Student'};
+function show(id){for(const s of['start','quiz','group','done','teach'])$(s).classList.toggle('hide',s!==id);document.body.classList.toggle('wide',id==='group')}
+function press(sel,el){document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===el))}
+const optLabel=(q,o)=>q.type==='which'?o.n.str:o;
 
-function speak(t){
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'').replace(/1\/100/g,'one hundredth').replace(/1\/10/g,'one tenth').replace(/×/g,'times').replace(/÷/g,'divided by').replace(/___/g,'blank'));u.rate=.9;speechSynthesis.speak(u)}catch(e){}
+/* ---------- start screen ---------- */
+function teamInputs(){
+  const old=[...document.querySelectorAll('#tnames input')].map(i=>i.value);
+  $('tnames').innerHTML=[...Array(nTeams)].map((_,i)=>`<input type="text" maxlength="18" aria-label="Team ${i+1} name" value="${esc(old[i]||'Team '+'ABCD'[i])}">`).join('');
 }
-function show(id){for(const s of['login','quiz','done','teach'])$(s).classList.toggle('hide',s!==id)}
+function syncStart(){
+  const g=S.mode==='group';$('gset').classList.toggle('hide',!g);
+  $('startBtn').textContent=g?'Start Group Review':'Start practice';
+  $('cdanote').textContent=g&&S.lvl==='cda'?'CDA Practice always has its 10 questions.':'';
+}
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{press('.mode',b);S.mode=b.dataset.m;syncStart()}));
+document.querySelectorAll('.lv button').forEach(b=>b.addEventListener('click',()=>{press('.lv button',b);S.lvl=b.dataset.k;syncStart()}));
+document.querySelectorAll('#tcount button').forEach(b=>b.addEventListener('click',()=>{press('#tcount button',b);nTeams=+b.dataset.n;teamInputs()}));
+document.querySelectorAll('#qcount button').forEach(b=>b.addEventListener('click',()=>{press('#qcount button',b);nQs=+b.dataset.n}));
+$('startBtn').addEventListener('click',()=>S.mode==='group'?startGroup():startRound());
+teamInputs();
 
-document.querySelectorAll('.lv button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.lv button').forEach(x=>x.setAttribute('aria-pressed',x===b));S.lvl=b.dataset.k}));
-$('lf').addEventListener('submit',e=>{
-  e.preventDefault();const n=$('nm').value.trim();
-  if(!/^[A-Za-z][A-Za-z'\- ]{0,19}$/.test(n)){$('lerr').textContent='Please type your first name using letters.';return}
-  $('lerr').textContent='';S.name=n.charAt(0).toUpperCase()+n.slice(1);startRound();
-});
-function startRound(){
-  S.i=0;S.score=0;S.res=[];show('quiz');nextQ();
+/* ---------- shared option rendering ---------- */
+function renderOpts(box,q,checkLabel){
+  const lng=isFixed(q)&&q.opts.some(o=>o.length>16);
+  box.className='opts'+(lng?' long':'');
+  box.innerHTML=q.opts.map((o,i)=>`<button class="opt" type="button" data-i="${i}"${q.type==='multi'?' aria-pressed="false"':''}><em>${'ABCDEF'[i]}</em>${optLabel(q,o)}</button>`).join('')+(q.type==='multi'?`<button class="next" data-chk="1" type="button" style="grid-column:1/-1">${checkLabel}</button>`:'');
 }
+function markOpts(box,q,picked){
+  box.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;const right=q.type==='multi'?q.ans.includes(j):j===q.ans;if(right)x.classList.add('ok');else if(Array.isArray(picked)?picked.includes(j):j===picked)x.classList.add('no')});
+  const c=box.querySelector('[data-chk]');if(c)c.remove();
+}
+function multiPick(box){return[...box.querySelectorAll('.opt')].map((x,j)=>x.getAttribute('aria-pressed')==='true'?j:-1).filter(j=>j>=0)}
+
+/* ---------- practice ---------- */
+function startRound(){S.i=0;S.score=0;S.res=[];show('quiz');nextQ()}
 function dots(){$('dots').innerHTML=[...Array(10)].map((_,i)=>`<i class="${S.res[i]===true?'ok':S.res[i]===false?'no':''} ${i===S.i?'now':''}"></i>`).join('')}
 function nextQ(){
-  const q=S.q=gen(S.lvl);$('qn').textContent=`Question ${S.i+1} of 10 · ${S.name}`;dots();
-  $('qt').innerHTML=qText(q);$('hint').classList.add('hide');$('hint').textContent=hintText(q);$('hb').disabled=false;$('ex').innerHTML='';
-  const lng=isFixed(q)&&q.opts.some(o=>o.length>16);
-  $('opts').className='opts'+(lng?' long':'');
-  $('qtag').textContent=q.tag||'';
-  $('opts').innerHTML=q.opts.map((o,i)=>`<button class="opt" type="button" data-i="${i}"${q.type==='multi'?' aria-pressed="false"':''}><em>${'ABCDEF'[i]}</em>${q.type==='which'?o.n.str:o}</button>`).join('')+(q.type==='multi'?'<button class="next" id="chk" type="button" style="grid-column:1/-1">Check my answer</button>':'');
-  S.lastSpeech=qText(q)+' '+q.opts.map((o,i)=>'ABCDEF'[i]+'. '+(q.type==='which'?o.n.str:o)).join('. ');
+  const q=S.q=gen(S.lvl,S.i);$('qn').textContent=`Question ${S.i+1} of 10 · ${LV[S.lvl]}`;dots();
+  $('qtag').textContent=q.tag||'';$('qt').innerHTML=qText(q);
+  $('hint').classList.add('hide');$('hint').textContent=hintText(q);$('hb').disabled=false;$('ex').innerHTML='';
+  renderOpts($('opts'),q,'Check my answer');
 }
 $('opts').addEventListener('click',e=>{
-  const q=S.q;
+  const q=S.q,b=e.target.closest('.opt');
   if(q.type==='multi'){
-    const b=e.target.closest('.opt');
-    if(b&&!b.disabled){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);return}
-    if(e.target.id!=='chk')return;
-    const sel=[...document.querySelectorAll('.opt')].map((x,j)=>x.getAttribute('aria-pressed')==='true'?j:-1).filter(j=>j>=0);
-    if(!sel.length)return;
-    const r=explain(q,sel);$('chk').remove();
-    document.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(q.ans.includes(j))x.classList.add('ok');else if(sel.includes(j))x.classList.add('no')});
-    S.res[S.i]=r.good;if(r.good)S.score++;dots();$('hb').disabled=true;
-    $('ex').innerHTML=r.html;S.lastSpeech=r.speech;$('ex').scrollIntoView({behavior:'smooth',block:'nearest'});$('nx').focus({preventScroll:true});return;
+    if(b&&!b.disabled){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
+    if(!e.target.dataset.chk)return;
+    const sel=multiPick($('opts'));if(!sel.length)return;soloAnswer(sel);return;
   }
-  const b=e.target.closest('.opt');if(!b||b.disabled)return;
-  const i=+b.dataset.i,r=explain(q,i);
-  document.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q.ans)x.classList.add('ok');else if(j===i)x.classList.add('no')});
-  S.res[S.i]=r.good;if(r.good)S.score++;dots();$('hb').disabled=true;
-  $('ex').innerHTML=r.html;S.lastSpeech=r.speech;$('ex').scrollIntoView({behavior:'smooth',block:'nearest'});
-  $('nx').focus({preventScroll:true});
+  if(b&&!b.disabled)soloAnswer(+b.dataset.i);
 });
-$('ex').addEventListener('click',e=>{if(e.target.id!=='nx')return;try{speechSynthesis.cancel()}catch(x){}S.i++;if(S.i<10){nextQ();window.scrollTo({top:0,behavior:'smooth'})}else finish()});
-$('hb').addEventListener('click',()=>{$('hint').classList.remove('hide');S.lastSpeech=$('hint').textContent});
-
-function finish(){
+function soloAnswer(pickI){
+  const q=S.q,r=explain(q,pickI,S.i===9?'See my score':'Next question');
+  markOpts($('opts'),q,pickI);S.res[S.i]=r.good;if(r.good)S.score++;dots();$('hb').disabled=true;
+  $('ex').innerHTML=r.html;$('ex').scrollIntoView({behavior:'smooth',block:'nearest'});$('nx').focus({preventScroll:true});
+}
+$('ex').addEventListener('click',e=>{if(e.target.id!=='nx')return;S.i++;if(S.i<10){nextQ();window.scrollTo({top:0,behavior:'smooth'})}else finishSolo()});
+$('hb').addEventListener('click',()=>$('hint').classList.remove('hide'));
+function finishSolo(){
   const s=S.score;let face,badge,msg;
   if(s===10){face='🏆';badge='Mastery';msg='Every answer correct. You know how place value works!'}
   else if(s>=8){face='🙂';badge='Almost';msg='So close! Play one more round to reach Mastery.'}
   else if(s>=5){face='😐';badge='Not yet';msg='Keep going. Remember: one place left is 10 times, one place right is 1/10.'}
   else{face='☹️';badge='Sorry';msg='Let\'s try again. Use the hints and read each step after you answer.'}
-  $('face').textContent=face;$('dh').textContent=`Round finished, ${S.name}!`;$('sc').textContent=`${s} / 10`;$('bd').textContent=badge;$('dm').textContent=msg;
-  const all=store.get('pvp-results',[]);all.push({n:S.name,l:S.lvl,s,b:badge,d:new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})});store.set('pvp-results',all.slice(-500));
+  $('face').textContent=face;$('dh').textContent='Round finished!';$('sc').textContent=`${s} / 10`;$('sc').classList.remove('hide');
+  $('bd').textContent=badge;$('bd').classList.remove('hide');$('podium').innerHTML='';$('dm').textContent=msg;
+  const all=store.get('pvp-results',[]);all.push({n:who(),l:S.lvl,s,b:badge,d:stamp()});store.set('pvp-results',all.slice(-500));
   show('done');
 }
-$('again').addEventListener('click',startRound);
-$('out').addEventListener('click',()=>{$('nm').value='';document.body.classList.remove('easy');show('login')});
+const stamp=()=>new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 
-let back='login';
-$('tbtn').addEventListener('click',()=>{back=['login','quiz','done'].find(s=>!$(s).classList.contains('hide'))||'login';$('tc').value='';$('terr').textContent='';$('tbody').classList.add('hide');$('tf').classList.remove('hide');show('teach')});
+/* ---------- group review ---------- */
+function startGroup(){
+  const names=[...document.querySelectorAll('#tnames input')].map((x,i)=>x.value.trim()||'Team '+'ABCD'[i]);
+  G.teams=names.map(n=>({n,s:0}));G.total=S.lvl==='cda'?CDA.length:nQs;G.i=0;G.turn=0;
+  show('group');gNext();
+}
+function board(){
+  $('board').innerHTML=G.teams.map((t,i)=>`<div class="team ${i===(G.phase==='steal'?G.steal:G.turn)&&G.phase!=='done'?'on':''}"><b>${esc(t.n)}</b><span>${t.s}</span></div>`).join('');
+}
+function turnLabel(){
+  const t=$('turn');
+  if(G.phase==='steal'){t.textContent=`Steal! ${G.teams[G.steal].n}, pick another answer`;t.classList.add('steal')}
+  else if(G.phase==='done'){t.textContent=`${G.teams[G.turn].n}'s question`;t.classList.remove('steal')}
+  else{t.textContent=`${G.teams[G.turn].n}, it's your turn`;t.classList.remove('steal')}
+}
+function gNext(){
+  stopTimer();const q=G.q=gen(S.lvl,G.i);G.phase='answer';G.steal=-1;
+  $('gqn').textContent=`Question ${G.i+1} of ${G.total} · ${LV[S.lvl]}`;$('gtag').textContent=q.tag||'';
+  $('gqt').innerHTML=qText(q).replace(' Then tap Check my answer.',' Then tap Check answer.');
+  $('gh').classList.add('hide');$('gh').textContent=hintText(q);$('gex').innerHTML='';
+  renderOpts($('gopts'),q,'Check answer');board();turnLabel();
+}
+$('gopts').addEventListener('click',e=>{
+  if(G.phase==='done')return;
+  const q=G.q,b=e.target.closest('.opt');
+  if(q.type==='multi'){
+    if(b&&!b.disabled){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
+    if(!e.target.dataset.chk)return;
+    const sel=multiPick($('gopts'));if(!sel.length)return;
+    const good=sel.length===q.ans.length&&q.ans.every(a=>sel.includes(a));
+    if(good)G.teams[G.turn].s++;gReveal(sel);return;
+  }
+  if(!b||b.disabled)return;const i=+b.dataset.i;
+  if(i===q.ans){G.teams[G.phase==='steal'?G.steal:G.turn].s++;gReveal(i);return}
+  if(G.phase==='answer'&&G.teams.length>1){
+    b.disabled=true;b.classList.add('no');G.phase='steal';G.steal=(G.turn+1)%G.teams.length;G.firstWrong=i;board();turnLabel();stopTimer();return;
+  }
+  gReveal(i);
+});
+function gReveal(pickI){
+  stopTimer();const q=G.q,last=G.i===G.total-1;
+  const r=explain(q,pickI,last?'See final scores':'Next question');
+  markOpts($('gopts'),q,G.phase==='steal'&&!Array.isArray(pickI)?[G.firstWrong,pickI]:pickI);
+  G.phase='done';board();turnLabel();
+  $('gex').innerHTML=r.html;$('gex').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('gex').addEventListener('click',e=>{if(e.target.id!=='nx')return;G.i++;G.turn=(G.turn+1)%G.teams.length;if(G.i<G.total){gNext();window.scrollTo({top:0,behavior:'smooth'})}else finishGroup()});
+$('ghint').addEventListener('click',()=>$('gh').classList.remove('hide'));
+$('gend').addEventListener('click',()=>{stopTimer();finishGroup()});
+function stopTimer(){clearInterval(G.timer);G.timer=null;$('tclock').textContent='';$('tclock').classList.remove('out')}
+$('gtimer').addEventListener('click',()=>{
+  stopTimer();let t=30;$('tclock').textContent=t;
+  G.timer=setInterval(()=>{t--;$('tclock').textContent=t>0?t:"Time's up!";if(t<=0){clearInterval(G.timer);G.timer=null;$('tclock').classList.add('out')}},1000);
+});
+function finishGroup(){
+  const order=G.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s),top=order[0].s,winners=order.filter(t=>t.s===top);
+  $('face').textContent='🏆';$('dh').textContent=winners.length>1?'It\'s a tie!':`${winners[0].n} wins!`;
+  $('sc').classList.add('hide');$('bd').classList.add('hide');
+  $('podium').innerHTML=order.map(t=>`<div class="${t.s===top?'win':''}"><span>${esc(t.n)}</span><span>${t.s}</span></div>`).join('');
+  const played=Math.min(G.i+(G.phase==='done'&&G.i<G.total?1:0),G.total);
+  $('dm').textContent=`${LV[S.lvl]} · ${played} of ${G.total} questions played`;
+  const all=store.get('pvp-groups',[]);all.push({l:S.lvl,t:G.teams.map(t=>t.n+' '+t.s).join(' · '),q:played,d:stamp()});store.set('pvp-groups',all.slice(-200));
+  show('done');
+}
+$('again').addEventListener('click',()=>S.mode==='group'?startGroup():startRound());
+$('home').addEventListener('click',()=>show('start'));
+
+/* ---------- teacher dashboard ---------- */
+let back='start';
+$('tbtn').addEventListener('click',()=>{stopTimer();back=['start','quiz','group','done'].find(s=>!$(s).classList.contains('hide'))||'start';$('tc').value='';$('terr').textContent='';$('tbody').classList.add('hide');$('tf').classList.remove('hide');show('teach')});
 $('tclose').addEventListener('click',()=>show(back));
 $('tf').addEventListener('submit',e=>{e.preventDefault();if($('tc').value==='8531'){$('tf').classList.add('hide');$('tbody').classList.remove('hide');renderT()}else $('terr').textContent='That code is not correct.'});
-const LV={whole:'Whole numbers',dec:'Decimals',mix:'Mixed',cda:'CDA Practice'};
 function renderT(){
-  const r=store.get('pvp-results',[]).slice().reverse();
-  $('tres').innerHTML=r.length?`<table class="tt"><thead><tr><th>Student</th><th>Level</th><th>Score</th><th>Result</th><th>When</th></tr></thead><tbody>${r.map(x=>`<tr><td data-l="Student">${esc(x.n)}</td><td data-l="Level">${esc(LV[x.l]||x.l)}</td><td class="n" data-l="Score">${esc(x.s)} / 10</td><td data-l="Result">${esc(x.b)}</td><td data-l="When">${esc(x.d)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No rounds finished yet.</p>';
+  const r=store.get('pvp-results',[]).slice().reverse(),g=store.get('pvp-groups',[]).slice().reverse();
+  $('tres').innerHTML=r.length?`<table class="tt"><thead><tr><th>Student</th><th>Set</th><th>Score</th><th>Result</th><th>When</th></tr></thead><tbody>${r.map(x=>`<tr><td data-l="Student">${esc(x.n)}</td><td data-l="Set">${esc(LV[x.l]||x.l)}</td><td class="n" data-l="Score">${esc(x.s)} / 10</td><td data-l="Result">${esc(x.b)}</td><td data-l="When">${esc(x.d)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No practice rounds finished yet.</p>';
+  $('tgrp').innerHTML=g.length?`<table class="tt"><thead><tr><th>Set</th><th>Teams and scores</th><th>Questions</th><th>When</th></tr></thead><tbody>${g.map(x=>`<tr><td data-l="Set">${esc(LV[x.l]||x.l)}</td><td data-l="Teams">${esc(x.t)}</td><td class="n" data-l="Questions">${esc(x.q)}</td><td data-l="When">${esc(x.d)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No group reviews played yet.</p>';
 }
 $('tclr').addEventListener('click',()=>$('tconf').classList.remove('hide'));
 $('tno').addEventListener('click',()=>$('tconf').classList.add('hide'));
-$('tyes').addEventListener('click',()=>{store.set('pvp-results',[]);$('tconf').classList.add('hide');renderT()});
+$('tyes').addEventListener('click',()=>{store.set('pvp-results',[]);store.set('pvp-groups',[]);$('tconf').classList.add('hide');renderT()});
 }
 </script>
 </body>
