@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Place Value Power</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear classroom coach for 4th and 5th graders
+   IDEA: the pocket place value chart on the classroom wall
+   PICTURE: every question is shown on a live place value chart with the digits lit up
+   COLOUR and TYPE: deep chart blue, sunny yellow accent, teal right / coral wrong; Baloo 2 + Atkinson Hyperlegible
+   LAYOUT: one centred column: question, chart, choices, explanation */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fd,#0d1530);--card:light-dark(#fff,#16214a);--ink:light-dark(#14204a,#eef2ff);--soft:light-dark(#53608a,#aab5dc);--blue:#1f3fa8;--blue2:light-dark(#e6ecfb,#22306a);--sun:#ffc83d;--ok:#0f8a5f;--okbg:light-dark(#e2f6ee,#123d31);--no:#d9473a;--nobg:light-dark(#fde9e6,#4a1f1c);--line:light-dark(#d7def2,#2c3a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+body.easy{font-family:Lexend,system-ui,sans-serif;letter-spacing:.03em;word-spacing:.12em;line-height:1.75}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;padding:8px 18px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Place Value Power" data-subject="math" data-tags="Grades 4–5|NC.4.NBT.1|NC.5.NBT.1" data-guest="#nm"></script>
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in, blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=["james","reading"];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>');
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim();
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){o.querySelector("#cg-msg").textContent="Please type your first name using letters.";return}
+      if(!allow(raw))return;
+      var n=tidy(raw);current=n;ssSet(NAME_KEY,n);close();badge();
+      try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  function sweep(){if(locked)return;
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var all=[ssGet(NAME_KEY),current,denied].concat(saved(),watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return;
+    fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};sweep()}).catch(function(){})}
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    if(WATCH){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||bad)return;if(isBlocked(i.value))bad="b";else if(notAssigned(i.value))bad=i.value;else current=i.value})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;if(isBlocked(nm))bad="b";else if(notAssigned(nm))bad=nm}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else showNotAssigned(bad)}}
+  function start(){
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+
+<style>
+header{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 26px}
+.hd{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;gap:4px}
+.logo span{width:38px;height:48px;border-radius:8px;background:#fff;color:var(--blue);display:grid;place-items:center;font:800 28px "Baloo 2",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.logo span.lit{background:var(--sun)}
+header h1{font-size:clamp(30px,6vw,44px)}
+header p{margin:2px 0 0;opacity:.9}
+</style>
+<header><div class="hd">
+  <div class="logo" aria-hidden="true"><span>5</span><span class="lit">5</span><span>5</span></div>
+  <div><h1>Place Value Power</h1><p>10 times and 1/10 the value</p></div>
+</div></header>
+
+<style>
+main{max-width:780px;margin:0 auto;padding:24px max(4vw,14px) 48px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px);box-shadow:0 6px 0 var(--line)}
+label{font-weight:700;display:block;margin:14px 0 6px}
+input[type=text],input[type=password],select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.lv button{background:var(--blue2);color:var(--ink);text-align:left;padding:12px 14px;border-color:var(--line)}
+.lv button small{display:block;font-weight:400;color:var(--soft)}
+.lv button[aria-pressed=true]{border-color:var(--blue);background:var(--sun);color:#14204a}
+.lv button[aria-pressed=true] small{color:#14204a}
+.go{background:var(--blue);color:#fff;margin-top:20px;width:100%;font-size:19px;min-height:54px}
+.err{color:var(--no);font-weight:700;min-height:1.5em;margin:8px 0 0}
+</style>
+<main>
+<section id="login" class="card">
+  <h2 style="font-size:32px">Ready to practice?</h2>
+  <p style="color:var(--soft);margin:6px 0 0">Each round has 10 questions. After every answer you'll see the steps.</p>
+  <form id="lf">
+    <label for="nm">Your first name</label>
+    <input id="nm" type="text" autocomplete="given-name" maxlength="20">
+    <label id="lvl">Choose your level</label>
+    <div class="lv" role="group" aria-labelledby="lvl">
+      <button type="button" data-k="whole" aria-pressed="true">Whole numbers<small>4th grade · up to 999,999</small></button>
+      <button type="button" data-k="dec" aria-pressed="false">Decimals<small>5th grade · to thousandths</small></button>
+      <button type="button" data-k="mix" aria-pressed="false">Mixed<small>Both kinds</small></button>
+      <button type="button" data-k="cda" aria-pressed="false">CDA Practice<small>5th grade · NC.5.NBT.1 test style</small></button>
+    </div>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="go" type="submit">Start</button>
+  </form>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;color:var(--soft);font-weight:700}
+.dots{display:flex;gap:5px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--no)}.dots i.now{outline:3px solid var(--sun)}
+.q{font-size:clamp(21px,3.6vw,27px);font-weight:700;line-height:1.35;margin:0 0 16px}
+.q b{background:var(--sun);color:#14204a;padding:0 6px;border-radius:6px;white-space:nowrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tl{background:var(--blue2);color:var(--ink);border-color:var(--line);font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);font:800 clamp(22px,4vw,30px) "Baloo 2",sans-serif;min-height:72px;letter-spacing:.04em;display:flex;align-items:center;gap:12px;text-align:left;transition:transform .15s}
+.opt:hover:not(:disabled){border-color:var(--blue);transform:translateY(-2px)}
+.opt em{font:700 15px "Atkinson Hyperlegible",sans-serif;background:var(--blue2);border-radius:8px;width:30px;height:30px;display:grid;place-items:center;font-style:normal;flex:none}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--nobg);border-color:var(--no)}
+.opt:disabled{cursor:default}
+.opts.long{grid-template-columns:1fr}
+.opts.long .opt{font-family:inherit;font-weight:700;font-size:18px;line-height:1.4;letter-spacing:0;min-height:60px;padding:10px 14px}
+.opt[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
+.opt[aria-pressed=true] em{background:var(--blue);color:#fff}
+.opt.ok{background:var(--okbg)!important;border-color:var(--ok)!important}.opt.no{background:var(--nobg)!important;border-color:var(--no)!important}
+.tag{font-size:13px;font-weight:700;color:var(--soft);margin:0 0 4px}
+.hint{background:var(--blue2);border-radius:12px;padding:12px 16px;margin-top:14px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+</style>
+<section id="quiz" class="card hide">
+  <div class="top"><span id="qn">Question 1 of 10</span><div class="dots" id="dots"></div></div>
+  <div class="tools" id="tools">
+        <button class="tl" id="hb" type="button">Need a hint?</button>
+  </div>
+  <p class="tag" id="qtag"></p>
+  <p class="q" id="qt"></p>
+  <div class="opts" id="opts"></div>
+  <div class="hint hide" id="hint"></div>
+  <div id="ex"></div>
+</section>
+
+<style>
+.exp{margin-top:20px;border-radius:16px;padding:18px 20px;border:2px solid}
+.exp.ok{background:var(--okbg);border-color:var(--ok)}.exp.no{background:var(--nobg);border-color:var(--no)}
+.exp h3{font-size:26px;margin-bottom:6px}
+.exp ol{margin:8px 0;padding-left:1.3em}.exp li{margin:6px 0}
+.scroll{overflow-x:auto;margin:12px 0}
+table.pv{border-collapse:separate;border-spacing:4px;margin:0 auto}
+.pv th{font-size:12px;font-weight:700;color:var(--soft);width:58px;line-height:1.15;vertical-align:bottom;padding:2px}
+.pv td{width:58px;height:50px;text-align:center;background:var(--card);border:2px solid var(--line);border-radius:10px;font:800 26px "Baloo 2",sans-serif}
+.pv td.pt,.pv th.pt{width:14px;background:none;border:0;padding:0}
+.pv td.nm{width:auto;background:none;border:0;font:700 14px "Atkinson Hyperlegible",sans-serif;color:var(--soft);text-align:right;padding-right:6px;white-space:nowrap}
+.pv td.a{background:var(--sun);border-color:#d79e00;color:#14204a}
+.pv td.b{background:#5b7cf0;border-color:var(--blue);color:#fff}
+.next{background:var(--blue);color:#fff;margin-top:12px;font-size:18px;min-height:52px;padding:8px 28px}
+</style>
+
+<style>
+.res{text-align:center}
+.face{font-size:72px;line-height:1}
+.big{font:800 clamp(48px,10vw,72px) "Baloo 2",sans-serif;color:var(--blue);margin:4px 0}
+:root[data-theme=dark] .big{color:var(--sun)}
+.badge{display:inline-block;font:800 26px "Baloo 2",sans-serif;padding:4px 20px;border-radius:999px;background:var(--sun);color:#14204a}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.ghost{background:var(--blue2);color:var(--ink);border-color:var(--line)}
+</style>
+<section id="done" class="card res hide">
+  <div class="face" id="face"></div>
+  <h2 id="dh" style="font-size:32px;margin-top:8px"></h2>
+  <div class="big" id="sc"></div>
+  <span class="badge" id="bd"></span>
+  <p id="dm" style="color:var(--soft);max-width:520px;margin:14px auto 0"></p>
+  <div class="row"><button class="go" style="width:auto;margin:0" id="again" type="button">Play another round</button><button class="ghost" id="out" type="button">Sign out</button></div>
+</section>
+
+<style>
+.foot{text-align:center;margin-top:26px}
+.foot button{background:none;color:var(--soft);text-decoration:underline;font-weight:400}
+#teach .card{margin-top:0}
+.tt{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.tt th,.tt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.tt td.n{text-align:right;white-space:nowrap}
+.chk{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+.chk label{display:flex;gap:8px;align-items:center;font-weight:400;margin:0}
+.chk input{width:22px;height:22px}
+.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.flex>div{flex:1 1 200px}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:600px){.tt thead{display:none}.tt tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.tt td{border:0;padding:2px 0;text-align:left!important}.tt td::before{content:attr(data-l) ": ";font-weight:700}}
+</style>
+<section id="teach" class="hide">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-size:30px">Teacher dashboard</h2><button class="ghost" id="tclose" type="button">Close</button></div>
+    <form id="tf">
+      <label for="tc">Teacher code</label>
+      <div class="flex"><div><input id="tc" type="password" inputmode="numeric" autocomplete="off"></div><button class="go" style="width:auto;margin:0" type="submit">Open</button></div>
+      <p class="err" id="terr" role="alert"></p>
+    </form>
+    <div id="tbody" class="hide">
+      <p class="note" style="margin:4px 0 0">Reading tools (read aloud, talk to type, captions, easy-read font) are assigned to each student in Control Center.</p>
+      <h3 style="font-size:22px;margin-top:22px">Round results</h3>
+      <p class="note" style="margin:4px 0 0">Saved on this device and browser only.</p>
+      <div id="tres"></div>
+      <div class="row" style="justify-content:flex-start"><button class="ghost" id="tclr" type="button">Clear all results</button></div>
+      <div id="tconf" class="hint hide">Delete every saved result on this device? <button class="ghost" id="tyes" type="button" style="margin-left:8px">Yes, delete</button> <button class="ghost" id="tno" type="button">Cancel</button></div>
+    </div>
+  </div>
+</section>
+<div class="foot"><button id="tbtn" type="button">Teacher</button></div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PN={5:'hundred thousands',4:'ten thousands',3:'thousands',2:'hundreds',1:'tens',0:'ones','-1':'tenths','-2':'hundredths','-3':'thousandths'};
+const RANGE={whole:[0,5],dec:[-3,1]};
+const REL={1:'10 times','-1':'1/10',2:'100 times','-2':'1/100'};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function makeNum(map,kind,d){
+  const ps=Object.keys(map).map(Number),mx=Math.max(...ps),mn=Math.min(...ps);
+  let hi,lo;
+  if(kind==='whole'){hi=Math.min(5,Math.max(mx+rnd(0,1),3));lo=0}
+  else{hi=Math.min(1,Math.max(mx,rnd(0,1)));lo=Math.max(-3,Math.min(mn,-rnd(2,3)))}
+  const dg={};
+  for(let p=hi;p>=lo;p--){
+    if(p in map){dg[p]=map[p];continue}
+    let v;do{v=(p===hi&&hi>=1)||(p===lo&&lo<0)?rnd(1,9):rnd(0,9)}while(v===d);
+    dg[p]=v;
+  }
+  return{dg,hi,lo,str:fmt(dg,hi,lo)};
+}
+function fmt(dg,hi,lo){
+  let w='';for(let p=hi;p>=Math.max(lo,0);p--)w+=dg[p];
+  if(w.length>=4)w=w.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  let f='';for(let p=-1;p>=lo;p--)f+=dg[p];
+  return f?w+'.'+f:w;
+}
+const val=(d,p)=>p>=0?(d*10**p).toLocaleString('en-US'):'0.'+'0'.repeat(-p-1)+d;
+const kindFor=lvl=>lvl==='mix'?pick(['whole','dec']):lvl;
+
+function genWhich(kind){
+  const[L,H]=RANGE[kind];const r=pick([1,-1,1,-1,1,-1,2,-2]);
+  const ss=[];for(let s=L;s<=H;s++)if(s+r>=L&&s+r<=H)ss.push(s);
+  const s=pick(ss),t=s+r,d=rnd(1,9);
+  const src=makeNum({[s]:d},kind,d);
+  const dp=[];for(const p of [s,s-r,t+r,t-Math.sign(r)*3,s+2*r])if(p>=L&&p<=H&&p!==t&&!dp.includes(p))dp.push(p);
+  for(const p of shuffle([...Array(H-L+1)].map((_,i)=>L+i)))if(dp.length<3&&p!==t&&!dp.includes(p))dp.push(p);
+  const opts=shuffle([t,...dp.slice(0,3)].map(p=>({p,n:makeNum({[p]:d},kind,d)})));
+  return{type:'which',kind,d,s,t,r,src,opts,ans:opts.findIndex(o=>o.p===t)};
+}
+function genCompare(kind){
+  const[L,H]=RANGE[kind];const r=pick([1,-1,2,-2]);
+  const bs=[];for(let b=L;b<=H;b++)if(b+r>=L&&b+r<=H)bs.push(b);
+  const b=pick(bs),a=b+r,d=rnd(1,9);
+  const n=makeNum({[a]:d,[b]:d},kind,d);
+  const labels=['10 times','1/10','100 times','1/100'];
+  return{type:'cmp',kind,d,a,b,r,n,opts:labels,ans:labels.indexOf(REL[r])};
+}
+const CDA=[
+ {type:'fixed',tag:'NC.5.NBT.1 · DOK 2',prompt:'Which statement about the 4s in the number <b>4.48</b> is true?',opts:['The 4 in the ones place is 10 times the value of the 4 in the hundredths place.','The 4 in the ones place is 1/100 the value of the 4 in the hundredths place.','The 4 in the ones place is 100 times the value of the 4 in the hundredths place.','The two 4s have the same value.'],ans:2,hint:'Write the value of each 4. Then count how many places apart they are.',steps:['The 4 in the ones place is worth <b>4</b>.','The 4 in the hundredths place is worth <b>0.04</b>.','The ones place is 2 places to the left of the hundredths place, so it is 10 × 10 = <b>100 times</b> the value.','Check: 0.04 × 100 = 4.']},
+ {type:'fixed',tag:'NC.5.NBT.1 · DOK 1',prompt:'What is the value of the 7 in <b>3.072</b>?',opts:['7','0.7','0.07','0.007'],ans:2,hint:'Name the place of each digit after the decimal point: tenths, hundredths, thousandths.',steps:['After the decimal point: 0 is in the tenths place, 7 is in the hundredths place, 2 is in the thousandths place.','A 7 in the hundredths place is worth 7 hundredths.','7 hundredths = <b>0.07</b>.']},
+ {type:'fixed',tag:'NC.5.NBT.1 · DOK 3',prompt:'Sam says that in the number <b>5.55</b>, the 5 in the tenths place is worth 10 times the 5 in the ones place. Which statement explains Sam\'s mistake?',opts:['The 5 in the tenths place is worth 1/10 the value of the 5 in the ones place.','The 5 in the tenths place is worth 100 times the value of the 5 in the ones place.','Both 5s have the same value because they are the same digit.','The 5 in the tenths place is worth 1/100 the value of the 5 in the ones place.'],ans:0,hint:'Is the tenths place to the left or to the right of the ones place?',steps:['The 5 in the ones place is worth <b>5</b>.','The 5 in the tenths place is worth <b>0.5</b>.','The tenths place is 1 place to the <b>right</b> of the ones place, so its value is <b>1/10</b>, not 10 times.','Sam mixed up the direction. Moving right makes a digit worth less.']},
+ {type:'fixed',tag:'NC.5.NBT.1 · DOK 1',prompt:'Which number has a 9 in the <b>thousandths</b> place?',opts:['9.135','1.93','4.019','0.291'],ans:2,hint:'The thousandths place is the third digit after the decimal point.',steps:['The thousandths place is 3 places to the right of the decimal point.','9.135 → 9 is in the ones place. 1.93 → 9 is in the tenths place. 0.291 → 9 is in the hundredths place.','In <b>4.019</b>, the digits after the decimal are 0, 1, 9, so the 9 is in the <b>thousandths</b> place.']},
+ {type:'fixed',tag:'NC.5.NBT.1 · DOK 2',prompt:'Jada wrote a number where the digit 8 has <b>1/10</b> the value of the 8 in <b>2.85</b>. Which could be Jada\'s number?',opts:['8.52','5.82','2.508','1.384'],ans:3,hint:'Find the value of the 8 in 2.85 first. Then move one place to the right.',steps:['In 2.85 the 8 is in the tenths place, so it is worth <b>0.8</b>.','1/10 of 0.8 is <b>0.08</b>, which is the hundredths place.','In <b>1.384</b>, the 8 is in the hundredths place (0.08). That\'s Jada\'s number.']},
+ {type:'fixed',tag:'NC.5.NBT.1 · DOK 1',prompt:'How does the value of the 3 in <b>0.3</b> compare to the value of the 3 in <b>0.03</b>?',opts:['It is 1/10 the value.','It is 10 times the value.','It is 100 times the value.','It is the same value.'],ans:1,hint:'Which 3 is worth more? How many places apart are they?',steps:['The 3 in 0.3 is worth 3 tenths (0.3).','The 3 in 0.03 is worth 3 hundredths (0.03).','Tenths is 1 place to the left of hundredths, so 0.3 is <b>10 times</b> 0.03. Check: 0.03 × 10 = 0.3.']},
+ {type:'fixed',tag:'NC.5.NBT.1 · DOK 1',prompt:'Which describes the value of the 2 in <b>14.627</b>?',opts:['2 tenths','2 thousandths','2 hundredths','2 ones'],ans:2,hint:'Count the places after the decimal point: tenths, hundredths, thousandths.',steps:['In 14.627: 6 is in the tenths place, 2 is in the hundredths place, 7 is in the thousandths place.','So the 2 is worth <b>2 hundredths</b>, or 0.02.']},
+ {type:'fixed',tag:'NC.5.NBT.1 · DOK 2',prompt:'<b>0.4</b> is 1/10 of which number?',opts:['0.04','4','40','0.004'],ans:1,hint:'If 0.4 is 1/10 of a number, that number is 10 times 0.4.',steps:['"0.4 is 1/10 of a number" means the number is <b>10 times</b> 0.4.','0.4 × 10 = <b>4</b>. The 4 moves one place to the left, from tenths to ones.','Check: 1/10 of 4 is 0.4.']},
+ {type:'fixed',tag:'NC.5.MD.1 · Conversions',prompt:'A ribbon is <b>3.5 meters</b> long. How many <b>centimeters</b> long is the ribbon?',opts:['350 centimeters','35 centimeters','3,500 centimeters','0.35 centimeters'],ans:0,hint:'1 meter = 100 centimeters. Are centimeters bigger or smaller than meters?',steps:['1 meter = 100 centimeters.','To change meters to centimeters, multiply by 100: 3.5 × 100.','Multiplying by 100 moves each digit 2 places to the left: 3.5 → <b>350</b>.','The ribbon is <b>350 centimeters</b> long.']},
+ {type:'multi',tag:'NC.5.NBT.1 · Select all',prompt:'Select <b>all</b> the statements that are true. Then tap Check my answer.',opts:['0.7 is 10 times as much as 0.07.','50 is 1/10 of 500.','0.03 is 10 times as much as 0.3.','8 is 100 times as much as 0.08.','0.006 is 1/10 of 0.06.','200 is 1/100 of 2.'],ans:[0,1,3,4],hint:'Test each one: is the first number bigger or smaller? How many places did the digit move?',steps:['0.7 × 10 = 7 tenths ✔ <b>true</b>.','500 ÷ 10 = 50 ✔ <b>true</b>.','0.3 × 10 = 3, not 0.03. 0.03 is actually 1/10 of 0.3 ✘ <b>false</b>.','0.08 × 100 = 8 ✔ <b>true</b>.','0.06 ÷ 10 = 0.006 ✔ <b>true</b>.','2 ÷ 100 = 0.02, not 200. 200 is 100 times 2 ✘ <b>false</b>.']}
+];
+const gen=lvl=>lvl==='cda'?CDA[S.i]:Math.random()<.7?genWhich(kindFor(lvl)):genCompare(kindFor(lvl));
+const isFixed=q=>q.type==='fixed'||q.type==='multi';
+
+function chart(rows){
+  let lo=Math.min(...rows.map(r=>r.n.lo)),hi=Math.max(...rows.map(r=>r.n.hi));
+  const cols=[];for(let p=hi;p>=lo;p--)cols.push(p);
+  const head='<tr><th></th>'+cols.map(p=>(p===-1?'<th class="pt"></th>':'')+`<th>${PN[p]}</th>`).join('')+'</tr>';
+  const body=rows.map(r=>'<tr><td class="nm">'+esc(r.label)+'</td>'+cols.map(p=>(p===-1?'<td class="pt">'+(r.n.lo<0?'.':'')+'</td>':'')+`<td class="${r.mark[p]||''}">${r.n.dg[p]??''}</td>`).join('')+'</tr>').join('');
+  return`<div class="scroll"><table class="pv" aria-hidden="true">${head}${body}</table></div>`;
+}
+const dir=r=>Math.abs(r)+(Math.abs(r)===1?' place':' places')+' to the '+(r>0?'left':'right');
+
+function qText(q){
+  if(isFixed(q))return q.prompt;
+  if(q.type==='which')return`In which number does the digit ${q.d} have <b>${REL[q.r]}</b> the value of the ${q.d} in <b>${q.src.str}</b>?`;
+  return`In the number <b>${q.n.str}</b>, the ${q.d} in the ${PN[q.a]} place has <b>___</b> the value of the ${q.d} in the ${PN[q.b]} place.`;
+}
+function hintText(q){
+  if(isFixed(q))return q.hint;
+  if(q.type==='which')return q.r>0?`Find the value of the ${q.d} in ${q.src.str}. "${REL[q.r]}" means the digit moves ${dir(q.r)}.`:`Find the value of the ${q.d} in ${q.src.str}. "${REL[q.r]} the value" means the digit moves ${dir(q.r)}.`;
+  return`Write the value of each ${q.d}. Is the ${PN[q.a]} place to the left (worth more) or to the right (worth less) of the ${PN[q.b]} place?`;
+}
+function explain(q,pickI){
+  let good=pickI===q.ans,steps,ch='',extra='';
+  if(q.type==='multi'){
+    good=pickI.length===q.ans.length&&q.ans.every(a=>pickI.includes(a));steps=q.steps;
+    if(!good)extra='<p>The true statements are <b>'+q.ans.map(a=>'ABCDEF'[a]).join(', ')+'</b>. Read each step below.</p>';
+  }else if(q.type==='fixed'){
+    steps=q.steps;if(!good)extra=`<p>You chose <b>${'ABCD'[pickI]}</b>. The correct answer is <b>${'ABCD'[q.ans]}</b>.</p>`;
+  }else if(q.type==='which'){
+    const V=val(q.d,q.s),W=val(q.d,q.t),c=q.opts[q.ans],k=10**Math.abs(q.r);
+    steps=[`In <b>${q.src.str}</b>, the ${q.d} is in the <b>${PN[q.s]}</b> place, so it is worth <b>${V}</b>.`,
+      q.r>0?`${REL[q.r]} the value means multiply: ${V} × ${k.toLocaleString()} = <b>${W}</b>.`:`${REL[q.r]} the value means divide: ${V} ÷ ${k} = <b>${W}</b>.`,
+      `A ${q.d} worth ${W} must be in the <b>${PN[q.t]}</b> place, ${dir(q.r)}.`,
+      `In <b>${c.n.str}</b>, the ${q.d} is in the ${PN[q.t]} place. That's the answer!`];
+    if(!good){const w=q.opts[pickI];extra=`<p>You chose <b>${w.n.str}</b>. There the ${q.d} is in the ${PN[w.p]} place, so it is worth ${val(q.d,w.p)}${w.p===q.s?', the same value, not '+REL[q.r]:''}.</p>`}
+    ch=chart([{label:'Given',n:q.src,mark:{[q.s]:'a'}},{label:'Answer',n:c.n,mark:{[q.t]:'b'}}]);
+  }else{
+    const A=val(q.d,q.a),B=val(q.d,q.b),k=10**Math.abs(q.r);
+    steps=[`The ${q.d} in the ${PN[q.a]} place is worth <b>${A}</b>.`,`The ${q.d} in the ${PN[q.b]} place is worth <b>${B}</b>.`,
+      `The ${PN[q.a]} place is ${dir(q.r)} of the ${PN[q.b]} place.`,
+      q.r>0?`${B} × ${k} = ${A}, so the answer is <b>${REL[q.r]}</b>.`:`${A} × ${k} = ${B}, so ${A} is <b>${REL[q.r]}</b> of ${B}.`];
+    if(!good)extra=`<p>You chose <b>${q.opts[pickI]}</b>. Check which digit is worth more, then count the places between them.</p>`;
+    ch=chart([{label:'',n:q.n,mark:{[q.a]:'a',[q.b]:'b'}}]);
+  }
+  return{good,html:`<div class="exp ${good?'ok':'no'}" aria-live="polite"><h3>${good?pick(['You got it!','Correct!','Nice work!','That\'s right!']):pick(['Not quite.','Almost!','Good try.'])}</h3>${extra}${ch}<ol>${steps.map(s=>'<li>'+s+'</li>').join('')}</ol><button class="next" id="nx" type="button">${S.i===9?'See my score':'Next question'}</button></div>`,speech:steps.join(' ')};
+}
+
+try{const g=(sessionStorage.getItem('echols-classgate-name')||'').trim().split(/\s+/)[0];if(g&&!/^guest$/i.test(g))document.getElementById('nm').value=g}catch(e){}
+const S={name:'',lvl:'whole',i:0,score:0,res:[],q:null,lastSpeech:''};
+const toolsFor=n=>store.get('pvp-tools',{})[n.toLowerCase()]||{};
+
+function speak(t){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'').replace(/1\/100/g,'one hundredth').replace(/1\/10/g,'one tenth').replace(/×/g,'times').replace(/÷/g,'divided by').replace(/___/g,'blank'));u.rate=.9;speechSynthesis.speak(u)}catch(e){}
+}
+function show(id){for(const s of['login','quiz','done','teach'])$(s).classList.toggle('hide',s!==id)}
+
+document.querySelectorAll('.lv button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.lv button').forEach(x=>x.setAttribute('aria-pressed',x===b));S.lvl=b.dataset.k}));
+$('lf').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('nm').value.trim();
+  if(!/^[A-Za-z][A-Za-z'\- ]{0,19}$/.test(n)){$('lerr').textContent='Please type your first name using letters.';return}
+  $('lerr').textContent='';S.name=n.charAt(0).toUpperCase()+n.slice(1);startRound();
+});
+function startRound(){
+  S.i=0;S.score=0;S.res=[];show('quiz');nextQ();
+}
+function dots(){$('dots').innerHTML=[...Array(10)].map((_,i)=>`<i class="${S.res[i]===true?'ok':S.res[i]===false?'no':''} ${i===S.i?'now':''}"></i>`).join('')}
+function nextQ(){
+  const q=S.q=gen(S.lvl);$('qn').textContent=`Question ${S.i+1} of 10 · ${S.name}`;dots();
+  $('qt').innerHTML=qText(q);$('hint').classList.add('hide');$('hint').textContent=hintText(q);$('hb').disabled=false;$('ex').innerHTML='';
+  const lng=isFixed(q)&&q.opts.some(o=>o.length>16);
+  $('opts').className='opts'+(lng?' long':'');
+  $('qtag').textContent=q.tag||'';
+  $('opts').innerHTML=q.opts.map((o,i)=>`<button class="opt" type="button" data-i="${i}"${q.type==='multi'?' aria-pressed="false"':''}><em>${'ABCDEF'[i]}</em>${q.type==='which'?o.n.str:o}</button>`).join('')+(q.type==='multi'?'<button class="next" id="chk" type="button" style="grid-column:1/-1">Check my answer</button>':'');
+  S.lastSpeech=qText(q)+' '+q.opts.map((o,i)=>'ABCDEF'[i]+'. '+(q.type==='which'?o.n.str:o)).join('. ');
+}
+$('opts').addEventListener('click',e=>{
+  const q=S.q;
+  if(q.type==='multi'){
+    const b=e.target.closest('.opt');
+    if(b&&!b.disabled){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);return}
+    if(e.target.id!=='chk')return;
+    const sel=[...document.querySelectorAll('.opt')].map((x,j)=>x.getAttribute('aria-pressed')==='true'?j:-1).filter(j=>j>=0);
+    if(!sel.length)return;
+    const r=explain(q,sel);$('chk').remove();
+    document.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(q.ans.includes(j))x.classList.add('ok');else if(sel.includes(j))x.classList.add('no')});
+    S.res[S.i]=r.good;if(r.good)S.score++;dots();$('hb').disabled=true;
+    $('ex').innerHTML=r.html;S.lastSpeech=r.speech;$('ex').scrollIntoView({behavior:'smooth',block:'nearest'});$('nx').focus({preventScroll:true});return;
+  }
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  const i=+b.dataset.i,r=explain(q,i);
+  document.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q.ans)x.classList.add('ok');else if(j===i)x.classList.add('no')});
+  S.res[S.i]=r.good;if(r.good)S.score++;dots();$('hb').disabled=true;
+  $('ex').innerHTML=r.html;S.lastSpeech=r.speech;$('ex').scrollIntoView({behavior:'smooth',block:'nearest'});
+  $('nx').focus({preventScroll:true});
+});
+$('ex').addEventListener('click',e=>{if(e.target.id!=='nx')return;try{speechSynthesis.cancel()}catch(x){}S.i++;if(S.i<10){nextQ();window.scrollTo({top:0,behavior:'smooth'})}else finish()});
+$('hb').addEventListener('click',()=>{$('hint').classList.remove('hide');S.lastSpeech=$('hint').textContent});
+
+function finish(){
+  const s=S.score;let face,badge,msg;
+  if(s===10){face='🏆';badge='Mastery';msg='Every answer correct. You know how place value works!'}
+  else if(s>=8){face='🙂';badge='Almost';msg='So close! Play one more round to reach Mastery.'}
+  else if(s>=5){face='😐';badge='Not yet';msg='Keep going. Remember: one place left is 10 times, one place right is 1/10.'}
+  else{face='☹️';badge='Sorry';msg='Let\'s try again. Use the hints and read each step after you answer.'}
+  $('face').textContent=face;$('dh').textContent=`Round finished, ${S.name}!`;$('sc').textContent=`${s} / 10`;$('bd').textContent=badge;$('dm').textContent=msg;
+  const all=store.get('pvp-results',[]);all.push({n:S.name,l:S.lvl,s,b:badge,d:new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})});store.set('pvp-results',all.slice(-500));
+  show('done');
+}
+$('again').addEventListener('click',startRound);
+$('out').addEventListener('click',()=>{$('nm').value='';document.body.classList.remove('easy');show('login')});
+
+let back='login';
+$('tbtn').addEventListener('click',()=>{back=['login','quiz','done'].find(s=>!$(s).classList.contains('hide'))||'login';$('tc').value='';$('terr').textContent='';$('tbody').classList.add('hide');$('tf').classList.remove('hide');show('teach')});
+$('tclose').addEventListener('click',()=>show(back));
+$('tf').addEventListener('submit',e=>{e.preventDefault();if($('tc').value==='8531'){$('tf').classList.add('hide');$('tbody').classList.remove('hide');renderT()}else $('terr').textContent='That code is not correct.'});
+const LV={whole:'Whole numbers',dec:'Decimals',mix:'Mixed',cda:'CDA Practice'};
+function renderT(){
+  const r=store.get('pvp-results',[]).slice().reverse();
+  $('tres').innerHTML=r.length?`<table class="tt"><thead><tr><th>Student</th><th>Level</th><th>Score</th><th>Result</th><th>When</th></tr></thead><tbody>${r.map(x=>`<tr><td data-l="Student">${esc(x.n)}</td><td data-l="Level">${esc(LV[x.l]||x.l)}</td><td class="n" data-l="Score">${esc(x.s)} / 10</td><td data-l="Result">${esc(x.b)}</td><td data-l="When">${esc(x.d)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No rounds finished yet.</p>';
+}
+$('tclr').addEventListener('click',()=>$('tconf').classList.remove('hide'));
+$('tno').addEventListener('click',()=>$('tconf').classList.add('hide'));
+$('tyes').addEventListener('click',()=>{store.set('pvp-results',[]);$('tconf').classList.add('hide');renderT()});
+}
+</script>
+</body>
+</html>
