@@ -277,6 +277,8 @@ input[type=text],input[type=password],select{width:100%;min-height:48px;border:2
 .team b{font:800 20px "Baloo 2",sans-serif;overflow-wrap:anywhere}
 .team span{font:800 36px "Baloo 2",sans-serif;color:var(--blue)}
 :root[data-theme=dark] .team span{color:var(--sun)}
+.team.out{opacity:.4}
+.turn.tb{background:#7a2fb0}
 .team.on{border-color:var(--blue);background:var(--sun);color:#14204a}.team.on span{color:#14204a}
 .turn{display:inline-block;background:var(--blue);color:#fff;border-radius:999px;padding:6px 18px;font:800 22px "Baloo 2",sans-serif;margin-bottom:12px}
 .turn.steal{background:var(--no)}
@@ -338,7 +340,7 @@ table.pv{border-collapse:separate;border-spacing:4px;margin:0 auto}
   <span class="badge" id="bd"></span>
   <div class="podium" id="podium"></div>
   <p id="dm" style="color:var(--soft);max-width:520px;margin:14px auto 0"></p>
-  <div class="row"><button class="go" style="width:auto;margin:0" id="again" type="button">Play again</button><button class="ghost" id="home" type="button">Change mode</button></div>
+  <div class="row"><button class="go hide" style="width:auto;margin:0;background:var(--no)" id="tieb" type="button">Play a tie breaker</button><button class="go" style="width:auto;margin:0" id="again" type="button">Play again</button><button class="ghost" id="home" type="button">Change mode</button></div>
 </section>
 
 <style>
@@ -566,14 +568,18 @@ const stamp=()=>new Date().toLocaleString('en-US',{month:'short',day:'numeric',h
 /* ---------- group review ---------- */
 function startGroup(){
   const names=[...document.querySelectorAll('#tnames input')].map((x,i)=>x.value.trim()||'Team '+'ABCD'[i]);
-  G.teams=names.map(n=>({n,s:0}));G.total=S.lvl==='cda'?CDA.length:nQs;G.i=0;G.turn=0;
+  G.teams=names.map(n=>({n,s:0}));G.tb=null;G.tbUsed=false;G.logged=false;G.played=null;G.total=S.lvl==='cda'?CDA.length:nQs;G.i=0;G.turn=0;
   show('group');gNext();
 }
 function board(){
-  $('board').innerHTML=G.teams.map((t,i)=>`<div class="team ${i===(G.phase==='steal'?G.steal:G.turn)&&G.phase!=='done'?'on':''}"><b>${esc(t.n)}</b><span>${t.s}</span></div>`).join('');
+  const tb=G.tb&&G.tb.on,act=tb?G.tb.team:(G.phase==='steal'?G.steal:G.turn);
+  $('board').innerHTML=G.teams.map((t,i)=>`<div class="team ${i===act&&G.phase!=='done'?'on':''} ${tb&&!G.tb.ids.includes(i)?'out':''}"><b>${esc(t.n)}</b><span>${t.s}</span></div>`).join('');
 }
 function turnLabel(){
   const t=$('turn');
+  t.classList.remove('tb');
+  if(G.tb&&G.tb.on){t.classList.remove('steal');t.classList.add('tb');
+    t.textContent=G.phase==='buzz'?(G.tb.out.length?`Missed! ${G.tb.ids.filter(j=>!G.tb.out.includes(j)).map(j=>G.teams[j].n).join(' or ')}, your turn`:'Tie breaker! Who buzzed in first?'):G.phase==='tbans'?`Tie breaker: ${G.teams[G.tb.team].n} answers`:'Tie breaker';return}
   if(G.phase==='missed'){t.textContent=`${G.teams[G.turn].n} missed it!`;t.classList.add('steal')}
   else if(G.phase==='steal'){t.textContent=`Steal! ${G.teams[G.steal].n}, pick another answer`;t.classList.add('steal')}
   else if(G.phase==='done'){t.textContent=`${G.teams[G.turn].n}'s question`;t.classList.remove('steal')}
@@ -587,6 +593,7 @@ function gNext(){
   renderOpts($('gopts'),q,'Check answer');$('gsteal').classList.add('hide');board();turnLabel();
 }
 $('gopts').addEventListener('click',e=>{
+  if(G.tb&&G.tb.on){tbPick(e);return}
   if(G.phase==='done'||G.phase==='missed')return;
   const q=G.q,b=e.target.closest('.opt');
   if(q.type==='multi'){
@@ -606,7 +613,9 @@ $('gopts').addEventListener('click',e=>{
   gReveal(i);
 });
 $('gsteal').addEventListener('click',e=>{
-  const b=e.target.closest('[data-t]');if(!b||G.phase!=='missed')return;const t=+b.dataset.t;
+  const b=e.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t;
+  if(G.tb&&G.tb.on){if(G.phase!=='buzz')return;$('gsteal').classList.add('hide');G.tb.team=t;G.phase='tbans';board();turnLabel();return}
+  if(G.phase!=='missed')return;
   $('gsteal').classList.add('hide');
   if(t<0){gReveal(G.firstWrong);return}
   G.phase='steal';G.steal=t;board();turnLabel();
@@ -618,7 +627,8 @@ function gReveal(pickI){
   G.phase='done';board();turnLabel();
   $('gex').innerHTML=r.html;$('gex').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-$('gex').addEventListener('click',e=>{if(e.target.id!=='nx')return;G.i++;G.turn=(G.turn+1)%G.teams.length;if(G.i<G.total){gNext();window.scrollTo({top:0,behavior:'smooth'})}else finishGroup()});
+$('gex').addEventListener('click',e=>{if(e.target.id!=='nx')return;
+  if(G.tb&&G.tb.on){if(G.tb.won){G.tb.on=false;finishGroup()}else tbQuestion();return}G.i++;G.turn=(G.turn+1)%G.teams.length;if(G.i<G.total){gNext();window.scrollTo({top:0,behavior:'smooth'})}else finishGroup()});
 $('ghint').addEventListener('click',()=>$('gh').classList.remove('hide'));
 $('gend').addEventListener('click',()=>{stopTimer();finishGroup()});
 function stopTimer(){clearInterval(G.timer);G.timer=null;$('tclock').textContent='';$('tclock').classList.remove('out')}
@@ -631,12 +641,45 @@ function finishGroup(){
   $('face').textContent='🏆';$('dh').textContent=winners.length>1?'It\'s a tie!':`${winners[0].n} wins!`;
   $('sc').classList.add('hide');$('bd').classList.add('hide');
   $('podium').innerHTML=order.map(t=>`<div class="${t.s===top?'win':''}"><span>${esc(t.n)}</span><span>${t.s}</span></div>`).join('');
-  const played=Math.min(G.i+(G.phase==='done'&&G.i<G.total?1:0),G.total);
+  const played=G.tbUsed&&G.played!=null?G.played:Math.min(G.i+(G.phase==='done'&&G.i<G.total?1:0),G.total);G.played=played;
   $('dm').textContent=`${LV[S.lvl]} · ${played} of ${G.total} questions played`;
-  const all=store.get('pvp-groups',[]);all.push({l:S.lvl,t:G.teams.map(t=>t.n+' '+t.s).join(' · '),q:played,d:stamp()});store.set('pvp-groups',all.slice(-200));
+  if(G.tbUsed)$('dm').textContent+=' · won in a tie breaker';
+  $('tieb').classList.toggle('hide',winners.length<2);G.tied=winners.map(w=>w.i);
+  const all=store.get('pvp-groups',[]),rec={l:S.lvl,t:G.teams.map(t=>t.n+' '+t.s).join(' · ')+(G.tbUsed?' (tie breaker)':''),q:played,d:stamp()};
+  if(G.logged&&all.length)all[all.length-1]=rec;else all.push(rec);G.logged=true;store.set('pvp-groups',all.slice(-200));
   show('done');
 }
 $('again').addEventListener('click',()=>S.mode==='group'?startGroup():startRound());
+/* ---------- tie breaker: tied teams only, buzz in, first correct answer wins ---------- */
+$('tieb').addEventListener('click',()=>{G.tb={on:true,ids:G.tied.slice(),out:[],team:-1,won:false};G.tbUsed=true;show('group');tbQuestion()});
+function tbQuestion(){
+  stopTimer();G.tb.out=[];G.tb.team=-1;G.tb.won=false;
+  let q;do{q=S.lvl==='cda'?CDA[Math.floor(Math.random()*CDA.length)]:gen(S.lvl,0)}while(q.type==='multi');
+  G.q=q;G.phase='buzz';
+  $('gqn').textContent='Tie breaker · '+LV[S.lvl];$('gtag').textContent=q.tag||'';$('gqt').innerHTML=qText(q);
+  $('gh').classList.add('hide');$('gh').textContent=hintText(q);$('gex').innerHTML='';renderOpts($('gopts'),q,'Check answer');
+  tbBuzz();board();turnLabel();window.scrollTo({top:0,behavior:'smooth'});
+}
+function tbBuzz(){
+  const left=G.tb.ids.filter(j=>!G.tb.out.includes(j));
+  $('gsteal').innerHTML=`<span>${G.tb.out.length?'Who answers next?':'Who buzzed in first?'}</span>`+left.map(j=>`<button type="button" class="stealb" style="background:#7a2fb0" data-t="${j}">${esc(G.teams[j].n)}</button>`).join('');
+  $('gsteal').classList.remove('hide');
+}
+function tbPick(e){
+  if(G.phase!=='tbans')return;const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  const i=+b.dataset.i,q=G.q;
+  if(i===q.ans){G.teams[G.tb.team].s++;G.tb.won=true;tbReveal(i,`${G.teams[G.tb.team].n} wins the tie breaker!`);return}
+  b.disabled=true;b.classList.add('no');G.tb.out.push(G.tb.team);G.tb.lastWrong=i;
+  if(G.tb.ids.some(j=>!G.tb.out.includes(j))){G.phase='buzz';G.tb.team=-1;tbBuzz();board();turnLabel();return}
+  tbReveal(i,'Nobody got it. Here is a new tie-breaker question.');
+}
+function tbReveal(pickI,msg){
+  const q=G.q,r=explain(q,pickI,G.tb.won?'See the winner':'Next tie-breaker question');
+  const wrong=[...$('gopts').querySelectorAll('.opt.no')].map(x=>+x.dataset.i);
+  markOpts($('gopts'),q,wrong.concat(pickI));G.phase='done';board();
+  const t=$('turn');t.textContent=msg;t.classList.add('tb');
+  $('gex').innerHTML=r.html;$('gex').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 $('home').addEventListener('click',()=>show('start'));
 
 /* ---------- teacher dashboard ---------- */
