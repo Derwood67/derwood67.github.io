@@ -31,7 +31,7 @@ input,select,textarea{min-height:48px;padding:10px 14px;border-radius:12px;borde
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="/shared/brand.css">
-<script src="/shared/frame.js" data-app="Tomb of World Treasures" data-subject="ela" data-tags="Grades 6–12|Spelling|Grammar|English learners" data-guest="#nm"></script>
+<script src="/shared/frame.js" data-app="Tomb of World Treasures" data-subject="ela" data-tags="Grades 3–12|Spelling|Grammar|English learners" data-guest="#nm"></script>
 </head>
 <body>
 <!-- Class sign-in gate: first-name sign-in, blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
@@ -206,9 +206,13 @@ input,select,textarea{min-height:48px;padding:10px 14px;border-radius:12px;borde
 <div class="cap" role="status"><span class="who">Guardian</span><p id="cap">Welcome, traveler. Tell me your name.</p></div>
 
 <style>
-.gate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
-.gate svg{width:100%;height:auto;display:block}
-@media(max-width:700px){.gate{grid-template-columns:1fr}}
+#main.full{max-width:none;padding:0}
+.gate{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,430px);min-height:calc(100dvh - 112px);background:#5a341a}
+.gate .scene{position:relative;min-height:340px}
+.gate .scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.gate>.card{position:relative;z-index:1;align-self:center;margin:24px max(4vw,16px) 24px 0;background:color-mix(in srgb,var(--panel) 95%,transparent);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+@media(max-width:760px){.gate{grid-template-columns:1fr;grid-template-rows:auto auto;min-height:0}.gate .scene{aspect-ratio:9/8;min-height:0}.gate>.card{margin:-24px 14px 24px}}
+.scrollp{font:600 19px/1.7 Georgia,serif;background:linear-gradient(#f6e3b4,#ecd08f);color:#3a2410;border-radius:12px;padding:16px 20px;margin:12px 0;box-shadow:inset 0 0 0 2px #c9a55a,inset 0 0 30px rgba(120,70,10,.25);letter-spacing:.03em;word-spacing:.15em}
 .blink{animation:blink 6s infinite;transform-box:fill-box;transform-origin:center}@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
 #gOpen,#gTeeth{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.05)}#gJaw{transform-box:fill-box}
 body.talking #gOpen{animation:mOpen .62s infinite}body.talking #gTeeth{animation:mTeeth .62s infinite}body.talking #gJaw{animation:mJaw .62s infinite}
@@ -271,11 +275,13 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 
 /* ---------- content ---------- */
 const GATE=[
+ [['because','I smiled because I won.'],['again','Please say it again.'],['people','Many people came to the party.'],['laugh','Funny jokes make me laugh.'],['enough','We have enough food for everyone.'],['thought','I thought about my answer.'],['answer','Raise your hand to answer.'],['special','Today is a special day.'],['favorite','Blue is my favorite color.'],['children','The children played outside.']],
  [['necessary','Water is necessary for life.'],['separate','Please separate the red cards from the blue cards.'],['believe','I believe you can do it.'],['February','February is the shortest month.'],['receive','Did you receive my letter?'],['beautiful','The sunset was beautiful.'],['library','We borrowed books from the library.'],['friend','My friend helped me study.'],['government','The government builds roads.'],['calendar','Mark the date on the calendar.']],
  [['accommodate','The hotel can accommodate fifty guests.'],['conscience','Her conscience told her to return the wallet.'],['rhythm','Clap to the rhythm of the song.'],['occasionally','We occasionally eat dinner outside.'],['embarrass','Please do not embarrass me in front of my friends.'],['privilege','Voting is a privilege and a right.'],['restaurant','The restaurant serves rice and beans.'],['guarantee','I guarantee you will enjoy this book.'],['mischievous','The mischievous cat knocked over the cup.'],['definitely','I will definitely be there.']],
  [['conscientious','A conscientious student checks every answer.'],['onomatopoeia','Buzz and sizzle are examples of onomatopoeia.'],['entrepreneur','The entrepreneur started her own bakery.'],['bureaucracy','The bureaucracy made the process slow.'],['millennium','A millennium is one thousand years.'],['pharaoh','The pharaoh ruled ancient Egypt.'],['surveillance','The museum is under surveillance at night.'],['liaison','She was the liaison between the two teams.'],['connoisseur','He is a connoisseur of fine art.'],['idiosyncrasy','Humming while reading is his idiosyncrasy.']]
 ];
 const WORDS=[
+ [['apple','a round red or green fruit'],['stone','a small hard piece of rock'],['house','a building where people live'],['money','coins and paper used to buy things'],['river','a long stream of moving water'],['tiger','a big wild cat with stripes'],['cloud','a white or grey shape in the sky'],['horse','a large animal people can ride'],['bread','a food made from flour and baked'],['light','what lets us see, like the sun'],['smile','a happy look on your face'],['chair','a seat with four legs and a back']],
  [['planet','a large round object that moves around a star'],['castle','a big strong building where kings and queens lived'],['silver','a shiny grey metal'],['garden','a place where people grow plants'],['rocket','a machine that flies into space'],['thunder','the loud sound after lightning'],['pencil','a tool for writing or drawing'],['window','glass in a wall that lets in light'],['market','a place where people buy and sell things'],['bridge','something built so you can cross over water'],['jungle','a hot forest with many trees and animals'],['desert','a very dry place with little rain']],
  [['ancient','very, very old'],['journey','a long trip'],['captain','the leader of a ship or team'],['treasure','gold, jewels, or other valuable things'],['lantern','a light you can carry'],['compass','a tool that shows north, south, east, and west'],['harvest','the time when crops are picked'],['mystery','something no one can explain yet'],['volcano','a mountain that can explode with hot lava'],['whisper','to speak very quietly'],['citizen','a person who belongs to a country'],['balance','to stay steady without falling']],
  [['courage','being brave when you are afraid'],['explore','to travel somewhere to learn about it'],['festival','a big celebration with music and food'],['horizon','the line where the sky meets the land or sea'],['pyramid','a stone building with a square base and pointed top'],['gravity','the force that pulls things down to Earth'],['kingdom','a land ruled by a king or queen'],['pioneer','one of the first people to do something new'],['scholar','a person who studies and knows a lot'],['curious','wanting to know or learn something'],['triumph','a great win or success'],['monument','a structure built to remember a person or event']],
@@ -284,6 +290,12 @@ const WORDS=[
 ];
 /* [sentence with errors, [accepted answers], hint] */
 const SENT=[
+ [['the cat is big.',['The cat is big.'],'Every sentence starts with a capital letter.'],
+  ['I has a red ball.',['I have a red ball.'],'With I, use have.'],
+  ['We is happy today.',['We are happy today.'],'With we, use are.'],
+  ['My dog run fast.',['My dog runs fast.'],'One dog: add s to the action word.'],
+  ['she likes to read books',['She likes to read books.'],'Start with a capital letter and end with a period.'],
+  ['They was at the park.',['They were at the park.'],'With they, use were.']],
  [['my brother and me went to the park.',['My brother and I went to the park.'],'Start with a capital letter. Use I when you are part of the subject.'],
   ['She dont like apples.',["She doesn't like apples.","She does not like apples."],'With she, use does, not do.'],
   ['The dogs is barking loudly.',['The dogs are barking loudly.'],'Dogs is plural. Plural subjects use are.'],
@@ -315,6 +327,22 @@ const SENT=[
   ['The ancient scroll, which had been laying in the tomb for centuries, crumbled.',['The ancient scroll, which had been lying in the tomb for centuries, crumbled.'],'The scroll was resting, not putting something down.'],
   ['The treasure was divided between the five explorers.',['The treasure was divided among the five explorers.'],'Use between for two. What do we use for more than two?']]
 ];
+/* secret passages: [correct text, text with a wrong letter in some words]; shown backwards */
+const PASS=[
+ [["The cat sat on a red mat. It saw a big gold coin.","The cat sat on a red mat. It saw a big golb coyn."],
+  ["We walked to the old gate. A kind queen let us in.","We walkad to the old gate. A kind queem let us in."],
+  ["My map shows a hidden door. I will open it and look inside.","My map shows a hiddem door. I will open it and look imside."],
+  ["The sun was hot on the sand. We drank cold water and rested.","The sun was hot on the sand. We drenk cold water and restad."]],
+ [["The gold coins were hidden under the old stone floor. Only a brave explorer could find them.","The gold coins were hiddin under the old stone floor. Only a brabe explorer could find them."],
+  ["A tired camel walked across the hot desert. It carried water, bread, and a small map.","A tired camel walked across the hot desart. It carriet water, bread, and a small map."],
+  ["The queen guarded the gate every night. She listened for footsteps in the dark hall.","The queen guarted the gate every night. She listemed for footsteps in the dark hall."],
+  ["Ancient people wrote with pictures instead of letters. Each picture told part of a story.","Ancient people wrote with pictares instead of letters. Each picture told part of a storu."]],
+ [["Archaeologists carefully brushed sand from the ancient doorway. Behind it, they discovered a chamber filled with treasure from distant kingdoms.","Archaeologists carefully brushed sand from the ancient doorway. Behind it, they discivered a chamber filled with treasore from distant kingdoms."],
+  ["The guardian's voice echoed through the corridor like thunder. Only travelers who respected the rules were allowed to continue their journey.","The guardian's voice echoad through the corridor like thunder. Only travelers who respected the rules were allowed to continue their journay."],
+  ["Merchants from many nations traded spices, silk, and silver along the river. Their coins, stamped with the faces of rulers, still survive today.","Merchants from many nakions traded spices, silk, and silver along the river. Their coins, stamped with the faces of rulers, still servive today."],
+  ["A mysterious inscription warned visitors to turn back. However, the determined scholar translated every symbol before the torches burned out.","A mysteriaus inscription warned visitors to turn back. However, the determimed scholar translated every symbal before the torches burned out."]]
+];
+const PASS_HALLS=[1,5,8,11];
 const HALLS=[
  ['Corridor of Echoes','¥','Japanese yen','#e2502a'],['Hall of Mirrors','€','Euro','#0fae8f'],['Serpent Stairs','₹','Indian rupee','#e89400'],
  ['Sunstone Passage','$','Mexican peso','#d6247a'],['Lantern Tunnel','₦','Nigerian naira','#22a03a'],['Whispering Vault','£','British pound','#2a5bd7'],
@@ -343,7 +371,7 @@ function voiceWarn(){
 }
 /* first tap anywhere wakes up the voice (phones need this) */
 document.addEventListener('pointerdown',()=>{if(unlocked||!('speechSynthesis' in window))return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{capture:true});
-const CLIPS={"Welcome, traveler. Tell me your name. Then pick your grade.": "g000.mp3", "You have been locked out until further notice.": "g001.mp3", "Word 1.": "g002.mp3", "Word 2.": "g003.mp3", "Word 3.": "g004.mp3", "Welcome.": "g005.mp3", "Correct.": "g006.mp3", "Your entry has been denied for 15 minutes.": "g007.mp3", "Not quite. Try once more.": "g008.mp3", "Choose your next corridor.": "g009.mp3", "Choose any corridor to begin.": "g010.mp3", "Unscramble 3 words, then fix one sentence.": "g011.mp3", "Unscramble 4 words, then fix one sentence.": "g012.mp3", "Not quite. One try left.": "g013.mp3", "You have been kicked out of the portal. Try again in 5 minutes.": "g014.mp3", "Move on.": "g015.mp3", "You're now rich!": "g016.mp3", "necessary. Water is necessary for life. necessary.": "g017.mp3", "separate. Please separate the red cards from the blue cards. separate.": "g018.mp3", "believe. I believe you can do it. believe.": "g019.mp3", "February. February is the shortest month. February.": "g020.mp3", "receive. Did you receive my letter? receive.": "g021.mp3", "beautiful. The sunset was beautiful. beautiful.": "g022.mp3", "library. We borrowed books from the library. library.": "g023.mp3", "friend. My friend helped me study. friend.": "g024.mp3", "government. The government builds roads. government.": "g025.mp3", "calendar. Mark the date on the calendar. calendar.": "g026.mp3", "accommodate. The hotel can accommodate fifty guests. accommodate.": "g027.mp3", "conscience. Her conscience told her to return the wallet. conscience.": "g028.mp3", "rhythm. Clap to the rhythm of the song. rhythm.": "g029.mp3", "occasionally. We occasionally eat dinner outside. occasionally.": "g030.mp3", "embarrass. Please do not embarrass me in front of my friends. embarrass.": "g031.mp3", "privilege. Voting is a privilege and a right. privilege.": "g032.mp3", "restaurant. The restaurant serves rice and beans. restaurant.": "g033.mp3", "guarantee. I guarantee you will enjoy this book. guarantee.": "g034.mp3", "mischievous. The mischievous cat knocked over the cup. mischievous.": "g035.mp3", "definitely. I will definitely be there. definitely.": "g036.mp3", "conscientious. A conscientious student checks every answer. conscientious.": "g037.mp3", "onomatopoeia. Buzz and sizzle are examples of onomatopoeia. onomatopoeia.": "g038.mp3", "entrepreneur. The entrepreneur started her own bakery. entrepreneur.": "g039.mp3", "bureaucracy. The bureaucracy made the process slow. bureaucracy.": "g040.mp3", "millennium. A millennium is one thousand years. millennium.": "g041.mp3", "pharaoh. The pharaoh ruled ancient Egypt. pharaoh.": "g042.mp3", "surveillance. The museum is under surveillance at night. surveillance.": "g043.mp3", "liaison. She was the liaison between the two teams. liaison.": "g044.mp3", "connoisseur. He is a connoisseur of fine art. connoisseur.": "g045.mp3", "idiosyncrasy. Humming while reading is his idiosyncrasy. idiosyncrasy.": "g046.mp3", "Corridor of Echoes.": "g047.mp3", "Hall of Mirrors.": "g048.mp3", "Serpent Stairs.": "g049.mp3", "Sunstone Passage.": "g050.mp3", "Lantern Tunnel.": "g051.mp3", "Whispering Vault.": "g052.mp3", "Crystal Bridge.": "g053.mp3", "Jade Gallery.": "g054.mp3", "River of Ink.": "g055.mp3", "Starfall Chamber.": "g056.mp3", "Copper Labyrinth.": "g057.mp3", "Moonlit Archive.": "g058.mp3", "planet": "g059.mp3", "castle": "g060.mp3", "silver": "g061.mp3", "garden": "g062.mp3", "rocket": "g063.mp3", "thunder": "g064.mp3", "pencil": "g065.mp3", "window": "g066.mp3", "market": "g067.mp3", "bridge": "g068.mp3", "jungle": "g069.mp3", "desert": "g070.mp3", "ancient": "g071.mp3", "journey": "g072.mp3", "captain": "g073.mp3", "treasure": "g074.mp3", "lantern": "g075.mp3", "compass": "g076.mp3", "harvest": "g077.mp3", "mystery": "g078.mp3", "volcano": "g079.mp3", "whisper": "g080.mp3", "citizen": "g081.mp3", "balance": "g082.mp3", "courage": "g083.mp3", "explore": "g084.mp3", "festival": "g085.mp3", "horizon": "g086.mp3", "pyramid": "g087.mp3", "gravity": "g088.mp3", "kingdom": "g089.mp3", "pioneer": "g090.mp3", "scholar": "g091.mp3", "curious": "g092.mp3", "triumph": "g093.mp3", "monument": "g094.mp3", "adventure": "g095.mp3", "discovery": "g096.mp3", "labyrinth": "g097.mp3", "hieroglyph": "g098.mp3", "expedition": "g099.mp3", "artifact": "g100.mp3", "mysterious": "g101.mp3", "persevere": "g102.mp3", "conquest": "g103.mp3", "chronicle": "g104.mp3", "navigator": "g105.mp3", "archaeology": "g106.mp3", "magnificent": "g107.mp3", "perseverance": "g108.mp3", "archaeologist": "g109.mp3", "extraordinary": "g110.mp3", "civilization": "g111.mp3", "inscription": "g112.mp3", "sarcophagus": "g113.mp3", "mesmerizing": "g114.mp3", "unprecedented": "g115.mp3", "catastrophe": "g116.mp3", "phenomenon": "g117.mp3", "resilience": "g118.mp3", "my brother and me went to the park.": "g119.mp3", "She dont like apples.": "g120.mp3", "The dogs is barking loudly.": "g121.mp3", "We goed to the museum yesterday.": "g122.mp3", "Their is a map on the table.": "g123.mp3", "i have two cat.": "g124.mp3", "Me and him found the key": "g125.mp3", "The explorers was tired, but they kept walking": "g126.mp3", "Its a long way to the tomb.": "g127.mp3", "Each of the students have a map.": "g128.mp3", "She runned faster then her brother.": "g129.mp3", "We seen the golden door last night.": "g130.mp3", "Neither the guide nor the explorers knows the way.": "g131.mp3", "The treasure, that was hidden for centuries was finally found.": "g132.mp3", "Your going to need a torch, a rope and a map.": "g133.mp3", "Between you and I, the tunnel looks dangerous.": "g134.mp3", "The team lost it's way in the dark corridor.": "g135.mp3", "If I was the guardian, I would open the gate.": "g136.mp3", "The archaeologist who's notes were lost, retraced her steps.": "g137.mp3", "There was less explorers in the tomb than we expected.": "g138.mp3", "The coins, along with the crown, was buried beneath the floor.": "g139.mp3", "Whom do you think opened the gate?": "g140.mp3", "She lay the map on the table and studied it.": "g141.mp3", "The guide said stay close and then he disappeared.": "g142.mp3", "The criteria for entering the tomb is strict.": "g143.mp3", "Having finished the final puzzle, the gate was opened by the students.": "g144.mp3", "The phenomena was observed by every member of the team.": "g145.mp3", "Irregardless of the danger, the explorers continued.": "g146.mp3", "The ancient scroll, which had been laying in the tomb for centuries, crumbled.": "g147.mp3", "The treasure was divided between the five explorers.": "g148.mp3"};
+const CLIPS={"Welcome, traveler. Tell me your name. Then pick your grade.": ["g000.mp3", "0299997102675322100000000000000000797983135332110000018999999624768999865432232000000000000000000199996100997002687200589985433210000000000"], "You have been locked out until further notice.": ["g001.mp3", "003777336999751079777656898640000002776421000341002564310009993599988653011200000000000000000"], "Word 1.": ["g002.mp3", "02587999744149998532111000000000000"], "Word 2.": ["g003.mp3", "0015999920001899975221110000000000"], "Word 3.": ["g004.mp3", "005779998982000049999642110000000000"], "Welcome.": ["g005.mp3", "000000002399994000034332111100000000"], "Correct.": ["g006.mp3", "0028999751000000000000"], "Your entry has been denied for 15 minutes.": ["g007.mp3", "0029999999310154322125886000465346677667653330000673000089300000799888997643200000000000000000"], "Not quite. Try once more.": ["g008.mp3", "0023457520000000787421000000000059999846999800199889642210000000000"], "Choose your next corridor.": ["g009.mp3", "11899993159998798100000000149998751564332110000000"], "Choose any corridor to begin.": ["g010.mp3", "1499999850599987940001579999828889640035164139986422221000000000000"], "Unscramble 3 words, then fix one sentence.": ["g011.mp3", "0008999910009999873333200009988620498533211011000000000000059899800698500000069997996000079774022210000000000000"], "Unscramble 4 words, then fix one sentence.": ["g012.mp3", "0006999400069998834444100399978962147853210000000000000000000079998200004999300000389987210004998500222000000000000000"], "Not quite. One try left.": ["g013.mp3", "0035897100000699952000000000005999999510589877656421000000000000"], "You have been kicked out of the portal. Try again in 5 minutes.": ["g014.mp3", "004531268995200069899200079710002788788300640005997300244221000000000000009999999995219996553445531000999993004999864311000000000000000"], "Move on.": ["g015.mp3", "0016999999248643111000000000000"], "You're now rich!": ["g016.mp3", "00269987799987653149850000000000"], "necessary. Water is necessary for life. necessary.": ["g017.mp3", "02999410099209996666632000000000000899953323552007998820012000465432344400364458886200069984003100024322221000000000000"], "separate. Please separate the red cards from the blue cards. separate.": ["g018.mp3", "009940287421000000000004999983000059500055203723999612102047876542200029877683077993000699654100000950002210000000000"], "believe. I believe you can do it. believe.": ["g019.mp3", "018987899986420000000000037852078488789783245500069978604999996883000037546974321110000000"], "February. February is the shortest month. February.": ["g020.mp3", "00069914967996555433221000000000998148689997523222320003622116789625300003887521000000002992274269887433110000000000000"], "receive. Did you receive my letter? receive.": ["g021.mp3", "00499995100007997554332000000000000058731497365101666710566422223553653200000000000599940000099998543300000000000"], "beautiful. The sunset was beautiful. beautiful.": ["g022.mp3", "00000001999459500088542100000000000200089871001753200002662000037997110048765410479943401321100000000000"], "library. We borrowed books from the library. library.": ["g023.mp3", "0269999961089764343210000000049920999969866677200099950000000016554234368887773101564334556579998621442221111100000000"], "friend. My friend helped me study. friend.": ["g024.mp3", "0599985433221000000000026861008998999601688200002543000079744210000587432211110000000000"], "government. The government builds roads. government.": ["g025.mp3", "0399388753321000000000038209955975333310000378863101217999899830000079920543311000000000000"], "calendar. Mark the date on the calendar. calendar.": ["g026.mp3", "007999987673444221000000245999840000077305876500357655700189885755245300068776655413331110000000000"], "accommodate. The hotel can accommodate fifty guests. accommodate.": ["g027.mp3", "00881018999998134210000000000000176339960000026997750003756620006998754033540000009800006410476311000000002300279764132210000000000"], "conscience. Her conscience told her to return the wallet. conscience.": ["g028.mp3", "12699994325975400000000000000076001499991128997000005999850124431000343000689978564589836200011689740103221000000000000000"], "rhythm. Clap to the rhythm of the song. rhythm.": ["g029.mp3", "0017999148645322100000069973000002830662199828643445311730006987767887358943743222110000000"], "occasionally. We occasionally eat dinner outside. occasionally.": ["g030.mp3", "0598111999994267643444333320000000006979981002878995103322222445431123452000198656777875100000068887663230005886114222222211000000000000"], "embarrass. Please do not embarrass me in front of my friends. embarrass.": ["g031.mp3", "00799989997753200000000000000799786100989864367619996668720035533345300698736510797530000199865433006994799865321100000000000000"], "privilege. Voting is a privilege and a right. privilege.": ["g032.mp3", "01993498764430000110000000000099963055556204200039712543333310025444144421188543000000498105422210000000000000"], "restaurant. The restaurant serves rice and beans. restaurant.": ["g033.mp3", "0002999810069964311000000000000472999400000478531000004999997300003999864300002689940027869899410048610024433211000000000"], "guarantee. I guarantee you will enjoy this book. guarantee.": ["g034.mp3", "038999889950009998531000000000000002444209999988000365322331365456510499866653013100009960006898654441027853211000000000"], "mischievous. The mischievous cat knocked over the cup. mischievous.": ["g035.mp3", "007991004944662000000000000000000899991000079716500000046654202999987300000006995186530049700058981000740331000000000000000"], "definitely. I will definitely be there. definitely.": ["g036.mp3", "0199952986510343432200000000000006887788279999413986005543100112234203683176510987300554320012211110000000000000"], "conscientious. A conscientious student checks every answer. conscientious.": ["g037.mp3", "14997100599999961443100000000000000004201399996006774444200341000005875144400001550000037981044335666652000036630037765400057654433100011000000000000000000"], "onomatopoeia. Buzz and sizzle are examples of onomatopoeia. onomatopoeia.": ["g038.mp3", "00017999889999998371004999975533211000000000079988978300687773000017414754346774206999961154410073578665666662420037988975434555347998955663330000576554232100000000000"], "entrepreneur. The entrepreneur started her own bakery. entrepreneur.": ["g039.mp3", "0004788751193008999999984210000000000000698989976001400055445787764000489964133013445988897167750013113222333210054002666776433211100000000"], "bureaucracy. The bureaucracy made the process slow. bureaucracy.": ["g040.mp3", "0067999998999200034100001322100000047339999998200230001454545666631300027951002667640000000235899889997258878986200440002432211000000000000"], "millennium. A millennium is one thousand years. millennium.": ["g041.mp3", "01799999999865332110000000000256569789988875321111000002787575320058987206551235666442003453333434432221111100000"], "pharaoh. The pharaoh ruled ancient Egypt. pharaoh.": ["g042.mp3", "009975432100000000002200099999997315999756514136985110454200016772003520000000177767433332100000000000"], "surveillance. The museum is under surveillance at night. surveillance.": ["g043.mp3", "007679999743221000000000000000288999997400688963232047766525751000799956888532221110000352036877500000762298643221010000000000000"], "liaison. She was the liaison between the two teams. liaison.": ["g044.mp3", "0145698799989983176644322210001289638940003555467739999972997676333000566525100799950005766687500343554379992056532211110000000000"], "connoisseur. He is a connoisseur of fine art. connoisseur.": ["g045.mp3", "0499873000566652100000000000000047999508601169667500000999985445620005997554479971001597640000059997421000000000000"], "idiosyncrasy. Humming while reading is his idiosyncrasy. idiosyncrasy.": ["g046.mp3", "0099968886568500099982362003542211000000000001799999642222000487654432489685143232310038842078876888864000069941058300154310299999968762000776200241000332111100000000000"], "Corridor of Echoes.": ["g047.mp3", "00699976413766655556651598510264311100000000000000000"], "Hall of Mirrors.": ["g048.mp3", "0006999992059999975321110000000000000"], "Serpent Stairs.": ["g049.mp3", "00998166200000897632111100000000000"], "Sunstone Passage.": ["g050.mp3", "069999400006664562014998610034210000000000000000"], "Lantern Tunnel.": ["g051.mp3", "00148999971667620489975432110000"], "Whispering Vault.": ["g052.mp3", "0006850000255556459996200000000000"], "Crystal Bridge.": ["g053.mp3", "0573000599520599865200000000000000"], "Jade Gallery.": ["g054.mp3", "0000000002999965400000577753221121100000000000"], "River of Ink.": ["g055.mp3", "00899105689726431100000000"], "Starfall Chamber.": ["g056.mp3", "05999710009996534101077533201321000000000000"], "Copper Labyrinth.": ["g057.mp3", "00499605996349995156545310000000000000"], "Moonlit Archive.": ["g058.mp3", "000389995533420000027763000012222110000000000000"], "planet": ["g059.mp3", "002899974310000000"], "castle": ["g060.mp3", "02999930144432100000000000"], "silver": ["g061.mp3", "003899830022100000000"], "garden": ["g062.mp3", "04999961013231100000000"], "rocket": ["g063.mp3", "00049999400032000000000"], "thunder": ["g064.mp3", "009999986412200000000000"], "pencil": ["g065.mp3", "0067889997000243200000000000"], "window": ["g066.mp3", "0167699984432210000000000000"], "market": ["g067.mp3", "00599950054100000000000"], "bridge": ["g068.mp3", "00000019999931000001100000000"], "jungle": ["g069.mp3", "0000000005999991342100000000000"], "desert": ["g070.mp3", "099942222100000000000"], "ancient": ["g071.mp3", "0079999622055323000000"], "journey": ["g072.mp3", "0089986543332100000000"], "captain": ["g073.mp3", "0049991000045432221000000000"], "treasure": ["g074.mp3", "008999921022100000000000"], "lantern": ["g075.mp3", "00258999966201332221110000000000"], "compass": ["g076.mp3", "059999313100000000000000000"], "harvest": ["g077.mp3", "0069998102100000000000000"], "mystery": ["g078.mp3", "0069930006754333100000000"], "volcano": ["g079.mp3", "0000588994000699964221110000000"], "whisper": ["g080.mp3", "005994000004432100000000"], "citizen": ["g081.mp3", "049999207853421000000000"], "balance": ["g082.mp3", "029999765332100000000000000000"], "courage": ["g083.mp3", "00899996321000010000000000"], "explore": ["g084.mp3", "002760000000079899852111000000000"], "festival": ["g085.mp3", "099930000981037633200000000000"], "horizon": ["g086.mp3", "0069988999899730143321100000"], "pyramid": ["g087.mp3", "001799974322100000000000"], "gravity": ["g088.mp3", "005998998133011110000000000"], "kingdom": ["g089.mp3", "0499997232221100000000"], "pioneer": ["g090.mp3", "016879998998742100000000"], "scholar": ["g091.mp3", "019999976432110000000"], "curious": ["g092.mp3", "00778999763322000000000000000000"], "triumph": ["g093.mp3", "049999986443332000000000"], "monument": ["g094.mp3", "0189999999998533210000000"], "adventure": ["g095.mp3", "000268233999930111532210000000000"], "discovery": ["g096.mp3", "00088300000399314322210000000"], "labyrinth": ["g097.mp3", "00235799940354689852210000000000000"], "hieroglyph": ["g098.mp3", "03999996684035422000000000000000"], "expedition": ["g099.mp3", "00796100000794798221453422100000000000"], "artifact": ["g100.mp3", "004999203000321000000000000000000"], "mysterious": ["g101.mp3", "0169950001699976532100000000000000000"], "persevere": ["g102.mp3", "00004996100782499987531100000000"], "conquest": ["g103.mp3", "159999310697532100000000000000000"], "chronicle": ["g104.mp3", "04999874002432210000000000"], "navigator": ["g105.mp3", "00599999989257652012210000000000"], "archaeology": ["g106.mp3", "0028999301687726896441100111000000000000"], "magnificent": ["g107.mp3", "0389999995037896003300453210000000000"], "perseverance": ["g108.mp3", "000059614945999753210100000000000000000"], "archaeologist": ["g109.mp3", "0899500058652799743002210000000000000"], "extraordinary": ["g110.mp3", "00489100000599964675432221110000000000"], "civilization": ["g111.mp3", "0697296983099996110322110000000"], "inscription": ["g112.mp3", "00698999100025400104311110000000"], "sarcophagus": ["g113.mp3", "059810213997025102100000000000000"], "mesmerizing": ["g114.mp3", "0069992000467987644311433211000000000"], "unprecedented": ["g115.mp3", "00599999400099900053044320033221000000000000"], "catastrophe": ["g116.mp3", "0299139996000039610003752200000000000"], "phenomenon": ["g117.mp3", "059999999644232110100000"], "resilience": ["g118.mp3", "00026850058999787423210000000000000000"], "my brother and me went to the park.": ["g119.mp3", "0159999720029997454334344302035420565004348100376410000000000"], "She dont like apples.": ["g120.mp3", "13983999982003776302666643000221010000000000000"], "The dogs is barking loudly.": ["g121.mp3", "000640599999998796200000383000799920034443336887302322222110000000"], "We goed to the museum yesterday.": ["g122.mp3", "01674109999964210035274576664100556697993887410001312553221000000000000"], "Their is a map on the table.": ["g123.mp3", "0069926519979999998750008998766104889623432000000000"], "i have two cat.": ["g124.mp3", "0009999996432003699610000276620025542100000000000000"], "Me and him found the key": ["g125.mp3", "004799987657454405777100399998771330000376643210000000000000"], "The explorers was tired, but they kept walking": ["g126.mp3", "00399988100100059997433355200046400000169965533221000000000000005418960069600002369997100034322211000000"], "Its a long way to the tomb.": ["g127.mp3", "00361018537999997645778750022140001899854221110000000000"], "Each of the students have a map.": ["g128.mp3", "004895010971038100003999503332000595899966532000000000000"], "She runned faster then her brother.": ["g129.mp3", "10265299998873000058766400002542089976643961268510222100000000000"], "We seen the golden door last night.": ["g130.mp3", "0002563000599999989572079998113333341048866872777872000567643100000000"], "Neither the guide nor the explorers knows the way.": ["g131.mp3", "002699999699898274079998653222004566882877700000000579985323233320079999995002853587542211111000000"], "The treasure, that was hidden for centuries was finally found.": ["g132.mp3", "00510100999982255333100000000002993000971000299832755001510099994204532222235200005610000899997866783019877554232110000000000"], "Your going to need a torch, a rope and a map.": ["g133.mp3", "01699993999887227777775591000279741000011100000000000000565389970177178987874210000000000"], "Between you and I, the tunnel looks dangerous.": ["g134.mp3", "03971007998888977766639866442321111000000000011000798888649610000999999841332210000000000000000000"], "The team lost it's way in the dark corridor.": ["g135.mp3", "00740007999988986752000240000001799955333335319986200005997623643211000000000"], "If I was the guardian, I would open the gate.": ["g136.mp3", "002685000898998753205830000761699889355432223331000357725989998106799762156532000000000000"], "The archaeologist who's notes were lost, retraced her steps.": ["g137.mp3", "005886489960079999999885663013420000019994179999996300000039765976431000000000000000562109995100089410000675210000000000000"], "There was less explorers in the tomb than we expected.": ["g138.mp3", "00007999981039999940027000000000289998543343310465561000049997542321466677644610000673000002432100000000000"], "The coins, along with the crown, was buried beneath the floor.": ["g139.mp3", "00711129998753211110000000001677999998998571250010898654322210000000000003750000999876554402007876874000392005899874210000000000"], "Whom do you think opened the gate?": ["g140.mp3", "00999888144555100276520100499701776631630264333200000000000000"], "She lay the map on the table and studied it.": ["g141.mp3", "0116657999625678876640066667200399951345555545200007995552111000000000000"], "The guide said stay close and then he disappeared.": ["g142.mp3", "00451699997883000009774300000027653000059996310000046677179986126522410031000279854211000000000000"], "The criteria for entering the tomb is strict.": ["g143.mp3", "003000799810000699998643442008733675003454323220000008999965444420000000764100000000000"], "Having finished the final puzzle, the gate was opened by the students.": ["g144.mp3", "009995789810001999998521220004000069999899100399400321100000000000000000361099962000165139997005432103741540002876102321100000000000000"], "The phenomena was observed by every member of the team.": ["g145.mp3", "001830079999998874322211104402732129999895100047776304893189976775641457851134300004754322111000000"], "Irregardless of the danger, the explorers continued.": ["g146.mp3", "003787999851999981333331000641341587779413431000000000000698378100000003898986456530000048830199996433210000000000"], "The ancient scroll, which had been laying in the tomb for centuries, crumbled.": ["g147.mp3", "00699999941159720000099999632110000000000009721139982109877546788754333558876100399997610052000886210422212222000000009999345421110000000000"], "The treasure was divided between the five explorers.": ["g148.mp3", "0084021099985324733221377106941899665354202046100007878735000999876173000002699753333221000000000000"], "This corridor hides a secret passage. Read two secret passages correctly, and you will bypass the spelling test at the gate.": ["p000.mp3", "00399200249999973666421139876686961000000007730005700000266531000431011100000000000379995100999500008950014410000268720023100443200011764761000023222232000000000000000000799459885898507987201344333310000741000009997699995006995300058201630686310000000000000"], "Well read. One more passage earns your gate pass.": ["p001.mp3", "013699867795279999864321100000000000001499867886897400268750024210244321111232004931086410000024321000000000000000"], "You have earned a gate pass. You may now bypass the spelling test.": ["p002.mp3", "01697358971699767464029853000000234321000000000000000026778999999994105998720002444333200000340000099999988750047652100000000000000000"], "Your gate pass lets you in. Welcome.": ["p003.mp3", "007993099996000014775442100023588300038869963332100000159999300017654333210000000"], "The passage has closed.": ["p004.mp3", "008500138996000595211015994000102899997533211000000000000"], "Unscramble 5 words, then fix one sentence.": ["q000.mp3", "0059995100099998842334300018776663112567531100000000000000279967400099840000000279989730008877301111100000000000000"], "Unscramble 6 words, then fix one sentence.": ["q001.mp3", "007999920059999995245400007400000000367432110000000000000001899750006970000000134799876100089960002210000000000000"], "You cannot leave this corridor until you finish it.": ["q002.mp3", "003630899997200454466565117500000189988963987543333310168764678109965431111331000000000000"], "because. I smiled because I won. because.": ["r000.mp3", "039940179999985533321000000000000487100009988889985101052005841565269975522400356442111100000000"], "again. Please say it again. again.": ["r001.mp3", "0399899997786321110000000046577200399999273077765621432111100000000"], "people. Many people came to the party. people.": ["r002.mp3", "0199950499865410000000001699998655203664005530003896555622406000499756600244001221000000000000"], "laugh. Funny jokes make me laugh. laugh.": ["r003.mp3", "00799985200000000000007999999521399974000004796000477655775300366666521100000000000000"], "enough. We have enough food for everyone. enough.": ["r004.mp3", "0399999641000000000000499998349759667898400000099997433320006865478309973996899888742000000000000000"], "thought. I thought about my answer. thought.": ["r005.mp3", "059998420000000000001650008998245147784001887777861003520366421000000000000"], "answer. Raise your hand to answer. answer.": ["r006.mp3", "006999994000432100000000000038999987888720003865312467766500267687751006776635665200013210000000000000"], "special. Today is a special day. special.": ["r007.mp3", "0599432687532100000000000872999996105520000599722299730899771000089631044321100000000"], "favorite. Blue is my favorite color. favorite.": ["r008.mp3", "00000007999834533100000000000599897951365442005896114510000058657760004987401112200000000000"], "children. The children played outside. children.": ["r009.mp3", "16999833773443210000001000149998214544100155553243100005665545300007897530121110000000000000"], "apple": ["r010.mp3", "038999103542100000000"], "stone": ["r011.mp3", "00999975323210000000"], "house": ["r012.mp3", "06999972000000000000000"], "money": ["r013.mp3", "01599999854222110000000000"], "river": ["r014.mp3", "000899206532200000000000"], "tiger": ["r015.mp3", "00279999962322100000"], "cloud": ["r016.mp3", "029999986421110000000000"], "horse": ["r017.mp3", "001799952100000000000000"], "bread": ["r018.mp3", "019999997531100000000"], "light": ["r019.mp3", "01467996320000000"], "smile": ["r020.mp3", "00689999999642110000000"], "chair": ["r021.mp3", "0069987422110000000000"], "the cat is big.": ["r022.mp3", "00130007999476200003777753310000000000"], "I has a red ball.": ["r023.mp3", "0048974236604872899988413058899886421100000000000000"], "We is happy today.": ["r024.mp3", "0068799201379502787001623999653222100000000000"], "My dog run fast.": ["r025.mp3", "0169983099999962012139999976500059852100000000000000000000"], "she likes to read books": ["r026.mp3", "10696799740000036336968841200799940000000000000000"], "They was at the park.": ["r027.mp3", "00599725613601960004997420000000000"]};
 let talkT=0;
 function mouth(text,who){
   if(who&&who!=='Guardian')return;
@@ -352,30 +380,46 @@ function mouth(text,who){
   talkT=setTimeout(()=>document.body.classList.remove('talking'),ms);
 }
 const player=new Audio();player.preload='auto';
-let seq=0,audioOK=true;
+let seq=0,audioOK=true,raf=0;
 document.addEventListener('pointerdown',()=>{if(player.dataset.woke)return;player.dataset.woke=1;unlocked=true;try{player.src='audio/silent.mp3';player.play().catch(()=>{})}catch(e){}},{capture:true});
-function stopAll(){seq++;try{player.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}clearTimeout(talkT);document.body.classList.remove('talking')}
+/* lip sync: each clip carries its loudness every 40 ms (0-9); the mouth opens with the sound */
+function setMouth(v){
+  const o=document.getElementById('gOpen'),t=document.getElementById('gTeeth'),j=document.getElementById('gJaw');
+  if(!o)return;
+  o.style.transform=`scaleY(${(.05+.95*v).toFixed(3)})`;
+  t.style.transform=`scaleY(${(.08+.92*Math.min(1,v*1.4)).toFixed(3)})`;
+  j.style.transform=`translateY(${(4.2*v).toFixed(2)}px)`;
+}
+function stopAll(){seq++;cancelAnimationFrame(raf);setMouth(0);try{player.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}clearTimeout(talkT);document.body.classList.remove('talking')}
 function speak(parts,who){
   parts=Array.isArray(parts)?parts:[parts];
   const text=parts.join(' ');
   $('#cap').textContent=text;document.querySelector('.cap .who').textContent=who||'Guardian';
   stopAll();
-  if(!opts.voice||!unlocked){mouth(text,who);return}
-  const files=parts.map(x=>CLIPS[x]);
-  if(audioOK&&files.every(Boolean))return playClips(files,text,who);
+  if(!opts.voice||!unlocked)return;
+  const clips=parts.map(x=>CLIPS[x]);
+  if(audioOK&&clips.every(Boolean))return playClips(clips,text,who);
   mouth(text,who);synth(text,who);
 }
-function playClips(files,text,who){
-  const my=++seq,me=!who||who==='Guardian';let k=0;
-  player.playbackRate=opts.slow?.8:1;
+function playClips(clips,text,who){
+  const my=++seq,me=!who||who==='Guardian';let k=0,cur=0,env='';
+  player.playbackRate=opts.slow?.85:1;
+  const loop=()=>{
+    if(my!==seq)return;
+    const target=player.paused?0:(+env[Math.floor(player.currentTime/0.04)]||0)/9;
+    cur+=(target-cur)*(target>cur?.6:.35);
+    if(me)setMouth(cur);
+    raf=requestAnimationFrame(loop);
+  };
   const next=()=>{
     if(my!==seq)return;
-    if(k>=files.length){document.body.classList.remove('talking');return}
-    player.src='audio/'+files[k++];
-    player.onended=()=>{if(my!==seq)return;document.body.classList.remove('talking');setTimeout(next,220)};
+    if(k>=clips.length){cancelAnimationFrame(raf);setMouth(0);return}
+    const[file,e]=clips[k++];env=e;
+    player.onplaying=()=>{if(my!==seq)return;cancelAnimationFrame(raf);loop()};
+    player.onended=()=>{if(my!==seq)return;cancelAnimationFrame(raf);setMouth(0);cur=0;setTimeout(next,280)};
+    player.src='audio/'+file;
     const pr=player.play();
-    if(me)document.body.classList.add('talking');
-    if(pr&&pr.catch)pr.catch(err=>{if(my!==seq)return;document.body.classList.remove('talking');if(err&&err.name!=='AbortError'){audioOK=err.name==='NotAllowedError';mouth(text,who);synth(text,who)}});
+    if(pr&&pr.catch)pr.catch(err=>{if(my!==seq)return;cancelAnimationFrame(raf);setMouth(0);if(err&&err.name!=='AbortError'){audioOK=err.name==='NotAllowedError';mouth(text,who);synth(text,who)}});
   };
   next();
 }
@@ -429,16 +473,17 @@ const lockKey=n=>'tomb:lock:'+n.toLowerCase();
 const lockInfo=n=>{const v=store.get(lockKey(n));return typeof v==='number'?{until:v,why:'gate'}:(v||{until:0,why:'gate'})};
 const setLock=(mins,why)=>store.set(lockKey(P.name),{until:Date.now()+mins*60000,why});
 const save=()=>store.set(keyOf(P.name),P);
-const band=g=>g<=7?0:g<=9?1:2;
-const tier=()=>Math.min(4,band(P.grade)+Math.floor(P.done.length/3));
+const band=g=>g<=5?0:g<=7?1:g<=9?2:3;
+const tier=()=>{const b=band(P.grade);return Math.min(5,b+Math.floor(P.done.length/(b?3:4)))};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
 const main=$('#main');
+const full=on=>{main.className=on?'full':'wrap'};
 
 /* ---------- screens ---------- */
-const GATE_SVG=`<svg viewBox="0 0 360 320" role="img" aria-label="A stone temple gate guarded by a queen in a tall blue and gold crown">
+const GATE_SVG=`<svg viewBox="0 0 360 320" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A stone temple gate guarded by a queen in a tall blue and gold crown">
 <defs>
-<linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4915a"/><stop offset="1" stop-color="#6a4022"/></linearGradient>
+<linearGradient id="gWall" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="0" y2="330"><stop offset="0" stop-color="#c4915a"/><stop offset="1" stop-color="#6a4022"/></linearGradient>
 <pattern id="gBlk" width="60" height="30" patternUnits="userSpaceOnUse"><path d="M0 .75H60M0 15.75H60M.75 0V15M30.75 15V30" stroke="#4a2a12" stroke-opacity=".4" stroke-width="1.5" fill="none"/></pattern>
 <filter id="gGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .15 0 0 0 0 .06 0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
 <radialGradient id="gDoor" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#3e2614"/><stop offset="1" stop-color="#0b0603"/></radialGradient>
@@ -449,7 +494,7 @@ const GATE_SVG=`<svg viewBox="0 0 360 320" role="img" aria-label="A stone temple
 <radialGradient id="gGlow"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
 <linearGradient id="gFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d1a"/><stop offset=".55" stop-color="#ffae00"/><stop offset="1" stop-color="#fff6c0"/></linearGradient>
 </defs>
-<rect width="360" height="320" fill="url(#gWall)" filter="url(#gGrain)"/><rect width="360" height="320" fill="url(#gBlk)"/>
+<rect x="-1400" y="-900" width="3160" height="1230" fill="url(#gWall)" filter="url(#gGrain)"/><rect x="-1400" y="-900" width="3160" height="1230" fill="url(#gBlk)"/><rect x="-1400" y="320" width="3160" height="900" fill="#3a2010"/><rect x="-1400" y="316" width="3160" height="6" fill="#8a5a30"/>${[-250,-110,470,610].map(x=>`<ellipse cx="${x}" cy="118" rx="80" ry="95" fill="url(#gGlow)"/><rect x="${x-8}" y="128" width="16" height="70" rx="3" fill="#3a2010"/><path d="M${x-14} 128h28l-5 12h-18z" fill="url(#gGold)"/><path class="fl" d="M${x} 126c-15-13-8-30 0-44 4 12 17 22 0 44z" fill="url(#gFlame)"/>`).join('')}
 <ellipse cx="36" cy="118" rx="80" ry="95" fill="url(#gGlow)"/><ellipse cx="324" cy="118" rx="80" ry="95" fill="url(#gGlow)"/>
 <path d="M88 320V132a92 92 0 0 1 184 0v188z" fill="#4a2a12"/><path d="M100 320V134a80 80 0 0 1 160 0v186z" fill="url(#gDoor)"/>
 ${[118,138,158,178,198,218,238].map(x=>`<rect x="${x}" y="64" width="5" height="256" rx="2" fill="url(#gGold)" opacity=".75"/>`).join('')}
@@ -477,12 +522,13 @@ ${[150,160,170,190,200,210].map(x=>`<circle cx="${x}" cy="${100-(x>180?(210-x):(
 </svg>`;
 
 function login(){
-  main.innerHTML=`<div class="gate"><div>${GATE_SVG}</div><div class="card">
+  full(true);
+  main.innerHTML=`<div class="gate"><div class="scene">${GATE_SVG}</div><div class="card">
   <h1 style="font-size:clamp(30px,5vw,46px)">Enter the Gate</h1>
   <p>Spell the Guardian's words to open the gate. Clear all 12 corridors to reach the tomb of world treasures.</p>
   <label for="nm"><b>Your first name</b></label><input id="nm" autocomplete="given-name" maxlength="20">
   <label for="gr" style="display:block;margin-top:12px"><b>Your grade</b></label>
-  <select id="gr">${[6,7,8,9,10,11,12].map(g=>`<option value="${g}">Grade ${g}</option>`).join('')}</select>
+  <select id="gr">${[3,4,5,6,7,8,9,10,11,12].map(g=>`<option value="${g}">Grade ${g}</option>`).join('')}</select>
   <div class="row" style="margin-top:16px"><button class="btn" id="go">Approach the gate</button></div>
   <p class="fb no" id="lfb"></p></div></div>`;
   speak('Welcome, traveler. Tell me your name. Then pick your grade.');
@@ -494,18 +540,21 @@ function login(){
     const g=+$('#gr').value;
     P=store.get(keyOf(first))||{name:first,grade:g,done:[],passed:false,usedW:[],usedS:[]};
     P.grade=g;save();
-    if(P.passed)hub();else gate();
+    if(P.passed)enter();else gate();
   };
   $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 
+function enter(){if(P.current!=null&&!P.done.includes(P.current))corridor(P.current);else{P.current=null;hub()}}
 function gate(){
   if(lockInfo(P.name).until>Date.now())return locked();
+  full(true);
+  if(P.gatePass){P.passed=true;save();speak('Your gate pass lets you in. Welcome.');return welcome(true)}
   const words=shuffle(GATE[band(P.grade)]).slice(0,3);
   let i=0,tries=0;
   const ask=()=>speak([`Word ${i+1}.`,`${words[i][0]}. ${words[i][1]} ${words[i][0]}.`]);
   const draw=()=>{
-    main.innerHTML=`<div class="gate"><div>${GATE_SVG}</div><div class="card">
+    main.innerHTML=`<div class="gate"><div class="scene">${GATE_SVG}</div><div class="card">
     <h2 style="font-size:clamp(24px,4vw,34px)">Word ${i+1} of 3</h2>
     <p>Listen to the Guardian. Then <b>spell the word out loud</b>, letter by letter. You have two tries.</p>
     <div class="row"><button class="btn2" id="hear">Hear the word</button><button class="btn" id="mic">Spell it out loud</button></div>
@@ -534,16 +583,18 @@ function gate(){
   draw();ask();
 }
 
-function welcome(){
+function welcome(pass){
+  full(false);
   main.innerHTML=`<div class="card" style="text-align:center"><p class="big" style="font-family:Bungee">Welcome</p>
-  <p>The gate opens, ${esc(P.name)}. Twelve corridors wait inside. Each one holds money from a different country.</p>
+  <p>${pass?`Your Gate Pass lets you skip the spelling test, ${esc(P.name)}.`:`The gate opens, ${esc(P.name)}.`} ${P.current!=null&&!P.done.includes(P.current)?`You must go back and finish the ${HALLS[P.current][0]}.`:'Twelve corridors wait inside. Each one holds money from a different country.'}</p>
   <button class="btn" id="in">Go inside</button></div>`;
-  $('#in').onclick=hub;
+  $('#in').onclick=enter;
 }
 
 function locked(){
+  full(true);
   const kick=lockInfo(P.name).why==='corridor';
-  main.innerHTML=`<div class="gate"><div>${GATE_SVG}</div><div class="card" style="text-align:center">
+  main.innerHTML=`<div class="gate"><div class="scene">${GATE_SVG}</div><div class="card" style="text-align:center">
   ${kick?`<h2>Kicked out!</h2><p>${esc(P.name)}, you missed a corridor challenge twice, so the portal threw you out. Your coins are safe. Try again in 5 minutes, then pass the gate to get back in.</p>`:`<h2>Entry denied</h2><p>The gate is closed to ${esc(P.name)}. Practice your spelling and come back.</p>`}
   <div class="lockbig" id="cd">${kick?'5:00':'15:00'}</div><button class="btn" id="again" hidden>Try the gate again</button>
   <p class="small" style="margin-top:12px">Not you? <a href="#" id="sw">Change name</a></p></div></div>`;
@@ -558,14 +609,15 @@ function locked(){
 }
 
 function hub(){
+  full(false);
   const n=P.done.length,all=n>=HALLS.length;
   main.innerHTML=`<div class="card">
-   <div class="row" style="justify-content:space-between"><h1 style="font-size:clamp(28px,5vw,42px);margin:0">Choose a corridor</h1><span class="small">${esc(P.name)} · Grade ${P.grade} · Level ${tier()+1} of 5</span></div>
+   <div class="row" style="justify-content:space-between"><h1 style="font-size:clamp(28px,5vw,42px);margin:0">Choose a corridor</h1><span class="small">${esc(P.name)} · Grade ${P.grade} · Level ${tier()+1} of 6</span></div>
    <p style="margin:.4em 0">Unscramble the words and fix the sentence to win each coin. Corridors get harder as you go.</p>
    <div class="meter" aria-label="${n} of 12 corridors cleared"><i style="width:${n/12*100}%"></i></div>
-   <p class="small">${n} of 12 corridors cleared</p>
+   <p class="small">${n} of 12 corridors cleared · Secret passages read: ${Math.min(2,P.passages||0)} of 2${P.gatePass?' · <b>Gate Pass</b>: you skip the spelling test':''} · Once you enter a corridor, you must finish it.</p>
    <div class="purse">${HALLS.map((h,k)=>P.done.includes(k)?`<span class="coin" title="${h[2]}">${h[1]}</span>`:`<span class="coin empty"></span>`).join('')}</div>
-   <div class="doors">${HALLS.map((h,k)=>`<button class="door${P.done.includes(k)?' done':''}" data-k="${k}" style="background:${h[3]}" ${P.done.includes(k)?'disabled':''}><span class="sym">${h[1]}</span><span class="nm">${h[0]}</span><span class="small" style="color:#fff">${h[2]}</span></button>`).join('')}</div>
+   <div class="doors">${HALLS.map((h,k)=>`<button class="door${P.done.includes(k)?' done':''}" data-k="${k}" style="background:${h[3]}" ${P.done.includes(k)?'disabled':''}><span class="sym">${h[1]}</span><span class="nm">${h[0]}</span><span class="small" style="color:#fff">${h[2]}${PASS_HALLS.includes(k)?' · secret passage':''}</span></button>`).join('')}</div>
    <button class="tombdoor" id="tomb" ${all?'':'disabled'}>${all?'Enter the Tomb':'The Tomb is sealed · clear all 12'}</button>
   </div>`;
   main.querySelectorAll('.door:not(.done)').forEach(b=>b.onclick=()=>corridor(+b.dataset.k));
@@ -580,15 +632,24 @@ function pick(bank,used,count){
 }
 
 function corridor(k){
-  const h=HALLS[k],t=tier(),count=P.done.length>=6?4:3;
-  const words=pick(WORDS[t],P.usedW,count),sent=pick(SENT[t],P.usedS,1)[0];
+  full(false);
+  const h=HALLS[k],t=tier(),d=P.done.length,count=3+Math.floor(d/(band(P.grade)?3:4));
+  /* words grow longer inside each level, then the next level brings harder words */
+  let pool=WORDS[t].filter(x=>!P.usedW.includes(x[0]));if(pool.length<count)pool=WORDS[t].slice();
+  pool.sort((a,b)=>a[0].length-b[0].length);
+  const off=Math.round((pool.length-count)*(d%3)/2);
+  const words=shuffle(pool.slice(off,off+count)),sent=pick(SENT[t],P.usedS,1)[0];
   const tasks=[...words.map(w=>({type:'w',w})),{type:'s',s:sent}];
+  const hasP=PASS_HALLS.includes(k);
+  if(hasP){const bank=PASS[Math.min(2,band(P.grade))];let pp=bank.filter(x=>!(P.usedP||[]).includes(x[0]));if(!pp.length)pp=bank;tasks.push({type:'p',p:shuffle(pp)[0]})}
+  if(P.current!==k){P.current=k;save()}
   let step=0;
-  speak([`${h[0]}.`,`Unscramble ${count} words, then fix one sentence.`]);
+  speak([`${h[0]}.`,`Unscramble ${count} words, then fix one sentence.`].concat(hasP?['This corridor hides a secret passage. Read two secret passages correctly, and you will bypass the spelling test at the gate.']:[]));
   const head=()=>`<div class="hall" style="background:${h[3]}"><div class="row" style="justify-content:space-between"><h2>${h[0]}</h2><span class="coin">${h[1]}</span></div>
-     <div>Prize: ${h[2]} · Level ${t+1}</div><div class="steps">${tasks.map((_,j)=>`<i class="${j<step?'on':''}"></i>`).join('')}</div></div>`;
+     <div>Prize: ${h[2]} · Level ${t+1}${hasP?' · Secret passage inside':''}</div><div class="small" style="color:#fff;opacity:.9">No turning back: finish this corridor to leave it.</div><div class="steps">${tasks.map((_,j)=>`<i class="${j<step?'on':''}"></i>`).join('')}</div></div>`;
   const draw=()=>{
     const task=tasks[step];
+    if(task.type==='p')return passage(task);
     if(task.type==='w'){
       const word=task.w[0];let sc;do{sc=shuffle(word.split(''))}while(sc.join('')===word&&word.length>1);
       let hints=0,miss=0;
@@ -625,7 +686,7 @@ function corridor(k){
       $('#ck').onclick=()=>{
         const a=norm($('#sx').value),good=ok.map(norm);
         const loose=x=>x.toLowerCase().replace(/[^a-z' ]/g,'').replace(/\s+/g,' ').trim();
-        if(good.includes(a)){P.usedS.push(s);save();step++;return finish()}
+        if(good.includes(a)){P.usedS.push(s);save();step++;speak('Correct.');return step<tasks.length?setTimeout(next,900):finish()}
         $('#fb').className='fb no';
         if(a===norm(s)){$('#fb').textContent='You have not changed anything yet. Find the mistakes.';return}
         miss++;if(miss>=2)return kickOut();$('#tl2').textContent=2-miss;speak('Not quite. One try left.');
@@ -637,11 +698,48 @@ function corridor(k){
     }
   };
   const next=()=>draw();
+  const wordsOf=x=>x.toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean);
+  const lcs=(a,b)=>{const m=Array(b.length+1).fill(0);for(const x of a){let prev=0;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=x===b[j-1]?prev+1:Math.max(m[j],m[j-1]);prev=t}}return m[b.length]};
+  const passage=task=>{
+    const[good,bad]=task.p,gw=wordsOf(good),badSet=wordsOf(bad).filter((w,i)=>w!==gw[i]);
+    let miss=0;const have=P.passages||0;
+    main.innerHTML=head()+`<div class="card"><h3>Secret passage</h3>
+     <p>This scroll is written <b>backwards</b>, and a few words have <b>a wrong letter</b>. Read it from right to left. Then write it the right way, with every word spelled correctly, or read it out loud.</p>
+     <p class="small">Read <b>two</b> secret passages correctly and you will skip the spelling test at the gate. Passages read: <b>${have} of 2</b>${P.gatePass?' · You already have a Gate Pass':''}. This is a bonus: missing it will not kick you out.</p>
+     <div class="scrollp" dir="ltr">${esc([...bad].reverse().join(''))}</div>
+     <label for="px" class="small">The passage, the right way:</label>
+     <textarea id="px" spellcheck="false" autocomplete="off"></textarea>
+     <div class="row" style="margin-top:10px"><button class="btn" id="ck">Check</button><button class="btn2" id="mic">Read it out loud</button><button class="btn3" id="hn">Hint</button><button class="btn3" id="sk">Skip passage</button></div>
+     <div id="hb"></div><p class="fb" id="fb"></p><p class="small">Tries left: <b id="tl2">2</b></p></div>`;
+    $('#hn').onclick=()=>{$('#hb').innerHTML=`<div class="hint"><b>Hint:</b> it starts with "${esc(good.split(' ').slice(0,3).join(' '))}…" Look for ${badSet.length} words with a wrong letter.</div>`};
+    const win=()=>{
+      P.passages=have+1;P.usedP=(P.usedP||[]).concat([good]);
+      const earned=!P.gatePass&&P.passages>=2;if(earned)P.gatePass=true;save();
+      $('#fb').className='fb ok';$('#fb').textContent=earned?'You read it! You earned a Gate Pass.':'You read it perfectly!';
+      speak(earned?'You have earned a gate pass. You may now bypass the spelling test.':P.gatePass?'Correct.':'Well read. One more passage earns your gate pass.');
+      step++;setTimeout(finish,3200);
+    };
+    const lose=msg=>{miss++;$('#tl2').textContent=Math.max(0,2-miss);$('#fb').className='fb no';
+      if(miss>=2){$('#fb').textContent='The passage has closed. It said: '+good;speak('The passage has closed.');step++;setTimeout(finish,4200);return}
+      $('#fb').textContent=msg+' One try left.';speak('Not quite. One try left.')};
+    $('#ck').onclick=()=>{
+      const aw=wordsOf($('#px').value);
+      if(aw.length<3){$('#fb').className='fb no';$('#fb').textContent='Write the whole passage first.';return}
+      if(aw.join(' ')===gw.join(' '))return win();
+      const kept=badSet.filter(w=>aw.includes(w));
+      lose(kept.length?`Fix the spelling of: ${kept.join(', ')}.`:`${lcs(aw,gw)} of ${gw.length} words are right and in order.`);
+    };
+    $('#mic').onclick=()=>listen($('#mic'),(alts,err)=>{if(err){$('#fb').className='fb no';$('#fb').textContent=err;return}
+      const best=Math.max(...alts.map(x=>lcs(wordsOf(x),gw)));$('#px').value=alts[0];
+      if(best>=Math.ceil(gw.length*.9))return win();
+      lose(`I heard ${best} of ${gw.length} words. Read slowly and clearly.`)});
+    $('#sk').onclick=()=>{step++;finish()};
+  };
   const kickOut=()=>{P.passed=false;save();setLock(5,'corridor');speak('You have been kicked out of the portal. Try again in 5 minutes.');locked()};
   const finish=()=>{
-    P.done.push(k);save();
+    P.done.push(k);P.current=null;save();
     main.innerHTML=head()+`<div class="card" style="text-align:center"><span class="coin" style="width:90px;height:90px;font-size:30px;margin:0 auto">${h[1]}</span>
-     <h2 style="margin-top:14px">Corridor cleared!</h2><p>You won the ${h[2]}. ${12-P.done.length?`${12-P.done.length} corridors left.`:'The tomb is open!'}</p>
+     <h2 style="margin-top:14px">Corridor cleared!</h2><p>You won the ${h[2]}.${P.gatePass?' You hold a Gate Pass.':''} ${12-P.done.length?`${12-P.done.length} corridors left.`:'The tomb is open!'}</p>
      <button class="btn" id="mv">Move on</button></div>`;
     speak('Move on.');rain(h[1],14);
     $('#mv').onclick=hub;
@@ -656,6 +754,7 @@ function rain(sym,n){
 }
 
 function tomb(){
+  full(false);
   main.innerHTML=`<div class="card" style="text-align:center;background:linear-gradient(160deg,#3a2414,#6b3f1d);color:#fff3dc;border:0">
    <svg viewBox="0 0 320 180" style="width:min(100%,480px)" role="img" aria-label="An open wooden treasure chest overflowing with gold coins and jewels"><defs><linearGradient id="tWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5526"/><stop offset="1" stop-color="#43200b"/></linearGradient><linearGradient id="tGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#e0aa2a"/><stop offset="1" stop-color="#7a5000"/></linearGradient><radialGradient id="tCoin" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff6c4"/><stop offset=".5" stop-color="#e8b52e"/><stop offset="1" stop-color="#8a5d00"/></radialGradient><radialGradient id="tGlow"><stop offset="0" stop-color="#ffd76a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient></defs><ellipse cx="160" cy="70" rx="160" ry="70" fill="url(#tGlow)"/><ellipse cx="160" cy="168" rx="110" ry="9" fill="#000" opacity=".35"/><path d="M78 86L84 22Q160 2 236 22L242 86Z" fill="url(#tWood)"/><path d="M90 84l5-54Q160 14 225 30l5 54z" fill="#2a1206"/><path d="M120 24v62M200 24v62" stroke="url(#tGold)" stroke-width="10"/><ellipse cx="92" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="107" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="122" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="137" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="152" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="167" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="182" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="197" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="212" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="227" cy="84" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="106" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="121" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="136" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="151" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="166" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="181" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="196" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="211" cy="74" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="120" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="135" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="150" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="165" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="180" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="195" cy="64" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="134" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="149" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="164" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="179" cy="55" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="148" cy="47" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><ellipse cx="163" cy="47" rx="9" ry="5.5" fill="url(#tCoin)" stroke="#7a5000" stroke-width="1"/><circle cx="128" cy="62" r="4.5" fill="#d0192e"/><circle cx="186" cy="58" r="4.5" fill="#12a35a"/><circle cx="160" cy="44" r="4.5" fill="#2a64e0"/><path d="M104 74l6-10 6 10-6 4z" fill="#7fe3ff"/><rect x="72" y="86" width="176" height="76" rx="6" fill="url(#tWood)"/><path d="M72 112H248M72 138H248" stroke="#2a1206" stroke-opacity=".5" stroke-width="2"/><rect x="72" y="86" width="176" height="10" fill="url(#tGold)"/><rect x="94" y="86" width="12" height="76" fill="url(#tGold)"/><rect x="214" y="86" width="12" height="76" fill="url(#tGold)"/><rect x="148" y="104" width="24" height="28" rx="4" fill="url(#tGold)" stroke="#7a5000"/><circle cx="160" cy="115" r="3.5" fill="#2a1206"/><path d="M160 116v8" stroke="#2a1206" stroke-width="3"/></svg>
    <p class="big" style="font-family:Bungee;margin:.2em 0">You're now rich!</p>
@@ -664,7 +763,7 @@ function tomb(){
    <p class="small" style="color:#f1d9b5">${HALLS.map(h=>h[2]).join(' · ')}</p>
    <button class="btn" id="pa">Play a new quest</button></div>`;
   speak("You're now rich!");rain(HALLS.map(h=>h[1]),40);
-  $('#pa').onclick=()=>{P.done=[];save();hub()};
+  $('#pa').onclick=()=>{P.done=[];P.current=null;save();hub()};
 }
 
 /* ---------- teacher ---------- */
