@@ -167,7 +167,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
 
   /* ---------- student access (class gate) ---------- */
   var GATE=null, SAVED="", editing=GA&&GA.teacher(), live="", TCODE="";  /* TCODE: teacher code typed on this page, kept in memory only (reads the Teacher Watch list) */
-  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:["james"],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);if(j.confUrl)c.confUrl=String(j.confUrl);if(j.tools&&typeof j.tools==="object")c.tools=JSON.parse(JSON.stringify(j.tools));
+  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:[],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);if(j.confUrl)c.confUrl=String(j.confUrl);if(j.tools&&typeof j.tools==="object")c.tools=JSON.parse(JSON.stringify(j.tools));
     Object.keys(j.apps||{}).forEach(function(k){var s=j.apps[k]||{};c.apps[k]={mode:/^(open|locked|assigned)$/.test(s.mode)?s.mode:"open",students:Array.isArray(s.students)?s.students.slice():[]}});return c}
   /* the Parent conferences panel saves its sheet address on its own; keep this page's copy in step so a lock save never drops it */
   window.EC_CONF_SAVED=function(u){if(GATE)GATE.confUrl=u;var sv=JSON.parse(SAVED||"{}");sv.confUrl=u;SAVED=JSON.stringify(sv)};
