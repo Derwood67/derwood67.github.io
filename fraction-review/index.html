@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraction Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear classroom coach for 4th and 5th graders getting ready for a module check
+   IDEA: a pizza-shop order board: every question is an order, every answer gets a worked "recipe"
+   COLOUR and TYPE: tomato red, crust gold, basil green right / coral wrong; Baloo 2 + Atkinson Hyperlegible
+   LAYOUT: one centred column; Group Review widens for the board */
+:root{color-scheme:light dark;--bg:light-dark(#fff8f1,#1d1410);--card:light-dark(#fff,#2a1d17);--ink:light-dark(#2b1a12,#fbefe6);--soft:light-dark(#76584a,#c9ad9e);--red:#b8432b;--red2:light-dark(#fbe6dd,#4a261b);--gold:#f2b632;--ok:#2f7d32;--okbg:light-dark(#e3f4e3,#173a1a);--no:#c6402f;--nobg:light-dark(#fde5e1,#47201a);--line:light-dark(#efd9cb,#4a3328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;padding:8px 18px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Fraction Review" data-subject="math" data-tags="Grade 5|NC.5.NF.1|NC.5.NF.2|NC.5.NF.3|Group review"></script>
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in, blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>');
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim();
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){o.querySelector("#cg-msg").textContent="Please type your first name using letters.";return}
+      if(!allow(raw))return;
+      var n=tidy(raw);current=n;ssSet(NAME_KEY,n);close();badge();
+      try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  function sweep(){if(locked)return;
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var all=[ssGet(NAME_KEY),current,denied].concat(saved(),watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return;
+    fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};sweep()}).catch(function(){})}
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    if(WATCH){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||bad)return;if(isBlocked(i.value))bad="b";else if(notAssigned(i.value))bad=i.value;else current=i.value})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;if(isBlocked(nm))bad="b";else if(notAssigned(nm))bad=nm}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else showNotAssigned(bad)}}
+  function start(){
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+<style>
+header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 26px}
+.hd{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+body.wide .hd,body.wide main{max-width:1180px}
+header h1{font-size:clamp(30px,6vw,44px)}
+header p{margin:2px 0 0;opacity:.92}
+main{max-width:780px;margin:0 auto;padding:24px max(4vw,14px) 48px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px);box-shadow:0 6px 0 var(--line)}
+label{font-weight:700;display:block;margin:14px 0 6px}
+input[type=text],input[type=password]{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.modes,.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cnt{grid-template-columns:repeat(3,72px)}
+.modes button,.cnt button{background:var(--red2);color:var(--ink);text-align:left;padding:12px 14px;border-color:var(--line)}
+.cnt button{text-align:center}
+.modes button small{display:block;font-weight:400;color:var(--soft)}
+.modes button[aria-pressed=true],.cnt button[aria-pressed=true]{border-color:var(--red);background:var(--gold);color:#2b1a12}
+.modes button[aria-pressed=true] small{color:#4a3328}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.go{display:block;width:100%;margin-top:22px;background:var(--red);color:#fff;font-size:19px;min-height:54px}
+.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:400}
+.chk input{width:22px;height:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--soft);font-weight:700}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--no)}.dots i.now{outline:2px solid var(--red);outline-offset:1px}
+.tag{display:inline-block;background:var(--red2);color:var(--ink);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;margin:14px 0 4px}
+.stem p{margin:10px 0;font-size:19px}
+body.wide .stem p{font-size:26px}
+.stem .ask{font-weight:700}
+.box{display:inline-block;min-width:78px;min-height:46px;border:2px dashed var(--red);border-radius:10px;vertical-align:middle;text-align:center;padding:2px 8px;margin:0 4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tl{background:var(--red2);color:var(--ink);border-color:var(--line);font-size:15px;min-height:40px;padding:6px 14px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opts.tiles{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+.opts.pies{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opt{display:flex;align-items:center;gap:14px;background:var(--card);color:var(--ink);border:2px solid var(--line);text-align:left;font-size:19px;font-weight:400;padding:10px 14px;min-height:58px}
+body.wide .opt{font-size:26px;min-height:76px}
+.opt b.L{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--red2);font-family:"Baloo 2",sans-serif}
+.tiles .opt,.pies .opt{justify-content:center;flex-direction:column;gap:6px;font-size:24px}
+.opt:hover:not(:disabled){border-color:var(--red)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--no);background:var(--nobg)}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default}
+.inrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:16px}
+.inrow input{max-width:220px;font-size:22px;text-align:center}
+.inrow button{background:var(--red);color:#fff}
+.err{color:var(--no);font-weight:700;min-height:1.4em;margin:6px 0 0}
+/* stacked fractions */
+.mx{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.8em;line-height:1.05;margin:0 .12em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.fr>span:last-child{padding:0 .15em}
+.mx>.w{margin-right:.08em}
+.exp{margin-top:18px;border-radius:16px;padding:16px 18px;border:2px solid}
+.exp.ok{border-color:var(--ok);background:var(--okbg)}.exp.no{border-color:var(--no);background:var(--nobg)}
+.exp h3{font-size:26px}
+.exp .ans{font-weight:700;margin:4px 0 8px}
+.exp ol{margin:6px 0;padding-left:24px}.exp li{margin:4px 0}
+.exp .wo{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+body.wide .exp{font-size:22px}
+.next{background:var(--red);color:#fff;margin-top:14px}
+.hint{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--red2);border:1px solid var(--line)}
+/* group */
+.board{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.board div{flex:1 1 150px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--bg)}
+.board div.on{border-color:var(--red);background:var(--gold);color:#2b1a12}
+.board b{display:block;font-family:"Baloo 2",sans-serif;font-size:30px;line-height:1}
+.turn{font-family:"Baloo 2",sans-serif;font-size:26px;color:var(--red);margin-top:6px}
+.timer{font-weight:800;font-size:22px;color:var(--red)}
+.stealbar{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--nobg);border:2px solid var(--no);font-weight:700;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stealbar button{background:var(--no);color:#fff}
+/* done */
+.res{text-align:center}
+.big{font:800 64px "Baloo 2",sans-serif;color:var(--red)}
+.badge{display:inline-block;background:var(--gold);color:#2b1a12;font-weight:800;border-radius:999px;padding:4px 16px}
+.miss{text-align:left;margin-top:16px}
+.miss button{background:var(--red2);color:var(--ink);border-color:var(--line);margin:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.foot{text-align:center;margin-top:26px}
+.foot button{background:none;color:var(--soft);text-decoration:underline;font-weight:400}
+.tt{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.tt th,.tt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.note{font-size:14px;color:var(--soft)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--no)}
+</style>
+
+<header><div class="hd">
+  <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25" fill="#f2b632" stroke="#fff" stroke-width="3"/><path d="M28 28L28 3A25 25 0 0 1 53 28Z" fill="#fff8f1"/><g stroke="#b8432b" stroke-width="2"><line x1="28" y1="3" x2="28" y2="53"/><line x1="3" y1="28" x2="53" y2="28"/></g></svg>
+  <div><h1>Fraction Review</h1><p>Adding, subtracting and fractions as division · 18 questions</p></div>
+</div></header>
+
+<main>
+<section id="start" class="card">
+  <h2 style="font-size:30px">Get ready for the module check</h2>
+  <p style="margin:6px 0 0;color:var(--soft)">18 questions like the ones on the assessment. After every answer you will see the steps and the mistake to watch out for.</p>
+  <label id="ml">How are we reviewing?</label>
+  <div class="modes" role="group" aria-labelledby="ml">
+    <button type="button" data-m="solo" aria-pressed="true">Practice on my own<small>Answer all 18 at your own pace</small></button>
+    <button type="button" data-m="group" aria-pressed="false">Group Review<small>Teams on the board, steals and a scoreboard</small></button>
+  </div>
+  <div id="gset" class="hide">
+    <label id="tl">Number of teams</label>
+    <div class="cnt" id="tcount" role="group" aria-labelledby="tl"><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button></div>
+    <div class="teams" id="tnames"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="mix"> Mix up the order of the questions</label>
+  <button class="go" id="startBtn" type="button">Start practice</button>
+</section>
+
+<section id="quiz" class="card hide">
+  <div id="board" class="board hide"></div>
+  <div class="top"><span id="qn"></span><div class="dots" id="dots"></div></div>
+  <div class="turn hide" id="turn"></div>
+  <span class="tag" id="qtag"></span>
+  <div class="stem" id="stem"></div>
+  <div class="tools"><button class="tl" id="readB" type="button">🔊 Read it to me</button><button class="tl" id="hintB" type="button">Need a hint?</button><button class="tl hide" id="timerB" type="button">Start 30-second timer</button><span class="timer" id="clock" aria-live="polite"></span></div>
+  <div class="hint hide" id="hint"></div>
+  <div id="opts"></div>
+  <div class="stealbar hide" id="steal" aria-live="polite"></div>
+  <div id="ex"></div>
+</section>
+
+<section id="done" class="card res hide">
+  <h2 id="dh" style="font-size:32px"></h2>
+  <div class="big" id="sc"></div>
+  <span class="badge" id="bd"></span>
+  <p id="dm" style="color:var(--soft);max-width:540px;margin:14px auto 0"></p>
+  <div class="miss" id="miss"></div>
+  <div class="row"><button class="go" style="width:auto;margin:0" id="again" type="button">Review again</button><button class="ghost" id="home" type="button">Back to start</button></div>
+</section>
+
+<section id="teach" class="hide">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-size:30px">Teacher dashboard</h2><button class="ghost" id="tclose" type="button">Close</button></div>
+    <form id="tf">
+      <label for="tc">Teacher code</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="tc" type="password" inputmode="numeric" autocomplete="off" style="max-width:220px"><button class="go" style="width:auto;margin:0" type="submit">Open</button></div>
+      <p class="err" id="terr" role="alert"></p>
+    </form>
+    <div id="tbody" class="hide">
+      <p class="note" style="margin:4px 0 0">Reading tools (read aloud, talk to type, captions, easy-read font) are assigned to each student in Control Center. Results below are saved on this device and browser only.</p>
+      <h3 style="font-size:22px;margin-top:18px">Questions missed most</h3>
+      <div id="tq"></div>
+      <h3 style="font-size:22px;margin-top:22px">Practice rounds</h3>
+      <div id="tres"></div>
+      <h3 style="font-size:22px;margin-top:22px">Group reviews</h3>
+      <div id="tgrp"></div>
+      <div class="row" style="justify-content:flex-start"><button class="ghost" id="tclr" type="button">Clear all results</button></div>
+    </div>
+  </div>
+</section>
+<div class="foot"><button id="tbtn" type="button">Teacher</button></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* "6 2/3" and "5/12" become stacked fractions; everything else is escaped */
+const F=s=>esc(s).replace(/(\d+) (\d+)\/(\d+)|(\d+)\/(\d+)/g,(m,w,n,d,n2,d2)=>w?`<span class="mx" aria-label="${w} and ${n} over ${d}"><span class="w">${w}</span><span class="fr"><span>${n}</span><span>${d}</span></span></span>`:`<span class="fr" aria-label="${n2} over ${d2}"><span>${n2}</span><span>${d2}</span></span>`);
+const B=s=>F(s).replace(/\[box\]/g,'<span class="box" id="boxv"></span>');
+const say=s=>String(s).replace(/(\d+) (\d+)\/(\d+)/g,'$1 and $2 over $3').replace(/(\d+)\/(\d+)/g,'$1 over $2').replace(/−/g,' minus ').replace(/÷/g,' divided by ').replace(/×/g,' times ').replace(/\[box\]/g,' blank ');
+function pie(n){let p='';for(let k=0;k<8;k++){const a=-Math.PI/2+k*Math.PI/4,b=a+Math.PI/4,x0=40+34*Math.cos(a),y0=40+34*Math.sin(a),x1=40+34*Math.cos(b),y1=40+34*Math.sin(b);p+=`<path d="M40 40L${x0.toFixed(2)} ${y0.toFixed(2)}A34 34 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${k<n?'#f2b632':'none'}" stroke="currentColor" stroke-width="1.5"/>`}return`<svg width="96" height="96" viewBox="0 0 80 80" role="img" aria-label="${n} of 8 slices shaded">${p}</svg>`}
+
+const Q=[
+{tag:'Subtract from one whole',type:'tiles',stem:['On Monday, Jaylen completed 1/4 of his weekly assignments. On Tuesday, he completed 1/3 of his weekly assignments. On Wednesday, he completed the rest of the weekly assignments.','On Wednesday, Jaylen completed [box] of his weekly assignments.'],opts:['2/7','7/12','5/12','1/12'],ans:2,
+ hint:'All the assignments together make 1 whole. Use twelfths for 1/4 and 1/3.',
+ steps:['All of the assignments make one whole: 1 = 12/12.','Find a common denominator for 1/4 and 1/3. Both 4 and 3 go into 12, so 1/4 = 3/12 and 1/3 = 4/12.','Add Monday and Tuesday: 3/12 + 4/12 = 7/12.','Subtract from the whole: 12/12 − 7/12 = 5/12.'],
+ watch:'7/12 is what he did Monday and Tuesday, not Wednesday. 2/7 comes from adding the tops and the bottoms, which is never allowed.'},
+{tag:'Subtract from one whole',type:'tiles',stem:['On Thursday, Sofia completed 1/2 of her weekly assignments. On Friday, she completed 1/5 of her weekly assignments. On Saturday, she completed the rest of the weekly assignments.','On Saturday, Sofia completed [box] of her weekly assignments.'],opts:['2/7','1/10','3/10','7/10','5/7'],ans:2,
+ hint:'1 whole = 10/10. Change 1/2 and 1/5 into tenths.',
+ steps:['One whole = 10/10.','The common denominator for 1/2 and 1/5 is 10: 1/2 = 5/10 and 1/5 = 2/10.','Thursday + Friday: 5/10 + 2/10 = 7/10.','Saturday is the rest: 10/10 − 7/10 = 3/10.'],
+ watch:'7/10 is the part already done. 2/7 and 5/7 come from adding the denominators.'},
+{tag:'Fraction as division',type:'mc',stem:['Which expression can be used to represent the fraction 5/9?'],opts:['9 ÷ 5','5 × 9','5 ÷ 9','9 × 5'],ans:2,
+ hint:'The fraction bar means "divided by." Read it from top to bottom.',
+ steps:['A fraction is a division problem. The fraction bar means "divided by."','The numerator (top) is divided by the denominator (bottom).','So 5/9 = 5 ÷ 9.'],
+ watch:'9 ÷ 5 flips the order and equals 9/5, a different number. Multiplying has nothing to do with a fraction bar.'},
+{tag:'Add mixed numbers',type:'mc',stem:['Ms. Rivera has 6 2/3 pounds of apples. Her student teacher has 4 5/6 pounds of apples.','How many pounds of apples do Ms. Rivera and her student teacher have altogether?'],opts:['10 7/9 pounds of apples','10 1/2 pounds of apples','11 1/2 pounds of apples','11 7/9 pounds of apples'],ans:2,
+ hint:'"Altogether" means add. Change 2/3 into sixths first.',
+ steps:['"Altogether" means add: 6 2/3 + 4 5/6.','Make like denominators. 3 goes into 6, so 2/3 = 4/6. Now it is 6 4/6 + 4 5/6.','Add the whole numbers: 6 + 4 = 10. Add the fractions: 4/6 + 5/6 = 9/6.','9/6 is more than one whole: 9/6 = 1 3/6. So 10 + 1 3/6 = 11 3/6.','Simplify: 3/6 = 1/2. The answer is 11 1/2 pounds.'],
+ watch:'10 7/9 adds the tops and the bottoms. 10 1/2 forgets to carry the extra whole from 9/6.'},
+{tag:'Fraction models',type:'pies',stem:['Marcus bought a pizza and ate 1/4 of the pizza for lunch. Marcus ate more of the pizza for dinner. After Marcus ate more, 3/8 of the pizza remained.','Which shaded fraction model represents the amount of the pizza Marcus ate for dinner?'],opts:[2,3,1,5],ans:1,
+ hint:'The models have 8 slices, so think in eighths. Lunch was 1/4 = 2/8.',
+ steps:['The models are cut into 8 slices, so use eighths. The whole pizza = 8/8.','Lunch: 1/4 = 2/8.','Left at the end: 3/8.','Dinner is what is missing: 8/8 − 2/8 − 3/8 = 3/8.','Find the model with 3 of 8 slices shaded.'],
+ watch:'Model A (2 slices) shows lunch. Model D (5 slices) shows lunch and dinner together. The question asks only about dinner.'},
+{tag:'Subtract from a whole number',type:'mc',stem:['What is the difference of 5 − 2 1/4?'],opts:['2 1/4','2 3/4','3 1/4','3 3/4'],ans:1,
+ hint:'5 has no fraction part. Rename 5 as 4 and 4/4.',
+ steps:['5 has no fraction part, so borrow 1 whole and write it as fourths: 5 = 4 4/4.','Subtract: 4 4/4 − 2 1/4.','Whole numbers: 4 − 2 = 2. Fractions: 4/4 − 1/4 = 3/4.','The answer is 2 3/4. Check: 2 3/4 + 2 1/4 = 5.'],
+ watch:'3 1/4 or 3 3/4 happens when you do 5 − 2 = 3 and forget you still have to take away the 1/4.'},
+{tag:'Subtract mixed numbers',type:'mc',stem:['What is the difference of 4 1/6 − 1 2/3?'],opts:['2 1/2','3 1/2','2 1/3','3 1/3'],ans:0,
+ hint:'Change 2/3 into sixths. Can you take that from 1/6? If not, regroup.',
+ steps:['Make like denominators: 2/3 = 4/6. Now it is 4 1/6 − 1 4/6.','You cannot take 4/6 from 1/6, so regroup. Take 1 whole from the 4 and make it 6/6: 4 1/6 = 3 7/6.','Subtract: whole numbers 3 − 1 = 2, fractions 7/6 − 4/6 = 3/6.','Simplify: 2 3/6 = 2 1/2.'],
+ watch:'3 1/2 comes from flipping the fractions (4/6 − 1/6) instead of regrouping. Always take the second fraction away from the first.'},
+{tag:'Division with a fraction answer',type:'mc',stem:['Tariq had 29 yards of ribbon to make 4 banners. He used the same amount of ribbon for each banner.','How much ribbon did Tariq use for each banner?'],opts:['6 1/4 yards','6 4/7 yards','7 1/4 yards','7 4/7 yards'],ans:2,
+ hint:'Share 29 yards among 4 banners: 29 ÷ 4. What happens to the leftover?',
+ steps:['Sharing 29 yards equally among 4 banners means 29 ÷ 4.','4 × 7 = 28, so each banner gets 7 whole yards with 1 yard left over.','The leftover 1 yard is shared by 4 banners: 1 ÷ 4 = 1/4.','Each banner gets 7 1/4 yards. (29 ÷ 4 = 29/4 = 7 1/4.)'],
+ watch:'The remainder becomes the numerator and the number of groups (4) becomes the denominator. 7 4/7 mixes those up.'},
+{tag:'Subtract with regrouping',type:'mc',stem:['What is the value of 3 1/6 − 2/3?'],opts:['1/2','2 1/3','3 1/2','2 1/2'],ans:3,
+ hint:'2/3 = 4/6. Can you take 4/6 from 1/6? Regroup one whole.',
+ steps:['Make like denominators: 2/3 = 4/6. Now it is 3 1/6 − 4/6.','You cannot take 4/6 from 1/6, so regroup: 3 1/6 = 2 7/6.','Subtract: 2 7/6 − 4/6 = 2 3/6.','Simplify: 2 3/6 = 2 1/2.'],
+ watch:'3 1/2 forgets to take away the whole that was borrowed. 1/2 forgets the whole numbers completely.'},
+{tag:'Add mixed numbers',type:'mc',stem:['What is the value of 4 3/4 + 2 5/6?'],opts:['7 7/12','6 8/10','6 7/12','7 8/10'],ans:0,
+ hint:'4 and 6 both go into 12. Change both fractions into twelfths.',
+ steps:['The common denominator for 4 and 6 is 12: 3/4 = 9/12 and 5/6 = 10/12.','Whole numbers: 4 + 2 = 6. Fractions: 9/12 + 10/12 = 19/12.','19/12 = 1 7/12, so 6 + 1 7/12 = 7 7/12.'],
+ watch:'6 8/10 and 7 8/10 come from adding tops and bottoms. 6 7/12 forgets to carry the extra whole.'},
+{tag:'Write an improper fraction',type:'input',stem:['Nadia bought 5 1/4 pounds of chicken at the grocery store. She used 2 1/2 pounds of chicken to make tacos.','How many pounds of chicken does Nadia have left? Write the answer as an improper fraction (a fraction greater than one).'],ans:'11/4',mixed:'2 3/4',
+ hint:'"Have left" means subtract. 1/2 = 2/4. Then change your mixed number into fourths.',
+ steps:['"Have left" means subtract: 5 1/4 − 2 1/2.','Like denominators: 1/2 = 2/4. Now it is 5 1/4 − 2 2/4.','Regroup: 5 1/4 = 4 5/4.','Subtract: 4 5/4 − 2 2/4 = 2 3/4.','Change to an improper fraction: 2 wholes = 8/4, and 8/4 + 3/4 = 11/4.'],
+ watch:'The question asks for an improper fraction. 2 3/4 is the right amount in the wrong form, so it would be marked wrong.'},
+{tag:'Estimate a quotient',type:'mc',stem:['Six families want to share a 27-pound bag of rice equally by weight. Approximately how many pounds of rice should each family receive?'],opts:['between 2 and 3 pounds','between 3 and 4 pounds','between 4 and 5 pounds','between 5 and 6 pounds'],ans:2,
+ hint:'27 ÷ 6. Which two facts of 6 does 27 sit between?',
+ steps:['Sharing 27 pounds among 6 families means 27 ÷ 6.','Use multiplication facts: 6 × 4 = 24 and 6 × 5 = 30.','27 is between 24 and 30, so the answer is between 4 and 5.','The exact answer is 27 ÷ 6 = 4 3/6 = 4 1/2 pounds.'],
+ watch:'"Approximately" means you only need the two whole numbers the answer falls between.'},
+{tag:'Division with a fraction answer',type:'mc',stem:['Devon bought a 15-pound bag of flour. He used an equal amount of the bag for each of 4 batches of bread. How many pounds of flour did Devon use for each batch?'],opts:['4/15 pound','3 3/4 pounds','3 1/4 pounds','4 1/4 pounds'],ans:1,
+ hint:'15 ÷ 4. How many whole pounds, and what is left over?',
+ steps:['Equal amounts for 4 batches means 15 ÷ 4.','4 × 3 = 12, with 3 pounds left over.','Share the leftover 3 pounds among 4 batches: 3/4.','Each batch uses 3 3/4 pounds.'],
+ watch:'4/15 is 4 ÷ 15 (the numbers are flipped). Each batch must get more than 1 pound, because there is a lot of flour and only 4 batches.'},
+{tag:'Match a situation to a fraction',type:'mc',stem:['Which of the following situations can be represented by the fraction 17/5?'],opts:['Liam has 5 boxes of crayons with 17 crayons in each box.','Zoe walked 17 blocks on Monday and then 5 blocks on Tuesday.','Andre has 17 cups of juice that he will pour equally into 5 pitchers.','Grace made 17 cups of soup from one can containing 5 ounces.'],ans:2,
+ hint:'17/5 means 17 ÷ 5. Look for something split into equal groups.',
+ steps:['17/5 means 17 ÷ 5.','That is 17 of something split into 5 equal groups.','Andre pouring 17 cups equally into 5 pitchers is exactly that.'],
+ watch:'A is multiplication (5 groups of 17). B is addition (17 + 5). D is not equal sharing at all.'},
+{tag:'Fraction as division',type:'mc',stem:['A trail that is three miles long was divided into four equal sections. What was the length of each section?'],opts:['3/4 mile','1/4 mile','1/3 mile','1 1/3 miles'],ans:0,
+ hint:'3 miles ÷ 4 sections. Any division can be written as a fraction.',
+ steps:['3 miles split into 4 equal sections means 3 ÷ 4.','Any division can be written as a fraction: 3 ÷ 4 = 3/4.','Each section is 3/4 mile.'],
+ watch:'1 1/3 is 4 ÷ 3 (flipped). 1/4 would only be right if the trail were 1 mile long.'},
+{tag:'Fair sharing',type:'mc',stem:['Keisha must divide 7 oranges among her 4 cousins. Each cousin receives the same amount, and there are no oranges left over.','How many oranges did each cousin receive?'],opts:['1 1/4 oranges','1 3/7 oranges','1 4/7 oranges','1 3/4 oranges'],ans:3,
+ hint:'7 ÷ 4. Give out whole oranges first, then cut up the leftovers.',
+ steps:['7 oranges shared by 4 cousins: 7 ÷ 4.','Each cousin gets 1 whole orange (4 × 1 = 4), leaving 3 oranges.','Share the 3 leftover oranges among 4 cousins: 3/4 each.','Each cousin gets 1 3/4 oranges.'],
+ watch:'1 3/7 and 1 4/7 use 7 as the denominator. The denominator is the number of people sharing, which is 4.'},
+{tag:'Fair sharing',type:'mc',stem:['Four friends are sharing a pan of brownies. The pan is cut into 18 pieces. How many pieces of brownie will each friend get if the brownies are divided equally?'],opts:['4 pieces','4 1/2 pieces','5 pieces','5 1/2 pieces'],ans:1,
+ hint:'18 ÷ 4. Don\'t forget the leftover pieces get shared too.',
+ steps:['18 pieces shared by 4 friends: 18 ÷ 4.','4 × 4 = 16, with 2 pieces left over.','Share the 2 leftover pieces among 4 friends: 2/4 = 1/2.','Each friend gets 4 1/2 pieces.'],
+ watch:'Answering 4 ignores the leftover pieces. Divided equally means the leftovers get shared too.'},
+{tag:'Sharing less than one whole',type:'mc',stem:['At a class picnic, 10 people shared 4 pies equally.','How much of a pie did each person get to eat?'],opts:['1/10 pie','2/5 pie','4/14 pie','2 1/2 pies'],ans:1,
+ hint:'4 pies ÷ 10 people. There are fewer pies than people, so each gets less than 1.',
+ steps:['4 pies shared by 10 people: 4 ÷ 10 = 4/10.','Simplify: divide the top and bottom by 2, so 4/10 = 2/5.','Each person gets 2/5 of a pie. That makes sense: fewer pies than people means less than one whole each.'],
+ watch:'2 1/2 is 10 ÷ 4 (flipped). 4/14 adds the two numbers to make the denominator.'}
+];
+Q.forEach((q,i)=>q.n=i+1);
+
+const KEY='echols-fraction-review';
+const S={mode:'solo',order:[],i:0,res:[],q:null,locked:false};
+const G={teams:[],turn:0,steal:-1,tried:[],timer:null};
+const who=()=>{try{const g=(sessionStorage.getItem('echols-classgate-name')||'').trim().split(/\s+/)[0];if(g&&!/^guest$/i.test(g))return g}catch(e){}return 'Student'};
+function show(id){for(const s of['start','quiz','done','teach'])$(s).classList.toggle('hide',s!==id);document.body.classList.toggle('wide',id==='quiz'&&S.mode==='group');scrollTo(0,0)}
+function press(sel,el){document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===el))}
+
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{press('.modes button',b);S.mode=b.dataset.m;$('gset').classList.toggle('hide',S.mode!=='group');$('startBtn').textContent=S.mode==='group'?'Start Group Review':'Start practice';teamInputs()});
+document.querySelectorAll('#tcount button').forEach(b=>b.onclick=()=>{press('#tcount button',b);teamInputs()});
+function teamInputs(){const old=[...document.querySelectorAll('#tnames input')].map(i=>i.value);const n=+document.querySelector('#tcount [aria-pressed=true]').dataset.n;
+  $('tnames').innerHTML=[...Array(n)].map((_,i)=>`<div><label for="tn${i}">Team ${i+1} name</label><input type="text" id="tn${i}" maxlength="20" value="${esc(old[i]||'')}" placeholder="Team ${i+1}"></div>`).join('')}
+teamInputs();
+
+$('startBtn').onclick=()=>{
+  S.order=Q.map((_,i)=>i);if($('mix').checked)shuffle(S.order);
+  S.i=0;S.res=[];
+  if(S.mode==='group'){G.teams=[...document.querySelectorAll('#tnames input')].map((x,i)=>({name:x.value.trim()||`Team ${i+1}`,pts:0}));G.turn=0}
+  show('quiz');render()};
+
+function boardHTML(){return G.teams.map((t,i)=>`<div class="${i===curTeam()?'on':''}">${esc(t.name)}<b>${t.pts}</b></div>`).join('')}
+function curTeam(){return G.steal>=0?G.steal:G.turn%G.teams.length}
+function dots(){$('dots').innerHTML=S.order.map((_,i)=>`<i class="${S.res[i]===true?'ok':S.res[i]===false?'no':''} ${i===S.i?'now':''}"></i>`).join('')}
+
+function render(){
+  const q=S.q=Q[S.order[S.i]];S.locked=false;G.steal=-1;G.tried=[];stopTimer();
+  const grp=S.mode==='group';
+  $('board').classList.toggle('hide',!grp);$('turn').classList.toggle('hide',!grp);$('timerB').classList.toggle('hide',!grp);
+  if(grp){$('board').innerHTML=boardHTML();$('turn').textContent=`${G.teams[curTeam()].name}, it's your turn!`}
+  $('qn').textContent=`Question ${S.i+1} of ${Q.length}`;dots();
+  $('qtag').textContent=q.tag;
+  $('stem').innerHTML=q.stem.map((p,j)=>`<p class="${j===q.stem.length-1?'ask':''}">${B(p)}</p>`).join('');
+  $('hint').classList.add('hide');$('hint').innerHTML=F(q.hint);$('ex').innerHTML='';$('steal').classList.add('hide');
+  const box=$('opts');
+  if(q.type==='input'){box.className='';box.innerHTML=`<form class="inrow" id="inf"><div><label for="inv" style="margin:0 0 6px">Your answer (example: 9/4)</label><input type="text" id="inv" autocomplete="off" inputmode="text"></div><button type="submit">Check</button></form><p class="err" id="inerr"></p>`;
+    $('inf').onsubmit=e=>{e.preventDefault();checkInput()};return}
+  box.className='opts'+(q.type==='tiles'?' tiles':q.type==='pies'?' pies':'');
+  box.innerHTML=q.opts.map((o,j)=>{const L=q.type==='tiles'?'':`<b class="L">${'ABCDE'[j]}</b>`;const body=q.type==='pies'?pie(o):F(o);return`<button type="button" class="opt" data-j="${j}">${L}<span>${body}</span></button>`}).join('');
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.j));
+}
+
+function choose(j){
+  if(S.locked)return;const q=S.q,good=j===q.ans;
+  const b=$('opts').querySelector(`[data-j="${j}"]`);
+  if(q.type==='tiles'&&good)$('boxv').innerHTML=F(q.opts[j]);
+  if(S.mode==='group'){
+    if(good){G.teams[curTeam()].pts++;finish(true,j)}
+    else{b.classList.add('no');b.disabled=true;G.tried.push(curTeam());
+      const left=G.teams.map((_,i)=>i).filter(i=>!G.tried.includes(i));
+      if(G.steal<0&&left.length){stopTimer();$('steal').classList.remove('hide');$('steal').innerHTML=`Not quite! Another team can steal. <span style="display:flex;gap:8px;flex-wrap:wrap">${left.map(i=>`<button type="button" data-t="${i}">${esc(G.teams[i].name)} steals</button>`).join('')}<button type="button" class="ghost" data-t="-1" style="background:var(--card);color:var(--ink)">No steal, show the answer</button></span>`;
+        $('steal').querySelectorAll('button').forEach(x=>x.onclick=()=>{$('steal').classList.add('hide');const t=+x.dataset.t;if(t<0)return finish(false,j);G.steal=t;$('board').innerHTML=boardHTML();$('turn').textContent=`${G.teams[t].name}, steal it!`})}
+      else finish(false,j)}
+    return}
+  finish(good,j)}
+
+function checkInput(){
+  if(S.locked)return;const q=S.q,v=$('inv').value.replace(/\s+/g,' ').trim(),c=v.replace(/\s/g,'');
+  if(!v){$('inerr').textContent='Type your answer first.';return}
+  if(!/^\d+\/\d+$/.test(c)&&!/^\d+ \d+\/\d+$/.test(v)&&!/^\d+$/.test(c)){$('inerr').textContent='Write it as a fraction, like 9/4.';return}
+  $('inerr').textContent='';
+  const good=c===q.ans;let note='';
+  if(!good&&v===q.mixed)note='That is the right amount, but the question asks for an improper fraction. 2 3/4 = 11/4.';
+  else if(!good&&/^\d+\/\d+$/.test(c)){const[a,b]=c.split('/').map(Number);if(b&&a*4===11*b&&c!==q.ans)note=`${c} is equal to 11/4, but 11/4 is the expected answer. Use fourths.`}
+  $('inv').disabled=true;$('inf').querySelector('button').disabled=true;
+  if(S.mode==='group'&&good)G.teams[curTeam()].pts++;
+  finish(good,null,note)}
+
+function finish(good,j,note){
+  S.locked=true;stopTimer();const q=S.q;S.res[S.i]=good;dots();
+  if(q.type!=='input')$('opts').querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k===q.ans)x.classList.add('ok');else if(k===j)x.classList.add('no');else x.classList.add('dim')});
+  if(q.type==='tiles')$('boxv').innerHTML=F(q.opts[q.ans]);
+  if(S.mode==='group'){$('board').innerHTML=boardHTML();$('turn').textContent=good?`Point for ${G.teams[curTeam()].name}!`:'No points this time.'}
+  const ansTxt=q.type==='input'?q.ans:q.type==='pies'?`${'ABCD'[q.ans]} (3 of 8 slices shaded)`:(q.type==='tiles'?'':`${'ABCDE'[q.ans]}. `)+q.opts[q.ans];
+  const last=S.i===S.order.length-1;
+  $('ex').innerHTML=`<div class="exp ${good?'ok':'no'}" aria-live="polite"><h3>${good?pick(['You got it!','Correct!','Nice work!',"That's right!"]):pick(['Not quite.','Almost!','Good try.'])}</h3>
+    ${note?`<p>${F(note)}</p>`:''}<p class="ans">Answer: ${F(ansTxt)}</p><ol>${q.steps.map(s=>`<li>${F(s)}</li>`).join('')}</ol><p class="wo"><b>Watch out:</b> ${F(q.watch)}</p></div>
+    <button class="next" id="nextB" type="button">${last?'See results':'Next question'}</button>`;
+  $('nextB').onclick=next;$('nextB').focus({preventScroll:true});
+  speechSynthesis&&speechSynthesis.cancel()}
+
+function next(){if(S.mode==='group')G.turn++;S.i++;if(S.i<S.order.length)render();else done()}
+
+function done(){
+  const score=S.res.filter(Boolean).length,n=S.order.length,missed=S.order.filter((_,i)=>S.res[i]===false).map(i=>Q[i].n);
+  const all=store.get(KEY,{solo:[],group:[],miss:{}});
+  missed.forEach(m=>all.miss[m]=(all.miss[m]||0)+1);
+  if(S.mode==='group'){
+    const top=Math.max(...G.teams.map(t=>t.pts)),win=G.teams.filter(t=>t.pts===top);
+    $('dh').textContent=win.length>1?"It's a tie!":`${win[0].name} wins!`;
+    $('sc').innerHTML=G.teams.map(t=>`${esc(t.name)} ${t.pts}`).join(' · ');$('sc').style.fontSize='34px';
+    $('bd').textContent=`Class got ${score} of ${n} right`;
+    $('dm').textContent='Go back over the questions the class missed before the assessment.';
+    all.group.unshift({d:Date.now(),teams:G.teams.map(t=>({name:t.name,pts:t.pts})),score,n,missed});
+  }else{
+    const pct=score/n;$('sc').style.fontSize='';
+    $('dh').textContent=`${who()==='Student'?'Great work':'Great work, '+who()}!`;$('sc').textContent=`${score} / ${n}`;
+    $('bd').textContent=score>=16?'Mastery':pct>=.7?'Almost':pct>=.5?'Not yet':'Keep practicing';
+    $('dm').textContent=missed.length?'Tap a question you missed to look at it again.':'You got every question right. You are ready!';
+    all.solo.unshift({d:Date.now(),name:who(),score,n,missed});
+  }
+  store.set(KEY,all);
+  $('miss').innerHTML=missed.length?`<p style="font-weight:700;margin:0">Questions to look at again:</p>${missed.map(m=>`<button type="button" data-q="${m}">Question ${m}</button>`).join('')}`:'';
+  $('miss').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=+b.dataset.q-1;S.mode='solo';S.order=[k];S.i=0;S.res=[];show('quiz');render()});
+  show('done')}
+$('again').onclick=()=>$('startBtn').click();
+$('home').onclick=()=>{show('start')};
+
+$('hintB').onclick=()=>$('hint').classList.toggle('hide');
+$('readB').onclick=()=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const q=S.q;
+  let t=q.stem.join(' ');if(q.type==='mc')t+=' '+q.opts.map((o,j)=>'ABCD'[j]+'. '+o).join('. ');if(q.type==='tiles')t+=' The choices are: '+q.opts.join(', ');if(q.type==='pies')t+=' A, 2 slices shaded. B, 3 slices shaded. C, 1 slice shaded. D, 5 slices shaded.';
+  const u=new SpeechSynthesisUtterance(say(t));u.rate=.9;speechSynthesis.speak(u)};
+function stopTimer(){clearInterval(G.timer);G.timer=null;$('clock').textContent=''}
+$('timerB').onclick=()=>{stopTimer();let s=30;$('clock').textContent=s+'s';G.timer=setInterval(()=>{s--;$('clock').textContent=s>0?s+'s':"Time's up!";if(s<=0){clearInterval(G.timer);G.timer=null}},1000)};
+
+/* teacher */
+$('tbtn').onclick=()=>{show('teach');$('tc').value='';$('terr').textContent='';$('tf').classList.remove('hide');$('tbody').classList.add('hide');$('tc').focus()};
+$('tclose').onclick=()=>show('start');
+$('tf').addEventListener('submit',e=>{e.preventDefault();if($('tc').value==='8531'){$('tf').classList.add('hide');$('tbody').classList.remove('hide');renderT()}else $('terr').textContent='That code is not right.'});
+const day=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function renderT(){const all=store.get(KEY,{solo:[],group:[],miss:{}});
+  const rows=Object.entries(all.miss).sort((a,b)=>b[1]-a[1]).slice(0,8),mx=rows.length?rows[0][1]:1;
+  $('tq').innerHTML=rows.length?`<table class="tt"><thead><tr><th>Question</th><th>Skill</th><th>Times missed</th></tr></thead><tbody>${rows.map(([k,v])=>`<tr><td>Question ${k}</td><td>${esc(Q[k-1].tag)}</td><td style="display:flex;gap:8px;align-items:center"><div class="bar" style="width:120px"><i style="width:${v/mx*100}%"></i></div>${v}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No misses saved yet.</p>';
+  $('tres').innerHTML=all.solo.length?`<table class="tt"><thead><tr><th>Student</th><th>When</th><th>Score</th><th>Missed</th></tr></thead><tbody>${all.solo.map(r=>`<tr><td>${esc(r.name)}</td><td>${day(r.d)}</td><td>${r.score}/${r.n}</td><td>${r.missed.join(', ')||'None'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No practice rounds yet.</p>';
+  $('tgrp').innerHTML=all.group.length?`<table class="tt"><thead><tr><th>When</th><th>Teams</th><th>Class right</th><th>Missed</th></tr></thead><tbody>${all.group.map(r=>`<tr><td>${day(r.d)}</td><td>${r.teams.map(t=>esc(t.name)+' '+t.pts).join(' · ')}</td><td>${r.score}/${r.n}</td><td>${r.missed.join(', ')||'None'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No group reviews yet.</p>'}
+$('tclr').onclick=()=>{if(confirm('Delete every saved result on this device?')){store.set(KEY,{solo:[],group:[],miss:{}});renderT()}};
+</script>
+</body>
+</html>
