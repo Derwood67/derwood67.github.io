@@ -94,11 +94,11 @@ textarea{min-height:76px;resize:vertical}
 <script src="config.js"></script>
 <script>
 {
-const CONFIG={teacher:"Mr. Echols",room:"Room 2",school:"Morehead Montessori Elementary",email:"darren_echols@dpsnc.net",
-  first:"2026-11-30",last:"2026-12-17",times:["14:30","14:45","15:00","15:15"],minutes:15};
-const URL_RX=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
-let SHEET_URL=String(window.CONFERENCE_SHEET_URL||"").trim(),HAS_SHEET=URL_RX.test(SHEET_URL);
-let booked=new Set(),loaded=false,offline=false,lookup='',hits=null,teach=null,teachKey='',teachErr='',busy=false;
+/* Sign-ups are emailed to the teacher through FormSubmit (no Google Sheet).
+   Times the teacher has marked taken come from /classgate.json → confBooked (saved from Control Center). */
+const CONFIG=window.CONF;
+const SEND_URL='https://formsubmit.co/ajax/'+CONFIG.email;
+let booked=new Set(),loaded=false,busy=false;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -113,148 +113,136 @@ const t12=h=>{const [H,M]=h.split(':').map(Number);return `${(H+11)%12+1}:${pad(
 const endOf=h=>{const [H,M]=h.split(':').map(Number);const x=H*60+M+CONFIG.minutes;return `${pad(Math.floor(x/60))}:${pad(x%60)}`};
 const longDate=iso=>{const [y,m,dd]=iso.split('-').map(Number);const w=new Date(Date.UTC(y,m-1,dd)).getUTCDay();return `${WD[w]}, ${MON[m-1]} ${dd}`};
 const label=key=>{const [iso,h]=key.split('T');return `${longDate(iso)} · ${t12(h)}–${t12(endOf(h))} PM`};
+const shortDay=iso=>{const [y,m,dd]=iso.split('-').map(Number);return `${MON[m-1]} ${dd}`};
 function nowNY(){try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`}catch(e){return ''}}
 const store={get(){try{const v=JSON.parse(localStorage.getItem('echolsConf')||'null');return v&&validKey(v.key)?v:null}catch(e){return null}},
   set(v){try{localStorage.setItem('echolsConf',JSON.stringify(v))}catch(e){}}};
-const teacherMode=()=>location.hash==='#teacher';
+const testMode=()=>location.hash==='#test';
 
-/* ---- Google Sheet web app ---- */
-async function apiGet(params){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
-  try{const r=await fetch(SHEET_URL+'?'+new URLSearchParams(params)+'&t='+Date.now(),{redirect:'follow',cache:'no-store',signal:ctl.signal});return await r.json()}
-  catch(e){return {ok:false,error:'offline'}}finally{clearTimeout(tm)}}
-async function apiPost(body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
-  try{const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify(body),redirect:'follow',signal:ctl.signal});return await r.json()}
-  catch(e){return {ok:false,error:'offline'}}finally{clearTimeout(tm)}}
-/* The sheet address is saved from Control Center into /classgate.json (confUrl); config.js is only a fallback. */
-async function findSheet(){try{const r=await fetch('/classgate.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&URL_RX.test(j.confUrl||'')){SHEET_URL=j.confUrl;HAS_SHEET=true}}}catch(e){}}
-async function refresh(){if(!SHEET_URL||SHEET_URL===String(window.CONFERENCE_SHEET_URL||'').trim())await findSheet();if(!HAS_SHEET){loaded=true;render();return}
-  const j=await apiGet({action:'slots'});
-  if(j&&j.ok){booked=new Set((j.booked||[]).filter(validKey));offline=false}else offline=true;
-  loaded=true;if(teacherMode()&&teachKey)await loadTeacher();render()}
-async function loadTeacher(){const j=await apiGet({action:'all',key:teachKey});
-  if(j&&j.ok){teach={bookings:Array.isArray(j.bookings)?j.bookings:[],requests:Array.isArray(j.requests)?j.requests:[]};teachErr=''}
-  else{teach=null;teachErr=j&&j.error==='code'?'That teacher code is not right.':j&&j.error==='setup'?'Finish setup in Control Center.':'Could not reach the sheet. Try again.';if(j&&j.error==='code')teachKey=''}}
+/* ---- Taken times (public list of times only, no names) ---- */
+async function refresh(){try{const r=await fetch('/classgate.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();booked=new Set((j.confBooked||[]).filter(validKey))}}catch(e){}
+  loaded=true;render()}
+
+/* ---- Email the sign-up to the teacher ---- */
+async function send(fields){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+  try{const r=await fetch(SEND_URL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(fields),signal:ctl.signal});
+    const j=await r.json().catch(()=>({}));const ok=j.success===true||j.success==='true';
+    return {ok,activate:!ok&&/activat/i.test(j.message||'')}}
+  catch(e){return {ok:false}}finally{clearTimeout(tm)}}
+function baseFields(subject,email){const f={_subject:subject,_template:'table',_captcha:'false'};
+  if(email){f.email=email;f._autoresponse=`Thank you! ${CONFIG.teacher} received your conference sign-up and will confirm by email or phone. Questions? Email ${CONFIG.email}.`}
+  return f}
+const blockLink=key=>`${location.origin}/control/#confbook=${key}`;
 
 /* ---- Calendar helpers (EST, UTC-5, for these dates) ---- */
 const utc=(iso,h)=>{const [y,m,d]=iso.split('-').map(Number);const [H,M]=h.split(':').map(Number);const t=new Date(Date.UTC(y,m-1,d,H+5,M));return `${t.getUTCFullYear()}${pad(t.getUTCMonth()+1)}${pad(t.getUTCDate())}T${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}00Z`};
 const icsEsc=s=>String(s??'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
-function vevent(key,b,forTeacher){const [iso,h]=key.split('T');const who=b.student?`${b.student}'s family (${b.parent||''})`:b.parent;
-  const sum=forTeacher?`Parent conference: ${who}`:`Parent-teacher conference with ${CONFIG.teacher}`;
-  const desc=forTeacher?`Parent: ${b.parent||''}\nStudent: ${b.student||''}\nContact: ${b.contact||''}\nNotes: ${b.note||''}`:`Conference about ${b.student||'your child'} with ${CONFIG.teacher}, ${CONFIG.room}, ${CONFIG.school}. Questions: ${CONFIG.email}`;
+function vevent(key,b){const [iso,h]=key.split('T');
   return ['BEGIN:VEVENT',`UID:conf-${key.replace(/[^0-9]/g,'')}@echols-room2`,`DTSTAMP:${utc('2026-11-30','09:00')}`,`DTSTART:${utc(iso,h)}`,`DTEND:${utc(iso,endOf(h))}`,
-    `SUMMARY:${icsEsc(sum)}`,`DESCRIPTION:${icsEsc(desc)}`,`LOCATION:${icsEsc(CONFIG.room+', '+CONFIG.school)}`,'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:Conference reminder','END:VALARM','END:VEVENT'].join('\r\n')}
+    `SUMMARY:${icsEsc('Parent-teacher conference with '+CONFIG.teacher)}`,`DESCRIPTION:${icsEsc(`Conference about ${b.student||'your child'} with ${CONFIG.teacher}, ${CONFIG.room}, ${CONFIG.school}. Questions: ${CONFIG.email}`)}`,
+    `LOCATION:${icsEsc(CONFIG.room+', '+CONFIG.school)}`,'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:Conference reminder','END:VALARM','END:VEVENT'].join('\r\n')}
 const ics=evs=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Echols Room 2//Conferences//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...evs,'END:VCALENDAR'].join('\r\n');
-function outlookLink(key,b,forTeacher){const [iso,h]=key.split('T');const who=b.student?`${b.student}'s family`:(b.parent||'family');
-  const q=new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',
-    subject:forTeacher?`Parent conference: ${who}`:`Parent-teacher conference with ${CONFIG.teacher}`,
-    startdt:`${iso}T${h}:00-05:00`,enddt:`${iso}T${endOf(h)}:00-05:00`,location:`${CONFIG.room}, ${CONFIG.school}`,
-    body:forTeacher?`Parent: ${b.parent||''}\nStudent: ${b.student||''}\nContact: ${b.contact||''}\nNotes: ${b.note||''}`:`Conference about ${b.student||'my child'}. Booked through the class sign-up page.`});
-  if(!forTeacher)q.set('to',CONFIG.email);
+function outlookLink(key,b){const [iso,h]=key.split('T');
+  const q=new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',subject:`Parent-teacher conference with ${CONFIG.teacher}`,
+    startdt:`${iso}T${h}:00-05:00`,enddt:`${iso}T${endOf(h)}:00-05:00`,location:`${CONFIG.room}, ${CONFIG.school}`,body:`Conference about ${b.student||'my child'}.`});
   return 'https://outlook.office.com/calendar/0/deeplink/compose?'+q.toString().replace(/\+/g,'%20')}
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
 /* ---- Rendering ---- */
-function render(){const now=nowNY(),T=teacherMode();
-  const total=DAYS.length*CONFIG.times.length,taken=booked.size;
-  const mine=store.get();const conf=mine&&(booked.has(mine.key)||!loaded)?mine:null;
+function render(){const now=nowNY();
+  const mine=store.get();
+  const open=DAYS.flatMap(d=>CONFIG.times.map(h=>`${d.iso}T${h}`)).filter(k=>!booked.has(k)&&!(now&&k<=now)&&!(mine&&mine.key===k)).length;
   const weeks=[];DAYS.forEach(d=>{const last=weeks[weeks.length-1];if(!last||d.w===1)weeks.push([d]);else last.push(d)});
-  const tb={};(teach?.bookings||[]).forEach(b=>{if(validKey(b.key))tb[b.key]=b});
   const sheet=weeks.map(w=>`<section class="week"><h2>Week of ${MON[w[0].mo]} ${w[0].d}</h2><div class="sheet">${w.map(d=>`
     <div class="day"><div class="dl"><b>${WD[d.w]}</b><small>${MON[d.mo]} ${d.d}</small></div><div class="slots">${CONFIG.times.map(h=>{
       const key=`${d.iso}T${h}`,past=now&&key<=now;
-      if(booked.has(key)){const nm=T&&tb[key]?esc(tb[key].student||tb[key].parent):(mine&&mine.key===key?'Yours':'Booked');
-        return `<button class="slot booked" disabled aria-label="${t12(h)} booked"><span class="t">${t12(h)}</span><span class="s">${nm}</span></button>`}
+      if(mine&&mine.key===key)return `<button class="slot booked" disabled aria-label="${t12(h)} your time"><span class="t">${t12(h)}</span><span class="s">Yours</span></button>`;
+      if(booked.has(key))return `<button class="slot booked" disabled aria-label="${t12(h)} taken"><span class="t">${t12(h)}</span><span class="s">Taken</span></button>`;
       if(past)return `<button class="slot past" disabled><span class="t">${t12(h)}</span><span class="s">Passed</span></button>`;
-      return `<button class="slot open" data-k="${key}" aria-label="Book ${label(key)}"><span class="t">${t12(h)}</span><span class="s">${loaded?'Open':'…'}</span></button>`}).join('')}</div></div>`).join('')}</div></section>`).join('');
-  const okBox=conf&&!T?`<div class="ok" id="ok"><h3>Your conference is booked</h3><p style="font-size:22px;font-weight:700;color:var(--blue);margin:4px 0 8px">${esc(label(conf.key))}</p><p>For ${esc(conf.student)} with ${CONFIG.teacher}. This time is now blocked out for other families.</p>
-    <div class="row"><a class="btn" href="${esc(outlookLink(conf.key,conf,false))}" target="_blank" rel="noopener">Add to Outlook</a><button class="btn ghost" id="myIcs">Download calendar file</button></div>
+      return `<button class="slot open" data-k="${key}" aria-label="Sign up for ${label(key)}"><span class="t">${t12(h)}</span><span class="s">Open</span></button>`}).join('')}</div></div>`).join('')}</div></section>`).join('');
+  const okBox=mine&&!testMode()?`<div class="ok" id="ok"><h3>Your sign-up was sent</h3><p style="font-size:22px;font-weight:700;color:var(--blue);margin:4px 0 8px">${esc(label(mine.key))}</p><p>For ${esc(mine.student)} with ${CONFIG.teacher}. ${CONFIG.teacher} will confirm with you${mine.email?' (check your email)':''}.</p>
+    <div class="row"><a class="btn" href="${esc(outlookLink(mine.key,mine))}" target="_blank" rel="noopener">Add to Outlook</a><button class="btn ghost" id="myIcs">Download calendar file</button></div>
     <p class="foot">Need to change it? Email ${CONFIG.teacher} at <span class="mail">${CONFIG.email}</span>.</p></div>`:'';
-  const setup=!HAS_SHEET?`<div class="setup"><b>Sign-ups are not turned on yet.</b> The teacher still needs to connect them. Until then, please email <span class="mail">${CONFIG.email}</span>.</div>`
-    :offline?`<div class="setup"><b>Can't reach the sign-up sheet right now.</b> Check your connection and reload, or email <span class="mail">${CONFIG.email}</span>.</div>`:'';
+  const last=DAYS.length?DAYS[DAYS.length-1].iso:CONFIG.last;
   document.getElementById('app').innerHTML=`
   <header class="band top"><div class="wrap"><h1>Parent–Teacher Conferences</h1>
     <p class="sub">${CONFIG.teacher} · ${CONFIG.room} · ${CONFIG.school}</p>
-    <div class="facts"><span><b>15-minute</b> meetings</span><span><b>2:30–3:30 PM</b> after school</span><span><b>Mon–Fri</b> through Dec 17</span></div></div></header>
+    <div class="facts"><span><b>${CONFIG.minutes}-minute</b> meetings</span><span><b>${t12(CONFIG.times[0])}–${t12(endOf(CONFIG.times[CONFIG.times.length-1]))} PM</b> after school</span><span><b>Mon–Fri</b> through ${shortDay(last)}</span></div></div></header>
   <main class="band"><div class="wrap">
-    ${T?teacherPanel():''}${setup}${okBox}${T||!HAS_SHEET?'':findBox()}
-    <div class="note"><p><b>Can't make 2:30–3:30?</b> If <b>12:15–1:00</b> or <b>after 3:30</b> works better for you, please let me know and I'll do my best to find a time.</p><button class="btn ghost" id="reqBtn" ${HAS_SHEET?'':'disabled'}>Request another time</button></div>
-    <p class="count">${loaded?`${total-taken} of ${total} times still open. Tap an open time to claim it.`:'Loading open times…'}</p>
-    <div class="legend"><span><i class="sw"></i>Open</span><span><i class="sw b"></i>Booked</span><span><i class="sw p"></i>Already passed</span></div>
+    ${testMode()?testPanel():''}${okBox}
+    <div class="note"><p><b>Can't make these times?</b> If <b>12:15–1:00</b> or <b>after 3:30</b> works better for you, let me know and I'll do my best to find a time.</p><button class="btn ghost" id="reqBtn">Request another time</button></div>
+    <p class="count">${loaded?`${open} times still open. Tap an open time to sign up.`:'Loading open times…'}</p>
+    <div class="legend"><span><i class="sw"></i>Open</span><span><i class="sw b"></i>Taken</span><span><i class="sw p"></i>Already passed</span></div>
     ${sheet}
     <p class="foot">Questions? Email <span class="mail">${CONFIG.email}</span>.</p>
   </div></main>
   <dialog id="dlg"></dialog>`;
   bind()}
 
-function findBox(){let res='';
-  if(hits)res=hits.length?hits.map(h=>`<div class="hit"><b>${esc(label(h.key))}</b><span>${esc(h.student)}</span><div class="row"><a class="btn" href="${esc(outlookLink(h.key,h,false))}" target="_blank" rel="noopener">Add to Outlook</a><button class="btn ghost" data-ics="${esc(h.key)}">Calendar file</button></div></div>`).join('')
-    :`<p class="empty">No booking found for “${esc(lookup)}”. Use the full name you booked with, or email ${CONFIG.email}.</p>`;
-  return `<form class="find" id="findF"><label for="findQ">Already booked? Find your date and time</label><div class="frow"><input id="findQ" value="${esc(lookup)}" placeholder="Your name or your child's name"><button class="btn">Find</button></div>${res}</form>`}
+function testPanel(){return `<section class="ok teacher"><h2>Teacher: turn on email sign-ups</h2>
+  <p>Do this once. Press the button, then check <b>${CONFIG.email}</b> (and the spam folder) for an email from <b>FormSubmit</b> and click <b>Activate Form</b>. After that, every sign-up lands in your inbox.</p>
+  <div class="row"><button class="btn" id="testBtn">Send a test sign-up</button></div><p class="err" id="testMsg" role="status"></p></section>`}
 
-function teacherPanel(){
-  if(!teachKey)return `<form class="ok teacher" id="tf"><h2>Teacher view</h2><label for="tCode">Teacher code</label><div class="frow"><input id="tCode" type="password" autocomplete="off"><button class="btn">Open</button></div><p class="err">${esc(teachErr)}</p></form>`;
-  if(!teach)return `<section class="ok teacher"><h2>Teacher view</h2><p class="err">${esc(teachErr||'Loading…')}</p></section>`;
-  const bk=[...teach.bookings].filter(b=>validKey(b.key)).sort((a,b)=>a.key<b.key?-1:1);
-  const rows=bk.map(b=>`<tr><td class="nw">${esc(label(b.key))}</td><td>${esc(b.parent)}</td><td>${esc(b.student)}</td><td>${esc(b.contact)}</td><td>${esc(b.note)}</td>
-    <td><a class="lnk" href="${esc(outlookLink(b.key,b,true))}" target="_blank" rel="noopener">Outlook</a> · <button class="lnk del" data-del="${esc(b.key)}">Remove</button></td></tr>`).join('');
-  const reqs=teach.requests.map(r=>`<tr><td class="nw">${esc(/^\d{4}-\d\d-\d\d$/.test(r.date)?longDate(r.date):r.date)}</td><td>${esc(r.window)}</td><td>${esc(r.parent)}</td><td>${esc(r.student)}</td><td>${esc(r.contact)}</td><td>${esc(r.note)}</td></tr>`).join('');
-  return `<section class="ok teacher"><h2>Teacher view</h2><p class="foot">Your full sign-up list is also in <a href="/control/#conf">Control Center</a>.</p>
-  <div class="row"><button class="btn" id="allIcs" ${rows?'':'disabled'}>Download all bookings for Outlook (.ics)</button><button class="btn ghost" id="tOut">Close teacher view</button></div>
-  <h3>Booked conferences</h3>${rows?`<table class="stack"><thead><tr><th>When</th><th>Parent</th><th>Student</th><th>Contact</th><th>Notes</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="empty">No bookings yet.</p>'}
-  <h3>Requests for other times</h3>${reqs?`<table class="stack"><thead><tr><th>Date</th><th>Time</th><th>Parent</th><th>Student</th><th>Contact</th><th>Notes</th></tr></thead><tbody>${reqs}</tbody></table>`:'<p class="empty">No requests yet.</p>'}</section>`}
+function field(id,lab,req,type='text',ph='',ac='off'){return `<label for="${id}">${lab}${req?' <span class="req">*</span>':''}</label><input id="${id}" type="${type}" ${ph?`placeholder="${ph}"`:''} autocomplete="${ac}">`}
+const emailOk=e=>!e||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const failMsg=r=>r.activate?`Online sign-ups aren't turned on yet. Please email ${CONFIG.email} to ask for this time.`:`Could not send. Check your connection and try again, or email ${CONFIG.email}.`;
 
-function field(id,lab,req,type='text',ph=''){return `<label for="${id}">${lab}${req?' <span class="req">*</span>':''}</label><input id="${id}" type="${type}" ${ph?`placeholder="${ph}"`:''} autocomplete="off">`}
 function openBook(key){const d=document.getElementById('dlg');
-  if(!HAS_SHEET||offline||!loaded){d.innerHTML=`<div class="dlg"><h3>${!loaded?'Still loading…':'Online sign-ups aren\'t open yet'}</h3><p class="when">${esc(label(key))}</p>
-    <p>${!loaded?'Give it a moment, then tap the time again.':offline?'The sign-up sheet can\'t be reached right now. Please try again later, or email Mr. Echols to ask for this time:':'To ask for this time, please email Mr. Echols:'}</p>
-    <p><a class="mail" href="mailto:${CONFIG.email}?subject=${encodeURIComponent('Conference request: '+label(key))}">${CONFIG.email}</a></p>
-    <div class="acts"><button type="button" class="btn" id="fCancel">OK</button></div></div>`;d.showModal();d.querySelector('#fCancel').onclick=()=>d.close();return}
-  d.innerHTML=`<form class="dlg" id="bf"><h3>Book this time</h3><p class="when">${esc(label(key))}</p>
-  ${field('fParent','Parent/guardian name',1)}${field('fStudent',"Student's name",1)}${field('fContact','Email or phone',1,'text','So Mr. Echols can reach you')}
+  d.innerHTML=`<form class="dlg" id="bf"><h3>Sign up for this time</h3><p class="when">${esc(label(key))}</p>
+  ${field('fParent','Parent/guardian name',1,'text','','name')}${field('fStudent',"Student's name",1)}
+  ${field('fEmail','Email','','email','For your confirmation','email')}${field('fPhone','Phone','','tel','','tel')}
+  <p class="foot" style="margin:6px 0 0">Please give an email or a phone number (or both).</p>
   <label for="fNote">Anything you'd like to discuss? (optional)</label><textarea id="fNote"></textarea>
-  <p class="err" id="fErr" role="alert"></p><div class="acts"><button type="button" class="btn ghost" id="fCancel">Cancel</button><button class="btn" id="fGo">Confirm booking</button></div></form>`;
+  <p class="err" id="fErr" role="alert"></p><div class="acts"><button type="button" class="btn ghost" id="fCancel">Cancel</button><button class="btn" id="fGo">Send sign-up</button></div></form>`;
   d.showModal();d.querySelector('#fParent').focus();d.querySelector('#fCancel').onclick=()=>d.close();
   d.querySelector('#bf').onsubmit=async e=>{e.preventDefault();if(busy)return;const v=id=>d.querySelector(id).value.trim();
-    const b={parent:v('#fParent'),student:v('#fStudent'),contact:v('#fContact'),note:v('#fNote')};
-    const err=d.querySelector('#fErr'),go=d.querySelector('#fGo');if(!b.parent||!b.student||!b.contact){err.textContent='Please fill in the starred fields.';return}
-    busy=true;go.disabled=true;go.textContent='Saving…';
-    const j=await apiPost(Object.assign({action:'book',key},b));busy=false;
-    if(j&&j.ok){store.set({key,student:b.student,parent:b.parent});booked.add(key);d.close();render();document.getElementById('ok')?.scrollIntoView({block:'start',behavior:'smooth'});return}
-    go.disabled=false;go.textContent='Try again';
-    if(j&&j.error==='taken'){err.textContent='Sorry — someone just took this time. Please pick another.';booked.add(key);setTimeout(()=>{d.close();render()},1800)}
-    else if(j&&j.error==='closed')err.textContent='That time is no longer available.';
-    else err.textContent=`Could not save. Check your connection and try again, or email ${CONFIG.email}.`}}
+    const b={parent:v('#fParent'),student:v('#fStudent'),email:v('#fEmail'),phone:v('#fPhone'),note:v('#fNote')};
+    const err=d.querySelector('#fErr'),go=d.querySelector('#fGo');
+    if(!b.parent||!b.student){err.textContent='Please fill in the starred fields.';return}
+    if(!b.email&&!b.phone){err.textContent='Please give an email or a phone number.';return}
+    if(!emailOk(b.email)){err.textContent='That email address doesn\'t look right.';return}
+    busy=true;go.disabled=true;go.textContent='Sending…';
+    const f=Object.assign(baseFields(`Conference sign-up: ${b.student} – ${label(key)}`,b.email),{
+      'Time':label(key),'Parent/guardian':b.parent,'Student':b.student,'Phone':b.phone||'—','Email':b.email||'—','Notes':b.note||'—',
+      'Mark this time taken':blockLink(key)});
+    const r=await send(f);busy=false;
+    if(r.ok){store.set({key,student:b.student,parent:b.parent,email:!!b.email});d.close();render();document.getElementById('ok')?.scrollIntoView({block:'start',behavior:'smooth'});return}
+    go.disabled=false;go.textContent='Try again';err.textContent=failMsg(r)}}
+
 function openReq(){const d=document.getElementById('dlg');
   d.innerHTML=`<form class="dlg" id="rf"><h3>Request another time</h3><p class="when">12:15–1:00 or after 3:30</p>
-  ${field('rParent','Parent/guardian name',1)}${field('rStudent',"Student's name",1)}${field('rContact','Email or phone',1)}
+  ${field('rParent','Parent/guardian name',1,'text','','name')}${field('rStudent',"Student's name",1)}
+  ${field('rEmail','Email','','email','','email')}${field('rPhone','Phone','','tel','','tel')}
   <label for="rDate">Preferred day <span class="req">*</span></label><select id="rDate">${DAYS.map(x=>`<option value="${x.iso}">${WD[x.w]}, ${MON[x.mo]} ${x.d}</option>`).join('')}</select>
   <label for="rWin">Preferred time <span class="req">*</span></label><select id="rWin"><option>12:15–1:00 PM</option><option>After 3:30 PM</option></select>
   <label for="rNote">Other days or times that work (optional)</label><textarea id="rNote"></textarea>
   <p class="err" id="rErr" role="alert"></p><div class="acts"><button type="button" class="btn ghost" id="rCancel">Cancel</button><button class="btn" id="rGo">Send request</button></div></form>`;
   d.showModal();d.querySelector('#rParent').focus();d.querySelector('#rCancel').onclick=()=>d.close();
   d.querySelector('#rf').onsubmit=async e=>{e.preventDefault();if(busy)return;const v=id=>d.querySelector(id).value.trim();
-    const r={parent:v('#rParent'),student:v('#rStudent'),contact:v('#rContact'),date:v('#rDate'),window:v('#rWin'),note:v('#rNote')};
-    const err=d.querySelector('#rErr'),go=d.querySelector('#rGo');if(!r.parent||!r.student||!r.contact){err.textContent='Please fill in the starred fields.';return}
-    busy=true;go.disabled=true;go.textContent='Sending…';const j=await apiPost(Object.assign({action:'request'},r));busy=false;
-    if(j&&j.ok){err.style.color='var(--blue)';err.textContent='Request sent! Mr. Echols will reach out to set a time.';go.textContent='Sent';d.querySelector('#rCancel').textContent='Close'}
-    else{go.disabled=false;go.textContent='Try again';err.textContent=`Could not send. Try again, or email ${CONFIG.email}.`}}}
+    const r={parent:v('#rParent'),student:v('#rStudent'),email:v('#rEmail'),phone:v('#rPhone'),date:v('#rDate'),window:v('#rWin'),note:v('#rNote')};
+    const err=d.querySelector('#rErr'),go=d.querySelector('#rGo');
+    if(!r.parent||!r.student){err.textContent='Please fill in the starred fields.';return}
+    if(!r.email&&!r.phone){err.textContent='Please give an email or a phone number.';return}
+    if(!emailOk(r.email)){err.textContent='That email address doesn\'t look right.';return}
+    busy=true;go.disabled=true;go.textContent='Sending…';
+    const res=await send(Object.assign(baseFields(`Conference time request: ${r.student} – ${longDate(r.date)}, ${r.window}`,r.email),{
+      'Request':`${longDate(r.date)}, ${r.window}`,'Parent/guardian':r.parent,'Student':r.student,'Phone':r.phone||'—','Email':r.email||'—','Other times / notes':r.note||'—'}));busy=false;
+    if(res.ok){err.style.color='var(--blue)';err.textContent=`Request sent! ${CONFIG.teacher} will reach out to set a time.`;go.textContent='Sent';d.querySelector('#rCancel').textContent='Close'}
+    else{go.disabled=false;go.textContent='Try again';err.textContent=failMsg(res)}}}
 
 function bind(){const app=document.getElementById('app');
   app.querySelectorAll('.slot.open').forEach(b=>b.onclick=()=>openBook(b.dataset.k));
   app.querySelector('#reqBtn').onclick=openReq;
-  const fb=app.querySelector('#findF');if(fb)fb.onsubmit=async e=>{e.preventDefault();lookup=app.querySelector('#findQ').value.trim();
-    if(lookup.length<3){hits=[];render();return}const j=await apiGet({action:'find',q:lookup});
-    hits=j&&j.ok?(j.found||[]).filter(h=>validKey(h.key)):[];render();document.getElementById('findF')?.scrollIntoView({block:'center'})};
-  app.querySelectorAll('[data-ics]').forEach(x=>x.onclick=()=>{const h=(hits||[]).find(y=>y.key===x.dataset.ics);if(h)download('conference.ics',ics([vevent(h.key,h,false)]))});
-  const my=app.querySelector('#myIcs');if(my)my.onclick=()=>{const c=store.get();if(c)download('conference.ics',ics([vevent(c.key,c,false)]))};
-  const tf=app.querySelector('#tf');if(tf)tf.onsubmit=async e=>{e.preventDefault();teachKey=app.querySelector('#tCode').value.trim();teach=null;teachErr='';render();await loadTeacher();render()};
-  const out=app.querySelector('#tOut');if(out)out.onclick=()=>{teachKey='';teach=null;history.replaceState(null,'',location.pathname+location.search);render()};
-  const all=app.querySelector('#allIcs');if(all)all.onclick=()=>download('echols-conferences.ics',ics(teach.bookings.filter(b=>validKey(b.key)).sort((a,b)=>a.key<b.key?-1:1).map(b=>vevent(b.key,b,true))));
-  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to remove';return}
-    b.textContent='Removing…';const j=await apiPost({action:'cancel',key:b.dataset.del,teacherKey:teachKey});
-    if(j&&j.ok){booked.delete(b.dataset.del);await loadTeacher();render()}else b.textContent='Could not remove'})}
+  const my=app.querySelector('#myIcs');if(my)my.onclick=()=>{const c=store.get();if(c)download('conference.ics',ics([vevent(c.key,c)]))};
+  const tb=app.querySelector('#testBtn');if(tb)tb.onclick=async()=>{const m=app.querySelector('#testMsg');tb.disabled=true;m.style.color='';m.textContent='Sending…';
+    const key=`${DAYS[0]?.iso||CONFIG.first}T${CONFIG.times[0]}`;
+    const r=await send(Object.assign(baseFields('TEST – conference sign-up page'),{'Time':label(key)+' (test)','Parent/guardian':'Test parent','Student':'Test student','Phone':'—','Email':'—','Notes':'This is a test from the sign-up page.','Mark this time taken':blockLink(key)}));
+    tb.disabled=false;
+    if(r.ok){m.style.color='var(--blue)';m.textContent='✓ Email sign-ups are on. Check your inbox for the test.'}
+    else if(r.activate){m.style.color='var(--blue)';m.textContent='Almost done: open the FormSubmit email in your inbox (check spam) and click “Activate Form”. Then press the button again to confirm.'}
+    else{m.textContent='Could not reach FormSubmit. Check your internet and try again.'}}}
 
-window.addEventListener('hashchange',()=>{if(!teacherMode()){teachKey='';teach=null}render()});
+window.addEventListener('hashchange',render);
 render();refresh();
 setInterval(()=>{if(!document.querySelector('dialog[open]'))refresh()},60000);
 }

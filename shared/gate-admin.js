@@ -27,6 +27,7 @@ window.GateAdmin=(function(){
   function clean(c){var o={blocked:(c.blocked||[]).map(first).filter(Boolean),lockAll:!!c.lockAll,roster:c.roster||[],apps:{},updated:new Date().toISOString()};
     if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.watchUrl||""))o.watchUrl=c.watchUrl;
     if(/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(c.confUrl||""))o.confUrl=c.confUrl;  /* Parent Conference Sign-Up sheet (/conferences/) */  /* Teacher Watch sheet (shared/teacher-watch.js) */
+    if(Array.isArray(c.confBooked))o.confBooked=c.confBooked.filter(function(k){return typeof k==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(k)}).filter(function(k,i,a){return a.indexOf(k)===i}).sort();  /* taken parent-conference times (/conferences/) */
     Object.keys(c.apps||{}).forEach(function(k){var s=c.apps[k]||{};o.apps[k]=s.mode==="assigned"?{mode:"assigned",students:(s.students||[]).map(first).filter(Boolean)}:{mode:s.mode==="locked"?"locked":"open"}});
     /* Reading tool box: each student's assigned tools ({"firstname":["read","font",...]}) */
     var TOOLS=/^(read|captions|alerts|font|space|big|ruler|tint-(cream|blue|green|rose|gray))$/;
