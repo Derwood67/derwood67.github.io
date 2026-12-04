@@ -276,7 +276,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
     </div>
     <div class="kidOut" id="kidOut"></div>
     </div>
-    <div class="cap" id="cap" aria-live="polite"><b>Lobby.</b> Pick your rider, then press Step in.</div>
+    <div class="cap" id="cap" aria-live="polite"><b>Lobby.</b> Choose your rider, then press Step in.</div>
     <button class="go" id="go">Step in</button>
   </div>
 </section>
@@ -300,6 +300,25 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
 .next{margin-top:auto;border-radius:12px;padding:12px;background:light-dark(#fff4d6,#3a2a10);border:2px solid var(--brass)}
 .next h4{margin:0 0 4px;font:600 16px Fredoka}
 .note{font-size:14px;color:var(--mute);margin:14px 0 0}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pq{text-decoration:none;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--wall);color:#fff;white-space:nowrap}
+.nq{margin-top:6px;font-size:14px}
+.pace{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.pace:empty{display:none}
+.pace h3{font-size:24px}.phead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.ptabs{display:flex;flex-wrap:wrap;gap:6px}.ptabs button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700}
+.ptabs button[aria-pressed=true]{background:var(--wall);border-color:var(--wall);color:#fff}
+.sublink{color:inherit;text-decoration:none;display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.sublink span{font:700 14px "Atkinson Hyperlegible",sans-serif;color:var(--wall);text-decoration:underline;text-underline-offset:3px}
+:root[data-theme=dark] .sublink span{color:var(--brass)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sublink span{color:var(--brass)}}
+.sublink:hover span{text-decoration-thickness:2px}.pace{scroll-margin-top:70px}.pnote{margin:4px 0 10px;font-size:14px;color:var(--mute)}
+.qgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.qbox{border:2px solid var(--line);border-radius:14px;padding:12px}.qbox h4{margin:0 0 8px;font:600 19px Fredoka;color:var(--wall)}
+:root[data-theme=dark] .qbox h4{color:var(--brass)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .qbox h4{color:var(--brass)}}
+.qbox ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.qbox li{border-left:5px solid var(--brass);padding-left:8px}.qbox li.s-ela{border-color:#c2410c}.qbox li.s-math{border-color:#2f80ed}.qbox li.s-sci{border-color:#178a73}
+.qbox label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.qbox input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#177245}
+.qbox em{display:block;font-size:13px;color:var(--mute)}.qbox small{display:block;font-size:12px;color:var(--mute)}
+.qbox input:checked+span{opacity:.75}.qbox input:checked+span b::after{content:" ✓";color:var(--ok)}
+@media(max-width:1000px){.qgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.qgrid{grid-template-columns:1fr}}
 @media(max-width:900px){.cards{grid-template-columns:1fr}}
 @media(max-width:560px){.dok{grid-template-columns:1fr 1fr}}
 </style>
@@ -307,6 +326,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
   <div class="head"><div><h2 id="fTitle">Welcome to the lobby</h2><p id="fSub">Each floor is one grade. Ride from Floor 3 to Floor 12 and watch your rider grow up.</p></div><button class="say" id="bSay">Read this floor aloud</button></div>
   <div class="dok" id="dok"></div>
   <div class="cards" id="cards"></div>
+  <div class="pace" id="pace"></div>
   <p class="note" id="fNote"></p>
 </section>
 
@@ -324,6 +344,11 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
 .namebox input{font:inherit;font-size:17px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--brass);width:min(260px,100%)}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid #ffffff55}.sw[aria-pressed=true]{border-color:var(--amber);box-shadow:0 0 0 3px #ffb02066}
 .lbl{min-width:6.5em;font-weight:700}
+.riders{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.rider{display:grid;justify-items:center;gap:2px;padding:8px 6px 10px;border-radius:14px;border:3px solid #ffffff30;background:linear-gradient(#ffffff14,#ffffff05);color:#fff;text-align:center}
+.rider svg{width:100%;max-width:110px;height:150px}.rider b{font:600 18px Fredoka}.rider small{font-size:13px;opacity:.85;line-height:1.25}
+.rider[aria-pressed=true]{border-color:var(--amber);background:#ffb02026;box-shadow:0 0 0 3px #ffb02044}
+@media(max-width:900px){.riders{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.riders{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="key"><div class="band" id="key"></div></section>
 
@@ -411,37 +436,137 @@ const F={
  q1:{t:"Plan and carry out a semester senior project: test a question, gather data from many sources, and defend a conclusion.",a:4,why:"Long-term work across many sources is DOK 4."},
  q2:{p:"What waits above Floor 12?",o:["Floor 3 again","College, career, or military, learning on your own","Nothing; learning stops"],a:1,why:"Floor 12 is the launch into independent learning."}}
 };
+/* Suggested pacing: the quarter each standard is the main focus. A = taught and practiced all year.
+   Grades 3–5 math follow Eureka Math² module order (used in Durham Public Schools); Grade 4–5 fractions in Q2 follow the DPS Montessori sequence.
+   Grades 6–8 math follow common unit order (ratios before equations before functions). High school: quarters of the course (on a 4x4 block, about 4–5 weeks each). */
+const PACE={
+3:{"RL.3.2":"Q1–Q2","RI.3.8":"Q3","W.3.1":"Q2","L.3.4":"A","NC.3.OA.7":"Q1–Q2","NC.3.NF.1–3":"Q3","NC.3.MD.7":"Q2–Q3","PS.3.1":"Q1","LS.3.2":"Q3","ESS.3.1":"Q2"},
+4:{"RL.4.2":"Q1–Q2","RL.4.3":"Q1–Q2","RI.4.8":"Q3–Q4","W.4.1":"Q2","NC.4.NBT.1":"Q1","NC.4.NBT.5":"Q1–Q2","NC.4.NF.1":"Q2","NC.4.NF.3":"Q2–Q3","PS.4.1":"Q1","Energy strand":"Q2","Life strand":"Q3–Q4"},
+5:{"RL.5.2":"Q1–Q2","RI.5.8":"Q3–Q4","RI.5.9":"Q3–Q4","W.5.1":"Q2","NC.5.NBT.1":"Q1","NC.5.NF.1":"Q2","NC.5.NF.4":"Q2–Q3","NC.5.MD.5":"Q4","PS.5.1":"Q1","PS.5.2":"Q2","ESS.5.1":"Q3","LS.5.1":"Q4"},
+6:{"RL.6.2":"Q1","RI.6.8":"Q3","W.6.1":"Q2–Q3","L.6.4":"A","NC.6.RP.3":"Q1–Q2","NC.6.NS.1":"Q2","NC.6.EE.7":"Q3","PS.6.1":"Q1","PS.6.3":"Q2","LS.6.1":"Q3","ESS.6.1":"Q4"},
+7:{"RL.7.2":"Q1","RL.7.6":"Q2","RI.7.8":"Q3","W.7.1":"Q2–Q3","NC.7.RP.2":"Q1","NC.7.NS.1–3":"Q2","NC.7.EE.4":"Q3","PS.7.1":"Q1","PS.7.2":"Q2","LS.7.2":"Q3","ESS.7.1":"Q4"},
+8:{"RL.8.2":"Q1","RL.8.9":"Q3","RI.8.8":"Q2–Q3","W.8.1":"Q2","NC.8.EE.7":"Q1–Q2","NC.8.EE.8":"Q3","NC.8.F.4":"Q2–Q3","NC.8.G.7":"Q4","PS.8.1":"Q1","LS.8.2":"Q2","LS.8.3":"Q3","ESS.8.3":"Q4"},
+9:{"RL.9-10.2":"Q1","RL.9-10.3":"Q1–Q2","RI.9-10.8":"Q3","W.9-10.1":"Q3–Q4","NC.M1.A-CED":"Q1","NC.M1.F-IF":"Q2","NC.M1.F-LE":"Q3","ESS.EES.1":"Q1","ESS.EES.4":"Q3","ESS.EES.6":"Q4"},
+10:{"RL.9-10.6":"Q1–Q2","RL.9-10.9":"Q2","RI.9-10.8":"Q3","W.9-10.7":"Q3–Q4","NC.M2.A-REI":"Q3","NC.M2.G-SRT":"Q1–Q2","NC.M2.S-CP":"Q4","LS.Bio.1":"Q1","LS.Bio.4":"Q2","LS.Bio.6":"Q3"},
+11:{"RL.11-12.2":"Q1","RI.11-12.6":"Q2","RI.11-12.8":"Q2–Q3","W.11-12.1":"Q3","NC.M3.A-SSE.2":"Q1","NC.M3.F-BF.4":"Q2","Modeling":"Q3–Q4","PS.Chm.1":"Q1","PS.Chm.3":"Q2","PS.Chm.7":"Q3"},
+12:{"RL.11-12.9":"Q1–Q2","W.11-12.7":"Q2–Q3","SL.11-12.4":"Q4","Plan-aligned":"A","Modeling":"Q3–Q4","PS.Phy.1":"Q1","PS.Phy.6":"Q2–Q3","PS.Phy.7":"Q4"}};
+/* Student-friendly "I can" goals for the pacing guide */
+const ICAN={
+3:{"RL.3.2":"I can retell a fable or folktale and tell its lesson.","RI.3.8":"I can explain how sentences and paragraphs connect, like cause and effect.","W.3.1":"I can write my opinion and give reasons.","L.3.4":"I can use clues and word parts to figure out new words.","NC.3.OA.7":"I can multiply and divide within 100 quickly.","NC.3.NF.1–3":"I can show fractions and put them on a number line.","NC.3.MD.7":"I can find area by multiplying.","PS.3.1":"I can sort solids, liquids, and gases and show air takes up space.","LS.3.2":"I can tell how plant parts help a plant live and grow.","ESS.3.1":"I can explain why shadows move during the day."},
+4:{"RL.4.2":"I can find a story's theme and write a summary.","RL.4.3":"I can describe a character using details from the story.","RI.4.8":"I can explain the reasons and evidence an author uses.","W.4.1":"I can write my opinion with facts and details.","NC.4.NBT.1":"I can explain why a digit is worth 10 times more one place to the left.","NC.4.NBT.5":"I can multiply bigger numbers, like 2 digits by 2 digits.","NC.4.NF.1":"I can show two fractions are equal with a model.","NC.4.NF.3":"I can add and subtract fractions with the same denominator.","PS.4.1":"I can explain how magnets and forces make things move.","Energy strand":"I can tell how energy moves as light, sound, heat, and electricity.","Life strand":"I can explain how animals survive and how food keeps us healthy."},
+5:{"RL.5.2":"I can find a theme by how characters face problems.","RI.5.8":"I can match an author's reasons to the points they support.","RI.5.9":"I can put information from two texts together.","W.5.1":"I can write an opinion with reasons in a logical order.","NC.5.NBT.1":"I can explain 10 times and 1/10 the value of a digit.","NC.5.NF.1":"I can add and subtract fractions with different denominators.","NC.5.NF.4":"I can multiply fractions.","NC.5.MD.5":"I can find the volume of a box.","PS.5.1":"I can test how matter changes and what stays the same.","PS.5.2":"I can describe how something moves: position, direction, and speed.","ESS.5.1":"I can explain how air and water make weather and climate.","LS.5.1":"I can explain how my body systems work together."},
+6:{"RL.6.2":"I can show how details build a theme and summarize without my opinion.","RI.6.8":"I can tell which claims in an argument are supported.","W.6.1":"I can write an argument with clear reasons and evidence.","L.6.4":"I can use Greek and Latin roots to find word meanings.","NC.6.RP.3":"I can solve problems with ratios, unit rates, and percents.","NC.6.NS.1":"I can divide fractions by fractions.","NC.6.EE.7":"I can write and solve one-step equations.","PS.6.1":"I can describe how matter is built and how its states change.","PS.6.3":"I can explain how waves carry light, sound, and energy.","LS.6.1":"I can explain how plants survive and make more plants.","ESS.6.1":"I can explain how the Earth, Moon, and Sun move."},
+7:{"RL.7.2":"I can track how a theme grows through a story.","RL.7.6":"I can compare characters' points of view.","RI.7.8":"I can judge if an author's evidence is good enough.","W.7.1":"I can write an argument that answers the other side.","NC.7.RP.2":"I can tell if two amounts are proportional.","NC.7.NS.1–3":"I can add, subtract, multiply, and divide with negative numbers.","NC.7.EE.4":"I can solve two-step equations and inequalities.","PS.7.1":"I can read motion graphs and explain forces.","PS.7.2":"I can describe forms of energy and how energy moves.","LS.7.2":"I can explain how traits are passed from parents to offspring.","ESS.7.1":"I can explain how the water cycle drives weather."},
+8:{"RL.8.2":"I can connect a theme to characters, setting, and plot.","RL.8.9":"I can show how a new story borrows from a myth.","RI.8.8":"I can spot evidence that doesn't fit an argument.","W.8.1":"I can separate my claim from the other side's claim.","NC.8.EE.7":"I can solve equations with variables on both sides.","NC.8.EE.8":"I can solve two equations at the same time.","NC.8.F.4":"I can write a linear function for a real situation.","NC.8.G.7":"I can use the Pythagorean Theorem.","PS.8.1":"I can show that mass is kept in a closed system.","LS.8.2":"I can explain how living things react to their environment.","LS.8.3":"I can use evidence to explain evolution.","ESS.8.3":"I can explain how people and Earth affect each other."},
+9:{"RL.9-10.2":"I can trace a theme across a whole text and summarize it.","RL.9-10.3":"I can analyze how complex characters change the plot.","RI.9-10.8":"I can find false statements and weak reasoning in an argument.","W.9-10.1":"I can write an argument that treats the other side fairly.","NC.M1.A-CED":"I can write equations to model real situations.","NC.M1.F-IF":"I can read what a function means from a table or graph.","NC.M1.F-LE":"I can tell linear growth from exponential growth.","ESS.EES.1":"I can explain how Earth's position to the sun shapes life on Earth.","ESS.EES.4":"I can connect living things to land, water, and air systems.","ESS.EES.6":"I can explain how Earth's systems affect people."},
+10:{"RL.9-10.6":"I can analyze point of view in literature from around the world.","RL.9-10.9":"I can show how an author reworks an older story.","RI.9-10.8":"I can judge arguments and spot weak reasoning.","W.9-10.7":"I can run a research project using several sources.","NC.M2.A-REI":"I can solve quadratic equations.","NC.M2.G-SRT":"I can use similar triangles and trig ratios.","NC.M2.S-CP":"I can find the probability of combined events.","LS.Bio.1":"I can explain how a cell's parts help it live.","LS.Bio.4":"I can trace matter and energy through an ecosystem.","LS.Bio.6":"I can explain how genes create differences."},
+11:{"RL.11-12.2":"I can show how two themes work together in a text.","RI.11-12.6":"I can explain how an author's rhetoric persuades.","RI.11-12.8":"I can evaluate reasoning in important U.S. texts.","W.11-12.1":"I can write precise, well-informed arguments.","NC.M3.A-SSE.2":"I can rewrite expressions in equivalent forms.","NC.M3.F-BF.4":"I can find and use inverse functions.","Modeling":"I can model real data with the right kind of function.","PS.Chm.1":"I can describe atoms and isotopes.","PS.Chm.3":"I can name compounds and write their formulas.","PS.Chm.7":"I can explain energy in chemical changes."},
+12:{"RL.11-12.9":"I can compare how classic works treat the same theme.","W.11-12.7":"I can complete a long research project from many sources.","SL.11-12.4":"I can present my findings clearly to an audience.","Plan-aligned":"I can succeed in a math course that fits my future plans.","Modeling":"I can choose and defend a math model for real data.","PS.Phy.1":"I can analyze motion with velocity and acceleration.","PS.Phy.6":"I can connect forces and energy.","PS.Phy.7":"I can explain how waves behave and how we use them."}};
+let PS=null;
+const QN=["","Quarter 1","Quarter 2","Quarter 3","Quarter 4"];
+let DONE={};try{DONE=JSON.parse(localStorage.getItem("skillElevatorDone")||"{}")}catch(e){}
+const qs=v=>v==="A"?[1,2,3,4]:(m=>{const a=+m[1],b=+(m[2]||m[1]);const r=[];for(let i=a;i<=b;i++)r.push(i);return r})(/Q(\d)(?:–Q(\d))?/.exec(v)||[0,1]);
+const qlab=v=>v==="A"?"All year":v;
 for(let g=4;g<=12;g++)for(const s of["ela","math","sci"]){const p=F[g-1][s].next;F[g][s].from=`Floor ${g-1} sent up: ${p[0]} — ${p[1]}`}
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const SKIN=["#f2d0b1","#d9a37a","#a8693f","#6b3f22"],HAIR=["short","long"];
-let S={floor:"L",max:3,free:false,voice:true,name:"Jordan",skin:2,hair:0,ans:{}};
+let S={floor:"L",max:3,free:false,voice:true,name:"",char:0,ans:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem("skillElevator")||"{}"),{floor:"L",ans:{}})}catch(e){}
-const save=()=>{try{localStorage.setItem("skillElevator",JSON.stringify({max:S.max,name:S.name,skin:S.skin,hair:S.hair}))}catch(e){}};
+if(S.name==="Jordan")S.name="";if(!(S.char>=0&&S.char<6))S.char=0;
+const save=()=>{try{localStorage.setItem("skillElevator",JSON.stringify({max:S.max,name:S.name,char:S.char}))}catch(e){}};
 let busy=false;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const age=f=>f==="L"?9:f+6;
 
-function kid(a){
-  const t=(a-9)/9,H=150+t*128,top=292-H,r=19+t*3.5,cx=70,hy=top+r,ny=hy+r,tl=H*.34,hip=ny+tl,sw=16+t*9,lw=8+t*3,sk=SKIN[S.skin];
-  const st=a<=11?"e":a<=14?"m":a<17?"h":"g",shirt={e:"#2f80ed",m:"#178a73",h:"#c2410c",g:"#1d2440"}[st];
-  let o=`<svg viewBox="0 -36 140 336" role="img" aria-label="${esc(S.name)}, age ${a}">`;
-  o+=`<ellipse cx="70" cy="294" rx="${28+t*10}" ry="5" fill="#0005"/>`;
-  if(st==="e")o+=`<rect x="${cx-sw-6}" y="${ny+4}" width="${sw*2+12}" height="${tl*.75}" rx="8" fill="#f2b705"/>`;
-  if(S.hair===1)o+=`<rect x="${cx-r-2}" y="${hy-r*.4}" width="${r*2+4}" height="${r*2}" rx="${r*.8}" fill="#2a1a12"/>`;
-  o+=`<rect x="${cx-lw-2}" y="${hip-4}" width="${lw}" height="${292-hip}" rx="4" fill="#2b3a55"/><rect x="${cx+2}" y="${hip-4}" width="${lw}" height="${292-hip}" rx="4" fill="#2b3a55"/>`;
-  o+=`<rect x="${cx-lw-6}" y="286" width="${lw+6}" height="7" rx="3" fill="#222"/><rect x="${cx+2}" y="286" width="${lw+6}" height="7" rx="3" fill="#222"/>`;
-  const body=st==="g"?`<path d="M${cx-sw} ${ny+6} Q${cx} ${ny-2} ${cx+sw} ${ny+6} L${cx+sw+8} ${hip+(292-hip)*.6} L${cx-sw-8} ${hip+(292-hip)*.6}Z" fill="${shirt}"/>`:`<rect x="${cx-sw}" y="${ny+2}" width="${sw*2}" height="${tl+2}" rx="10" fill="${shirt}"/>`;
-  o+=`<rect x="${cx-sw-7}" y="${ny+6}" width="8" height="${tl*.95}" rx="4" fill="${shirt}" transform="rotate(6 ${cx-sw} ${ny})"/><rect x="${cx+sw-1}" y="${ny+6}" width="8" height="${tl*.95}" rx="4" fill="${shirt}" transform="rotate(-6 ${cx+sw} ${ny})"/>`;
-  o+=`<circle cx="${cx-sw-1}" cy="${ny+tl*.95+6}" r="4.5" fill="${sk}"/><circle cx="${cx+sw+1}" cy="${ny+tl*.95+6}" r="4.5" fill="${sk}"/>`+body;
-  if(st==="m")o+=`<path d="M${cx-10} ${ny+2} Q${cx} ${ny+16} ${cx+10} ${ny+2}" stroke="#0f5e4f" stroke-width="5" fill="none"/>`;
-  if(st==="h")o+=`<path d="M${cx-5} ${ny+3} L${cx} ${ny+tl*.6} L${cx+5} ${ny+3}" fill="#fff"/>`;
-  if(st==="e")o+=`<rect x="${cx-sw+1}" y="${ny+6}" width="5" height="${tl*.6}" fill="#c48a00"/><rect x="${cx+sw-6}" y="${ny+6}" width="5" height="${tl*.6}" fill="#c48a00"/>`;
-  o+=`<rect x="${cx-4}" y="${ny-6}" width="8" height="9" fill="${sk}"/><circle cx="${cx}" cy="${hy}" r="${r}" fill="${sk}"/>`;
-  o+=`<path d="M${cx-r} ${hy-2} Q${cx-r} ${hy-r-6} ${cx} ${hy-r-3} Q${cx+r} ${hy-r-6} ${cx+r} ${hy-2} Q${cx+r*.5} ${hy-r*.55} ${cx} ${hy-r*.6} Q${cx-r*.5} ${hy-r*.55} ${cx-r} ${hy-2}Z" fill="#2a1a12"/>`;
-  o+=`<circle cx="${cx-r*.38}" cy="${hy+2}" r="2.4" fill="#1b1b1b"/><circle cx="${cx+r*.38}" cy="${hy+2}" r="2.4" fill="#1b1b1b"/><path d="M${cx-6} ${hy+r*.45} Q${cx} ${hy+r*.45+6} ${cx+6} ${hy+r*.45}" stroke="#7a2e1e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-  if(st==="g")o+=`<path d="M${cx-r-10} ${hy-r+1} L${cx} ${hy-r-9} L${cx+r+10} ${hy-r+1} L${cx} ${hy-r+9}Z" fill="#111"/><rect x="${cx-r*.7}" y="${hy-r+2}" width="${r*1.4}" height="6" fill="#111"/><path d="M${cx+r+8} ${hy-r+1} v14" stroke="#e0b04a" stroke-width="2.5"/>`;
-  return o+`<rect x="40" y="${top-34}" width="60" height="20" rx="10" fill="#000a"/><text x="70" y="${top-20}" fill="#ffd27a" font-family="Fredoka,sans-serif" font-size="12" text-anchor="middle">Age ${a}</text></svg>`;
+const CH=[
+ {n:"Maya",g:"f",skin:"#8d5524",sd:"#5e3714",hair:"#1a120d",hs:"puffs",eye:"#3b2314",dis:"chair",top:["#e8457a","#7b4bd8","#0f766e"],bot:"#2f4a6e",shoe:"#f4f4f4",d:"uses a wheelchair"},
+ {n:"Sofia",g:"f",skin:"#d6a07a",sd:"#a8714f",hair:"#2b1a10",hs:"long",eye:"#4a2e1a",dis:"hearing",top:["#f59e0b","#0e7490","#be123c"],bot:"#3b3f8f",skirt:1,shoe:"#7c2d12",d:"wears hearing aids"},
+ {n:"Aiko",g:"f",skin:"#f1d3b3",sd:"#cfa580",hair:"#141010",hs:"bob",eye:"#2a1a10",dis:"glasses",top:["#22a06b","#e11d48","#334155"],bot:"#1e293b",shoe:"#e11d48",d:"wears glasses"},
+ {n:"Jamal",g:"m",skin:"#5a3825",sd:"#3a2214",hair:"#0d0907",hs:"fade",eye:"#20130b",dis:"leg",top:["#2563eb","#f97316","#14532d"],bot:"#374151",shorts:1,shoe:"#111827",d:"has a prosthetic leg"},
+ {n:"Arjun",g:"m",skin:"#b07a4f",sd:"#85573a",hair:"#1b120c",hs:"wavy",eye:"#2b1a0e",dis:"",top:["#dc2626","#0369a1","#6d28d9"],bot:"#2f4a6e",shoe:"#f4f4f4",d:"loves building robots"},
+ {n:"Liam",g:"m",skin:"#f3d6c2",sd:"#d8a98c",hair:"#9a3b1b",hs:"short",eye:"#3d6b4f",dis:"crutches",freck:1,top:["#0891b2","#65a30d","#9f1239"],bot:"#3f3f46",shoe:"#1f2937",d:"uses forearm crutches"}];
+let KID=0;
+function kid(a,ci,noLabel){
+  const C=CH[ci==null?S.char:ci],t=(a-9)/9,id="k"+(++KID),f=C.g==="f",sit=C.dis==="chair",cx=70;
+  const st=a<=11?0:a<=14?1:a<17?2:3,gown=st===3;
+  const H=158+t*112,hh=H/(6.1+t*.95),hw=hh*.4,top=292-(sit?H*.74:H),hcy=top+hh/2,chin=top+hh,shY=chin+hh*.24;
+  const sw=hh*((f?.84:.9)+t*(f?.04:.14)),hipY=sit?shY+H*.28:top+H*.52,hipW=sw*(f?.8+t*.1:.74);
+  const cloth=gown?"#1d2440":C.top[Math.min(st,2)],sk=C.skin,sd=C.sd,P=n=>n.toFixed(1);
+  let o=`<svg viewBox="${noLabel?`${P(cx-hh*2.6)} ${P(top-hh*.6)} ${P(hh*5.2)} ${P(298-top+hh*.6)}`:"0 -36 140 336"}" role="img" aria-label="${esc(C.n)}, age ${a}${C.d&&C.dis?", "+C.d:""}"><defs><radialGradient id="${id}f" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="${sk}"/><stop offset=".75" stop-color="${sk}"/><stop offset="1" stop-color="${sd}"/></radialGradient><linearGradient id="${id}c" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs>`;
+  o+=`<ellipse cx="70" cy="294" rx="${P(sit?hh*1.9:hh*1.1)}" ry="5" fill="#000" opacity=".35"/>`;
+  // wheelchair back + handles
+  if(sit)o+=`<rect x="${P(cx-sw-4)}" y="${P(shY-hh*.1)}" width="${P(sw*2+8)}" height="${P(hipY-shY+hh*.1)}" rx="6" fill="#262b33"/><path d="M${P(cx-sw-3)} ${P(hipY)}V${P(shY-hh*.35)}h-6M${P(cx+sw+3)} ${P(hipY)}V${P(shY-hh*.35)}h6" stroke="#9aa3ad" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  // back hair
+  if(C.hs==="long")o+=`<path d="M${P(cx-hw*1.15)} ${P(hcy-hh*.1)}Q${P(cx-hw*1.35)} ${P(chin+hh*.9)} ${P(cx-hw*.9)} ${P(chin+hh*(1.1+t*.3))}H${P(cx+hw*.9)}Q${P(cx+hw*1.35)} ${P(chin+hh*.9)} ${P(cx+hw*1.15)} ${P(hcy-hh*.1)}Z" fill="${C.hair}"/>`;
+  if(C.hs==="bob")o+=`<path d="M${P(cx-hw*1.18)} ${P(hcy-hh*.15)}V${P(chin+hh*.12)}Q${P(cx)} ${P(chin+hh*.3)} ${P(cx+hw*1.18)} ${P(chin+hh*.12)}V${P(hcy-hh*.15)}Z" fill="${C.hair}"/>`;
+  // legs
+  const legs=side=>{const hx=cx+side*hipW*.5,ax=cx+side*hipW*.42,ky=hipY+(292-hipY)*.5,ay=286,w0=hipW*.5,w1=hipW*.3,w2=hipW*.22;
+    const pros=C.dis==="leg"&&side<0;let r="";
+    const full=`M${P(hx-w0)} ${P(hipY-2)}L${P(hx+w0)} ${P(hipY-2)}L${P(ax+w2)} ${ay}L${P(ax-w2)} ${ay}Z`;
+    const upper=`M${P(hx-w0)} ${P(hipY-2)}L${P(hx+w0)} ${P(hipY-2)}L${P((hx+ax)/2+w1+1)} ${P(ky+2)}L${P((hx+ax)/2-w1-1)} ${P(ky+2)}Z`;
+    const kx=(hx+ax)/2;
+    if(pros){r+=`<path d="${C.shorts&&!gown?upper:`M${P(hx-w0)} ${P(hipY-2)}L${P(hx+w0)} ${P(hipY-2)}L${P(kx+w1+1)} ${P(ky+hh*.4)}L${P(kx-w1-1)} ${P(ky+hh*.4)}Z`}" fill="${C.bot}"/>`;
+      const sy=C.shorts&&!gown?ky+2:ky+hh*.4;r+=`<rect x="${P(kx-w1*.9)}" y="${P(sy-1)}" width="${P(w1*1.8)}" height="${P(hh*.35)}" rx="4" fill="#2d2f36"/><rect x="${P(ax-2)}" y="${P(sy+hh*.3)}" width="4" height="${P(ay-sy-hh*.3)}" fill="#b8c0c8"/><rect x="${P(ax-1)}" y="${P(sy+hh*.3)}" width="1.3" height="${P(ay-sy-hh*.3)}" fill="#fff" opacity=".6"/>`;return r}
+    if(C.shorts&&!gown){r+=`<path d="M${P(kx-w1)} ${P(ky)}L${P(kx+w1)} ${P(ky)}L${P(ax+w2)} ${ay}L${P(ax-w2)} ${ay}Z" fill="${sk}"/><path d="${upper}" fill="${C.bot}"/>`}
+    else if(C.skirt&&st===0)r+=`<path d="${full}" fill="${sk}"/>`;
+    else r+=`<path d="${full}" fill="${C.bot}"/>`;
+    return r};
+  if(!sit){o+=legs(-1)+legs(1);
+    [-1,1].forEach(sd2=>{const ax=cx+sd2*hipW*.42;o+=`<path d="M${P(ax-hipW*.3)} 292Q${P(ax-hipW*.32)} 284 ${P(ax)} 284Q${P(ax+hipW*.42)} 284 ${P(ax+hipW*.38)} 292Z" fill="${C.shoe}" stroke="#0004"/>`});
+    if(C.skirt&&st===0)o+=`<path d="M${P(cx-hipW)} ${P(hipY-4)}L${P(cx+hipW)} ${P(hipY-4)}L${P(cx+hipW*1.35)} ${P(hipY+(292-hipY)*.42)}L${P(cx-hipW*1.35)} ${P(hipY+(292-hipY)*.42)}Z" fill="${C.bot}"/><path d="M${P(cx-hipW)} ${P(hipY-4)}L${P(cx+hipW)} ${P(hipY-4)}L${P(cx+hipW*1.35)} ${P(hipY+(292-hipY)*.42)}L${P(cx-hipW*1.35)} ${P(hipY+(292-hipY)*.42)}Z" fill="url(#${id}c)"/>`;
+  }else{
+    const kY=hipY+hh*.55,fy=278;
+    o+=`<rect x="${P(cx-hipW-3)}" y="${P(hipY-4)}" width="${P(hipW*2+6)}" height="${P(kY-hipY+8)}" rx="8" fill="${C.bot}"/><rect x="${P(cx-hipW-3)}" y="${P(hipY-4)}" width="${P(hipW*2+6)}" height="${P(kY-hipY+8)}" rx="8" fill="url(#${id}c)"/>`;
+    [-1,1].forEach(sd2=>{const x=cx+sd2*hipW*.48;o+=`<path d="M${P(x-hipW*.36)} ${P(kY)}H${P(x+hipW*.36)}L${P(x+hipW*.26)} ${fy}H${P(x-hipW*.26)}Z" fill="${C.bot}"/><ellipse cx="${P(x)}" cy="${fy+2}" rx="${P(hipW*.38)}" ry="5" fill="${C.shoe}" stroke="#0004"/>`});
+    o+=`<rect x="${P(cx-hipW-6)}" y="${fy+6}" width="${P(hipW*2+12)}" height="4" rx="2" fill="#9aa3ad"/>`;
+  }
+  // torso
+  const tb=gown?hipY+(292-hipY)*.62:hipY+2;
+  const torso=`M${P(cx-sw)} ${P(shY+hh*.12)}Q${P(cx-sw)} ${P(shY-hh*.02)} ${P(cx-sw*.6)} ${P(shY-hh*.04)}L${P(cx+sw*.6)} ${P(shY-hh*.04)}Q${P(cx+sw)} ${P(shY-hh*.02)} ${P(cx+sw)} ${P(shY+hh*.12)}L${P(cx+(gown?sw*1.12:hipW))} ${P(tb)}L${P(cx-(gown?sw*1.12:hipW))} ${P(tb)}Z`;
+  // arms
+  const arm=side=>{const sx=cx+side*sw*.94,ey=shY+H*.17,cr=C.dis==="crutches";
+    const wx=sit?cx+side*(hipW+hh*.32):cx+side*(sw+(cr?hh*.55:hh*.14)),wy=sit?hipY+hh*.15:shY+H*.31;
+    const ex=(sx+wx)/2+side*(cr?hh*.15:hh*.06),aw=hh*.13;let r="";
+    const sleeve=st===0&&!gown?"short":"long";
+    const up=`M${P(sx-aw)} ${P(shY+2)}L${P(sx+aw)} ${P(shY+2)}L${P(ex+aw*.85)} ${P(ey)}L${P(ex-aw*.85)} ${P(ey)}Z`,lo=`M${P(ex-aw*.85)} ${P(ey-1)}L${P(ex+aw*.85)} ${P(ey-1)}L${P(wx+aw*.65)} ${P(wy)}L${P(wx-aw*.65)} ${P(wy)}Z`;
+    r+=`<path d="${up}" fill="${sleeve==="short"?sk:cloth}"/>`;
+    if(sleeve==="short")r+=`<path d="M${P(sx-aw-1)} ${P(shY+1)}L${P(sx+aw+1)} ${P(shY+1)}L${P(sx+(ex-sx)*.45+aw+1)} ${P(shY+(ey-shY)*.45)}L${P(sx+(ex-sx)*.45-aw-1)} ${P(shY+(ey-shY)*.45)}Z" fill="${cloth}"/>`;
+    r+=`<path d="${lo}" fill="${sleeve==="short"?sk:cloth}"/><ellipse cx="${P(wx)}" cy="${P(wy+aw*.9)}" rx="${P(aw*.85)}" ry="${P(aw*1.15)}" fill="${sk}"/>`;
+    if(cr){const fx=wx+side*3;r=`<path d="M${P(fx)} ${P(ey-hh*.05)}L${P(fx)} 290" stroke="#9aa3ad" stroke-width="3.2" stroke-linecap="round"/><path d="M${P(fx-side*1)} ${P(wy+aw*.9)}h${P(-side*aw*1.6)}" stroke="#555" stroke-width="3.5" stroke-linecap="round"/><path d="M${P(ex-aw*1.1)} ${P(ey+hh*.12)}a${P(aw*1.1)} ${P(aw*.9)} 0 0 0 ${P(aw*2.2)} 0" stroke="#555" stroke-width="2.5" fill="none"/>`+r+`<ellipse cx="${P(fx)}" cy="290" rx="3" ry="1.8" fill="#333"/>`}
+    return r};
+  o+=`<path d="${torso}" fill="${cloth}"/>`;
+  if(st===1)o+=`<path d="M${P(cx-hh*.34)} ${P(shY-hh*.05)}Q${P(cx)} ${P(shY+hh*.42)} ${P(cx+hh*.34)} ${P(shY-hh*.05)}" fill="none" stroke="#0003" stroke-width="${P(hh*.12)}"/><path d="M${P(cx-hipW*.75)} ${P(hipY-hh*.55)}h${P(hipW*1.5)}l-3 ${P(hh*.5)}h${P(-hipW*1.5+6)}Z" fill="#0002"/><path d="M${P(cx-3)} ${P(shY+2)}v${P(hh*.6)}M${P(cx+3)} ${P(shY+2)}v${P(hh*.55)}" stroke="#fff" stroke-width="1.4" opacity=".8"/>`;
+  if(st===2)o+=`<path d="M${P(cx-hh*.32)} ${P(shY-hh*.04)}L${P(cx)} ${P(shY+hh*.75)}L${P(cx+hh*.32)} ${P(shY-hh*.04)}Z" fill="#f8fafc"/><path d="M${P(cx-hh*.33)} ${P(shY-hh*.04)}L${P(cx-hh*.1)} ${P(shY+hh*.95)}M${P(cx+hh*.33)} ${P(shY-hh*.04)}L${P(cx+hh*.1)} ${P(shY+hh*.95)}" stroke="#0003" stroke-width="2"/>`;
+  if(gown)o+=`<path d="M${P(cx-hh*.35)} ${P(shY-hh*.04)}L${P(cx)} ${P(shY+hh*.5)}L${P(cx+hh*.35)} ${P(shY-hh*.04)}Z" fill="#fff"/><path d="M${P(cx-hh*.5)} ${P(shY)}L${P(cx-hh*.2)} ${P(shY+hh*1.6)}M${P(cx+hh*.5)} ${P(shY)}L${P(cx+hh*.2)} ${P(shY+hh*1.6)}" stroke="#e0b04a" stroke-width="${P(hh*.12)}" stroke-linecap="round"/>`;
+  o+=`<path d="${torso}" fill="url(#${id}c)"/>`+arm(-1)+arm(1);
+  // wheels in front
+  if(sit){const wr=H*.19,wy=292-wr;[-1,1].forEach(sd2=>{const wx=cx+sd2*(hipW+hh*.42);o+=`<ellipse cx="${P(wx)}" cy="${P(wy)}" rx="${P(hh*.2)}" ry="${P(wr)}" fill="none" stroke="#1f2329" stroke-width="5"/><ellipse cx="${P(wx)}" cy="${P(wy)}" rx="${P(hh*.13)}" ry="${P(wr*.85)}" fill="none" stroke="#b8c0c8" stroke-width="1.6"/><circle cx="${P(wx)}" cy="${P(wy)}" r="3" fill="#9aa3ad"/><circle cx="${P(cx+sd2*hipW*.9)}" cy="287" r="4.5" fill="#1f2329"/>`})}
+  // neck + head
+  o+=`<path d="M${P(cx-hh*.16)} ${P(chin-hh*.12)}V${P(shY+hh*.02)}Q${P(cx)} ${P(shY+hh*.12)} ${P(cx+hh*.16)} ${P(shY+hh*.02)}V${P(chin-hh*.12)}Z" fill="${sd}"/>`;
+  const eY=hcy+hh*.02,ex=hw*.42;
+  [-1,1].forEach(sd2=>{o+=`<ellipse cx="${P(cx+sd2*hw*.98)}" cy="${P(eY+hh*.05)}" rx="${P(hw*.16)}" ry="${P(hh*.11)}" fill="${sk}" stroke="${sd}" stroke-width=".8"/>`;
+    if(C.dis==="hearing")o+=`<path d="M${P(cx+sd2*hw*1.05)} ${P(eY-hh*.07)}q${P(sd2*hw*.22)} ${P(hh*.04)} ${P(sd2*hw*.12)} ${P(hh*.2)}" stroke="#8b5cf6" stroke-width="${P(hh*.07)}" fill="none" stroke-linecap="round"/>`});
+  o+=`<path d="M${P(cx-hw)} ${P(hcy-hh*.05)}Q${P(cx-hw)} ${P(top)} ${P(cx)} ${P(top)}Q${P(cx+hw)} ${P(top)} ${P(cx+hw)} ${P(hcy-hh*.05)}Q${P(cx+hw*.98)} ${P(hcy+hh*.32)} ${P(cx+hw*.45)} ${P(chin-hh*.04)}Q${P(cx)} ${P(chin+hh*.04)} ${P(cx-hw*.45)} ${P(chin-hh*.04)}Q${P(cx-hw*.98)} ${P(hcy+hh*.32)} ${P(cx-hw)} ${P(hcy-hh*.05)}Z" fill="url(#${id}f)"/>`;
+  // front hair
+  const dome=(lift,line)=>`M${P(cx-hw*1.04)} ${P(hcy)}C${P(cx-hw*1.12)} ${P(top-hh*lift)} ${P(cx+hw*1.12)} ${P(top-hh*lift)} ${P(cx+hw*1.04)} ${P(hcy)}C${P(cx+hw*.85)} ${P(top+hh*line)} ${P(cx-hw*.85)} ${P(top+hh*line)} ${P(cx-hw*1.04)} ${P(hcy)}Z`;
+  const hs=C.hs;let hf="",hx="";
+  if(hs==="fade")hf=dome(.06,.2);
+  else if(hs==="short"){hf=dome(.14,.22);hx=`M${P(cx-hw*.95)} ${P(top+hh*.3)}Q${P(cx-hw*.2)} ${P(top+hh*.05)} ${P(cx+hw*.7)} ${P(top+hh*.33)}Q${P(cx)} ${P(top+hh*.1)} ${P(cx-hw*.95)} ${P(top+hh*.3)}Z`}
+  else if(hs==="wavy"){hf=dome(.22,.24);hx=`M${P(cx-hw*1.05)} ${P(top+hh*.25)}q${P(hw*.35)} ${P(-hh*.2)} ${P(hw*.7)} 0q${P(hw*.35)} ${P(-hh*.2)} ${P(hw*.7)} 0q${P(hw*.35)} ${P(-hh*.2)} ${P(hw*.7)} 0Z`}
+  else if(hs==="puffs")hf=dome(.1,.2);
+  else if(hs==="long"){hf=dome(.12,.26);hx=`M${P(cx-hw*1.04)} ${P(hcy)}Q${P(cx-hw*.6)} ${P(top+hh*.12)} ${P(cx+hw*.2)} ${P(top+hh*.08)}L${P(cx-hw*.3)} ${P(top+hh*.03)}Z`}
+  else if(hs==="bob"){hf=dome(.12,.3);hx=`M${P(cx-hw*.95)} ${P(top+hh*.36)}H${P(cx+hw*.95)}V${P(top+hh*.15)}H${P(cx-hw*.95)}Z`}
+  if(hs==="puffs"){o+=a>=14?`<circle cx="${cx}" cy="${P(top-hh*.18)}" r="${P(hh*.36)}" fill="${C.hair}"/>`:`<circle cx="${P(cx-hw*.9)}" cy="${P(top+hh*.04)}" r="${P(hh*.27)}" fill="${C.hair}"/><circle cx="${P(cx+hw*.9)}" cy="${P(top+hh*.04)}" r="${P(hh*.27)}" fill="${C.hair}"/>`}
+  o+=`<path d="${hf}" fill="${C.hair}"/>${hx?`<path d="${hx}" fill="${C.hair}"/>`:""}<path d="M${P(cx-hw*.6)} ${P(top+hh*.06)}Q${P(cx)} ${P(top-hh*.04)} ${P(cx+hw*.5)} ${P(top+hh*.07)}" stroke="#fff" stroke-opacity=".18" stroke-width="${P(hh*.05)}" fill="none"/>`;
+  // face
+  [-1,1].forEach(sd2=>{const x=cx+sd2*ex;o+=`<path d="M${P(x-hw*.2)} ${P(eY-hh*.1)}Q${P(x)} ${P(eY-hh*.15)} ${P(x+hw*.2)} ${P(eY-hh*.1)}" stroke="${C.hair}" stroke-width="${P(hh*.035)}" fill="none" stroke-linecap="round"/><ellipse cx="${P(x)}" cy="${P(eY)}" rx="${P(hw*.17)}" ry="${P(hh*.055)}" fill="#fff"/><circle cx="${P(x)}" cy="${P(eY)}" r="${P(hh*.048)}" fill="${C.eye}"/><circle cx="${P(x)}" cy="${P(eY)}" r="${P(hh*.024)}" fill="#0b0b0b"/><circle cx="${P(x+hh*.015)}" cy="${P(eY-hh*.015)}" r="${P(hh*.012)}" fill="#fff"/><circle cx="${P(x)}" cy="${P(eY+hh*.13)}" r="${P(hh*.07)}" fill="#e06666" opacity=".13"/>`});
+  if(C.freck)for(const[dx,dy]of[[-.3,.12],[-.22,.16],[-.36,.17],[.3,.12],[.22,.16],[.36,.17]])o+=`<circle cx="${P(cx+dx*hw*1.3)}" cy="${P(eY+dy*hh)}" r=".8" fill="#a0522d" opacity=".6"/>`;
+  o+=`<path d="M${P(cx)} ${P(eY+hh*.05)}Q${P(cx-hw*.13)} ${P(eY+hh*.2)} ${P(cx)} ${P(eY+hh*.21)}" stroke="${sd}" stroke-width="${P(hh*.03)}" fill="none" stroke-linecap="round"/>`;
+  o+=`<path d="M${P(cx-hw*.3)} ${P(hcy+hh*.25)}Q${P(cx)} ${P(hcy+hh*.36)} ${P(cx+hw*.3)} ${P(hcy+hh*.25)}Q${P(cx)} ${P(hcy+hh*.3)} ${P(cx-hw*.3)} ${P(hcy+hh*.25)}Z" fill="#8a3b2e" stroke="#7a2e22" stroke-width=".8"/>`;
+  if(C.dis==="glasses")o+=`<g fill="#fff" fill-opacity=".12" stroke="#1f1f1f" stroke-width="${P(hh*.028)}"><rect x="${P(cx-ex-hw*.3)}" y="${P(eY-hh*.09)}" width="${P(hw*.6)}" height="${P(hh*.18)}" rx="${P(hh*.06)}"/><rect x="${P(cx+ex-hw*.3)}" y="${P(eY-hh*.09)}" width="${P(hw*.6)}" height="${P(hh*.18)}" rx="${P(hh*.06)}"/></g><path d="M${P(cx-ex+hw*.3)} ${P(eY-hh*.02)}h${P(2*ex-hw*.6)}" stroke="#1f1f1f" stroke-width="${P(hh*.028)}"/>`;
+  if(gown)o+=`<path d="M${P(cx-hw*1.5)} ${P(top+hh*.02)}L${P(cx)} ${P(top-hh*.2)}L${P(cx+hw*1.5)} ${P(top+hh*.02)}L${P(cx)} ${P(top+hh*.22)}Z" fill="#111"/><rect x="${P(cx-hw*.85)}" y="${P(top+hh*.04)}" width="${P(hw*1.7)}" height="${P(hh*.14)}" fill="#111"/><path d="M${P(cx+hw*1.4)} ${P(top+hh*.02)}v${P(hh*.4)}" stroke="#e0b04a" stroke-width="2.4"/>`;
+  if(!noLabel){const ly=Math.min(top,top-(gown?hh*.2:0)-(C.hs==="puffs"&&a>=14?hh*.5:0))-30;o+=`<rect x="40" y="${P(ly)}" width="60" height="20" rx="10" fill="#000a"/><text x="70" y="${P(ly+14)}" fill="#ffd27a" font-family="Fredoka,sans-serif" font-size="12" text-anchor="middle">Age ${a}</text>`}
+  return o+`</svg>`;
 }
 
 let ac;function ding(){if(!S.voice)return;try{ac=ac||new AudioContext();[880,660].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t0=ac.currentTime+i*.35;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.25,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.9);o.start(t0);o.stop(t0+1)})}catch(e){}}
@@ -453,6 +578,7 @@ function buttons(){
   $("btns").innerHTML=fl.map(f=>{const lock=f!=="L"&&f>S.max&&!S.free;return `<button class="fl${S.floor===f?" here":""}" data-f="${f}" ${lock||busy?"disabled":""} aria-label="${f==="L"?"Lobby":"Floor "+f}${lock?", locked":""}"><b>${f}</b><small>${f==="L"?"Lobby":lock?"Locked":"Grade "+f}</small></button>`}).join("");
 }
 function kids(){$("kidIn").innerHTML=kid(age(S.floor));$("kidOut").innerHTML=kid(9)}
+const who=()=>S.name||CH[S.char].n;
 
 function render(){
   const f=S.floor;buttons();$("dialN").textContent=f;
@@ -461,16 +587,20 @@ function render(){
     $("fTitle").textContent="Welcome to the lobby";$("fSub").textContent="Each floor is one grade. Ride from Floor 3 to Floor 12 and watch your rider grow up one year per floor.";
     $("dok").innerHTML=DOK.map(d=>`<div class="dk"><b>${d[0]} · ${d[1]}</b>${d[2]}</div>`).join("");
     $("cards").innerHTML=[["How to ride","Step in at the lobby. On every floor, read what that grade needed and the transition skill that sends you up."],["The floor key","Answer two questions on each floor: name the DOK level of a task, and pick the skill that grows into the next floor."],["Watch the climb","Your rider starts at age 9 on Floor 3 and turns 18 on Floor 12. Each floor shows what the one below sent up."]].map(c=>`<article class="card"><h3>${c[0]}</h3><p style="margin:0">${c[1]}</p></article>`).join("");
-    $("fNote").textContent="";
-    $("key").innerHTML=`<h2>Choose your <span>rider</span></h2><div class="q"><div class="namebox"><label class="lbl" for="nm">Name</label><input id="nm" maxlength="16" value="${esc(S.name)}"></div><div class="namebox" style="margin-top:10px"><span class="lbl">Skin tone</span>${SKIN.map((c,i)=>`<button class="sw" data-sk="${i}" aria-pressed="${S.skin===i}" aria-label="Skin tone ${i+1}" style="background:${c}"></button>`).join("")}</div><div class="namebox" style="margin-top:10px"><span class="lbl">Hair</span>${HAIR.map((h,i)=>`<button class="opt" data-hr="${i}" aria-pressed="${S.hair===i}" style="${S.hair===i?"border-color:#ffb020":""}">${h}</button>`).join("")}</div></div>`;
+    $("fNote").textContent="";$("pace").innerHTML="";PS=null;
+    $("key").innerHTML=`<h2>Choose your <span>rider</span></h2><div class="riders">${CH.map((c,i)=>`<button class="rider" data-ch="${i}" aria-pressed="${S.char===i}">${kid(9,i,1)}<b>${c.n}</b><small>${c.d}</small></button>`).join("")}</div><div class="q"><div class="namebox"><label class="lbl" for="nm">Rider's name</label><input id="nm" maxlength="16" value="${esc(S.name)}" placeholder="${esc(CH[S.char].n)}"></div><p class="pnote" style="color:#ffffffb0;margin:8px 0 0">Leave it blank to use the rider's name, or type your own first name.</p></div>`;
     $("go").textContent="Step in";$("go").disabled=busy;return;
   }
   const d=F[f],a=age(f);
   $("plaque").innerHTML=`<strong>Floor ${f}</strong><span>Grade ${f} · ${d.school}</span>`;
   $("fTitle").textContent=`Floor ${f}: Grade ${f}`;
-  $("fSub").textContent=`${S.name} is ${a}. Target thinking: ${d.dokTxt}`;
+  $("fSub").textContent=`${who()} is ${a}. Target thinking: ${d.dokTxt}`;
   $("dok").innerHTML=DOK.map((x,i)=>`<div class="dk${d.dok.includes(i+1)?" on":""}${d.tgt===i+1?" tgt":""}"><b>${x[0]} · ${x[1]}</b>${d.tgt===i+1?"Stretch goal on this floor":d.dok.includes(i+1)?"Expected on this floor":x[2]}</div>`).join("");
-  $("cards").innerHTML=[["ELA","ela"],["Math","math"],["Science","sci"]].map(([n,k])=>{const c=d[k];return `<article class="card"><h3>${n}</h3><div class="crs">${esc(c.crs)}</div><div class="from"><b>Built on:</b> ${esc(c.from)}</div><ul>${c.need.map(x=>`<li><span class="code">${esc(x[0])}</span>${esc(x[1])}</li>`).join("")}</ul><div class="next"><h4>${f<12?"Transition to Floor "+(f+1):"Transition to life after Grade 12"}</h4><span class="code">${esc(c.next[0])}</span> ${esc(c.next[1])}</div></article>`}).join("");
+  $("cards").innerHTML=[["ELA","ela"],["Math","math"],["Science","sci"]].map(([n,k])=>{const c=d[k];return `<article class="card"><h3><a href="#pace" class="sublink" data-pace="${k}">${n}<span>See my ${n} pacing guide →</span></a></h3><div class="crs">${esc(c.crs)}</div><div class="from"><b>Built on:</b> ${esc(c.from)}</div><ul>${c.need.map(x=>`<li><span class="tagrow"><span class="code">${esc(x[0])}</span>${PACE[f][x[0]]?`<a href="#pace" class="pq" data-pace="${k}" title="Open the ${n} pacing guide">${qlab(PACE[f][x[0]])}</a>`:""}</span>${esc(x[1])}</li>`).join("")}</ul><div class="next"><h4>${f<12?"Transition to Floor "+(f+1):"Transition to life after Grade 12"}</h4><span class="code">${esc(c.next[0])}</span> ${esc(c.next[1])}${f<12&&PACE[f+1][c.next[0]]?`<div class="nq">Taught on Floor ${f+1}: <b>${qlab(PACE[f+1][c.next[0]])}</b></div>`:""}</div></article>`}).join("");
+  const pc=[["ELA","ela"],["Math","math"],["Science","sci"]];
+  if(!PS){$("pace").innerHTML="";}else{
+  const pcs=PS==="all"?pc:pc.filter(x=>x[1]===PS),nm=PS==="all"?"":pcs[0][0]+" ";
+  $("pace").innerHTML=`<div class="phead"><h3>My Floor ${f} ${nm}pacing guide</h3><div class="ptabs" role="group" aria-label="Subject">${[["ela","ELA"],["math","Math"],["sci","Science"],["all","All"]].map(([k,n])=>`<button data-pace="${k}" aria-pressed="${PS===k}">${n}</button>`).join("")}<button data-pace="close" aria-label="Close pacing guide">Close ✕</button></div></div><p class="pnote">What you need to do in Grade ${f}, quarter by quarter. ${f>=9?"In high school, a quarter is one part of the course.":"Each quarter is about 9 weeks."} Check off each goal when you can do it.</p><div class="qgrid">${[1,2,3,4].map(q=>{const it=[];pcs.forEach(([n,k])=>d[k].need.forEach(x=>{const v=PACE[f][x[0]];if(v&&(v==="A"?q===1:qs(v)[0]===q))it.push([n,k,x[0],v])}));return `<div class="qbox"><h4>${QN[q]}</h4>${it.length?`<ul>${it.map(([n,k,c,v])=>{const id=f+"|"+c;return `<li class="s-${k}"><label><input type="checkbox" data-done="${esc(id)}" ${DONE[id]?"checked":""}><span><b>${n}:</b> ${esc(ICAN[f][c]||c)}${v==="A"||qs(v).length>1?`<em>${v==="A"?"Keep practicing all year":"Keep going through "+QN[qs(v).slice(-1)[0]]}</em>`:""}<small>${esc(c)}</small></span></label></li>`}).join("")}</ul>`:`<p class="pnote">Keep practicing the goals you started earlier.</p>`}</div>`}).join("")}</div><p class="pnote">Suggested order. Your teacher may change it to match your school.</p>`;}
   $("fNote").textContent=f>=9?"High school courses: the usual NC path is shown. Your district's order may differ.":"";
   const A=S.ans[f]||{};
   const q1=`<div class="q"><h3>Key 1 · What DOK level is this task?</h3><p>${esc(d.q1.t)}</p><div class="opts">${[1,2,3,4].map(n=>`<button class="opt${A.q1===n?(n===d.q1.a?" right":" wrong"):""}" data-q="1" data-v="${n}">DOK ${n}</button>`).join("")}</div><div class="fb" aria-live="polite">${A.q1?(A.q1===d.q1.a?"✓ Correct. ":"Not quite. Try again. ")+(A.q1===d.q1.a?esc(d.q1.why):""):""}</div></div>`;
@@ -496,7 +626,7 @@ async function ride(to){
   S.floor=to;busy=false;ding();kids();$("kidIn").classList.remove("grow");void $("kidIn").offsetWidth;$("kidIn").classList.add("grow");
   render();await wait(500);$("frame").classList.add("open");
   if(to==="L")speak("Lobby.","<b>Lobby.</b>");
-  else speak(`Floor ${to}. ${ORD[to]} grade. ${S.name} is ${age(to)} years old.`,`<b>Floor ${to}.</b> ${ORD[to][0].toUpperCase()+ORD[to].slice(1)} grade · ${esc(S.name)} is ${age(to)}.`);
+  else speak(`Floor ${to}. ${ORD[to]} grade. ${who()} is ${age(to)} years old.`,`<b>Floor ${to}.</b> ${ORD[to][0].toUpperCase()+ORD[to].slice(1)} grade · ${esc(who())} is ${age(to)}.`);
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -505,13 +635,14 @@ async function stepIn(){
 }
 
 document.addEventListener("click",e=>{
+  const ln=e.target.closest("a[data-pace]");if(ln){e.preventDefault();PS=ln.dataset.pace;render();$("pace").scrollIntoView({behavior:"smooth",block:"start"});const fb=$("pace").querySelector("button[aria-pressed=true]");if(fb)fb.focus({preventScroll:true});return}
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.f){const v=b.dataset.f==="L"?"L":+b.dataset.f;if(S.floor==="L"&&v!=="L"){$("kidOut").style.opacity=0;$("kidIn").style.opacity=1}ride(v);return}
-  if(b.dataset.sk){S.skin=+b.dataset.sk;save();kids();render();return}
-  if(b.dataset.hr){S.hair=+b.dataset.hr;save();kids();render();return}
+  if(b.dataset.pace){PS=b.dataset.pace==="close"?null:b.dataset.pace;render();if(PS)$("pace").scrollIntoView({behavior:"smooth",block:"start"});else $("cards").scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(b.dataset.ch){S.char=+b.dataset.ch;save();kids();render();speak(`${CH[S.char].n}. ${CH[S.char].d}.`);return}
   if(b.dataset.q){const f=S.floor,d=F[f];S.ans[f]=S.ans[f]||{};S.ans[f]["q"+b.dataset.q]=+b.dataset.v;
     const A=S.ans[f];const ok=b.dataset.q==="1"?A.q1===d.q1.a:A.q2===d.q2.a;
-    if(A.q1===d.q1.a&&A.q2===d.q2.a){if(f<12){S.max=Math.max(S.max,f+1);save();speak(`Floor ${f} unlocked. Ride up to floor ${f+1}.`,`<b>Key accepted!</b> Ride up to Floor ${f+1}.`)}else speak(`Top floor. Congratulations, ${S.name}! You are ready for college, career, and beyond.`,`<b>Top floor!</b> Congratulations, ${esc(S.name)}, graduate!`)}
+    if(A.q1===d.q1.a&&A.q2===d.q2.a){if(f<12){S.max=Math.max(S.max,f+1);save();speak(`Floor ${f} unlocked. Ride up to floor ${f+1}.`,`<b>Key accepted!</b> Ride up to Floor ${f+1}.`)}else speak(`Top floor. Congratulations, ${who()}! You are ready for college, career, and beyond.`,`<b>Top floor!</b> Congratulations, ${esc(who())}, graduate!`)}
     else if(!ok)speak("Not quite. Try again.");
     render();return}
   if(b.id==="go"){if(S.floor==="L")stepIn();else if(S.floor<12)ride(S.floor+1);return}
@@ -522,11 +653,12 @@ const setFree=v=>{S.free=v;$("bFree").setAttribute("aria-pressed",v);render()};
 $("bFree").onclick=()=>{if(S.free){setFree(false);return}$("tdlg").hidden=false;$("tcode").value="";$("terr").textContent="";$("tcode").focus()};
 $("tform").onsubmit=e=>{e.preventDefault();if($("tcode").value.trim()==="8531"){$("tdlg").hidden=true;setFree(true)}else $("terr").textContent="That code is not right. Only Mr. Echols can turn on free ride."};
 $("tcancel").onclick=()=>{$("tdlg").hidden=true};
-try{const g=(sessionStorage.getItem("echols-classgate-name")||"").trim().split(/\s+/)[0];if(g&&!/^guest$/i.test(g)&&(!S.name||S.name==="Jordan"))S.name=g}catch(e){}
+try{const g=(sessionStorage.getItem("echols-classgate-name")||"").trim().split(/\s+/)[0];if(g&&!/^guest$/i.test(g)&&(!S.name))S.name=g}catch(e){}
 document.addEventListener("classgate:signin",e=>{const n=(e.detail&&e.detail.name||"").trim().split(/\s+/)[0];if(n&&!/^guest$/i.test(n)){S.name=n;save();kids();render()}});
-$("bReset").onclick=()=>{if(busy)return;S.max=3;S.ans={};save();S.floor="L";$("kidOut").style.left="";$("kidOut").style.opacity=1;$("kidIn").style.opacity=0;kids();render();cap("<b>Lobby.</b> Pick your rider, then press Step in.")};
+$("bReset").onclick=()=>{if(busy)return;S.max=3;S.ans={};save();S.floor="L";$("kidOut").style.left="";$("kidOut").style.opacity=1;$("kidIn").style.opacity=0;kids();render();cap("<b>Lobby.</b> Choose your rider, then press Step in.")};
 $("bSay").onclick=()=>{const f=S.floor;if(f==="L"){speak("Welcome to the Skill Elevator. Each floor is one grade, from three to twelve.");return}const d=F[f];let t=`Floor ${f}. ${d.dokTxt} `;for(const[k,n]of[["ela","E L A"],["math","Math"],["sci","Science"]]){t+=`${n}: ${d[k].need.map(x=>x[1]).join(" ")} Next step: ${d[k].next[1]} `}speak(t,`<b>Reading Floor ${f} aloud…</b>`)};
-document.addEventListener("input",e=>{if(e.target.id==="nm"){S.name=e.target.value.trim()||"Jordan";save();kids()}});
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.done;if(!id)return;if(e.target.checked)DONE[id]=1;else delete DONE[id];try{localStorage.setItem("skillElevatorDone",JSON.stringify(DONE))}catch(x){}});
+document.addEventListener("input",e=>{if(e.target.id==="nm"){S.name=e.target.value.trim();save();kids()}});
 $("kidIn").style.opacity=0;kids();render();
 }
 </script>

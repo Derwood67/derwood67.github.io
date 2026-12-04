@@ -1,0 +1,23 @@
+ECDemo.define(function(h){return [
+  {at:".top h1",say:"Skill Elevator! Every floor is one grade, from Floor 3 to Floor 12. Riders see how each grade is a step up from the one before, in ELA, Math and Science."},
+  ECDemo.signin("Sam"),
+  {at:".key .q",need:true,say:"In the lobby, students choose one of six riders, girls and boys from many backgrounds, including riders who use a wheelchair, crutches, a prosthetic leg, or hearing aids."},
+  {at:'button[data-ch="0"]',need:true,do:"click",early:true,wait:600},
+  {at:"#go",do:"click",say:"Press Step in. The rider walks into the elevator, the doors close, and a voice says Going up.",wait:5200},
+  {at:"#frame",say:"Floor 3. The rider is 9 years old. On every floor the rider grows one year older, all the way to 18."},
+  {at:"#dok",say:"This strip shows the Depth of Knowledge levels this grade is expected to reach, with a dashed box on the stretch goal."},
+  {at:".card",say:"Each subject card shows what the floor below sent up, the standards this grade needs, and a tag for the quarter it is taught."},
+  {at:".next",say:"The gold box is the transition standard: the skill that carries the rider up to the next grade, and when it is taught there."},
+  {at:'a.sublink[data-pace="ela"]',do:"click",say:"Each subject name is a link. Tap ELA to open the pacing guide behind the standards.",wait:900},
+  {at:"#pace",need:true,say:"The pacing guide shows what students need to do each quarter, in kid-friendly I can goals they can check off. Tabs switch to Math, Science, or All."},
+  {at:'button[data-q="1"][data-v="1"]',do:"click",say:"To unlock the next floor, students answer the floor key. First, name the DOK level of a task. Putting a life cycle in order is recall, so it's DOK 1.",wait:800},
+  {at:'button[data-q="2"][data-v="0"]',do:"click",say:"Then pick the next-grade skill that grows out of this one. Each answer shows why it's right.",wait:1200},
+  {at:"#go",do:"click",say:"Key accepted! Ride up to Floor 4.",wait:5000},
+  {at:"#frame",say:"Floor 4, and the rider is now 10. Every floor is announced out loud and shown in captions for students who are hard of hearing."},
+  {at:"#bRead",say:"Readable text adds letter and word spacing for students with dyslexia, and Read this floor aloud reads the whole floor."},
+  {at:"#bFree",do:"click",say:"Teacher free ride lets Mr. Echols jump to any floor while presenting. It asks for the teacher code, so students still have to earn each ride.",wait:700},
+  {at:"#tcode",do:"type",value:"8531",early:true,wait:300},
+  {at:'#tform button[type=submit]',do:"click",early:true,wait:600},
+  {at:'button[data-f="12"]',do:"click",say:"Let's ride to the top. The elevator calls out each floor as it passes.",wait:11500},
+  {at:"#frame",say:"Floor 12. The rider is 18, in a cap and gown, ready for college, career, and beyond. Now it's your turn to ride the Skill Elevator!"}
+]});
