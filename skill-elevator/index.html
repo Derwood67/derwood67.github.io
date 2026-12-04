@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skill Elevator: Grades 3–12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful but trustworthy — a classroom game teachers can also present
+   IDEA: an old hotel elevator: brass call panel, amber floor dial, steel doors
+   PICTURE: the elevator car with a student inside who grows a year on every floor
+   COLOUR and TYPE: burgundy lobby wall, brass accent, brushed steel; Fredoka + Atkinson Hyperlegible
+   LAYOUT: floor panel + car on top, the floor's directory (ELA / Math / Science) and the floor key below */
+:root{color-scheme:light dark;--wall:light-dark(#7a1f2b,#3a0f17);--wall2:light-dark(#5e1621,#2a0a10);--brass:#e0b04a;--brass2:#a87a22;--steel:light-dark(#cfd4db,#8d949e);--steel2:light-dark(#9aa1ab,#5c636d);--bg:light-dark(#fbf7f2,#160d10);--card:light-dark(#ffffff,#24171b);--ink:light-dark(#1d1416,#f4ece6);--mute:light-dark(#5e5155,#c2b4b0);--line:light-dark(#e7ddd6,#3c2a2f);--ok:light-dark(#177245,#5fd39a);--no:light-dark(#b42318,#ff8a80);--amber:#ffb020}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+body.readable{font-size:18.5px;line-height:1.85;letter-spacing:.04em;word-spacing:.16em}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Skill Elevator" data-subject="rev" data-tags="Grades 3–12|ELA|Math|Science|DOK"></script>
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  function sweep(){if(locked)return;
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+
+<style>
+.top{background:var(--wall2);color:#fff;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(24px,3.4vw,34px)}.top h1 span{color:var(--brass)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tbtn{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--brass);background:transparent;color:#fff;font-weight:700;font-size:15px}
+.tbtn[aria-pressed=true]{background:var(--brass);color:#2a1a05}
+</style>
+<header class="top">
+  <h1>Skill <span>Elevator</span> · Grades 3–12</h1>
+  <div class="tools">
+    <button class="tbtn" id="bVoice" aria-pressed="true">Voice on</button>
+    <button class="tbtn" id="bRead" aria-pressed="false">Readable text</button>
+    <button class="tbtn" id="bFree" aria-pressed="false">Teacher free ride</button>
+    <button class="tbtn" id="bReset">Start over</button>
+  </div>
+</header>
+
+<style>
+.hall{background:radial-gradient(120% 90% at 50% 0%,#ffffff1a,transparent 60%),repeating-linear-gradient(90deg,var(--wall) 0 46px,var(--wall2) 46px 48px);padding:22px max(4vw,16px) 28px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:start}
+.shaft{background:linear-gradient(160deg,#f3d27e,var(--brass) 40%,var(--brass2));border-radius:16px;padding:12px 10px;box-shadow:0 10px 24px #0006,inset 0 1px 0 #fff8}
+.shaft h2{font-size:15px;color:#2a1a05;text-align:center;margin-bottom:8px}
+.fl{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:4px 0;border:0;border-radius:999px;background:#2a1a05;color:#ffe2a0;padding:4px 10px 4px 4px;font-weight:700}
+.fl b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#c9a24a 70%);color:#2a1a05;font-family:Fredoka;font-size:16px;flex:none;box-shadow:inset 0 -2px 0 #0003}
+.fl.here b{background:radial-gradient(circle at 35% 30%,#fff,#ffb020 65%);box-shadow:0 0 14px #ffb020}
+.fl:disabled{opacity:.45;cursor:not-allowed}.fl small{font-size:13px;font-weight:400}
+.stage{position:relative;display:grid;justify-items:center;padding-left:clamp(0px,9vw,120px)}
+.dial{background:#140a06;border:4px solid var(--brass);border-radius:14px 14px 4px 4px;padding:6px 18px;display:flex;align-items:center;gap:12px;color:var(--amber);font:700 34px/1 Fredoka;text-shadow:0 0 12px #ffb020aa;min-width:150px;justify-content:center}
+.dial i{font-style:normal;font-size:22px;opacity:.25;transition:opacity .2s}.dial i.on{opacity:1}
+.lift{position:relative;width:min(340px,100%);margin-top:10px}
+.frame{position:relative;width:100%;aspect-ratio:3/4;border:14px solid var(--steel2);border-radius:8px;background:#2b1d16;box-shadow:0 18px 40px #0008,inset 0 0 0 2px #0005;overflow:hidden}
+.car{position:absolute;inset:0;background:linear-gradient(#0000 0 78%,#3b2a20 78%),linear-gradient(90deg,#6e4b33,#8a6243 50%,#6e4b33)}
+.plaque{position:absolute;top:8%;left:50%;transform:translateX(-50%);width:78%;padding:8px;border-radius:10px;text-align:center;background:#000a;border:2px solid var(--brass);color:#fff}
+.plaque strong{display:block;font:600 20px/1.1 Fredoka;color:var(--brass)}.plaque span{font-size:13px}
+.door{position:absolute;top:0;bottom:0;width:50.5%;background:repeating-linear-gradient(90deg,var(--steel) 0 3px,#c3c9d1 3px 5px);transition:transform .85s cubic-bezier(.6,0,.3,1);z-index:3;box-shadow:inset -2px 0 0 #0003}
+.door.l{left:0}.door.r{right:0;box-shadow:inset 2px 0 0 #0003}
+.frame.open .door.l{transform:translateX(-100%)}.frame.open .door.r{transform:translateX(100%)}
+.kid{position:absolute;bottom:4%;width:42%;z-index:2;transition:left 1s ease,transform .5s}
+.kid.grow{animation:grow .7s ease}@keyframes grow{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.kidOut{position:absolute;bottom:4%;left:-46%;width:42%;z-index:4;transition:left 1s ease,opacity .4s}
+@media(max-width:700px){.kidOut{left:-20%}}
+.cap{margin-top:14px;min-height:52px;width:min(520px,100%);background:#000c;color:#fff;border-radius:12px;padding:10px 14px;font-size:17px;text-align:center;border:2px solid #ffffff22}
+.cap b{color:var(--amber);font-family:Fredoka;font-weight:600}
+.go{margin-top:12px;min-height:52px;padding:10px 24px;border-radius:999px;border:0;background:var(--amber);color:#2a1a05;font:700 19px Fredoka;box-shadow:0 6px 0 #a86a00}
+.go:disabled{background:#8a7d70;color:#ddd;box-shadow:none;cursor:not-allowed}
+@media(max-width:700px){.hall{grid-template-columns:1fr}.shaft{order:2;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.shaft h2{width:100%}.fl{width:auto;margin:0;padding-right:12px}.fl small{display:none}.stage{padding-left:0}}
+</style>
+<section class="hall" aria-label="Elevator">
+  <nav class="shaft" aria-label="Floor buttons"><h2>Floors</h2><div id="btns"></div></nav>
+  <div class="stage">
+    <div class="dial" aria-hidden="true"><i id="up">▲</i><span id="dialN">L</span><i id="dn">▼</i></div>
+    <div class="lift">
+    <div class="frame open" id="frame">
+      <div class="car"><div class="plaque" id="plaque"><strong>Lobby</strong><span>Step in to start the ride</span></div></div>
+      <div class="kid" id="kidIn" style="left:29%"></div>
+      <div class="door l"></div><div class="door r"></div>
+    </div>
+    <div class="kidOut" id="kidOut"></div>
+    </div>
+    <div class="cap" id="cap" aria-live="polite"><b>Lobby.</b> Pick your rider, then press Step in.</div>
+    <button class="go" id="go">Step in</button>
+  </div>
+</section>
+
+<style>
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px);max-width:1280px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.head h2{font-size:clamp(30px,4.4vw,46px)}.head p{margin:4px 0 0;color:var(--mute)}
+.say{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700}
+.dok{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 20px}
+.dk{padding:10px;border-radius:10px;background:var(--card);border:2px solid var(--line);font-size:14px}
+.dk b{display:block;font:600 17px Fredoka}.dk.on{border-color:var(--brass);background:light-dark(#fff4d6,#3a2a10)}
+.dk.tgt{outline:3px dashed var(--brass);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h3{font-size:24px}.card .crs{font-size:14px;color:var(--mute);margin-top:-8px}
+.from{font-size:14px;color:var(--mute);border-left:4px solid var(--line);padding-left:10px}
+.card ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.card li{display:grid;gap:2px}
+.code{justify-self:start;font-size:13px;font-weight:700;padding:1px 8px;border-radius:6px;background:light-dark(#f1e8e1,#3a2a2e);white-space:nowrap}
+.next{margin-top:auto;border-radius:12px;padding:12px;background:light-dark(#fff4d6,#3a2a10);border:2px solid var(--brass)}
+.next h4{margin:0 0 4px;font:600 16px Fredoka}
+.note{font-size:14px;color:var(--mute);margin:14px 0 0}
+@media(max-width:900px){.cards{grid-template-columns:1fr}}
+@media(max-width:560px){.dok{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band" id="floor" aria-live="off">
+  <div class="head"><div><h2 id="fTitle">Welcome to the lobby</h2><p id="fSub">Each floor is one grade. Ride from Floor 3 to Floor 12 and watch your rider grow up.</p></div><button class="say" id="bSay">Read this floor aloud</button></div>
+  <div class="dok" id="dok"></div>
+  <div class="cards" id="cards"></div>
+  <p class="note" id="fNote"></p>
+</section>
+
+<style>
+.key{background:var(--wall2);color:#fff}
+.key .band{display:grid;gap:18px}
+.key h2{font-size:clamp(26px,3.4vw,38px)}.key h2 span{color:var(--brass)}
+.q{background:#00000038;border:1px solid #ffffff2a;border-radius:16px;padding:18px}
+.q h3{font-size:20px;margin-bottom:6px}.q p{margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid #ffffff55;background:#ffffff12;color:#fff;text-align:start;max-width:100%}
+.opt.right{background:#177245;border-color:#5fd39a}.opt.wrong{background:#7a1a12;border-color:#ff8a80}
+.fb{margin-top:10px;min-height:1.5em}
+.namebox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.namebox input{font:inherit;font-size:17px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--brass);width:min(260px,100%)}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #ffffff55}.sw[aria-pressed=true]{border-color:var(--amber);box-shadow:0 0 0 3px #ffb02066}
+.lbl{min-width:6.5em;font-weight:700}
+</style>
+<section class="key"><div class="band" id="key"></div></section>
+
+<style>
+footer{padding:22px max(4vw,16px) 36px;color:var(--mute);font-size:14px;max-width:1280px;margin:0 auto}
+footer a{color:inherit}
+</style>
+<footer>
+  <p>Standard codes follow the NC Standard Course of Study: ELA (adopted 2017), Mathematics (K–8 adopted 2017; NC Math 1–3 high school courses) and the 2023 K–12 Science standards. Standards are paraphrased in kid-friendly words. High school science course order varies by district (some schools start with Physical Science, PS.PSc). DOK = Webb's Depth of Knowledge.</p>
+  <p>Check the full text at <a href="https://www.dpi.nc.gov/districts-schools/classroom-resources/academic-standards/standard-course-study">dpi.nc.gov</a>.</p>
+</footer>
+
+<style>
+#tdlg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}#tdlg[hidden]{display:none}
+#tdlg form{background:var(--card);color:var(--ink);border-radius:16px;padding:22px;width:min(380px,100%);display:grid;gap:10px;border:3px solid var(--brass)}
+#tdlg input{font:inherit;font-size:17px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line)}
+#tdlg .row{display:flex;gap:8px}#tdlg .row button{flex:1;min-height:44px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700}
+#tdlg .row button[type=submit]{background:var(--brass);border-color:var(--brass);color:#2a1a05}#terr{color:var(--no);min-height:1.3em;font-size:15px}
+</style>
+<div id="tdlg" hidden><form id="tform"><h3>Teacher free ride</h3><label for="tcode">Teacher code</label><input id="tcode" type="password" inputmode="numeric" autocomplete="off"><div id="terr" aria-live="polite"></div><div class="row"><button type="button" id="tcancel">Cancel</button><button type="submit">Unlock</button></div></form></div>
+
+<script>
+{
+const DOK=[["DOK 1","Recall","Remember a fact, term, or routine step."],["DOK 2","Skill & concept","Explain, compare, classify, or summarize."],["DOK 3","Strategic thinking","Reason with evidence, justify, analyze."],["DOK 4","Extended thinking","Investigate over time and connect many sources."]];
+const ORD={3:"third",4:"fourth",5:"fifth",6:"sixth",7:"seventh",8:"eighth",9:"ninth",10:"tenth",11:"eleventh",12:"twelfth"};
+const F={
+3:{school:"Elementary",dok:[1,2],tgt:2,dokTxt:"Recall facts, then start explaining how and why.",
+ ela:{crs:"Grade 3 ELA",from:"Floor 2: retell stories and ask questions about key details.",need:[["RL.3.2","Retell fables and folktales and find the central message or lesson."],["RI.3.8","Describe how sentences and paragraphs connect (compare, cause/effect, sequence)."],["W.3.1","Write opinion pieces with reasons that back up a point of view."],["L.3.4","Use context clues, prefixes, and suffixes to figure out new words."]],next:["RL.4.2","Find a theme using story details and write a summary."]},
+ math:{crs:"Grade 3 Math",from:"Floor 2: add and subtract within 1,000 using place value.",need:[["NC.3.OA.7","Multiply and divide within 100 with fluency."],["NC.3.NF.1–3","Understand unit fractions and place fractions on a number line."],["NC.3.MD.7","Connect area to multiplication."]],next:["NC.4.NF.1","Explain why two fractions are equivalent using models."]},
+ sci:{crs:"Grade 3 Science (2023)",from:"Floor 2: describe properties of materials and how living things grow.",need:[["PS.3.1","Properties of matter: air has mass; sort solids, liquids, and gases."],["LS.3.2","How plant structures help plants survive; the seed plant life cycle."],["ESS.3.1","Patterns in the Earth, Moon, and Sun system, like moving shadows."]],next:["PS.4.1","Explain how forces, like magnets, affect an object's motion."]},
+ q1:{t:"Put the stages of a seed plant's life cycle in order.",a:1,why:"This is recall of a known sequence, so it is DOK 1."},
+ q2:{p:"Which Floor 4 skill grows right out of finding a story's lesson?",o:["Find a theme with details and summarize the text","Name the letters of the alphabet","Write a college research paper"],a:0,why:"RL.3.2 (central message) builds into RL.4.2 (theme plus summary)."}},
+4:{school:"Elementary",dok:[1,2,3],tgt:2,dokTxt:"Explain, compare, and summarize with details.",
+ ela:{crs:"Grade 4 ELA",need:[["RL.4.2","Find a theme from details and summarize the text."],["RL.4.3","Describe a character, setting, or event in depth using details."],["RI.4.8","Explain how an author uses reasons and evidence to support points."],["W.4.1","Write opinions with reasons backed by facts and details."]],next:["RL.5.2","Find a theme, including how characters respond to challenges, and summarize."]},
+ math:{crs:"Grade 4 Math",need:[["NC.4.NBT.1","A digit is worth 10 times what it is worth in the place to its right."],["NC.4.NBT.5","Multiply up to 4 digits by 1 digit, and 2 digits by 2 digits."],["NC.4.NF.1","Explain equivalent fractions with models."],["NC.4.NF.3","Add and subtract fractions with like denominators."]],next:["NC.5.NF.1","Add and subtract fractions with unlike denominators."]},
+ sci:{crs:"Grade 4 Science (2023)",need:[["PS.4.1","How magnetic and electric forces affect the motion of objects."],["Energy strand","How energy moves as light, sound, heat, and electricity."],["Life strand","How animals survive in changing habitats; food and healthy bodies."]],next:["PS.5.1","How matter and energy interact and what changes when they do."]},
+ q1:{t:"Compare 2/3 and 3/4 and use a model to explain which is greater.",a:2,why:"Comparing and explaining with a model is a skill-and-concept task: DOK 2."},
+ q2:{p:"Which Floor 5 skill builds on adding fractions with like denominators?",o:["Count by 2s to 100","Add and subtract fractions with unlike denominators","Solve systems of equations"],a:1,why:"NC.4.NF.3 leads straight into NC.5.NF.1."}},
+5:{school:"Elementary",dok:[2,3],tgt:3,dokTxt:"Use evidence and connect ideas across texts.",
+ ela:{crs:"Grade 5 ELA",need:[["RL.5.2","Find a theme, including how characters face challenges, and summarize."],["RI.5.8","Show which reasons and evidence support which points."],["RI.5.9","Combine information from several texts on one topic."],["W.5.1","Write opinions with logically ordered reasons."]],next:["RI.6.8","Trace and judge an argument: which claims are supported and which are not."]},
+ math:{crs:"Grade 5 Math",need:[["NC.5.NBT.1","Place value: a digit is 10 times or 1/10 of its neighbor's value."],["NC.5.NF.1","Add and subtract fractions with unlike denominators."],["NC.5.NF.4","Multiply a fraction by a whole number or a fraction."],["NC.5.MD.5","Find volume using multiplication and addition."]],next:["NC.6.RP.1","Understand ratios and use ratio language."]},
+ sci:{crs:"Grade 5 Science (2023)",need:[["PS.5.1","Interactions of matter and energy and the changes that happen."],["PS.5.2","Motion: position, direction, and speed."],["ESS.5.1","How the hydrosphere and atmosphere shape weather and climate."],["LS.5.1","How human body structures and systems keep us alive."]],next:["PS.6.1","Structure, states, and physical properties of matter."]},
+ q1:{t:"Read two articles about the same storm and explain how their information fits together, using evidence from both.",a:3,why:"Combining sources and supporting it with evidence is strategic thinking: DOK 3."},
+ q2:{p:"Which Floor 6 skill grows from showing which reasons support an author's points?",o:["Retell a fable","Trace and judge an argument's claims","Spell sight words"],a:1,why:"RI.5.8 grows into RI.6.8: now you also judge whether claims are supported."}},
+6:{school:"Middle",dok:[2,3],tgt:3,dokTxt:"Reason with models, ratios, and text evidence.",
+ ela:{crs:"Grade 6 ELA",need:[["RL.6.2","Show how details convey a theme; summarize without opinions."],["RI.6.8","Trace and judge an argument and its claims."],["W.6.1","Write arguments with clear reasons and relevant evidence."],["L.6.4","Use Greek and Latin roots and affixes to find meaning."]],next:["RI.7.8","Judge whether reasoning is sound and evidence is relevant and enough."]},
+ math:{crs:"Grade 6 Math",need:[["NC.6.RP.3","Use ratio and rate reasoning: tables, unit rates, percents."],["NC.6.NS.1","Divide fractions by fractions."],["NC.6.EE.7","Write and solve one-step equations."]],next:["NC.7.RP.2","Recognize and represent proportional relationships."]},
+ sci:{crs:"Grade 6 Science (2023)",need:[["PS.6.1","Structure, states, and physical properties of matter."],["PS.6.3","Waves: seismic, light, and sound energy."],["LS.6.1","How plants survive and reproduce."],["ESS.6.1","The Earth/Moon/Sun system and motions of objects in space."]],next:["PS.7.1","Motion, the forces that change it, and motion graphs."]},
+ q1:{t:"Find the unit price when 4 notebooks cost $6.",a:1,why:"A routine one-step procedure is DOK 1."},
+ q2:{p:"Which Floor 7 skill builds on ratio tables and unit rates?",o:["Decide if quantities are proportional and find the constant","Count coins","Prove a trig identity"],a:0,why:"NC.6.RP.3 grows into NC.7.RP.2 (proportional relationships)."}},
+7:{school:"Middle",dok:[2,3],tgt:3,dokTxt:"Analyze, compare points of view, and justify.",
+ ela:{crs:"Grade 7 ELA",need:[["RL.7.2","Analyze how a theme develops; write an objective summary."],["RL.7.6","Analyze how an author contrasts characters' points of view."],["RI.7.8","Judge if reasoning is sound and evidence is relevant and enough."],["W.7.1","Write arguments that acknowledge opposing claims."]],next:["W.8.1","Separate your claim from opposing claims and organize reasons logically."]},
+ math:{crs:"Grade 7 Math",need:[["NC.7.RP.2","Recognize and represent proportional relationships."],["NC.7.NS.1–3","Add, subtract, multiply, and divide rational numbers (negatives too)."],["NC.7.EE.4","Solve two-step equations and inequalities."]],next:["NC.8.F.1","Understand that a function gives each input exactly one output."]},
+ sci:{crs:"Grade 7 Science (2023)",need:[["PS.7.1","Motion, forces, and distance–time graphs."],["PS.7.2","Forms of energy and how energy transfers."],["LS.7.2","Reproduction, inheritance, and variation among offspring."],["ESS.7.1","The atmosphere and how the water cycle drives weather."]],next:["PS.8.1","How matter changes in open and closed systems."]},
+ q1:{t:"Write an argument for or against year-round school that answers an opposing claim with evidence.",a:3,why:"Building and defending an argument with evidence is DOK 3."},
+ q2:{p:"Which Floor 8 skill builds on two-step equations and proportions?",o:["Skip-count by 5s","Write a geometry proof about circles","Understand functions and model them with y = mx + b"],a:2,why:"Proportional relationships become linear functions in Grade 8."}},
+8:{school:"Middle",dok:[2,3],tgt:3,dokTxt:"Analyze relationships across texts, models, and data.",
+ ela:{crs:"Grade 8 ELA",need:[["RL.8.2","Analyze how a theme connects to characters, setting, and plot."],["RL.8.9","Analyze how modern stories draw on myths and traditional tales."],["RI.8.8","Evaluate an argument and spot irrelevant evidence."],["W.8.1","Separate your claim from opposing claims."]],next:["W.9-10.1","Develop claims and counterclaims fairly, with strengths and limits of each."]},
+ math:{crs:"Grade 8 Math",need:[["NC.8.EE.7","Solve linear equations in one variable."],["NC.8.EE.8","Solve systems of two linear equations."],["NC.8.F.4","Build a linear function to model a relationship."],["NC.8.G.7","Use the Pythagorean Theorem."]],next:["NC.M1.A-CED","NC Math 1: create equations and inequalities to model situations."]},
+ sci:{crs:"Grade 8 Science (2023)",need:[["PS.8.1","Matter in open and closed systems; conservation of mass."],["LS.8.2","How organisms respond to living and nonliving factors."],["LS.8.3","Evolution and the evidence for it."],["ESS.8.3","How people and Earth's systems affect each other."]],next:["ESS.EES.1","Earth & Environmental Science: how Earth's position relative to the sun shapes conditions."]},
+ q1:{t:"Solve 3x + 5 = 2x − 7.",a:1,why:"Solving a routine equation is DOK 1, even in Grade 8."},
+ q2:{p:"Which Floor 9 skill builds on separating your claim from opposing claims?",o:["Develop claims and counterclaims fairly","Retell a folktale","End sentences with a period"],a:0,why:"W.8.1 grows into W.9-10.1: you now weigh counterclaims fairly."}},
+9:{school:"High school",dok:[3,4],tgt:4,dokTxt:"Evaluate reasoning and begin extended research.",
+ ela:{crs:"English I (Grades 9–10 band)",need:[["RL.9-10.2","Trace how a theme develops over a text; objective summary."],["RL.9-10.3","Analyze how complex characters develop and drive the plot."],["RI.9-10.8","Evaluate an argument; find false statements and faulty reasoning."],["W.9-10.1","Write arguments with fair claims and counterclaims."]],next:["RL.9-10.6","Analyze point of view and cultural experience in world literature."]},
+ math:{crs:"NC Math 1",need:[["NC.M1.A-CED","Create equations and inequalities that model situations."],["NC.M1.F-IF","Interpret functions in context: tables, graphs, rules."],["NC.M1.F-LE","Compare linear and exponential growth."]],next:["NC.M2.A-REI","NC Math 2: reason with equations, including quadratics."]},
+ sci:{crs:"Earth & Environmental Science (common Grade 9 path)",need:[["ESS.EES.1","How Earth's position relative to the sun affects conditions on Earth."],["ESS.EES.4","Links between the biosphere and the geosphere, hydrosphere, atmosphere."],["ESS.EES.6","How Earth's systems affect humans and the biosphere."]],next:["LS.Bio.1","Biology: how structure and function support life processes."]},
+ q1:{t:"Over three weeks, collect local weather data, compare it to climate records, and present a prediction.",a:4,why:"Investigating over time with several sources is extended thinking: DOK 4."},
+ q2:{p:"Which Floor 10 science course builds on how Earth's systems support living things?",o:["Biology: structure and function in organisms","Kindergarten weather","Calculus"],a:0,why:"ESS.EES.4 (the biosphere) leads into LS.Bio.1."}},
+10:{school:"High school",dok:[3,4],tgt:4,dokTxt:"Synthesize sources and investigate.",
+ ela:{crs:"English II (Grades 9–10 band)",need:[["RL.9-10.6","Analyze point of view and cultural experience in world literature."],["RL.9-10.9","Analyze how authors draw on and transform source material."],["RI.9-10.8","Evaluate arguments and spot faulty reasoning."],["W.9-10.7","Run short and longer research projects from several sources."]],next:["RL.11-12.2","Find two or more themes and analyze how they interact."]},
+ math:{crs:"NC Math 2",need:[["NC.M2.A-REI","Solve quadratic equations and reason with equations."],["NC.M2.G-SRT","Similarity and right-triangle trigonometry."],["NC.M2.S-CP","Probability of compound events."]],next:["NC.M3.F-BF.4","NC Math 3: find and use inverse functions."]},
+ sci:{crs:"Biology",need:[["LS.Bio.1","How structure and function support life processes in organisms."],["LS.Bio.4","How matter and energy move within ecosystems."],["LS.Bio.6","Genetic mechanisms that create variation."]],next:["PS.Chm.1","Chemistry: the structure of atoms and isotopes."]},
+ q1:{t:"Label the parts of a cell on a diagram.",a:1,why:"Naming parts from memory is DOK 1, even in high school."},
+ q2:{p:"Which Floor 11 math skill builds on quadratics and functions?",o:["Find and use inverse functions","Multiply within 100","Learn to tell time"],a:0,why:"Function work in NC Math 2 grows into NC.M3.F-BF.4."}},
+11:{school:"High school",dok:[3,4],tgt:4,dokTxt:"Extended, multi-source thinking and rhetoric.",
+ ela:{crs:"English III (Grades 11–12 band)",need:[["RL.11-12.2","Analyze how two or more themes interact and build."],["RI.11-12.6","Analyze how rhetoric makes an author's point of view effective."],["RI.11-12.8","Evaluate reasoning in important U.S. texts."],["W.11-12.1","Write arguments with precise, knowledgeable claims."]],next:["W.11-12.7","Do sustained research that synthesizes many sources."]},
+ math:{crs:"NC Math 3",need:[["NC.M3.A-SSE.2","Use structure to write equivalent expressions."],["NC.M3.F-BF.4","Find and use inverse functions."],["Modeling","Model with polynomial, rational, and exponential functions."]],next:["4th math","A fourth course matched to your plans: NC Math 4, Precalculus, AP, and more."]},
+ sci:{crs:"Chemistry",need:[["PS.Chm.1","The structure of atoms and isotopes."],["PS.Chm.3","Bonds, and naming and writing formulas for compounds."],["PS.Chm.7","How energy relates to chemical change."]],next:["PS.Phy.1","Physics: motion with displacement, velocity, and acceleration."]},
+ q1:{t:"Analyze how a speaker's word choice and structure build the argument in a historic speech.",a:3,why:"Analyzing rhetoric with evidence from one text is DOK 3."},
+ q2:{p:"Which Floor 12 science course builds on chemistry's atoms and energy?",o:["Physics: motion, forces, and energy","Grade 3 plant life cycles","Spelling"],a:0,why:"Chemistry's energy ideas carry into PS.Phy motion and energy."}},
+12:{school:"High school",dok:[3,4],tgt:4,dokTxt:"Independent, real-world projects.",
+ ela:{crs:"English IV (Grades 11–12 band)",need:[["RL.11-12.9","Analyze foundational works and how they treat similar themes."],["W.11-12.7","Do sustained research that synthesizes many sources."],["SL.11-12.4","Present findings with a clear, logical perspective."]],next:["Beyond","College, career, or military: read, write, and argue on your own."]},
+ math:{crs:"4th math course",need:[["Plan-aligned","A fourth math course matched to your plans (NC Math 4, Precalculus, AP Statistics or Calculus, and others)."],["Modeling","Choose and justify models for real data."]],next:["Beyond","College math, career certifications, or the workforce."]},
+ sci:{crs:"Physics",need:[["PS.Phy.1","Analyze motion with time, displacement, velocity, and acceleration."],["PS.Phy.6","Relationships between forces and energy."],["PS.Phy.7","The behavior of waves and their uses."]],next:["Beyond","College lab science, career and technical paths, or the workforce."]},
+ q1:{t:"Plan and carry out a semester senior project: test a question, gather data from many sources, and defend a conclusion.",a:4,why:"Long-term work across many sources is DOK 4."},
+ q2:{p:"What waits above Floor 12?",o:["Floor 3 again","College, career, or military, learning on your own","Nothing; learning stops"],a:1,why:"Floor 12 is the launch into independent learning."}}
+};
+for(let g=4;g<=12;g++)for(const s of["ela","math","sci"]){const p=F[g-1][s].next;F[g][s].from=`Floor ${g-1} sent up: ${p[0]} — ${p[1]}`}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SKIN=["#f2d0b1","#d9a37a","#a8693f","#6b3f22"],HAIR=["short","long"];
+let S={floor:"L",max:3,free:false,voice:true,name:"Jordan",skin:2,hair:0,ans:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("skillElevator")||"{}"),{floor:"L",ans:{}})}catch(e){}
+const save=()=>{try{localStorage.setItem("skillElevator",JSON.stringify({max:S.max,name:S.name,skin:S.skin,hair:S.hair}))}catch(e){}};
+let busy=false;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const age=f=>f==="L"?9:f+6;
+
+function kid(a){
+  const t=(a-9)/9,H=150+t*128,top=292-H,r=19+t*3.5,cx=70,hy=top+r,ny=hy+r,tl=H*.34,hip=ny+tl,sw=16+t*9,lw=8+t*3,sk=SKIN[S.skin];
+  const st=a<=11?"e":a<=14?"m":a<17?"h":"g",shirt={e:"#2f80ed",m:"#178a73",h:"#c2410c",g:"#1d2440"}[st];
+  let o=`<svg viewBox="0 -36 140 336" role="img" aria-label="${esc(S.name)}, age ${a}">`;
+  o+=`<ellipse cx="70" cy="294" rx="${28+t*10}" ry="5" fill="#0005"/>`;
+  if(st==="e")o+=`<rect x="${cx-sw-6}" y="${ny+4}" width="${sw*2+12}" height="${tl*.75}" rx="8" fill="#f2b705"/>`;
+  if(S.hair===1)o+=`<rect x="${cx-r-2}" y="${hy-r*.4}" width="${r*2+4}" height="${r*2}" rx="${r*.8}" fill="#2a1a12"/>`;
+  o+=`<rect x="${cx-lw-2}" y="${hip-4}" width="${lw}" height="${292-hip}" rx="4" fill="#2b3a55"/><rect x="${cx+2}" y="${hip-4}" width="${lw}" height="${292-hip}" rx="4" fill="#2b3a55"/>`;
+  o+=`<rect x="${cx-lw-6}" y="286" width="${lw+6}" height="7" rx="3" fill="#222"/><rect x="${cx+2}" y="286" width="${lw+6}" height="7" rx="3" fill="#222"/>`;
+  const body=st==="g"?`<path d="M${cx-sw} ${ny+6} Q${cx} ${ny-2} ${cx+sw} ${ny+6} L${cx+sw+8} ${hip+(292-hip)*.6} L${cx-sw-8} ${hip+(292-hip)*.6}Z" fill="${shirt}"/>`:`<rect x="${cx-sw}" y="${ny+2}" width="${sw*2}" height="${tl+2}" rx="10" fill="${shirt}"/>`;
+  o+=`<rect x="${cx-sw-7}" y="${ny+6}" width="8" height="${tl*.95}" rx="4" fill="${shirt}" transform="rotate(6 ${cx-sw} ${ny})"/><rect x="${cx+sw-1}" y="${ny+6}" width="8" height="${tl*.95}" rx="4" fill="${shirt}" transform="rotate(-6 ${cx+sw} ${ny})"/>`;
+  o+=`<circle cx="${cx-sw-1}" cy="${ny+tl*.95+6}" r="4.5" fill="${sk}"/><circle cx="${cx+sw+1}" cy="${ny+tl*.95+6}" r="4.5" fill="${sk}"/>`+body;
+  if(st==="m")o+=`<path d="M${cx-10} ${ny+2} Q${cx} ${ny+16} ${cx+10} ${ny+2}" stroke="#0f5e4f" stroke-width="5" fill="none"/>`;
+  if(st==="h")o+=`<path d="M${cx-5} ${ny+3} L${cx} ${ny+tl*.6} L${cx+5} ${ny+3}" fill="#fff"/>`;
+  if(st==="e")o+=`<rect x="${cx-sw+1}" y="${ny+6}" width="5" height="${tl*.6}" fill="#c48a00"/><rect x="${cx+sw-6}" y="${ny+6}" width="5" height="${tl*.6}" fill="#c48a00"/>`;
+  o+=`<rect x="${cx-4}" y="${ny-6}" width="8" height="9" fill="${sk}"/><circle cx="${cx}" cy="${hy}" r="${r}" fill="${sk}"/>`;
+  o+=`<path d="M${cx-r} ${hy-2} Q${cx-r} ${hy-r-6} ${cx} ${hy-r-3} Q${cx+r} ${hy-r-6} ${cx+r} ${hy-2} Q${cx+r*.5} ${hy-r*.55} ${cx} ${hy-r*.6} Q${cx-r*.5} ${hy-r*.55} ${cx-r} ${hy-2}Z" fill="#2a1a12"/>`;
+  o+=`<circle cx="${cx-r*.38}" cy="${hy+2}" r="2.4" fill="#1b1b1b"/><circle cx="${cx+r*.38}" cy="${hy+2}" r="2.4" fill="#1b1b1b"/><path d="M${cx-6} ${hy+r*.45} Q${cx} ${hy+r*.45+6} ${cx+6} ${hy+r*.45}" stroke="#7a2e1e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  if(st==="g")o+=`<path d="M${cx-r-10} ${hy-r+1} L${cx} ${hy-r-9} L${cx+r+10} ${hy-r+1} L${cx} ${hy-r+9}Z" fill="#111"/><rect x="${cx-r*.7}" y="${hy-r+2}" width="${r*1.4}" height="6" fill="#111"/><path d="M${cx+r+8} ${hy-r+1} v14" stroke="#e0b04a" stroke-width="2.5"/>`;
+  return o+`<rect x="40" y="${top-34}" width="60" height="20" rx="10" fill="#000a"/><text x="70" y="${top-20}" fill="#ffd27a" font-family="Fredoka,sans-serif" font-size="12" text-anchor="middle">Age ${a}</text></svg>`;
+}
+
+let ac;function ding(){if(!S.voice)return;try{ac=ac||new AudioContext();[880,660].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t0=ac.currentTime+i*.35;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.25,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.9);o.start(t0);o.stop(t0+1)})}catch(e){}}
+function cap(h){$("cap").innerHTML=h}
+function speak(txt,h){cap(h||esc(txt));if(!S.voice||!("speechSynthesis" in window))return;try{const u=new SpeechSynthesisUtterance(txt);u.rate=.95;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
+
+function buttons(){
+  const fl=[12,11,10,9,8,7,6,5,4,3,"L"];
+  $("btns").innerHTML=fl.map(f=>{const lock=f!=="L"&&f>S.max&&!S.free;return `<button class="fl${S.floor===f?" here":""}" data-f="${f}" ${lock||busy?"disabled":""} aria-label="${f==="L"?"Lobby":"Floor "+f}${lock?", locked":""}"><b>${f}</b><small>${f==="L"?"Lobby":lock?"Locked":"Grade "+f}</small></button>`}).join("");
+}
+function kids(){$("kidIn").innerHTML=kid(age(S.floor));$("kidOut").innerHTML=kid(9)}
+
+function render(){
+  const f=S.floor;buttons();$("dialN").textContent=f;
+  if(f==="L"){
+    $("plaque").innerHTML="<strong>Lobby</strong><span>Step in to start the ride</span>";
+    $("fTitle").textContent="Welcome to the lobby";$("fSub").textContent="Each floor is one grade. Ride from Floor 3 to Floor 12 and watch your rider grow up one year per floor.";
+    $("dok").innerHTML=DOK.map(d=>`<div class="dk"><b>${d[0]} · ${d[1]}</b>${d[2]}</div>`).join("");
+    $("cards").innerHTML=[["How to ride","Step in at the lobby. On every floor, read what that grade needed and the transition skill that sends you up."],["The floor key","Answer two questions on each floor: name the DOK level of a task, and pick the skill that grows into the next floor."],["Watch the climb","Your rider starts at age 9 on Floor 3 and turns 18 on Floor 12. Each floor shows what the one below sent up."]].map(c=>`<article class="card"><h3>${c[0]}</h3><p style="margin:0">${c[1]}</p></article>`).join("");
+    $("fNote").textContent="";
+    $("key").innerHTML=`<h2>Choose your <span>rider</span></h2><div class="q"><div class="namebox"><label class="lbl" for="nm">Name</label><input id="nm" maxlength="16" value="${esc(S.name)}"></div><div class="namebox" style="margin-top:10px"><span class="lbl">Skin tone</span>${SKIN.map((c,i)=>`<button class="sw" data-sk="${i}" aria-pressed="${S.skin===i}" aria-label="Skin tone ${i+1}" style="background:${c}"></button>`).join("")}</div><div class="namebox" style="margin-top:10px"><span class="lbl">Hair</span>${HAIR.map((h,i)=>`<button class="opt" data-hr="${i}" aria-pressed="${S.hair===i}" style="${S.hair===i?"border-color:#ffb020":""}">${h}</button>`).join("")}</div></div>`;
+    $("go").textContent="Step in";$("go").disabled=busy;return;
+  }
+  const d=F[f],a=age(f);
+  $("plaque").innerHTML=`<strong>Floor ${f}</strong><span>Grade ${f} · ${d.school}</span>`;
+  $("fTitle").textContent=`Floor ${f}: Grade ${f}`;
+  $("fSub").textContent=`${S.name} is ${a}. Target thinking: ${d.dokTxt}`;
+  $("dok").innerHTML=DOK.map((x,i)=>`<div class="dk${d.dok.includes(i+1)?" on":""}${d.tgt===i+1?" tgt":""}"><b>${x[0]} · ${x[1]}</b>${d.tgt===i+1?"Stretch goal on this floor":d.dok.includes(i+1)?"Expected on this floor":x[2]}</div>`).join("");
+  $("cards").innerHTML=[["ELA","ela"],["Math","math"],["Science","sci"]].map(([n,k])=>{const c=d[k];return `<article class="card"><h3>${n}</h3><div class="crs">${esc(c.crs)}</div><div class="from"><b>Built on:</b> ${esc(c.from)}</div><ul>${c.need.map(x=>`<li><span class="code">${esc(x[0])}</span>${esc(x[1])}</li>`).join("")}</ul><div class="next"><h4>${f<12?"Transition to Floor "+(f+1):"Transition to life after Grade 12"}</h4><span class="code">${esc(c.next[0])}</span> ${esc(c.next[1])}</div></article>`}).join("");
+  $("fNote").textContent=f>=9?"High school courses: the usual NC path is shown. Your district's order may differ.":"";
+  const A=S.ans[f]||{};
+  const q1=`<div class="q"><h3>Key 1 · What DOK level is this task?</h3><p>${esc(d.q1.t)}</p><div class="opts">${[1,2,3,4].map(n=>`<button class="opt${A.q1===n?(n===d.q1.a?" right":" wrong"):""}" data-q="1" data-v="${n}">DOK ${n}</button>`).join("")}</div><div class="fb" aria-live="polite">${A.q1?(A.q1===d.q1.a?"✓ Correct. ":"Not quite. Try again. ")+(A.q1===d.q1.a?esc(d.q1.why):""):""}</div></div>`;
+  const q2=`<div class="q"><h3>Key 2 · Step up</h3><p>${esc(d.q2.p)}</p><div class="opts">${d.q2.o.map((o,i)=>`<button class="opt${A.q2===i?(i===d.q2.a?" right":" wrong"):""}" data-q="2" data-v="${i}">${esc(o)}</button>`).join("")}</div><div class="fb" aria-live="polite">${A.q2!==undefined?(A.q2===d.q2.a?"✓ Correct. "+esc(d.q2.why):"Not quite. Try again."):""}</div></div>`;
+  const done=A.q1===d.q1.a&&A.q2===d.q2.a;
+  $("key").innerHTML=`<h2>Floor ${f} <span>key</span>${done?" · unlocked":""}</h2>${q1}${q2}`;
+  const can=f<12&&(done||S.free||S.max>f);
+  $("go").textContent=f<12?`Ride up to Floor ${f+1}`:(done?"You made it to the top!":"Unlock the top floor");
+  $("go").disabled=busy||!can;
+}
+
+async function ride(to){
+  if(busy||to===S.floor)return;busy=true;render();
+  const from=S.floor==="L"?2:S.floor,tgt=to==="L"?2:to,dir=tgt>from?1:-1;
+  $("frame").classList.remove("open");await wait(900);
+  $(dir>0?"up":"dn").classList.add("on");
+  speak(dir>0?"Going up":"Going down",`<b>${dir>0?"▲ Going up":"▼ Going down"}</b>`);await wait(1300);
+  for(let f=from+dir;dir>0?f<=tgt:f>=tgt;f+=dir){
+    const lab=f===2?"L":f;$("dialN").textContent=lab;
+    if(f!==tgt){speak(String(f),`<b>Floor ${f}</b>…`);await wait(1000)}
+  }
+  $("up").classList.remove("on");$("dn").classList.remove("on");
+  S.floor=to;busy=false;ding();kids();$("kidIn").classList.remove("grow");void $("kidIn").offsetWidth;$("kidIn").classList.add("grow");
+  render();await wait(500);$("frame").classList.add("open");
+  if(to==="L")speak("Lobby.","<b>Lobby.</b>");
+  else speak(`Floor ${to}. ${ORD[to]} grade. ${S.name} is ${age(to)} years old.`,`<b>Floor ${to}.</b> ${ORD[to][0].toUpperCase()+ORD[to].slice(1)} grade · ${esc(S.name)} is ${age(to)}.`);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function stepIn(){
+  if(busy)return;const o=$("kidOut");o.style.left="29%";await wait(1000);o.style.opacity=0;$("kidIn").style.opacity=1;ride(3);
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.f){const v=b.dataset.f==="L"?"L":+b.dataset.f;if(S.floor==="L"&&v!=="L"){$("kidOut").style.opacity=0;$("kidIn").style.opacity=1}ride(v);return}
+  if(b.dataset.sk){S.skin=+b.dataset.sk;save();kids();render();return}
+  if(b.dataset.hr){S.hair=+b.dataset.hr;save();kids();render();return}
+  if(b.dataset.q){const f=S.floor,d=F[f];S.ans[f]=S.ans[f]||{};S.ans[f]["q"+b.dataset.q]=+b.dataset.v;
+    const A=S.ans[f];const ok=b.dataset.q==="1"?A.q1===d.q1.a:A.q2===d.q2.a;
+    if(A.q1===d.q1.a&&A.q2===d.q2.a){if(f<12){S.max=Math.max(S.max,f+1);save();speak(`Floor ${f} unlocked. Ride up to floor ${f+1}.`,`<b>Key accepted!</b> Ride up to Floor ${f+1}.`)}else speak(`Top floor. Congratulations, ${S.name}! You are ready for college, career, and beyond.`,`<b>Top floor!</b> Congratulations, ${esc(S.name)}, graduate!`)}
+    else if(!ok)speak("Not quite. Try again.");
+    render();return}
+  if(b.id==="go"){if(S.floor==="L")stepIn();else if(S.floor<12)ride(S.floor+1);return}
+});
+$("bVoice").onclick=()=>{S.voice=!S.voice;$("bVoice").setAttribute("aria-pressed",S.voice);$("bVoice").textContent=S.voice?"Voice on":"Voice off";if(!S.voice)try{speechSynthesis.cancel()}catch(e){}};
+$("bRead").onclick=()=>{const on=document.body.classList.toggle("readable");$("bRead").setAttribute("aria-pressed",on)};
+const setFree=v=>{S.free=v;$("bFree").setAttribute("aria-pressed",v);render()};
+$("bFree").onclick=()=>{if(S.free){setFree(false);return}$("tdlg").hidden=false;$("tcode").value="";$("terr").textContent="";$("tcode").focus()};
+$("tform").onsubmit=e=>{e.preventDefault();if($("tcode").value.trim()==="8531"){$("tdlg").hidden=true;setFree(true)}else $("terr").textContent="That code is not right. Only Mr. Echols can turn on free ride."};
+$("tcancel").onclick=()=>{$("tdlg").hidden=true};
+try{const g=(sessionStorage.getItem("echols-classgate-name")||"").trim().split(/\s+/)[0];if(g&&!/^guest$/i.test(g)&&(!S.name||S.name==="Jordan"))S.name=g}catch(e){}
+document.addEventListener("classgate:signin",e=>{const n=(e.detail&&e.detail.name||"").trim().split(/\s+/)[0];if(n&&!/^guest$/i.test(n)){S.name=n;save();kids();render()}});
+$("bReset").onclick=()=>{if(busy)return;S.max=3;S.ans={};save();S.floor="L";$("kidOut").style.left="";$("kidOut").style.opacity=1;$("kidIn").style.opacity=0;kids();render();cap("<b>Lobby.</b> Pick your rider, then press Step in.")};
+$("bSay").onclick=()=>{const f=S.floor;if(f==="L"){speak("Welcome to the Skill Elevator. Each floor is one grade, from three to twelve.");return}const d=F[f];let t=`Floor ${f}. ${d.dokTxt} `;for(const[k,n]of[["ela","E L A"],["math","Math"],["sci","Science"]]){t+=`${n}: ${d[k].need.map(x=>x[1]).join(" ")} Next step: ${d[k].next[1]} `}speak(t,`<b>Reading Floor ${f} aloud…</b>`)};
+document.addEventListener("input",e=>{if(e.target.id==="nm"){S.name=e.target.value.trim()||"Jordan";save();kids()}});
+$("kidIn").style.opacity=0;kids();render();
+}
+</script>
+</body>
+</html>
