@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather and Water Cycle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, curious, a field-scientist's notebook for 10-year-olds
+   IDEA: a school weather station logbook – readings, gauges, a working sky
+   PICTURE: a live water-cycle diagram driven by a sun-power slider
+   COLOUR and TYPE: deep sky blue fields, sunny yellow accent, white paper; Baloo 2 + Atkinson Hyperlegible
+   LAYOUT: stacked lesson stations with a section bar; each station one big interactive */
+:root{color-scheme:light dark;--sky:light-dark(#1662a8,#0d3a66);--sky2:light-dark(#dcecfb,#13304f);--bg:light-dark(#ffffff,#0b1a2b);--card:light-dark(#f4f8fd,#122638);--ink:light-dark(#102033,#e9f2fb);--mute:light-dark(#4a5d72,#a9bccf);--sun:#ffc531;--rain:light-dark(#1d7fd6,#5fb1ff);--hot:light-dark(#d9480f,#ff8a4c);--ok:light-dark(#2b8a3e,#69db7c);--bad:light-dark(#c92a2a,#ff8787);--line:light-dark(#c9d8e8,#24425f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--sky);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{background:var(--sky2)}button.pri{background:var(--sky);color:#fff}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}a{color:var(--rain)}
+.tag{display:inline-block;font-size:14px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.stem{background:var(--sky2);border-radius:10px;padding:6px 10px;margin:4px 0;font-style:italic}
+.q.eog{background:light-dark(#fff6d6,#3a3112);border:2px solid var(--sun);border-radius:14px;padding:12px 14px;margin:10px 0}
+.badge{display:inline-block;background:var(--sun);color:#102033;font-weight:700;font-size:13px;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.L{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--sky);color:#fff;font-size:13px;margin-right:4px}
+.save{min-height:36px;padding:4px 12px;font-size:14px;border-width:1px;margin-left:6px}
+.tn{float:right;margin-left:12px}
+html.proj body{font-size:21px}html.proj h2{font-size:48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  function sweep(){if(locked)return;
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Weather Watchers" data-subject="sci" data-tags="Grade 5|ESS.5.1.1|ESS.5.1.4"></script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sky);color:#fff;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.ican{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.ican li{background:rgba(255,255,255,.12);border-left:6px solid var(--sun);border-radius:10px;padding:10px 14px}
+.ican b{display:block;font-size:14px;opacity:.85}.kid{display:block;margin-top:6px;font-size:15px;color:#ffe08a}
+.wx{background:#fff;color:#102033;border-radius:22px;padding:20px;box-shadow:0 14px 0 rgba(0,0,0,.15)}
+.wx .now{display:flex;gap:16px;align-items:center}
+.wx .temp{font:800 clamp(52px,8vw,76px)/1 "Baloo 2",sans-serif}
+.wx dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.wx dt{font-size:13px;color:#4a5d72}.wx dd{margin:0;font-weight:700}
+.fc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.fc div{background:#eef5fc;border-radius:10px;padding:8px;font-size:14px;text-align:center}
+.fc strong{display:block;font-size:20px}
+.wx .src{font-size:13px;color:#4a5d72;margin-top:10px}
+.wx .src a{color:#1662a8}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.fc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="hero"><div class="wrap">
+ <div>
+  <span class="tag" style="color:#cfe3f7">Mr. Echols' Room 2 · Grade 5 Science · Earth Systems</span>
+  <h1>Weather Watchers: Data, Seasons and the Water Cycle</h1>
+  <ul class="ican">
+   <li><b>ESS.5.1.1</b>I can use data to compare daily and seasonal weather changes in wind, precipitation and temperature.<span class="kid">In other words: I can look at weather numbers and tell how days and seasons are different.</span></li>
+   <li><b>ESS.5.1.4</b>I can use a model to explain how the sun's energy drives the water cycle: evaporation, transpiration, condensation and precipitation.<span class="kid">In other words: I can show how the sun makes water go up into the sky and come back down.</span></li>
+  </ul>
+ </div>
+ <div class="wx" aria-label="Today's weather report">
+  <div class="now">
+   <svg width="74" height="60" viewBox="0 0 74 60" aria-hidden="true"><circle cx="24" cy="22" r="15" fill="#ffc531"/><g fill="#c9d6e3"><circle cx="38" cy="38" r="15"/><circle cx="56" cy="40" r="13"/><circle cx="24" cy="44" r="11"/><rect x="22" y="40" width="44" height="15" rx="7"/></g></svg>
+   <div><div class="temp">59°F</div><div>Mostly cloudy · Durham, NC</div></div>
+  </div>
+  <dl><div><dt>Wind</dt><dd>Variable, 3 mph</dd></div><div><dt>Humidity</dt><dd>51%</dd></div><div><dt>Precipitation</dt><dd>None today</dd></div></dl>
+  <div class="fc">
+   <div>Today<strong>66°</strong>high</div>
+   <div>Tonight<strong>44°</strong>low</div>
+   <div>Friday<strong>68°</strong>high</div>
+   <div>Fri night<strong>50%</strong>showers</div>
+  </div>
+  <div class="src">NWS reading at Raleigh-Durham Airport, 11:51 AM Thu Dec 3, 2026. <a href="https://forecast.weather.gov/MapClick.php?lat=35.9954&amp;lon=-78.8965">Open the live NWS forecast</a> to update it each day.</div>
+ </div>
+</div></header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;padding:8px 12px;border-radius:999px;background:var(--card);font-size:15px}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="Lesson stations">
+ <a href="#warmup">1 Warm-up</a><a href="#tools">2 Tools</a><a href="#daily">3 Daily changes</a><a href="#seasons">4 Seasons</a><a href="#cycle">5 Water cycle</a><a href="#talk">6 Partner talk</a><a href="#videos">7 Videos</a><a href="#exit">8 Exit ticket</a>
+</nav>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.poll{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.poll button.on{background:var(--sun);border-color:var(--sun);color:#102033}
+.fb{min-height:1.6em;font-weight:700;margin-top:8px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.vocab{display:flex;flex-wrap:wrap;gap:8px}
+.vocab button{border-radius:999px;border-width:1px;font-weight:400}
+</style>
+<section class="band" id="warmup"><div class="wrap two">
+ <div>
+  <h2><button class="tn" data-t="1 – Warm-up: Weather or climate?">Take notes</button>1 · Warm-up: Weather or climate?</h2>
+  <p><b>Weather</b> is what the sky and air are doing right now. Is it hot? Rainy? Windy? <b>Climate</b> is what the weather is usually like in a place, year after year. Read each sentence. Is it weather or climate?</p>
+  <div id="wc"></div>
+  <p class="fb" id="wcScore" aria-live="polite"></p>
+ </div>
+ <div class="card">
+  <h3>Predict before you learn</h3>
+  <p>Last night it was about 33°F. Brrr, that is cold! This afternoon it will be about 66°F. Why does it get so much warmer in one day?</p>
+  <div class="poll" id="poll">
+   <button data-v="sun">The sun heats the ground and air during the day</button>
+   <button data-v="wind">Wind blows heat in from the ocean</button>
+   <button data-v="cloud">Clouds make heat</button>
+  </div>
+  <p class="fb" id="pollFb" aria-live="polite"></p>
+  <h3 style="margin-top:14px">Word bank: tap a word</h3>
+  <div class="vocab" id="vocab"></div>
+  <p id="vdef" class="card" style="margin-top:10px;min-height:3em" aria-live="polite">Tap a word to see what it means.</p>
+ </div>
+</div></section>
+
+<style>
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;font-weight:400;height:auto;display:flex;flex-direction:column;gap:6px}
+.tool svg{width:72px;height:72px}
+.tool .what{font:800 20px "Baloo 2",sans-serif}
+.tool .more{display:none;color:var(--mute)}
+.tool[aria-expanded=true] .more{display:block}
+@media(max-width:900px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.compass{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center;margin-top:22px}
+@media(max-width:600px){.compass{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="tools" style="background:var(--sky2)"><div class="wrap">
+ <h2><button class="tn" data-t="2 – A meteorologist's tools">Take notes</button>2 · A meteorologist's tools</h2>
+ <p>Weather scientists are called <b>meteorologists</b>. They use tools to measure weather with numbers. Tap a tool to learn more.</p>
+ <div class="tools">
+  <button class="tool" aria-expanded="false"><svg viewBox="0 0 72 72"><rect x="30" y="6" width="12" height="48" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="36" cy="58" r="9" fill="#d9480f"/><rect x="33" y="24" width="6" height="34" fill="#d9480f"/></svg><span class="what">Thermometer</span><span>Temperature in °F or °C</span><span class="more">When the air gets warm, the red liquid goes up. When it gets cold, it goes down. Read the number at the top of the red line.</span></button>
+  <button class="tool" aria-expanded="false"><svg viewBox="0 0 72 72"><line x1="36" y1="36" x2="36" y2="68" stroke="currentColor" stroke-width="3"/><g fill="#1d7fd6"><circle cx="36" cy="12" r="7"/><circle cx="14" cy="44" r="7"/><circle cx="58" cy="44" r="7"/></g><path d="M36 36 36 12M36 36 14 44M36 36 58 44" stroke="currentColor" stroke-width="3"/></svg><span class="what">Anemometer</span><span>Wind speed in mph</span><span class="more">The little cups catch the wind and spin around. Fast spinning means fast wind.</span></button>
+  <button class="tool" aria-expanded="false"><svg viewBox="0 0 72 72"><line x1="36" y1="20" x2="36" y2="68" stroke="currentColor" stroke-width="3"/><path d="M10 26h40" stroke="currentColor" stroke-width="3"/><path d="M50 18 64 26 50 34z" fill="#ffc531"/><path d="M10 18 20 26 10 34z" fill="currentColor"/></svg><span class="what">Wind vane</span><span>Wind direction</span><span class="more">The arrow turns to point at the wind. A wind gets its name from where it comes FROM. A south wind comes from the south.</span></button>
+  <button class="tool" aria-expanded="false"><svg viewBox="0 0 72 72"><path d="M20 10h32l-6 10v44H26V20z" fill="none" stroke="currentColor" stroke-width="3"/><rect x="28" y="42" width="16" height="20" fill="#1d7fd6"/><path d="M48 30h6M48 40h6M48 50h6" stroke="currentColor" stroke-width="2"/></svg><span class="what">Rain gauge</span><span>Precipitation in inches</span><span class="more">Rain falls into the tube. We read how many inches filled up. One inch of rain is a lot of rain!</span></button>
+ </div>
+ <div class="compass">
+  <div class="fig" style="min-height:220px"><svg id="comp" viewBox="0 0 220 220" role="img" aria-label="Wind compass"></svg></div>
+  <div>
+   <h3>Try it: read the wind</h3>
+   <p>Pick a wind. The arrow shows where the air is going. The wind's name tells where it came <i>from</i>.</p>
+   <select id="dir" aria-label="Wind direction"><option>N</option><option>NE</option><option>E</option><option>SE</option><option>S</option><option selected>SW</option><option>W</option><option>NW</option></select>
+   <p id="dirTxt" aria-live="polite"></p>
+   <p class="tag">Friday in Durham: the wind will come from the south at about 5 mph. Winds from the south often bring warm, wet air.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.log{width:100%;border-collapse:collapse;font-size:15px}
+.log th,.log td{border-bottom:1px solid var(--line);padding:8px;text-align:left;white-space:nowrap}
+.log td.n{text-align:right}
+.logf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:8px;align-items:end;margin:12px 0}
+.logf label{font-size:13px;color:var(--mute);display:grid;gap:2px}
+.logf input,.logf select{padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+@media(max-width:800px){.logf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.del{min-height:32px;padding:2px 10px;border-width:1px}
+</style>
+<section class="band" id="daily"><div class="wrap">
+ <h2><button class="tn" data-t="3 – Daily changes: one day in Durham">Take notes</button>3 · Daily changes: one day in Durham</h2>
+ <div class="two">
+  <div>
+   <p>This is real weather from today. Follow the line with your finger. It goes up in the day and down at night. Why? The sun!</p>
+   <div class="fig" style="min-height:260px"><svg id="dayChart" role="img" aria-label="Temperature through today"></svg></div>
+   <p class="tag">Big dots are NWS numbers: low near 33°F overnight and high near 66°F this afternoon, plus 59°F measured at 11:51 AM and a low near 44°F tonight. Small dots in between are estimates.</p>
+  </div>
+  <div class="card">
+   <h3>Data questions</h3>
+   <div id="dq"></div>
+  </div>
+ </div>
+ <h3 style="margin-top:26px">Our class weather log</h3>
+ <p>Every morning, open the weather link at the top and add a row. After one week, look back. Which day was the warmest? Which day was the windiest? Did it rain?</p>
+ <form class="logf" id="logf">
+  <label>Date<input type="date" id="fDate" required></label>
+  <label>High °F<input type="number" id="fHi" required></label>
+  <label>Low °F<input type="number" id="fLo" required></label>
+  <label>Wind mph<input type="number" id="fWs" min="0" required></label>
+  <label>Wind from<select id="fWd"><option>Calm</option><option>N</option><option>NE</option><option>E</option><option>SE</option><option>S</option><option>SW</option><option>W</option><option>NW</option></select></label>
+  <label>Rain in.<input type="number" id="fPr" min="0" step="0.01" value="0"></label>
+  <button class="pri" type="submit">Add day</button>
+ </form>
+ <div class="scroll"><table class="log"><thead><tr><th>Date</th><th>High</th><th>Low</th><th>Change</th><th>Wind</th><th>Rain</th><th></th></tr></thead><tbody id="logBody"></tbody></table></div>
+ <p class="tag">The first row is today's NWS forecast data. Add new days as they happen.</p>
+</div></section>
+
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.seg button.on{background:var(--sky);color:#fff}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.sbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.sbox div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.sbox strong{display:block;font:800 26px "Baloo 2",sans-serif}
+@media(max-width:600px){.sbox{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="seasons" style="background:var(--sky2)"><div class="wrap">
+ <h2><button class="tn" data-t="4 – Seasonal changes: a whole year at Raleigh-Durham">Take notes</button>4 · Seasonal changes: a whole year at Raleigh-Durham</h2>
+ <p>This chart shows a whole year. The numbers are <b>normals</b>. A normal is the usual number, from 30 years of weather. Red is the warm part of the day. Blue is the cold part. The bars show rain. Tap a season.</p>
+ <div class="seg" id="seg"><button data-s="all" class="on">Whole year</button><button data-s="w">Winter</button><button data-s="sp">Spring</button><button data-s="su">Summer</button><button data-s="f">Fall</button></div>
+ <div class="key"><span><i style="background:var(--hot)"></i>Average high °F</span><span><i style="background:var(--sky)"></i>Average low °F</span><span><i style="background:var(--rain);opacity:.45"></i>Precipitation (inches)</span></div>
+ <div class="fig" style="min-height:340px"><svg id="yrChart" role="img" aria-label="Monthly normal temperature and precipitation"></svg></div>
+ <div class="sbox" id="sbox"></div>
+ <p class="tag">Approximate monthly values, rounded, from NOAA 1991–2020 climate normals for Raleigh-Durham International Airport.</p>
+ <div class="card" style="margin-top:16px"><h3>Compare the seasons</h3><div id="sq"></div></div>
+</div></section>
+
+<style>
+.cyc{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.cyc{grid-template-columns:minmax(0,1fr)}}
+.cfig{position:relative;aspect-ratio:16/10;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.cfig svg{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+.ctrl input[type=range]{flex:1;min-width:180px;accent-color:#f0a500;height:44px}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.meters div{background:var(--card);border-radius:12px;padding:8px;text-align:center;font-size:13px;border:1px solid var(--line)}
+.meters strong{display:block;font:800 22px "Baloo 2",sans-serif}
+@media(max-width:500px){.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps button{display:block;width:100%;text-align:left;margin:6px 0;font-weight:400}
+.steps button.on{background:var(--sky2)}
+.order{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.order button.used{opacity:.4}
+.picked{min-height:44px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px}
+.picked span{background:var(--sun);color:#102033;border-radius:999px;padding:4px 12px;font-weight:700}
+</style>
+<section class="band" id="cycle"><div class="wrap">
+ <h2><button class="tn" data-t="5 – Model: the sun drives the water cycle">Take notes</button>5 · Model: the sun drives the water cycle</h2>
+ <p>The sun is the engine of the water cycle. Slide the sun up and down. Watch the water go up and come down. What happens when the sun is at zero?</p>
+ <div class="cyc">
+  <div>
+   <div class="cfig"><svg id="wc2" viewBox="0 0 800 500" role="img" aria-label="Water cycle model with sun, ocean, land, tree, cloud and rain">
+    <defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#d7efff"/></linearGradient>
+    <linearGradient id="seag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8fe0"/><stop offset="1" stop-color="#11508f"/></linearGradient></defs>
+    <rect width="800" height="500" fill="url(#skyg)" id="skyR"/>
+    <g id="sunG"><circle cx="90" cy="80" r="70" fill="#ffc531" opacity=".25" id="sunGlow"/><circle cx="90" cy="80" r="44" fill="#ffc531"/></g>
+    <path d="M0 360 Q120 345 260 362 L360 372 L360 500 L0 500Z" fill="url(#seag)"/>
+    <path d="M330 380 Q420 340 520 250 Q570 200 620 240 Q700 300 800 290 L800 500 L330 500Z" fill="#5f9e4c"/>
+    <path d="M520 250 Q570 200 620 240 Q600 236 585 226 Q560 214 520 250Z" fill="#fff" opacity=".9"/>
+    <path d="M360 430 Q460 420 560 400 Q650 380 800 395" stroke="#2b8fe0" stroke-width="7" fill="none" opacity=".8"/>
+    <g id="tree"><rect x="430" y="320" width="14" height="50" fill="#7a4b26"/><circle cx="437" cy="305" r="34" fill="#2f7d32"/><circle cx="415" cy="318" r="22" fill="#38923b"/><circle cx="460" cy="318" r="22" fill="#38923b"/></g>
+    <g id="cloud" transform="translate(470 110)"><g id="cloudBody"><circle cx="0" cy="0" r="38" fill="#fff"/><circle cx="45" cy="-12" r="46" fill="#fff"/><circle cx="95" cy="4" r="36" fill="#fff"/><rect x="-10" y="0" width="115" height="36" rx="18" fill="#fff"/></g></g>
+    <g id="parts"></g>
+    <g font-family="Atkinson Hyperlegible,sans-serif" font-size="20" font-weight="700" fill="#102033">
+     <text x="150" y="250">Evaporation ↑</text>
+     <text x="350" y="236">Transpiration ↑</text>
+     <text x="470" y="56">Condensation</text>
+     <text x="630" y="200">Precipitation ↓</text>
+     <text x="150" y="470" fill="#fff">Ocean</text>
+     <text x="600" y="460" fill="#fff">Runoff</text>
+    </g>
+   </svg></div>
+   <div class="ctrl"><label for="sun" style="font-weight:700">☀ Sun's energy</label><input type="range" id="sun" min="0" max="100" value="60"><b id="sunV">60%</b><button id="pause">Pause</button></div>
+   <div class="meters"><div>Evaporated<strong id="mE">0</strong></div><div>Transpired<strong id="mT">0</strong></div><div>Cloud<strong id="mC">0%</strong></div><div>Raindrops<strong id="mP">0</strong></div></div>
+  </div>
+  <div>
+   <h3>Tap a stage</h3>
+   <div class="steps" id="steps"></div>
+   <div class="card" id="stepTxt" aria-live="polite">The sun's heat makes the water move. Tap a step to learn about it.</div>
+   <h3 style="margin-top:18px">Put it in order</h3>
+   <p style="margin:0">A water drop starts in the ocean. Tap the steps in the order the drop goes.</p>
+   <div class="order" id="order"></div>
+   <div class="picked" id="picked"></div>
+   <div style="display:flex;gap:8px;margin-top:8px"><button id="ordChk" class="pri">Check</button><button id="ordClr">Clear</button></div>
+   <p class="fb" id="ordFb" aria-live="polite"></p>
+  </div>
+ </div>
+ <p class="tag">Simplified model: real clouds also form from water evaporating off lakes, rivers, soil and puddles.</p>
+</div></section>
+
+<style>
+.timer{font:800 clamp(48px,8vw,72px)/1 "Baloo 2",sans-serif;text-align:center;margin:8px 0}
+.who{text-align:center;font-weight:700;font-size:20px}
+.prompt{font:800 22px/1.25 "Baloo 2",sans-serif;background:var(--sun);color:#102033;border-radius:16px;padding:16px;margin:10px 0}
+textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line);padding:10px;background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+</style>
+<section class="band" id="talk" style="background:var(--sky2)"><div class="wrap two">
+ <div class="card">
+  <h2><button class="tn" data-t="6 – Partner talk">Take notes</button>6 · Partner talk</h2>
+  <p>Sit with your partner. Partner A talks first. Then Partner B talks. Use numbers from this page to prove your idea.</p>
+  <div class="prompt" id="prompt"></div>
+  <div class="row"><button id="pPrev">Previous question</button><button id="pNext" class="pri">Next question</button></div>
+  <div class="who" id="who" style="margin-top:14px">Partner A talks</div>
+  <div class="timer" id="tm">1:00</div>
+  <div class="row"><button id="tStart" class="pri">Start</button><button id="tSwap">Switch partners</button><button id="tReset">Reset</button></div>
+ </div>
+ <div>
+  <h3>Sentence starters</h3>
+  <p class="stem">The data shows that…</p>
+  <p class="stem">I notice that ___ is higher/lower in ___ than in ___.</p>
+  <p class="stem">I agree with you because… / I see it differently because…</p>
+  <p class="stem">The sun's energy causes ___ because…</p>
+  <p class="stem">Can you say more about…?</p>
+  <h3 style="margin-top:14px">Our shared notes</h3>
+  <label for="notes" class="tag">Write what you and your partner decided. It saves on this computer.</label>
+  <textarea id="notes" placeholder="Partner A said… Partner B added… We agreed that…"></textarea>
+  <button id="copyN" style="margin-top:8px">Copy notes</button> <button id="toMine" style="margin-top:8px">Save to my notes</button> <span id="copyMsg" class="tag" aria-live="polite"></span>
+ </div>
+</div></section>
+
+<style>
+.vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.vids a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:44px}
+.vids a b{display:block;font:800 19px/1.2 "Baloo 2",sans-serif;color:var(--rain);margin-bottom:4px}
+.vids .k{display:inline-block;font-size:13px;background:var(--sun);color:#102033;border-radius:999px;padding:1px 10px;margin-bottom:6px;font-weight:700}
+@media(max-width:860px){.vids{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.vids{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="videos"><div class="wrap">
+ <h2><button class="tn" data-t="7 – Videos and references">Take notes</button>7 · Videos and references</h2>
+ <p>Tap a link to watch or read. Think about the question while you watch.</p>
+ <div class="vids" id="vids"></div>
+</div></section>
+
+<style>
+.q{border-bottom:1px solid var(--line);padding:14px 0}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{font-weight:400}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.score{font:800 30px "Baloo 2",sans-serif}
+</style>
+<section class="band" id="exit" style="background:var(--sky2)"><div class="wrap">
+ <h2><button class="tn" data-t="8 – Exit ticket">Take notes</button>8 · Exit ticket</h2>
+ <p><b>EOG practice.</b> Every question here is like the ones on the EOG. Read each question two times. Then pick the best answer. Do it on your own first.</p>
+ <div class="card"><div id="ex"></div><p class="score" id="exScore" aria-live="polite"></p><button id="exReset">Try again</button></div>
+</div></section>
+
+
+<style>
+.nbtn{position:fixed;right:16px;bottom:132px;z-index:20;background:var(--sun);border-color:#d9a300;color:#102033;border-radius:999px;padding:12px 20px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center}
+.np{position:fixed;top:0;right:0;z-index:30;width:min(440px,94vw);height:100%;background:var(--bg);border-left:3px solid var(--sun);box-shadow:-10px 0 30px rgba(0,0,0,.25);padding:16px;display:flex;flex-direction:column;gap:10px;transform:translateX(105%);transition:transform .25s}
+.np.open{transform:none}
+.np textarea{flex:1;min-height:200px;font-size:17px;line-height:1.5}
+.np input{min-height:44px;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--bg);color:var(--ink);width:100%}
+.np .row{justify-content:flex-start}
+.projb{position:fixed;left:12px;bottom:128px;z-index:20;border-radius:999px;background:var(--bg)}
+@media(max-width:600px){.projb{display:none}}
+</style>
+<button class="nbtn" id="nOpen" aria-controls="np" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2" width="14" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 7h8M6 11h8M6 15h5" stroke="currentColor" stroke-width="2"/></svg>My notes</button>
+<button class="projb" id="proj">Projector mode</button>
+<aside class="np" id="np" aria-label="My notes">
+ <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">My science notes</h3><button id="nClose" aria-label="Close notes">Close</button></div>
+ <label class="tag">My name<input id="nName" placeholder="First name"></label>
+ <p class="tag" style="margin:0">Write what you learn. Tap <b>Take notes</b> in any station, or <b>Save to my notes</b> after a question. Your notes stay on this computer.</p>
+ <textarea id="nText" aria-label="My notes" placeholder="Today I learned…"></textarea>
+ <div class="row"><button id="nCopy" class="pri">Copy my notes</button><button id="nClear">Clear</button><span id="nMsg" class="tag" aria-live="polite"></span></div>
+</aside>
+<footer class="band" style="padding-block:24px"><div class="wrap tag">Mr. Echols' Room 2 · NC Science ESS.5.1.1 and ESS.5.1.4 · Weather data: National Weather Service Raleigh and NOAA 1991–2020 climate normals.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+
+/* notes panel */
+const np=$('#np'),nT=$('#nText'),nN=$('#nName');nT.value=store.get('myNotes','');nN.value=store.get('myName','');
+const openN=o=>{np.classList.toggle('open',o);$('#nOpen').setAttribute('aria-expanded',o);if(o)nT.focus()};
+function addNote(t){nT.value=(nT.value?nT.value.replace(/\s+$/,'')+'\n\n':'')+t+'\n';store.set('myNotes',nT.value);openN(true);nT.scrollTop=nT.scrollHeight}
+$('#nOpen').addEventListener('click',()=>openN(!np.classList.contains('open')));$('#nClose').addEventListener('click',()=>openN(false));
+nT.addEventListener('input',()=>store.set('myNotes',nT.value));nN.addEventListener('input',()=>store.set('myName',nN.value));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openN(false)});
+document.querySelectorAll('.tn').forEach(b=>b.addEventListener('click',()=>addNote(`— ${b.dataset.t} —\n`)));
+$('#nCopy').addEventListener('click',async()=>{const txt=(nN.value?`Name: ${nN.value}\n\n`:'')+nT.value;try{await navigator.clipboard.writeText(txt);$('#nMsg').textContent='Copied!'}catch(e){nT.select();$('#nMsg').textContent='Press Ctrl+C to copy.'}});
+let clr=false;$('#nClear').addEventListener('click',()=>{if(!clr){clr=true;$('#nClear').textContent='Tap again to clear';setTimeout(()=>{clr=false;$('#nClear').textContent='Clear'},3000);return}nT.value='';store.set('myNotes','');clr=false;$('#nClear').textContent='Clear'});
+$('#toMine').addEventListener('click',()=>addNote('Partner talk notes:\n'+notes.value));
+let proj=store.get('proj',false);const pj=()=>{document.documentElement.classList.toggle('proj',proj);$('#proj').textContent=proj?'Normal size':'Projector mode'};pj();
+$('#proj').addEventListener('click',()=>{proj=!proj;store.set('proj',proj);pj()});
+
+/* 1 warm-up */
+const wcItems=[["It is raining in Durham right now.","w"],["North Carolina summers are usually hot and humid.","c"],["Tomorrow's high will be 68°F.","w"],["July is normally the warmest month at Raleigh-Durham.","c"],["The wind is blowing from the southwest this afternoon.","w"],["Durham usually gets about 45 inches of precipitation a year.","c"]];
+let wcRight=0;
+$('#wc').innerHTML=wcItems.map((it,i)=>`<div class="q"><p>${it[0]}</p><div class="opts" data-i="${i}"><button data-a="w">Weather</button><button data-a="c">Climate</button></div></div>`).join('');
+$('#wc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentElement;if(g.dataset.done)return;g.dataset.done=1;const ok=b.dataset.a===wcItems[g.dataset.i][1];b.classList.add(ok?'right':'wrong');if(!ok)g.querySelector(`[data-a="${wcItems[g.dataset.i][1]}"]`).classList.add('right');if(ok)wcRight++;$('#wcScore').textContent=`${wcRight} correct so far`;});
+$('#wc').querySelectorAll('.opts').forEach(o=>o.classList.add('opts'));
+$('#poll').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#poll').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const f=$('#pollFb');if(b.dataset.v==='sun'){f.className='fb ok';f.textContent='Yes! The sun warms the ground. The ground warms the air. At night the sun is gone, so the air gets cold.'}else{f.className='fb no';f.textContent='Nice try! The real reason is the sun. Keep going to find out why.'}});
+const vocab=[["weather","What the sky and air are doing right now. Hot or cold? Wet or dry? Windy or calm?"],["climate","What the weather is USUALLY like in a place, year after year."],["temperature","How hot or cold the air is. A thermometer measures it."],["precipitation","Water that falls from clouds. It can be rain, snow, sleet or hail."],["wind speed","How fast the air is moving. We count it in miles per hour (mph)."],["wind direction","Where the wind comes FROM. A wind vane shows it."],["evaporation","When the sun heats water and the water turns into a gas you cannot see. The gas floats up."],["transpiration","When plants let out water from tiny holes in their leaves. It is a little like plants sweating."],["condensation","When the water gas gets cold, it turns back into tiny drops. Lots of drops make a cloud."],["water vapor","Water as a gas. It is in the air, but you cannot see it."],["normal","The usual number. Scientists find it by averaging 30 years of weather."],["season","A part of the year: winter, spring, summer or fall. Each one has its own kind of weather."]];
+$('#vocab').innerHTML=vocab.map((v,i)=>`<button data-i="${i}">${v[0]}</button>`).join('');
+$('#vocab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=vocab[b.dataset.i];$('#vdef').innerHTML=`<b>${v[0]}:</b> ${v[1]}`});
+
+/* 2 tools */
+document.querySelectorAll('.tool').forEach(t=>t.addEventListener('click',()=>t.setAttribute('aria-expanded',t.getAttribute('aria-expanded')!=='true')));
+const dirs={N:0,NE:45,E:90,SE:135,S:180,SW:225,W:270,NW:315},names={N:'north',NE:'northeast',E:'east',SE:'southeast',S:'south',SW:'southwest',W:'west',NW:'northwest'};
+function comp(){const d=$('#dir').value,a=dirs[d],to=Object.keys(dirs).find(k=>dirs[k]===(a+180)%360);
+ let s='<circle cx="110" cy="110" r="96" fill="var(--card)" stroke="var(--line)" stroke-width="3"/>';
+ for(const k in dirs){const r=dirs[k]*Math.PI/180,x=110+82*Math.sin(r),y=110-82*Math.cos(r);s+=`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="${k.length>1?13:17}" font-weight="700" fill="currentColor">${k}</text>`}
+ s+=`<g transform="rotate(${a+180} 110 110)"><line x1="110" y1="160" x2="110" y2="62" stroke="#f0a500" stroke-width="8" stroke-linecap="round"/><path d="M110 44 96 70 124 70z" fill="#f0a500"/></g>`;
+ $('#comp').innerHTML=s;$('#dirTxt').innerHTML=`A <b>${names[d]} wind</b> blows <b>from the ${names[d]}</b> toward the ${names[to]}.`}
+$('#dir').addEventListener('change',comp);comp();
+
+/* shared chart helper */
+function ro(el,fn){const o=new ResizeObserver(fn);o.observe(el);return o}
+
+/* 3 daily */
+const day=[["12 AM",36],["3 AM",34],["6 AM",33],["9 AM",45],["11:51 AM",59],["3 PM",66],["6 PM",58],["9 PM",48],["11 PM",44]];
+const dayEl=$('#dayChart');
+ro(dayEl,()=>{const W=dayEl.clientWidth,H=dayEl.clientHeight,p={l:40,r:14,t:16,b:34},lo=25,hi=75,x=i=>p.l+i*(W-p.l-p.r)/(day.length-1),y=v=>p.t+(hi-v)*(H-p.t-p.b)/(hi-lo),small=W<520;
+ let s='';for(let v=30;v<=70;v+=10)s+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}°</text>`;
+ s+=`<path d="${day.map((d,i)=>(i?'L':'M')+x(i)+' '+y(d[1])).join(' ')}" fill="none" stroke="var(--hot)" stroke-width="4" stroke-linejoin="round"/>`;
+ day.forEach((d,i)=>{const key=i===2||i===5;s+=`<circle cx="${x(i)}" cy="${y(d[1])}" r="${key?7:4}" fill="${key?'var(--hot)':'var(--bg)'}" stroke="var(--hot)" stroke-width="2"/>`;if(!small||i%2===0)s+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--mute)">${d[0]}</text>`});
+ s+=`<text x="${x(2)}" y="${y(33)+24}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">low 33°</text><text x="${x(5)}" y="${y(66)-12}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">high 66°</text>`;
+ dayEl.innerHTML=s});
+const dq=[["The low was 33°F. The high was 66°F. How many degrees warmer did it get?",["23°F","33°F","66°F","99°F"],1,"66 take away 33 is 33 degrees. That is a big change in one day!",1],["When is it usually the warmest part of the day?",["Sunrise","Lunch time","Middle of the afternoon","Midnight"],2,"The ground keeps soaking up sunshine after lunch. So the warmest time is the middle of the afternoon.",0],["Tonight's low will be 44°F. Last night it was 33°F. Why will tonight be warmer?",["Clouds keep heat in like a blanket","The sun shines at night","The wind stops","The moon is warm"],0,"Tonight will be cloudy. Clouds are like a blanket. They keep the warm air close to the ground.",1]];
+function quiz(el,qs){el.innerHTML=qs.map((q,i)=>`<div class="q${q[4]?' eog':''}">${q[4]?'<span class="badge">EOG-style</span>':''}<p>${q[0]}</p><div class="opts" data-i="${i}">${q[1].map((o,j)=>`<button data-j="${j}"><b class="L">${'ABCD'[j]}</b> ${o}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).join('');
+ el.addEventListener('click',e=>{const sv=e.target.closest('.save');if(sv){const g=sv.closest('.q'),q=qs[g.querySelector('.opts').dataset.i];addNote(`Q: ${q[0]}\nMy answer: ${sv.dataset.mine}\nCorrect answer: ${q[1][q[2]]}\nWhy: ${q[3]}`);sv.textContent='Saved ✓';return}
+  const b=e.target.closest('.opts button');if(!b)return;const g=b.parentElement,q=qs[g.dataset.i],f=g.nextElementSibling;if(g.dataset.done)return;g.dataset.done=1;const ok=+b.dataset.j===q[2];b.classList.add(ok?'right':'wrong');g.children[q[2]].classList.add('right');f.className='fb '+(ok?'ok':'no');f.textContent=(ok?'Correct! ':'Not quite. ')+q[3];const sb=document.createElement('button');sb.className='save';sb.textContent='Save to my notes';sb.dataset.mine=q[1][b.dataset.j];f.append(' ',sb);el.dispatchEvent(new CustomEvent('ans',{detail:ok}))})}
+quiz($('#dq'),dq);
+
+const seed=[{d:'2026-12-03',hi:66,lo:33,ws:3,wd:'SW',pr:0}];
+let log=store.get('wxLog',seed);
+const fmtD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+function drawLog(){log.sort((a,b)=>a.d<b.d?-1:1);$('#logBody').innerHTML=log.map((r,i)=>`<tr><td>${esc(fmtD(r.d))}</td><td class="n">${esc(r.hi)}°F</td><td class="n">${esc(r.lo)}°F</td><td class="n">${esc(r.hi-r.lo)}°</td><td>${esc(r.ws)} mph ${esc(r.wd)}</td><td class="n">${esc(r.pr)} in</td><td><button class="del" data-i="${i}" aria-label="Delete row">✕</button></td></tr>`).join('')||'<tr><td colspan="7">No days yet. Add today\'s reading.</td></tr>';store.set('wxLog',log)}
+const t=new Date();$('#fDate').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+$('#logf').addEventListener('submit',e=>{e.preventDefault();log.push({d:$('#fDate').value,hi:+$('#fHi').value,lo:+$('#fLo').value,ws:+$('#fWs').value,wd:$('#fWd').value,pr:+$('#fPr').value||0});drawLog();$('#fHi').value=$('#fLo').value=$('#fWs').value='';$('#fPr').value=0});
+$('#logBody').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;log.splice(+b.dataset.i,1);drawLog()});
+drawLog();
+
+/* 4 seasons */
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],HI=[52,56,64,73,80,87,91,89,83,73,63,54],LO=[32,34,41,49,58,66,70,69,63,51,41,35],PR=[3.4,2.9,4.1,3.3,3.5,4.0,4.6,4.6,4.4,3.4,3.2,3.6];
+const SEAS={w:[11,0,1],sp:[2,3,4],su:[5,6,7],f:[8,9,10]},SN={w:'Winter',sp:'Spring',su:'Summer',f:'Fall'};let sel='all';
+const yr=$('#yrChart');
+function drawYr(){const W=yr.clientWidth,H=yr.clientHeight,p={l:40,r:44,t:14,b:30},n=12,bw=(W-p.l-p.r)/n,x=i=>p.l+bw*(i+.5),y=v=>p.t+(100-v)*(H-p.t-p.b)/100,yp=v=>H-p.b-v*(H-p.t-p.b)/6,small=W<520;
+ let s='';for(let v=20;v<=100;v+=20)s+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}°</text>`;
+ for(let v=0;v<=6;v+=2)s+=`<text x="${W-p.r+6}" y="${yp(v)+4}" font-size="12" fill="var(--rain)">${v}"</text>`;
+ const on=i=>sel==='all'||SEAS[sel].includes(i);
+ M.forEach((m,i)=>{s+=`<rect x="${x(i)-bw*.32}" y="${yp(PR[i])}" width="${bw*.64}" height="${H-p.b-yp(PR[i])}" rx="4" fill="var(--rain)" opacity="${on(i)?.45:.12}"/>`;s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="12" font-weight="${on(i)&&sel!=='all'?700:400}" fill="var(--mute)">${small?m[0]:m}</text>`});
+ [[HI,'var(--hot)'],[LO,'var(--sky)']].forEach(([a,c])=>{s+=`<path d="${a.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round"/>`;a.forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${on(i)?5:3}" fill="${c}" opacity="${on(i)?1:.35}"/>`;if(on(i)&&sel!=='all'&&!small)s+=`<text x="${x(i)}" y="${y(v)-10}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${v}°</text>`})});
+ yr.innerHTML=s}
+ro(yr,drawYr);
+function sbox(){const avg=a=>Math.round(a.reduce((s,v)=>s+v,0)/a.length);$('#sbox').innerHTML=Object.keys(SEAS).map(k=>{const ix=SEAS[k];return `<div><b>${SN[k]}</b><strong>${avg(ix.map(i=>HI[i]))}°F</strong>avg high · ${ix.map(i=>PR[i]).reduce((a,b)=>a+b,0).toFixed(1)} in rain</div>`}).join('')}
+sbox();
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.s;$('#seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawYr()});
+quiz($('#sq'),[["Which month is usually the hottest?",["June","July","August","December"],1,"July is about 91°F. That is the tallest point on the red line.",0],["About how much warmer is July's high than January's high?",["29°F","39°F","49°F","143°F"],1,"91 take away 52 is 39 degrees.",1],["Which season gets the most rain?",["Winter","Spring","Summer","Fall"],2,"Summer gets about 13 inches of rain. Hot days make lots of thunderstorms.",1],["Today's high was 66°F. A normal December high is 54°F. What was today like?",["Warmer than normal","Colder than normal","Exactly normal","There is not enough data"],0,"66 is 12 more than 54. Today was warmer than usual. Weather can be different from the normal!",1],["Why is summer hotter than winter in North Carolina?",["Earth is closer to the sun","The sun is high and the days are long","There is more wind","There are more clouds"],1,"In summer, our side of Earth leans toward the sun. The sun is high in the sky, and days are long. More sun means more heat.",1]]);
+
+/* 5 water cycle model */
+const svg=$('#wc2'),parts=$('#parts'),NS='http://www.w3.org/2000/svg';let P=[],cloud=0,cE=0,cT=0,cP=0,paused=false,last=0,accE=0,accT=0,accR=0;
+const sunIn=$('#sun'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sunUpd(){const v=+sunIn.value;$('#sunV').textContent=v+'%';$('#sunGlow').setAttribute('r',40+v*.6);$('#sunGlow').setAttribute('opacity',.1+v/300);$('#skyR').style.filter=`brightness(${.6+v/250})`}
+sunIn.addEventListener('input',sunUpd);sunUpd();
+function mk(x,y,type){const c=document.createElementNS(NS,type==='rain'?'line':'circle');if(type==='rain'){c.setAttribute('stroke','#1d7fd6');c.setAttribute('stroke-width','3');c.setAttribute('stroke-linecap','round')}else{c.setAttribute('r','5');c.setAttribute('fill',type==='t'?'#8fd18c':'#e8f6ff');c.setAttribute('stroke',type==='t'?'#2f7d32':'#5aa9e6');c.setAttribute('stroke-width','1.5')}parts.appendChild(c);P.push({x,y,type,el:c,vx:0})}
+function step(ts){const dt=Math.min(50,ts-(last||ts))/1000;last=ts;if(!paused){const s=+sunIn.value/100;
+ accE+=dt*s*6;accT+=dt*s*2.5;while(accE>=1){accE--;mk(40+Math.random()*290,360,'e')}while(accT>=1){accT--;mk(410+Math.random()*55,285,'t')}
+ if(cloud>=60){accR+=dt*10;while(accR>=1){accR--;mk(470+Math.random()*120,150,'rain');cloud=Math.max(0,cloud-1.6)}}
+ P=P.filter(p=>{if(p.type==='rain'){p.y+=260*dt;p.el.setAttribute('x1',p.x);p.el.setAttribute('x2',p.x-3);p.el.setAttribute('y1',p.y);p.el.setAttribute('y2',p.y+14);if(p.y>330){p.el.remove();cP++;return false}return true}
+  const tx=520,ty=120;p.y-=(40+60*s)*dt;p.x+=(tx-p.x)*dt*.35;p.el.setAttribute('cx',p.x);p.el.setAttribute('cy',p.y);if(p.y<ty+20){p.el.remove();cloud=Math.min(100,cloud+3);if(p.type==='t')cT++;else cE++;return false}return true});
+ const sc=.7+cloud/220;$('#cloudBody').setAttribute('transform',`scale(${sc})`);$('#cloudBody').setAttribute('fill-opacity',1);$('#cloudBody').querySelectorAll('*').forEach(e=>e.setAttribute('fill',cloud>=60?'#9fb0c2':'#fff'));
+ $('#mE').textContent=cE;$('#mT').textContent=cT;$('#mC').textContent=Math.round(cloud)+'%';$('#mP').textContent=cP}
+ if(!reduce||!paused)requestAnimationFrame(step)}
+if(reduce){paused=true;$('#pause').textContent='Play'}
+requestAnimationFrame(step);
+$('#pause').addEventListener('click',()=>{paused=!paused;$('#pause').textContent=paused?'Play':'Pause';if(!paused&&reduce)requestAnimationFrame(step)});
+const stages=[["Evaporation","The sun heats the water in the ocean. The water turns into a gas you cannot see. The gas floats up into the sky. Less sun means less water goes up."],["Transpiration","Plants drink water with their roots. The sun warms the leaves. Water comes out of tiny holes in the leaves and floats up. It is a little like the plant is sweating."],["Condensation","High in the sky it is cold. The water gas cools down. It turns back into tiny drops of water. Lots and lots of drops make a cloud."],["Precipitation","The drops in the cloud bump together and get bigger. When they get too heavy, they fall. That is rain, snow, sleet or hail. Watch the cloud turn gray before it rains."],["Collection and runoff","The rain lands on the ground. It runs downhill into streams and rivers. The rivers carry it back to the ocean. Then the sun starts it all again!"]];
+$('#steps').innerHTML=stages.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join('');
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#steps').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const s=stages[b.dataset.i];$('#stepTxt').innerHTML=`<b>${s[0]}:</b> ${s[1]}`});
+const ordAns=['Evaporation','Condensation','Precipitation','Collection and runoff'];let picked=[];
+const shuffled=['Precipitation','Collection and runoff','Evaporation','Condensation'];
+function drawOrd(){$('#order').innerHTML=shuffled.map(s=>`<button data-s="${s}" class="${picked.includes(s)?'used':''}">${s}</button>`).join('');$('#picked').innerHTML=picked.map((s,i)=>`<span>${i+1}. ${s}</span>`).join('')}
+$('#order').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||picked.includes(b.dataset.s))return;picked.push(b.dataset.s);drawOrd()});
+$('#ordClr').addEventListener('click',()=>{picked=[];$('#ordFb').textContent='';drawOrd()});
+$('#ordChk').addEventListener('click',()=>{const f=$('#ordFb');if(picked.length<4){f.className='fb no';f.textContent='Pick all four stages first.';return}const ok=picked.every((s,i)=>s===ordAns[i]);f.className='fb '+(ok?'ok':'no');f.textContent=ok?'You got it! The sun lifts the water up. It makes a cloud. It falls down. It goes back to the ocean.':'Not yet. Hint: the water has to go UP before it can make a cloud.'});
+drawOrd();
+
+/* 6 partner talk */
+const prompts=["Look at today's graph. Why is it coldest just before sunrise and warmest in the afternoon?","Compare January and July. Use two numbers from the seasonal chart as evidence.","Which season would be best for a 5th grade field trip? Use temperature AND precipitation data.","Explain to your partner what would happen to the water cycle if the sun's energy were turned off.","How is transpiration like sweating? How is it different?","Today was 66°F but December's normal high is 54°F. Is that weather or climate? Explain.","Why do you think summer has the most rain in North Carolina? Think about evaporation and heat.","If the wind comes from the south, what kind of air might it bring to Durham? Why?"];
+let pi=0;const showP=()=>{$('#prompt').textContent=`Question ${pi+1} of ${prompts.length}: ${prompts[pi]}`};showP();
+$('#pNext').addEventListener('click',()=>{pi=(pi+1)%prompts.length;showP()});$('#pPrev').addEventListener('click',()=>{pi=(pi-1+prompts.length)%prompts.length;showP()});
+let secs=60,run=null,who='A';const tShow=()=>{$('#tm').textContent=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`;$('#who').textContent=`Partner ${who} talks`};
+const stop=()=>{clearInterval(run);run=null;$('#tStart').textContent='Start'};
+$('#tStart').addEventListener('click',()=>{if(run){stop();return}$('#tStart').textContent='Pause';run=setInterval(()=>{secs--;if(secs<=0){secs=0;stop();$('#who').textContent=`Time! Partner ${who==='A'?'B':'A'}, your turn.`;$('#tm').textContent='0:00';return}tShow()},1000)});
+$('#tSwap').addEventListener('click',()=>{stop();who=who==='A'?'B':'A';secs=60;tShow()});
+$('#tReset').addEventListener('click',()=>{stop();who='A';secs=60;tShow()});tShow();
+const notes=$('#notes');notes.value=store.get('wxNotes','');notes.addEventListener('input',()=>store.set('wxNotes',notes.value));
+$('#copyN').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(notes.value);$('#copyMsg').textContent='Copied!'}catch(e){notes.select();$('#copyMsg').textContent='Press Ctrl+C or ⌘C to copy.'}});
+
+/* 7 videos */
+const vids=[["Video","The Water Cycle (NASA)","One water molecule travels the whole cycle. Watch for: where does the energy come from?","https://svs.gsfc.nasa.gov/10501/"],["Video","Weather vs. Climate (Crash Course Kids)","A 4-minute look at the difference. Watch for: one example of each.","https://subjecttoclimate.org/resource/weather-vs-climate-1"],["Video","Weather Channels (Crash Course Kids)","Why weather forecasts can be wrong, and how wind moves weather.","https://dcmp.org/media/18256-crash-course-kids-earth-science-weather-channels"],["Video","A Tour of the Water Cycle (NASA GPM)","Animation of evaporation, condensation and precipitation.","https://gpm.nasa.gov/education/node/14"],["Read","NASA Climate Kids: The Water Cycle","Kid-friendly reading with pictures about how water moves around Earth.","https://climatekids.nasa.gov/water-cycle"],["Live data","NWS forecast for Durham, NC","Today's temperature, wind and chance of rain. Use it for the class log.","https://forecast.weather.gov/MapClick.php?lat=35.9954&lon=-78.8965"],["Data","NWS Raleigh climate normals","Monthly 1991–2020 averages for Raleigh-Durham, Greensboro and Fayetteville.","https://weather.gov/rah/ClimateNormals1991-2020"],["Teacher","UNC 5th Grade Weather Unit","Outdoor activities on wind, clouds, precipitation and temperature.","https://ie.unc.edu/wp-content/uploads/sites/1337/2023/09/5th-Grade-Weather_Final-Version_Web.pdf"]];
+$('#vids').innerHTML=vids.map(v=>`<a href="${v[3]}" target="_blank" rel="noopener"><span class="k">${v[0]}</span><b>${v[1]}</b>${v[2]}</a>`).join('');
+
+/* 8 exit ticket */
+const exQ=[["A student wants to measure how fast the wind blows. Which tool should she use?",["Thermometer","Rain gauge","Anemometer","Wind vane"],2,"An anemometer has cups that spin in the wind. It measures wind speed.",1],["A wind vane points to the south. Where is the wind coming from?",["The south","The north","The east","The west"],0,"Winds get their names from where they come from.",1],["On Monday the high was 70°F and the low was 48°F. How much did the temperature change?",["22°F","28°F","48°F","118°F"],0,"70 take away 48 is 22 degrees.",1],["Which sentence tells about CLIMATE?",["It is snowing today.","Durham winters are usually mild.","The wind is 10 mph right now.","It will rain tonight."],1,"Climate is what the weather is USUALLY like, year after year.",1],["What gives water the energy to evaporate?",["The moon","The sun","Clouds","Wind"],1,"The sun heats the water. The water turns into a gas and floats up.",1],["Water gas high in the sky gets cold and turns into tiny drops. What is this called?",["Evaporation","Condensation","Transpiration","Precipitation"],1,"Condensation is when water gas cools and turns back into drops. The drops make clouds.",1],["Water comes out of the leaves of a tree. What is this called?",["Transpiration","Precipitation","Runoff","Condensation"],0,"Transpiration is when plants let out water from tiny holes in their leaves.",1],["Look at the seasonal chart. Which month is usually the coldest at Raleigh-Durham?",["December","January","March","July"],1,"January has the lowest red and blue dots: about 52°F high and 32°F low.",1]];
+let exR=0,exN=0;const ex=$('#ex');
+quiz(ex,exQ);ex.addEventListener('ans',e=>{exN++;if(e.detail)exR++;if(exN===exQ.length){try{window.ECGrades&&ECGrades.report({quiz:'Exit ticket (EOG practice)',score:exR,total:exQ.length})}catch(err){}}$('#exScore').textContent=`Score: ${exR} / ${exQ.length}`+(exN===exQ.length?(exR>=7?' · Weather expert!':exR>=5?' · Nice work, review the ones you missed.':' · Let\'s review together.'):'')});
+$('#exReset').addEventListener('click',()=>{exR=0;exN=0;$('#exScore').textContent='';ex.querySelectorAll('.opts').forEach(g=>{delete g.dataset.done;g.querySelectorAll('button').forEach(b=>b.className='')});ex.querySelectorAll('.fb').forEach(f=>{f.textContent='';f.className='fb'})});
+}
+</script>
+</body>
+</html>
