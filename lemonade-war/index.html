@@ -981,6 +981,7 @@ function finishQuiz(){
     missed:Q.items.map((it,k)=>Q.ans[k]===it.a?null:{q:it.q,chose:it.o[Q.ans[k]],right:it.o[it.a]}).filter(Boolean)});
   if(passed)st.passed=true;
   save();
+  try{window.ECGrades&&ECGrades.report({quiz:Q.id==="final"?"Final quiz":"Section "+Q.id+" mastery check",score,total,passed})}catch(e){}
   Q.done=true;Q.score=score;Q.passed=passed;Q.newPass=passed&&!wasPassed;
   render();window.scrollTo(0,0);
 }

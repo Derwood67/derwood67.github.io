@@ -113,6 +113,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
       <p class="note" style="margin:0">Post <b>My Apps</b> in Google Classroom once. Students see only the apps you open or assign to them.</p>
     </section>
     <section class="panel" aria-label="Parent conferences" id="conf" style="grid-column:1/-1"></section>
+    <section class="panel" aria-label="Grades" id="grades" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Teacher-code watch" id="watch" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Reading and hearing supports" id="supports" style="grid-column:1/-1">
       <h2>Reading tool box</h2>
@@ -177,7 +178,8 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
   function gid(a){if(a.where!=="site")return null;var m=SA.filter(function(x){return x.u===a.u||(a.u==="/science-lab/"&&x.id==="science-lab")})[0];return m?m.id:null}
   function modeOf(a){var id=gid(a);if(!id)return a.s==="tool"?"tool":"none";if(!GATE)return "";if(GATE.lockAll)return "locked";return sOf(id).mode}
   function dirty(){return GATE&&JSON.stringify(GATE)!==SAVED}
-  function load(){if(!GA)return;GA.load().then(function(j){GATE=norm(j);SAVED=JSON.stringify(GATE);render();watchPanel();if(TCODE&&GATE.watchUrl&&!W.rows)wfetch(false)})}
+  window.ECCtl={url:function(){return GATE&&GATE.watchUrl||""},code:function(){return TCODE},setCode:function(v){TCODE=v;watchPanel();if(GATE&&GATE.watchUrl&&!W.rows)wfetch(false)},roster:function(){return GATE&&GATE.roster||[]}};
+  function load(){if(!GA)return;GA.load().then(function(j){GATE=norm(j);SAVED=JSON.stringify(GATE);render();watchPanel();if(window.ECGradesPanel)ECGradesPanel.refresh();if(TCODE&&GATE.watchUrl&&!W.rows)wfetch(false)})}
 
   function lockPanel(){var p=document.getElementById("lockpanel");if(!GATE){p.innerHTML='<h2>Student access</h2><p class="note">Loading…</p>';return}
     var c={open:0,locked:0,assigned:0,none:0};APPS.forEach(function(a){var m=modeOf(a);if(m&&m!=="tool")c[m]=(c[m]||0)+1});
@@ -343,7 +345,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
     if(!GATE){p.innerHTML=h+'<p class="note">Loading…</p>';return}
     if(!GATE.watchUrl){
       h+='<p style="margin:10px 0 4px"><b>Set up once (about 5 minutes):</b></p><ol class="note" style="margin:0;padding-left:20px;font-size:14px;line-height:1.6">'+
-        '<li>Make a new Google Sheet named <b>Teacher Watch</b>.</li>'+
+        '<li>Make a new Google Sheet named <b>Teacher Watch &amp; Grades</b>. (The same sheet also collects quiz grades for the Grades panel.)</li>'+
         '<li>In the sheet: <b>Extensions → Apps Script</b>. Delete what is there, paste the script, and click Save. <button class="btn gh" type="button" id="wcopy" style="min-height:32px;padding:6px 10px">Copy the script</button> <a href="/control/teacher-watch/Code.gs" target="_blank" rel="noopener">view it</a></li>'+
         '<li><b>Deploy → New deployment → Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Deploy, allow access, and copy the <b>Web app URL</b>.</li>'+
         '<li>Paste it here and press Save.</li></ol>'+
@@ -370,7 +372,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
       if(id==="wclr"&&confirm("Clear every try from the Teacher Watch sheet? This cannot be undone."))wfetch(true);
       if(id==="wcopy")fetch("/control/teacher-watch/Code.gs",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){toast("Script copied. Paste it into Apps Script.")},function(){window.open("/control/teacher-watch/Code.gs","_blank","noopener")})};
     p.onsubmit=function(e){e.preventDefault();
-      if(e.target.id==="wcode"){var c=document.getElementById("wc"),v=c.value;GA.checkCode(v).then(function(r){if(r==="ok"){TCODE=v;W.err="";wfetch(false)}else{W.err=r==="wait"?"Too many tries. Wait 10 minutes.":"That code is not right.";watchPanel()}})}
+      if(e.target.id==="wcode"){var c=document.getElementById("wc"),v=c.value;GA.checkCode(v).then(function(r){if(r==="ok"){TCODE=v;W.err="";wfetch(false);if(window.ECGradesPanel)ECGradesPanel.refresh()}else{W.err=r==="wait"?"Too many tries. Wait 10 minutes.":"That code is not right.";watchPanel()}})}
       if(e.target.id==="wform"){var u=document.getElementById("wurl").value.trim(),m=document.getElementById("wmsg");
         if(!WURL.test(u)){m.textContent="That doesn't look right. It starts with https://script.google.com/macros/s/ and ends with /exec.";return}
         if(!GA.hasKey()){m.innerHTML='This computer needs your GitHub key once. <a href="/control/assign/#key" target="_blank" rel="noopener">Add it</a>, then press Save again.';return}
@@ -397,5 +399,6 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
 </script>
 <script src="/conferences/config.js"></script>
 <script src="/control/conferences-panel.js"></script>
+<script src="/control/grades-panel.js"></script>
 </body>
 </html>

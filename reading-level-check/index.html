@@ -513,6 +513,7 @@ function finish(){
   const place=clamp(Math.round(last.reduce((a,r)=>a+r.lv+(r.ok?.5:-.5),0)/last.length),3,8);
   const sk={};ORDER.forEach(d=>{const r=S.log.filter(x=>x.dom===d);sk[d]=r.length?Math.round(r.filter(x=>x.ok).length/r.length*100):0});
   S.place=place;S.sk=sk;
+  try{window.ECGrades&&ECGrades.report({quiz:"Reading level check · placed at grade "+place,score:S.log.filter(x=>x.ok).length,total:S.log.length})}catch(e){}
   const all=store.get('rlc-results',[]).filter(r=>r.name.toLowerCase()!==S.name.toLowerCase());
   all.push({name:S.name,grade:S.grade,place,sk,date:new Date().toISOString().slice(0,10)});
   store.set('rlc-results',all);

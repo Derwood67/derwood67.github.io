@@ -599,7 +599,7 @@ function soloAnswer(pickI){
 $('ex').addEventListener('click',e=>{if(e.target.id!=='nx')return;S.i++;if(S.i<10){nextQ();window.scrollTo({top:0,behavior:'smooth'})}else finishSolo()});
 $('hb').addEventListener('click',()=>$('hint').classList.remove('hide'));
 function finishSolo(){
-  const s=S.score;let face,badge,msg;
+  const s=S.score;try{window.ECGrades&&ECGrades.report({quiz:"10-question round",score:s,total:10})}catch(e){}let face,badge,msg;
   if(s===10){face='🏆';badge='Mastery';msg='Every answer correct. You know how place value works!'}
   else if(s>=8){face='🙂';badge='Almost';msg='So close! Play one more round to reach Mastery.'}
   else if(s>=5){face='😐';badge='Not yet';msg='Keep going. Remember: one place left is 10 times, one place right is 1/10.'}

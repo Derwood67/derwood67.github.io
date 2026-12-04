@@ -1852,7 +1852,7 @@ function startQuiz(){
   newQuestion();tally();
 }
 function finishQuiz(){
-  if(!Q.done){lastStar=0;addStar('quiz-'+(++starRound))}
+  if(!Q.done){lastStar=0;addStar('quiz-'+(++starRound));try{window.ECGrades&&ECGrades.report({quiz:"Word parts quiz",score:Q.right,total:Q.len})}catch(e){}}
   Q.done=true;
   const pct=Q.right/Q.len;
   $('#q-count').textContent='Quiz complete';

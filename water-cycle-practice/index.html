@@ -487,7 +487,7 @@ function update(){
   const done = document.getElementById("done");
   if(answered===TOTAL){
     const pct = Math.round(correct/TOTAL*100);
-    try{ if(!window.__tkDone){ window.__tkDone=1; window.TK&&TK.record({activity:"Water Cycle 40",score:correct,total:TOTAL,standard:"ESS.5.1.4"}); } }catch(e){}
+    try{ if(!window.__tkDone){ window.__tkDone=1; try{window.ECGrades&&ECGrades.report({quiz:"Water Cycle 40",score:correct,total:TOTAL})}catch(e){} window.TK&&TK.record({activity:"Water Cycle 40",score:correct,total:TOTAL,standard:"ESS.5.1.4"}); } }catch(e){}
     document.getElementById("doneTitle").textContent = "You scored "+correct+" out of "+TOTAL+" ("+pct+"%)";
     document.getElementById("doneText").textContent = pct>=90 ? "Excellent work. You can explain how the sun's energy drives every part of the water cycle." : pct>=70 ? "Good job. Scroll up to the red cards and reread the explanations for the ones you missed." : "Keep practicing. Review the red cards, then tap Try all 40 again.";
     done.hidden=false;

@@ -677,7 +677,7 @@ function renderQuiz(){
 }
 function finish(){
   const z = me.quiz, score = z.answers.filter(a => a === 0).length;
-  if(!z.done){ z.done = true; me.attempts++; me.last = score; me.best = Math.max(me.best ?? 0, score);
+  if(!z.done){ try{window.ECGrades&&ECGrades.report({quiz:"Comprehension quiz",score,total:QUIZ_LEN})}catch(e){} z.done = true; me.attempts++; me.last = score; me.best = Math.max(me.best ?? 0, score);
     me.lastLevels = levelCounts(z); }
 }
 function levelCounts(z){

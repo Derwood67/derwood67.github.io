@@ -625,7 +625,7 @@ function vQuiz(si){mode='quiz';const S=SECS[si],s=rec[S.id],qs=genQuiz(S,s.used)
    const r=w.read();if(r===null){fb.innerHTML='<div class="fb hint">Finish your answer first. Use whole numbers in each box.</div>';return}
    done=true;w.lock();const ok=isRight(q,r);if(ok)att.score++;att.answered=i+1;if(i===9)close();save();
    fb.innerHTML=ok?'<div class="fb good"><b>Correct.</b></div>':`<div class="fb bad"><b>Not this time.</b> Answer: ${q.ansText}</div>`;ck.textContent=i<9?'Next question':'See my score';ck.focus()}};
- const close=()=>{att.done=true;if(att.score<PASS)s.lessonNeeded=true};
+ const close=()=>{att.done=true;if(att.score<PASS)s.lessonNeeded=true;try{window.ECGrades&&ECGrades.report({quiz:S.code+" quiz",score:att.score,total:10,passed:att.score>=PASS})}catch(e){}};
  const finish=()=>vResult(si,att);show()}
 function vResult(si,att){const S=SECS[si],s=rec[S.id],ok=att.score>=PASS;mode='';who();
  app().innerHTML=`<div class="card pop"><span class="code">${S.code} · Quiz result</span><p class="big">${att.score}<span style="font-size:1.4rem"> / 10</span></p>${ok?`<h2>You passed ${S.title}!</h2><p>${si<SECS.length-1?'The next part is now open.':'You reached the summit.'}</p>`:`<h2>Not a pass yet</h2><p>You needed ${PASS}. Take the short lesson next. ${s.attempts.length<2?'Then you get one more try with new questions.':'Your teacher will see your scores and help you with this.'}</p>`}<button class="btn" id="nx" type="button">${ok?'Continue':'Open the lesson'}</button></div>`;

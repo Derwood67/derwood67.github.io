@@ -965,6 +965,7 @@ function finish(){
     passages:S.passages.map(p=>p.title),score,total:S.items.length,pct:Math.round(100*score/S.items.length),hints:S.items.filter(x=>x.hint).length,
     skills,items:S.items.map(x=>({std:x.std,s:x.s,ok:x.pick===x.ans,hint:x.hint,qid:x.qid})),
     startedAt:S.started,finishedAt:Date.now()};
+  try{window.ECGrades&&ECGrades.report({quiz:"Story Trail · "+L.name,score,total:S.items.length})}catch(e){}
   S.view="results";S.saveMsg="Saving…";render();window.scrollTo(0,0);
   saveResult(S.result).then(()=>{const st=document.getElementById("saveStatus");if(st)st.textContent=S.saveMsg});
 }

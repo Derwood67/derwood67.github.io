@@ -731,6 +731,7 @@ const level=p=>p<60?['bad','Needs help']:p<80?['warn','Almost there']:['good','O
 
 function results(){
   const {qs,score,d,best}=st, pct=Math.round(score/qs.length*100);
+  if(!qs.__rep){qs.__rep=1;try{window.ECGrades&&ECGrades.report({quiz:"Check-in challenge",score,total:qs.length})}catch(e){}}
   const msg = pct>=90?'Outstanding! You are EOG ready.':pct>=70?'Solid work. Review the ones you missed.':pct>=50?'Good effort. Go over the explanations and try again.':'Keep practicing. Read each explanation, then play again.';
   const missed = qs.map((q,j)=>({q,j})).filter(x=>!st.res[x.j]);
   const ts=topicStats(), help=ts.filter(t=>t.p<60);
