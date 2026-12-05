@@ -1,6 +1,5 @@
 // Edit contact details here.
 const CONTACT = {
-  email: "darrenechols1@gmail.com",
   linkedin: "https://www.linkedin.com/in/darrendechols",
 };
 

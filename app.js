@@ -1,7 +1,6 @@
 const main = document.getElementById("main");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ext = 'target="_blank" rel="noopener"';
-const RESUME = `<a class="btn btn-ghost" href="Darren-D-Echols-Resume.pdf" download>Download résumé (PDF)</a>`;
 
 const CAT = {
   "Literacy":["var(--teal-2)","var(--teal)","Aa"],
@@ -49,7 +48,7 @@ function sampleCard([tag,t,d,u]){
 function ctaBand(){
   return `<section><div class="wrap"><div class="cta-band">
     <div><h2>Building learning that works for kids and teachers.</h2><p>Open to curriculum design, instructional design and professional learning roles.</p></div>
-    <div class="hero-ctas"><a class="btn" href="#/contact">Get in touch</a><a class="btn btn-ghost" style="color:#fff!important;border-color:#fff" href="Darren-D-Echols-Resume.pdf" download>Download résumé</a></div></div></div></section>`;
+    <div class="hero-ctas"><a class="btn" href="#/contact">Get in touch</a></div></div></div></section>`;
 }
 
 const views = {
@@ -162,7 +161,6 @@ const views = {
         <p>I write and edit practice passages and question sets for district CDAs, the MOY benchmark and the EOG, co-plan common assessments in our weekly PLC, and work with our MTSS, ESL and multilingual teachers on student supports. When my classroom needed tools that didn’t exist, I started building them — and found I love designing learning as much as delivering it.</p>
         <p>That work grew into 20+ apps my students use daily through Google Classroom, a reusable novel-study system and a set of teacher tools. Using what my Grade 4 and 5 data shows about the skills students carry forward, I also designed a 36-course ELA library for Grades 6–12.</p>
         <p>I build with HTML, CSS and JavaScript, with Claude as a coding partner. I decide what to teach and how, write the content, and test every activity in my own classroom.</p>
-        <div class="hero-ctas" style="margin-top:8px">${RESUME}</div>
       </div>
     </div></section>
     <section style="padding-top:0"><div class="wrap two">
@@ -197,14 +195,13 @@ const views = {
   },
   contact(){
     const btns = [
-      CONTACT.email ? `<a class="btn" href="mailto:${esc(CONTACT.email)}">Email me</a>` : "",
-      CONTACT.linkedin ? `<a class="btn btn-ghost" href="${esc(CONTACT.linkedin)}" ${ext}>LinkedIn ↗</a>` : "",
+      CONTACT.linkedin ? `<a class="btn" href="${esc(CONTACT.linkedin)}" ${ext}>LinkedIn ↗</a>` : "",
     ].join("");
     return `<section class="cs-hero"><div class="wrap">
       <p class="eyebrow">Contact</p><h1>Let’s talk.</h1>
       <p class="lede" style="margin:20px 0 32px">I’m open to curriculum design, instructional design and professional learning roles in K–12 edtech. I’m happy to walk you through any of the work or share writing samples.</p>
-      <div class="hero-ctas">${btns}${RESUME}</div>
-      <p class="muted" style="margin-top:20px">${esc(CONTACT.email)} · linkedin.com/in/darrendechols</p>
+      <div class="hero-ctas">${btns}</div>
+      <p class="muted" style="margin-top:20px">linkedin.com/in/darrendechols</p>
     </div></section>`;
   },
 };
