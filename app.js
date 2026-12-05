@@ -47,7 +47,7 @@ function sampleCard([tag,t,d,u]){
 
 function ctaBand(){
   return `<section><div class="wrap"><div class="cta-band">
-    <div><h2>Building learning that works for kids and teachers.</h2><p>Open to curriculum design, instructional design and professional learning roles.</p></div>
+    <div><h2>Building learning that works for kids and teachers.</h2></div>
     <div class="hero-ctas"><a class="btn" href="#/contact">Get in touch</a></div></div></div></section>`;
 }
 
@@ -199,7 +199,7 @@ const views = {
     ].join("");
     return `<section class="cs-hero"><div class="wrap">
       <p class="eyebrow">Contact</p><h1>Let’s talk.</h1>
-      <p class="lede" style="margin:20px 0 32px">I’m happy to walk you through any of the work or share writing samples.</p>
+      <p class="lede" style="margin:20px 0 32px">I’m happy to walk you through any of the work on this site.</p>
       <div class="hero-ctas">${btns}</div>
       <p class="muted" style="margin-top:20px">linkedin.com/in/darrendechols</p>
     </div></section>`;
