@@ -189,7 +189,7 @@ const views = {
         <li>Care with student data: public demos use sample students only</li></ul></div>
       <div class="panel"><h3 style="margin-bottom:16px">Looking for</h3><ul>
         <li>ELA curriculum design and content writing</li>
-        <li>Instructional design for K–12 digital products</li>
+        <li>Instructional design and e-learning</li>
         <li>Professional learning for teachers</li>
         <li>Implementation specialist</li>
         <li>Learning and development</li>
