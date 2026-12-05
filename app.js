@@ -199,7 +199,7 @@ const views = {
     ].join("");
     return `<section class="cs-hero"><div class="wrap">
       <p class="eyebrow">Contact</p><h1>Let’s talk.</h1>
-      <p class="lede" style="margin:20px 0 32px">I’m open to curriculum design, instructional design and professional learning roles in K–12 edtech. I’m happy to walk you through any of the work or share writing samples.</p>
+      <p class="lede" style="margin:20px 0 32px">I’m happy to walk you through any of the work or share writing samples.</p>
       <div class="hero-ctas">${btns}</div>
       <p class="muted" style="margin-top:20px">linkedin.com/in/darrendechols</p>
     </div></section>`;
