@@ -24,7 +24,8 @@
   var HAS=["tomb-of-world-treasures","behavior-log","brain-blast","check-in-challenge","control","eog-road-trip","fluency-sprints","fraction-bingo","fraction-hacktion",
     "fraction-summit","frog-hop-fractions","landform-word-match","lemonade-war","love-amalia","minute-math-sprint","minute-reading-sprint",
     "note-taking-lab","novel-study","paragraph-quest","phonics-sprint","phonics-voice","research-lab","science-lab","science-lab-echols","spelling",
-    "standards","standards-explorer","story-trail","text-analyzer","water-cycle-games","word-parts","honeycomb-hustle","crack-the-code","smart-grading-demo","reading-level-check","skill-elevator"];
+    "standards","standards-explorer","story-trail","text-analyzer","water-cycle-games","word-parts","honeycomb-hustle","crack-the-code","smart-grading-demo","reading-level-check","skill-elevator",
+    "place-value-power","reading-power-up","weather-watchers","fraction-review","operations-review","math-test-prep-4","math-test-prep-5"];
   var RUN="ec-demo-run", SNAP="ec-demo-snap", KEEP=/^(ec-standards$|ec-access$|ec-demo-)/;
   var LS=window.localStorage, SS=window.sessionStorage;
   var rawSet=Storage.prototype.setItem, rawRemove=Storage.prototype.removeItem, rawGet=Storage.prototype.getItem;
@@ -226,7 +227,7 @@
   function myAppsSample(){return '<div class="eb">What a student sees · My Apps</div><h3>Hi, Ava! Here are your apps.</h3><span class="smp">Sample student for the demo</span>'+
       '<div class="tiles"><div class="tile">Lemonade War Reading Stand<small>Assigned to you</small></div><div class="tile">Spelling Studio<small>Open</small></div><div class="tile">Fraction Summit<small>Open</small></div></div>'+
       '<p style="margin:12px 0 0">No Demo, no Reading tools button, no All Projects — just Ava’s apps. Her reading tools are already on.</p>'}
-  function teacherEntry(){var c=window.ECDemo.teacherAt;var e=c?find(c):null;if(e)return e;
+  function teacherEntry(){var c=window.ECDemo.teacherAt;if(c===false)return null; /* false = this app has no teacher button of its own */var e=c?find(c):null;if(e)return e;
     var want=["teacher dashboard","teacher panel","teacher control panel","dashboard","teacher"];
     for(var i=0;i<want.length;i++){e=byText(want[i]);if(e&&!e.closest("#cg-ov"))return e}return null}
   function inList(){var L=window.EC_STUDENT_APPS||[],p=decodeURI(location.pathname).replace(/index\.html?$/,"");
