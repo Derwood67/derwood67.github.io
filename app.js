@@ -190,7 +190,10 @@ const views = {
       <div class="panel"><h3 style="margin-bottom:16px">Looking for</h3><ul>
         <li>ELA curriculum design and content writing</li>
         <li>Instructional design for K–12 digital products</li>
-        <li>Professional learning for teachers</li></ul></div>
+        <li>Professional learning for teachers</li>
+        <li>Implementation specialist</li>
+        <li>Learning and development</li>
+        <li>Corporate training</li></ul></div>
     </div></section>${ctaBand()}`;
   },
   contact(){
