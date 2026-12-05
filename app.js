@@ -57,7 +57,7 @@ const views = {
     <section class="hero"><div class="wrap">
       <p class="eyebrow">ELA educator · Curriculum development · Instructional design</p>
       <h1>I design learning that <em>teachers trust</em> and students enjoy.</h1>
-      <p class="lede">I’m Darren D. Echols, a Grade 4 and 5 teacher. I write standards-aligned reading passages and questions, track what my students learn, and design courses that carry those foundations into Grades 6–12.</p>
+      <p class="lede">I’m Darren D. Echols, a Grade 4 and 5 teacher. I write standards-aligned reading passages and questions, track what my students learn, and design courses that carry those foundations into <span class="nowrap">Grades 6–12</span>.</p>
       <div class="hero-ctas"><a class="btn" href="#/work">See the work</a><a class="btn btn-ghost" href="${C}" ${ext}>Browse the ELA courses</a></div>
       <div class="stats">
         <div class="stat"><b>4 and 5</b><span>the grades I teach, write for and track data in</span></div>
