@@ -112,6 +112,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
       <div class="links"><a class="btn gh" href="/control/assign/">Class list, blocked names & GitHub key</a><a class="btn gh" href="/portfolio/" target="_blank" rel="noopener">Portfolio ↗</a></div>
       <p class="note" style="margin:0">Post <b>My Apps</b> in Google Classroom once. Students see only the apps you open or assign to them.</p>
     </section>
+    <section class="panel" aria-label="Kick out students" id="kickp" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Parent conferences" id="conf" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Grades" id="grades" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Live help with Google Meet" id="meetp" style="grid-column:1/-1"></section>
@@ -169,9 +170,10 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
 
   /* ---------- student access (class gate) ---------- */
   var GATE=null, SAVED="", editing=GA&&GA.teacher(), live="", TCODE="";  /* TCODE: teacher code typed on this page, kept in memory only (reads the Teacher Watch list) */
-  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:[],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);if(j.confUrl)c.confUrl=String(j.confUrl);if(j.meetUrl)c.meetUrl=String(j.meetUrl);if(j.meetOn)c.meetOn=true;if(Array.isArray(j.confBooked))c.confBooked=j.confBooked.slice();if(j.tools&&typeof j.tools==="object")c.tools=JSON.parse(JSON.stringify(j.tools));
+  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:[],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);if(j.confUrl)c.confUrl=String(j.confUrl);if(j.meetUrl)c.meetUrl=String(j.meetUrl);if(j.meetOn)c.meetOn=true;if(Array.isArray(j.confBooked))c.confBooked=j.confBooked.slice();if(j.tools&&typeof j.tools==="object")c.tools=JSON.parse(JSON.stringify(j.tools));if(j.kick&&typeof j.kick==="object")c.kick=JSON.parse(JSON.stringify(j.kick));
     Object.keys(j.apps||{}).forEach(function(k){var s=j.apps[k]||{};c.apps[k]={mode:/^(open|locked|assigned)$/.test(s.mode)?s.mode:"open",students:Array.isArray(s.students)?s.students.slice():[]}});return c}
   /* the Parent conferences panel saves its sheet address on its own; keep this page's copy in step so a lock save never drops it */
+  window.EC_KICK_SAVED=function(k){var sv=JSON.parse(SAVED||"{}");[GATE,sv].forEach(function(o){if(!o)return;if(k&&Object.keys(k).length)o.kick=JSON.parse(JSON.stringify(k));else delete o.kick});SAVED=JSON.stringify(sv)};
   window.EC_CONF_SAVED=function(u){if(GATE)GATE.confUrl=u;var sv=JSON.parse(SAVED||"{}");sv.confUrl=u;SAVED=JSON.stringify(sv)};
   window.EC_MEET_SAVED=function(u,on){var sv=JSON.parse(SAVED||"{}");[GATE,sv].forEach(function(o){if(!o)return;if(u)o.meetUrl=u;else delete o.meetUrl;if(on)o.meetOn=true;else delete o.meetOn});SAVED=JSON.stringify(sv)};
   window.EC_CONFB_SAVED=function(list){if(GATE)GATE.confBooked=list.slice();var sv=JSON.parse(SAVED||"{}");sv.confBooked=list.slice();SAVED=JSON.stringify(sv)};
@@ -387,6 +389,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
   render();load();
 })();
 </script>
+<script src="/control/kick-panel.js"></script>
 <script>
 /* Live help: a "Join Mr. Echols live" Google Meet button in Fluency Studio, Comprehension Studio and English Learner Studio (shared/meet.js).
    Saves meetUrl and meetOn in classgate.json on top of the live settings, like the Teacher Watch link. */
