@@ -169,6 +169,8 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const DB = (() => { let p; const open = () => p || (p = new Promise((r, j) => { const q = indexedDB.open('fluency-studio', 1); q.onupgradeneeded = () => q.result.createObjectStore('clips'); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); }));
   const tx = (m, f) => open().then(db => new Promise((r, j) => { const t = db.transaction('clips', m), s = t.objectStore('clips'), q = f(s); t.oncomplete = () => r(q && q.result); t.onerror = () => j(t.error); }));
   return { get: k => tx('readonly', s => s.get(k)).catch(() => null), put: (k, v) => tx('readwrite', s => s.put(v, k)), del: k => tx('readwrite', s => s.delete(k)), keys: () => tx('readonly', s => s.getAllKeys()).catch(() => []) }; })();
+const ARC = 'archive:';
+async function archiveClip(key) { const r = await DB.get(key); if (!r) return; await DB.put(ARC + key + ':' + Date.now(), Object.assign({}, r, { key, archivedAt: Date.now() })); await DB.del(key); }
 const found = {};
 async function clipSource(key) {
   if (found[key] !== undefined) return found[key];
@@ -434,21 +436,42 @@ function dash() {
   });
   d._close = stopCam;
 }
-function results(el) {
-  const log = store.get('fs-log', []).slice().reverse();
-  el.innerHTML = `<p class="note">Results saved on this Chromebook. Comprehension scores (with the fluency numbers in the quiz name) also go to Control Center’s Grades panel. Speech recognition is generous with mispronunciations, so treat accuracy as a screener and listen in for a running record when it matters.</p>
-  ${log.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Student</th><th>Lesson</th><th>WCPM 1st → 2nd</th><th>Accuracy</th><th>Questions</th><th>Self-rating (pace, phrasing, expression, smoothness)</th><th>Words to practice</th></tr></thead><tbody>${log.map(r => `<tr><td>${new Date(r.ts).toLocaleDateString()}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td>${r.cold.wcpm ?? '—'} → ${r.hot.wcpm ?? '—'}</td><td>${r.hot.acc ?? r.cold.acc ?? '—'}%</td><td>${r.score}/${r.total}</td><td>${['pace', 'phrase', 'expr', 'smooth'].map(k => r.self[k] || '—').join(' · ')}</td><td>${esc([...new Set([...(r.cold.missed || []), ...(r.hot.missed || [])])].slice(0, 8).join(', '))}</td></tr>`).join('')}</tbody></table></div>
-  <div class="bar"><button class="go alt" id="csv">Download CSV</button><button class="go alt" id="clr">Clear this device</button></div>` : '<p>No lessons finished on this device yet.</p>'}`;
+function results(el, view = 'list') {
+  const all = store.get('fs-log', []), arc = store.get('fs-archive', []);
+  const arch = view === 'archive', log = (arch ? arc : all).slice().reverse();
+  const same = (a, b) => a.ts === b.ts && a.name === b.name && a.title === b.title;
+  const row = (r, i) => `<tr><td>${new Date(r.ts).toLocaleDateString()}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td>${r.cold.wcpm ?? '—'} → ${r.hot.wcpm ?? '—'}</td><td>${r.hot.acc ?? r.cold.acc ?? '—'}%</td><td>${r.score}/${r.total}</td><td>${['pace', 'phrase', 'expr', 'smooth'].map(k => r.self[k] || '—').join(' · ')}</td><td>${esc([...new Set([...(r.cold.missed || []), ...(r.hot.missed || [])])].slice(0, 8).join(', '))}</td><td style="white-space:nowrap">${arch ? `<button class="go alt" data-restore="${i}">Restore</button> <button class="go alt" data-gone="${i}">Delete forever</button>` : `<button class="go alt" data-del="${i}" aria-label="Delete this result (moves it to the Archive folder)">🗑 Delete</button>`}</td></tr>`;
+  el.innerHTML = `<div class="bar" style="margin-bottom:8px"><button class="go ${arch ? 'alt' : ''}" id="vList">Results (${all.length})</button><button class="go ${arch ? '' : 'alt'}" id="vArc">🗂 Archive folder (${arc.length})</button></div>
+  <p class="note">${arch ? 'Deleted results wait here. Restore puts a result back in the Results list. Delete forever removes it from this Chromebook for good.' : 'Results saved on this Chromebook. Comprehension scores (with the fluency numbers in the quiz name) also go to Control Center’s Grades panel. Speech recognition is generous with mispronunciations, so treat accuracy as a screener and listen in for a running record when it matters. Delete moves a result to the Archive folder, so nothing is lost by mistake.'}</p>
+  ${log.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Student</th><th>Lesson</th><th>WCPM 1st → 2nd</th><th>Accuracy</th><th>Questions</th><th>Self-rating (pace, phrasing, expression, smoothness)</th><th>Words to practice</th><th></th></tr></thead><tbody>${log.map(row).join('')}</tbody></table></div>
+  <div class="bar">${arch ? '<button class="go alt" id="emp">Empty archive folder</button>' : '<button class="go alt" id="csv">Download CSV</button><button class="go alt" id="clr">Move all to archive</button>'}</div>` : `<p>${arch ? 'The Archive folder is empty.' : 'No lessons finished on this device yet.'}</p>`}`;
+  el.querySelector('#vList').onclick = () => results(el, 'list');
+  el.querySelector('#vArc').onclick = () => results(el, 'archive');
+  const without = (list, r) => { const k = list.findIndex(x => same(x, r)); if (k > -1) list.splice(k, 1); return list; };
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const r = log[+b.dataset.del]; if (!confirm(`Delete ${r.name}’s result for “${r.title}”? It will move to the Archive folder.`)) return; store.set('fs-log', without(store.get('fs-log', []), r)); const a = store.get('fs-archive', []); a.push(Object.assign({}, r, { archivedAt: Date.now() })); store.set('fs-archive', a.slice(-1000)); results(el, 'list'); });
+  el.querySelectorAll('[data-restore]').forEach(b => b.onclick = () => { const r = log[+b.dataset.restore]; store.set('fs-archive', without(store.get('fs-archive', []), r)); const l = store.get('fs-log', []); const c = Object.assign({}, r); delete c.archivedAt; l.push(c); l.sort((x, y) => x.ts - y.ts); store.set('fs-log', l.slice(-500)); results(el, 'archive'); });
+  el.querySelectorAll('[data-gone]').forEach(b => b.onclick = () => { const r = log[+b.dataset.gone]; if (!confirm(`Delete ${r.name}’s result for “${r.title}” forever? This can’t be undone.`)) return; store.set('fs-archive', without(store.get('fs-archive', []), r)); results(el, 'archive'); });
+  const e2 = el.querySelector('#emp'); if (e2) e2.onclick = () => { if (confirm('Delete everything in the Archive folder forever? This can’t be undone.')) { store.set('fs-archive', []); results(el, 'archive'); } };
   const c = el.querySelector('#csv'); if (c) c.onclick = () => { const rows = [['date', 'student', 'lesson', 'wcpm1', 'wcpm2', 'accuracy', 'score', 'total', 'pace', 'phrasing', 'expression', 'smoothness']].concat(log.map(r => [new Date(r.ts).toISOString().slice(0, 10), r.name, r.title, r.cold.wcpm ?? '', r.hot.wcpm ?? '', r.hot.acc ?? r.cold.acc ?? '', r.score, r.total, r.self.pace || '', r.self.phrase || '', r.self.expr || '', r.self.smooth || ''])); dl(new Blob([rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), 'fluency-studio-results.csv'); };
-  const z = el.querySelector('#clr'); if (z) z.onclick = () => { if (confirm('Clear all Fluency Studio results on this device?')) { store.set('fs-log', []); results(el); } };
+  const z = el.querySelector('#clr'); if (z) z.onclick = () => { if (!confirm('Move all Fluency Studio results on this device to the Archive folder?')) return; const a = store.get('fs-archive', []), now = Date.now(); store.get('fs-log', []).forEach(r => a.push(Object.assign({}, r, { archivedAt: now }))); store.set('fs-archive', a.slice(-1000)); store.set('fs-log', []); results(el, 'list'); };
 }
 function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 let cam = null, mr = null, recog = null;
 function stopCam() { try { mr && mr.state !== 'inactive' && mr.stop(); } catch (e) {} try { recog && recog.stop(); } catch (e) {} if (cam) cam.getTracks().forEach(t => t.stop()); cam = null; }
 async function studio(el) {
   let sel = { l: L[0].id, c: 'hook' };
-  const keys = new Set(await DB.keys());
+  const allKeys = await DB.keys(), keys = new Set(allKeys.filter(k => !String(k).startsWith(ARC))); let arcKeys = allKeys.filter(k => String(k).startsWith(ARC));
   const site = {}; await Promise.all(L.flatMap(l => CLIPS.map(async c => { const k = `${l.id}-${c[0]}`; if (!keys.has(k)) { found[k] = undefined; const s = await clipSource(k); site[k] = !!s; } })));
+  const clipName = k => { const l = L.find(x => k.startsWith(x.id + '-')), c = l ? k.slice(l.id.length + 1) : k, cl = CLIPS.find(x => x[0] === c); return `${l ? l.title : k}: ${cl ? cl[1] : c}`; };
+  const drawArchive = async () => {
+    const box = el.querySelector('#arcList'); if (!box || !arcKeys.length) return;
+    const items = (await Promise.all(arcKeys.map(async k => ({ k, r: await DB.get(k) })))).filter(x => x.r).sort((a, b) => b.r.archivedAt - a.r.archivedAt);
+    box.innerHTML = `<div style="overflow-x:auto"><table><thead><tr><th>Clip</th><th>Recorded</th><th>Archived</th><th></th></tr></thead><tbody>${items.map((x, i) => `<tr><td>${esc(clipName(x.r.key))}</td><td>${x.r.ts ? new Date(x.r.ts).toLocaleString() : '—'}</td><td>${new Date(x.r.archivedAt).toLocaleString()}</td><td style="white-space:nowrap"><button class="go alt" data-ap="${i}">▶ Play</button> <button class="go alt" data-ar="${i}">Restore</button> <button class="go alt" data-ad="${i}">⬇</button> <button class="go alt" data-ax="${i}">Delete forever</button></td></tr><tr class="ap" id="ap${i}" hidden><td colspan="4"></td></tr>`).join('')}</tbody></table></div>`;
+    box.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { const i = +b.dataset.ap, row = box.querySelector('#ap' + i); if (!row.hidden) { row.hidden = true; row.firstChild.innerHTML = ''; return; } row.hidden = false; row.firstChild.innerHTML = `<video controls autoplay playsinline style="max-width:420px;width:100%" src="${URL.createObjectURL(items[i].r.blob)}"></video>`; });
+    box.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => { const r = items[+b.dataset.ad].r; dl(r.blob, `${r.key}.webm`); });
+    box.querySelectorAll('[data-ar]').forEach(b => b.onclick = async () => { const { k, r } = items[+b.dataset.ar]; if (keys.has(r.key) && !confirm(`There is already a clip for ${clipName(r.key)}. Restore this one? The current clip will move to the Archive folder.`)) return; if (keys.has(r.key)) await archiveClip(r.key); const c = Object.assign({}, r); delete c.key; delete c.archivedAt; await DB.put(r.key, c); await DB.del(k); keys.add(r.key); found[r.key] = undefined; arcKeys = (await DB.keys()).filter(k => String(k).startsWith(ARC)); draw(); });
+    box.querySelectorAll('[data-ax]').forEach(b => b.onclick = async () => { const { k, r } = items[+b.dataset.ax]; if (!confirm(`Delete this ${clipName(r.key)} clip forever? This can’t be undone.`)) return; await DB.del(k); arcKeys = arcKeys.filter(x => x !== k); draw(); });
+  };
   const draw = () => {
     const l = L.find(x => x.id === sel.l), key = `${sel.l}-${sel.c}`, script = sel.c === 'model' ? l.scripts.model + '\n\n' + l.paras.map(p => p.join(' ')).join('\n\n') : l.scripts[sel.c];
     el.innerHTML = `<p class="note">Record each clip with your webcam while the script scrolls. Clips save on this computer right away, so you can watch the lesson here. To put a clip on the site for students, download it and upload it to <b>fluency-studio/video/</b> in your GitHub site (or send the files to Claude). File names are set for you.</p>
@@ -457,10 +480,15 @@ async function studio(el) {
       <div style="margin-top:10px">${CLIPS.map(c => { const k = `${sel.l}-${c[0]}`; return `<div class="cliprow ${c[0] === sel.c ? 'sel' : ''}"><button class="go alt" style="min-height:36px;padding:0 10px;font-size:14px" data-c="${c[0]}">${c[1]}</button><span class="${keys.has(k) || site[k] ? 'ok' : 'no'}">${keys.has(k) ? '✔ on this computer' : site[k] ? '✔ on the site' : 'not recorded'}</span></div>`; }).join('')}</div>
     </div><div>
       <div class="screen" style="aspect-ratio:16/9"><video id="cv" playsinline muted autoplay></video></div>
-      <div class="bar"><button class="go" id="rc">● Record</button><button class="go alt" id="st" disabled>■ Stop</button><span class="mic" id="rst"><i></i>Ready</span><span class="sp"></span><button class="go alt" id="dlb" ${keys.has(key) ? '' : 'disabled'}>⬇ Download</button><button class="go alt" id="rm" ${keys.has(key) ? '' : 'disabled'}>Delete</button></div>
+      <div class="bar"><button class="go" id="rc">● Record</button><button class="go alt" id="st" disabled>■ Stop</button><span class="mic" id="rst"><i></i>Ready</span><span class="sp"></span><button class="go alt" id="dlb" ${keys.has(key) ? '' : 'disabled'}>⬇ Download</button><button class="go alt" id="rm" ${keys.has(key) ? '' : 'disabled'} title="Moves this clip to the Archive folder below">🗑 Delete</button></div>
       <div class="prompter" id="pr">${esc(script).replace(/\n/g, '<br>')}</div>
-      <p class="note">${sel.c === 'model' ? 'Model read: read the passage at a natural pace. While you record, the app listens and saves the time of each word, so the words light up in sync for students. Download both files (.webm and .json).' : 'Tip: look at the camera lens, smile, keep it under a minute. Re-record as many times as you like.'}</p>
-    </div></div>`;
+      <p class="note">${sel.c === 'model' ? 'Model read: read the passage at a natural pace. While you record, the app listens and saves the time of each word, so the words light up in sync for students. Download both files (.webm and .json).' : 'Tip: look at the camera lens, smile, keep it under a minute. Re-record as many times as you like.'} Deleted clips and earlier takes go to the Archive folder below, so nothing is lost by mistake.</p>
+    </div></div>
+    <section class="arcbox" style="margin-top:18px;border-top:1px solid var(--line);padding-top:12px"><h3>🗂 Archive folder (${arcKeys.length})</h3>
+    <p class="note">Clips you delete, and older takes you record over, wait here. Restore puts a clip back in its lesson. Delete forever removes it from this computer for good.</p>
+    <div id="arcList">${arcKeys.length ? '<p class="note">Loading…</p>' : '<p>The Archive folder is empty.</p>'}</div>
+    ${arcKeys.length ? '<div class="bar"><button class="go alt" id="arcEmpty">Empty archive folder</button></div>' : ''}</section>`;
+    drawArchive();
     el.querySelector('#sl').onchange = e => { sel.l = e.target.value; draw(); };
     el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { sel.c = b.dataset.c; draw(); });
     const v = el.querySelector('#cv');
@@ -471,7 +499,7 @@ async function studio(el) {
       const chunks = [], times = [], t0 = performance.now(), W = words(l);
       mr = new MediaRecorder(cam, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm' });
       mr.ondataavailable = e => e.data.size && chunks.push(e.data);
-      mr.onstop = async () => { const blob = new Blob(chunks, { type: 'video/webm' }); await DB.put(key, { blob, times: sel.c === 'model' ? times : null, ts: Date.now() }); found[key] = undefined; keys.add(key); draw(); };
+      mr.onstop = async () => { const blob = new Blob(chunks, { type: 'video/webm' }); if (keys.has(key)) await archiveClip(key); await DB.put(key, { blob, times: sel.c === 'model' ? times : null, ts: Date.now() }); found[key] = undefined; keys.add(key); arcKeys = (await DB.keys()).filter(k => String(k).startsWith(ARC)); draw(); };
       if (sel.c === 'model' && SR) { // log when each passage word is heard, relative to the start of the recording
         const intro = l.scripts.model.split(/\s+/).length; let heard = [];
         recog = new SR(); recog.lang = 'en-US'; recog.continuous = true; recog.interimResults = true;
@@ -484,7 +512,8 @@ async function studio(el) {
     };
     el.querySelector('#st').onclick = () => { try { recog && recog.stop(); } catch (e) {} mr && mr.stop(); el.querySelector('#rst').className = 'mic'; el.querySelector('#rst').lastChild.textContent = 'Saved'; };
     el.querySelector('#dlb').onclick = async () => { const r = await DB.get(key); if (!r) return; dl(r.blob, `${key}.webm`); if (r.times) { const t = r.times.slice(); for (let i = 1; i < t.length; i++) if (t[i] == null) t[i] = t[i - 1]; setTimeout(() => dl(new Blob([JSON.stringify(t)], { type: 'application/json' }), `${key}.json`), 600); } };
-    el.querySelector('#rm').onclick = async () => { if (!confirm('Delete this clip from this computer?')) return; await DB.del(key); keys.delete(key); found[key] = undefined; draw(); };
+    el.querySelector('#rm').onclick = async () => { if (!confirm('Delete this clip? It will move to the Archive folder.')) return; await archiveClip(key); keys.delete(key); found[key] = undefined; arcKeys = (await DB.keys()).filter(k => String(k).startsWith(ARC)); draw(); };
+    const em = el.querySelector('#arcEmpty'); if (em) em.onclick = async () => { if (!confirm('Delete every clip in the Archive folder forever? This can’t be undone.')) return; for (const k of arcKeys) await DB.del(k); arcKeys = []; draw(); };
   };
   draw();
 }
