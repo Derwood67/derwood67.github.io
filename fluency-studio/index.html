@@ -27,8 +27,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tb{background:#2B3B63;border:0;border-radius:8px;min-height:40px;padding:0 12px;font-weight:600;font-size:14px;color:#fff}
 .tb[aria-pressed=true]{background:var(--sun);color:var(--navy)}
 .steps[hidden]{display:none}.steps{display:flex;gap:4px;padding:10px max(3vw,14px);background:var(--navy2);overflow-x:auto}
-.steps span{flex:1;min-width:92px;text-align:center;font-size:12px;font-weight:600;color:#9FB0CF;padding:8px 6px 6px;border-top:4px solid #3A4A73;border-radius:2px;white-space:nowrap}
-.steps span.done{color:#fff;border-color:var(--mint)}.steps span.on{color:#fff;border-color:var(--coral)}
+.steps button{flex:1;min-width:92px;min-height:44px;text-align:center;font-size:12.5px;font-weight:600;color:#9FB0CF;padding:8px 6px 6px;border:0;border-top:4px solid #3A4A73;border-radius:2px;white-space:nowrap;background:none}
+.steps button:hover:not(:disabled){background:#2B3B63;color:#fff}.steps button:disabled{opacity:.45;cursor:not-allowed}
+.steps button.done{color:#fff;border-color:var(--mint)}.steps button.on{color:#fff;border-color:var(--coral);background:#2B3B63}
 main{max-width:1320px;margin:0 auto;padding:18px max(3vw,14px) 40px}
 /* home */
 .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin:10px 0 26px}
@@ -107,6 +108,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <header class="top">
   <div><h1>Fluency Studio</h1><div class="sub" id="crumb">Read aloud, read smarter · Grades 6–12</div></div>
   <span class="sp"></span>
+  <span data-meet-slot></span>
   <button class="tb" id="bCC" aria-pressed="true" title="Captions on the video (deaf or hard of hearing)">CC Captions</button>
   <button class="tb" id="bTr" title="Full transcript of what the teacher says">Transcript</button>
   <button class="tb" id="bAa" aria-pressed="false" title="Dyslexia-friendly font, wider spacing and a reading ruler">Aa Easier reading</button>
@@ -117,6 +119,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <main id="app"></main>
 <div id="ruler" aria-hidden="true"></div><div id="gte"></div>
 <script src="lessons.js"></script>
+<script src="/shared/meet.js"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s), app = $('#app'), L = window.FS_LESSONS, CLIPS = window.FS_CLIPS;
@@ -276,7 +279,13 @@ function readAloud(panel, l, onDone) {
 /* ---------------- lesson flow ---------------- */
 const STEPS = [['hook', 'Watch'], ['model', 'Listen'], ['think', 'Think'], ['cold', 'Your turn'], ['practice', 'Practice'], ['hot', 'Read again'], ['check', 'Show what you know'], ['wrap', 'Wrap-up']];
 let S = null, stopRead = () => {};
-function steps(i) { const n = $('#steps'); n.hidden = false; n.innerHTML = STEPS.map((s, j) => `<span class="${j < i ? 'done' : j === i ? 'on' : ''}">${j + 1}. ${s[1]}</span>`).join(''); }
+function steps(i) {
+  const n = $('#steps'); n.hidden = false; S.max = Math.max(S.max || 0, i);
+  // a step can be opened once it has been reached; the read-aloud steps must be finished before moving past them
+  const open = j => j <= S.max || (j === S.max + 1 && !(S.max === 3 && !S.cold) && !(S.max === 5 && !S.hot) && S.max !== 6);
+  n.innerHTML = STEPS.map((s, j) => `<button type="button" data-step="${j}" class="${j < i ? 'done' : j === i ? 'on' : ''}" ${j === i ? 'aria-current="step"' : ''} ${open(j) ? '' : 'disabled title="Finish the step before this one first"'}>${j + 1}. ${s[1]}</button>`).join('');
+  n.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const j = +b.dataset.step; if (j !== S.step) go(j); });
+}
 function shell(i, right, opts = {}) {
   stopRead(); steps(i); S.step = i;
   app.innerHTML = `<div class="stage"><div><div class="screen" id="scr"></div>${opts.under || ''}</div><div class="panel" id="pan">${right}</div></div>`;

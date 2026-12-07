@@ -114,6 +114,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
     </section>
     <section class="panel" aria-label="Parent conferences" id="conf" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Grades" id="grades" style="grid-column:1/-1"></section>
+    <section class="panel" aria-label="Live help with Google Meet" id="meetp" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Teacher-code watch" id="watch" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Reading and hearing supports" id="supports" style="grid-column:1/-1">
       <h2>Reading tool box</h2>
@@ -168,10 +169,11 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
 
   /* ---------- student access (class gate) ---------- */
   var GATE=null, SAVED="", editing=GA&&GA.teacher(), live="", TCODE="";  /* TCODE: teacher code typed on this page, kept in memory only (reads the Teacher Watch list) */
-  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:[],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);if(j.confUrl)c.confUrl=String(j.confUrl);if(Array.isArray(j.confBooked))c.confBooked=j.confBooked.slice();if(j.tools&&typeof j.tools==="object")c.tools=JSON.parse(JSON.stringify(j.tools));
+  function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:[],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);if(j.confUrl)c.confUrl=String(j.confUrl);if(j.meetUrl)c.meetUrl=String(j.meetUrl);if(j.meetOn)c.meetOn=true;if(Array.isArray(j.confBooked))c.confBooked=j.confBooked.slice();if(j.tools&&typeof j.tools==="object")c.tools=JSON.parse(JSON.stringify(j.tools));
     Object.keys(j.apps||{}).forEach(function(k){var s=j.apps[k]||{};c.apps[k]={mode:/^(open|locked|assigned)$/.test(s.mode)?s.mode:"open",students:Array.isArray(s.students)?s.students.slice():[]}});return c}
   /* the Parent conferences panel saves its sheet address on its own; keep this page's copy in step so a lock save never drops it */
   window.EC_CONF_SAVED=function(u){if(GATE)GATE.confUrl=u;var sv=JSON.parse(SAVED||"{}");sv.confUrl=u;SAVED=JSON.stringify(sv)};
+  window.EC_MEET_SAVED=function(u,on){var sv=JSON.parse(SAVED||"{}");[GATE,sv].forEach(function(o){if(!o)return;if(u)o.meetUrl=u;else delete o.meetUrl;if(on)o.meetOn=true;else delete o.meetOn});SAVED=JSON.stringify(sv)};
   window.EC_CONFB_SAVED=function(list){if(GATE)GATE.confBooked=list.slice();var sv=JSON.parse(SAVED||"{}");sv.confBooked=list.slice();SAVED=JSON.stringify(sv)};
   function sOf(id){return (GATE&&GATE.apps[id])||{mode:"open",students:[]}}
   function setS(id,s){GATE.apps[id]={mode:s.mode,students:s.students||[]}}
@@ -383,6 +385,23 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
   })();
   setInterval(function(){if(TCODE&&GATE&&GATE.watchUrl&&!document.hidden)wfetch(false)},60000);
   render();load();
+})();
+</script>
+<script>
+/* Live help: a "Join Mr. Echols live" Google Meet button in Fluency Studio, Comprehension Studio and English Learner Studio (shared/meet.js).
+   Saves meetUrl and meetOn in classgate.json on top of the live settings, like the Teacher Watch link. */
+(function(){var p=document.getElementById("meetp"),GA=window.GateAdmin;if(!p||!GA)return;var RX=/^https:\/\/meet\.google\.com\/[a-z0-9-]+(\?[\w=&.-]*)?$/i,cur={url:"",on:false},msg="";
+  function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function draw(){p.innerHTML='<h2>Live help: Google Meet</h2><p class="note">Turn this on and students see a <b>📹 Join Mr. Echols live</b> button in Fluency Studio, Comprehension Studio and English Learner Studio. It opens your Meet in a new tab next to the app (Google doesn’t let Meet run inside another website). Turn it off when you’re not available.</p>'+
+    '<form id="mform" class="links" style="align-items:center;flex-wrap:wrap"><input id="murl" type="url" placeholder="https://meet.google.com/abc-defg-hij" value="'+esc(cur.url)+'" style="flex:1;min-width:260px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:15px" aria-label="Google Meet link">'+
+    '<label style="display:flex;gap:6px;align-items:center;font-weight:700"><input id="mon" type="checkbox" '+(cur.on?"checked":"")+'> Button on</label><button class="btn" type="submit">Save</button>'+(cur.url?'<a class="btn gh" href="'+esc(cur.url)+'" target="_blank" rel="noopener">Test the link</a>':'')+'</form><p class="note" id="mmsg">'+esc(msg)+'</p>'}
+  GA.load().then(function(j){j=j||{};cur.url=j.meetUrl||"";cur.on=!!j.meetOn;draw()});draw();
+  p.onsubmit=function(e){e.preventDefault();var u=document.getElementById("murl").value.trim(),on=document.getElementById("mon").checked,m=document.getElementById("mmsg");
+    if(u&&!RX.test(u)){m.textContent="That doesn’t look like a Meet link. It starts with https://meet.google.com/";return}
+    if(on&&!u){m.textContent="Paste your Meet link first.";return}
+    if(!GA.hasKey()){m.innerHTML='This computer needs your GitHub key once. <a href="/control/assign/#key" target="_blank" rel="noopener">Add it</a>, then press Save again.';return}
+    m.textContent="Saving…";
+    GA.load().then(function(j){j=j||{};if(u)j.meetUrl=u;else delete j.meetUrl;j.meetOn=!!on;return GA.save(j)}).then(function(){cur.url=u;cur.on=on;if(window.EC_MEET_SAVED)EC_MEET_SAVED(u,on);msg=on?"Saved. The button shows up in about a minute.":"Saved. The button is off.";draw()},function(){m.textContent="Could not save. Check your GitHub key, then try again."})};
 })();
 </script>
 <script>
