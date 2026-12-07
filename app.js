@@ -3,7 +3,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const ext = 'target="_blank" rel="noopener"';
 
 const CAT = {
-  "ELA":["var(--teal-2)","var(--teal)","Aa"],
+  "Literacy":["var(--teal-2)","var(--teal)","Aa"],
   "Writing":["var(--coral-2)","var(--coral)","¶"],
   "Math":["var(--sky-2)","var(--sky)","½"],
   "Science & social studies":["var(--teal-2)","var(--teal)","Sci"],
