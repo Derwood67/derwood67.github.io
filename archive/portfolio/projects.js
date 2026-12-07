@@ -120,7 +120,7 @@ const FEATURED = [
   {id:"power-of-the-podium", why:"Grade 11 e-learning course: rhetorical analysis of a primary source, with mastery checks and feedback that teaches."},
   {id:"theme-detectives", why:"Grade 7 e-learning course: an original story written to teach theme, with evidence tapping and sorting."},
   {card:{s:"ela", t:"Course Storyboards (36 courses)", i:"storyboards", tk:["Read slide-by-slide plans: on-screen text, narration, interactions and feedback","See how each course maps to Storyline 360 layers, triggers and variables"], d:"Design documentation for 36 ELA e-learning courses across six strands, grades 6–12.", f:["Instructional design","Storyline-ready"], u:"/ela-courses/storyboards/"}, why:"Design documentation: how every course is planned before it is built."},
-  {id:"egypt-game", why:"A novel study my students use daily, with mastery-gated chapters and a teacher dashboard."},
+  {id:"egypt-game", why:"A novel study students use daily, with mastery-gated chapters and a teacher dashboard."},
   {id:"puente", why:"Supports multilingual learners with help in English and Spanish, and works offline."},
   {id:"reading-level-check", why:"Supports students reading below grade level: an adaptive diagnostic that places each reader and builds a practice path."}
 ];

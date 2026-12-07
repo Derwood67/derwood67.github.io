@@ -55,18 +55,27 @@ const STRANDS = [
 const CASES = [
   {
     id: "reading45",
+    payoff: "Students learn to back up their thinking with the text.",
     eyebrow: "Case study 01 · Foundations",
     title: "Grades 4 and 5 reading: where literacy for Grades 6–12 begins",
     summary: "Original passages, test-aligned questions and intervention data from my own 4th/5th grade class, and how those skills carry into middle and high school ELA.",
     chips: ["Grades 4 and 5", "Passage & item writing", "CDA · MOY · EOG", "Intervention data"],
     facts: [["Role","Teacher, writer & designer"],["Grades","Combined 4th/5th grade class"],["Standards","NCDPI ELA"],["Deliverables","Passages, question sets, apps, data"]],
     problem: "By Grade 6, students are expected to analyze theme, point of view, text structure and argument on their own. Those skills are built, or missed, in Grades 4 and 5. In my classroom I write the passages and questions that prepare students for district CDAs, the MOY benchmark and the EOG, and I track reading data in intervention groups to see which skills hold and which slip.",
+    learnHead: "What students walk away with",
+    learn: [
+      "They can tell me what a story is really about, and point to the part of the text that proves it.",
+      "They notice who is telling the story and how the author set up the text, and why that matters.",
+      "When they hit a new word, they break it into parts or use the sentences around it instead of skipping it.",
+      "They read aloud smoothly, like they’re talking, not word by word.",
+      "They write a paragraph or summary in their own words, not copied from the book.",
+    ],
     decisions: [
       ["Write to the test’s skills, not its answers","Original passages with question sets modeled on CDA, MOY and EOG items, so practice builds the skill the test measures."],
       ["Let the data set the groups","With our MTSS administrator, I form and adjust intervention groups from reading data, setting goals and tracking progress for each student."],
       ["Plan assessments as a team","I co-plan lessons and common assessments with upper elementary teachers and administrators in our weekly PLC."],
       ["One text, several levels","The same story is written up at different levels, such as simplified versions for Grade 3 readers and AIG extensions for advanced learners."],
-      ["Foundations feed forward","Every Grade 4 and 5 skill maps to the Grade 6 and 7 course that builds on it, so the 6–12 library starts where my students leave off."],
+      ["Foundations feed forward","Every Grade 4 and 5 skill maps to the Grade 6 and 7 course that builds on it, so the 6–12 library starts where students leave off."],
     ],
     bridge: [
       ["Reading: literature","Theme, character and point of view in novel studies (Love, Amalia; The Lemonade War)","point-of-view-detective","Point of View Detective (6)","theme-detectives","Theme Detectives (7)"],
@@ -95,12 +104,20 @@ const CASES = [
   },
   {
     id: "ela",
+    payoff: "Students learn to read closely, argue clearly and write on purpose.",
     eyebrow: "Case study 02 · E-learning",
     title: "An ELA course library for Grades 6–12, built on Grade 4 and 5 foundations",
     summary: "36 Storyline-style e-learning courses across six strands and six grades, each storyboarded slide by slide and built to a shared design pattern.",
     chips: ["Grades 6–12", "36 courses", "Storyline 360 storyboards", "Builds on Grades 4 and 5"],
     facts: [["Role","Instructional designer & writer"],["Scope","36 courses · 6 strands"],["Audience","Grades 6–12"],["Deliverables","Scope & sequence, storyboards, 36 live courses"]],
     problem: "Teaching Grades 4 and 5, I see which reading and writing skills students carry into middle school and which they still need. I designed this library to pick up exactly where they leave off: each strand starts from a Grade 4 and 5 foundation and carries it, one grade at a time, to Grade 12. It’s a design project rather than classroom data: the courses haven’t been taught in Grades 6–12 yet.",
+    learnHead: "What students walk away with",
+    learn: [
+      "They can explain an author’s message, point of view and tone, and back it up with the text.",
+      "They can write an argument that makes a claim, proves it and answers the other side.",
+      "They choose their words and sentences on purpose, not by accident.",
+      "They can tell a trustworthy source from a weak one, and give credit the right way.",
+    ],
     decisions: [
       ["One pattern, 36 courses","Every course opens with a student scenario, works from an original or public-domain text, then moves to practice and knowledge checks with feedback."],
       ["Mastery before moving on","Practice is mastery-locked: students unlock the next section only after showing they’ve got the skill."],
@@ -114,12 +131,20 @@ const CASES = [
   },
   {
     id: "novel",
+    payoff: "Students follow a whole novel and prove they understand each chapter.",
     eyebrow: "Case study 03 · Product system",
     title: "Read & Unlock: one builder, many novel studies",
     summary: "A reusable novel-study builder, and three complete studies made with it for The Egypt Game, Love, Amalia and The Lemonade War.",
     chips: ["Grades 4 and 5", "Reusable template", "Comprehension", "Game-based review"],
     facts: [["Role","Designer & content author"],["Scope","1 builder · 3 novels"],["Audience","Grades 4 and 5 readers"],["Deliverables","Builder, 6 live apps"]],
     problem: "Teachers rebuild novel units from scratch for every book. I designed a template that turns the same proven structure — chapter-by-chapter questions, mastery quizzes and a teacher dashboard — into a new novel study with far less effort.",
+    learnHead: "What students walk away with",
+    learn: [
+      "They keep track of who’s who and what’s happening from the first chapter to the last.",
+      "They can tell me who’s telling the story, how the chapter is built and what it’s mostly about.",
+      "They retell what they read in their own words.",
+      "They show me they’ve got each chapter before they move on, so no one gets lost.",
+    ],
     decisions: [
       ["Template over one-offs","The builder separates the structure from the book, so each new novel reuses what already works."],
       ["Quizzes unlock on mastery","Students move to the next chapter only after showing understanding, and teachers see progress on a dashboard."],
@@ -137,12 +162,20 @@ const CASES = [
   },
   {
     id: "tools",
+    payoff: "Students get the right practice and the right help, sooner.",
     eyebrow: "Case study 04 · Teacher tools",
     title: "Tools for data-informed teaching",
     summary: "A connected set of tools that follow a teacher’s week: plan to standards, prepare texts, assess, then group students for support.",
     chips: ["Teacher workflow", "Standards", "Assessment", "Intervention"],
     facts: [["Role","Designer & builder"],["Scope","8 tools"],["Audience","Classroom teachers"],["Deliverables","Live demos with sample data"]],
     problem: "Teachers spend hours moving between standards documents, grade books and spreadsheets to decide who needs help with what. I built small, focused tools for each step of my own week, designed around the decisions teachers actually make.",
+    learnHead: "How these tools help students",
+    learn: [
+      "Every student gets books and practice at the right level for them.",
+      "They see how they did on each skill, not just one grade at the top of the page.",
+      "Right after a test, they get practice that fits where they are.",
+      "If a student is struggling, I can pull them into a small group that same week.",
+    ],
     decisions: [
       ["Follow the workflow","Tools are organized by when a teacher reaches for them, not by feature."],
       ["Sample data only","Every public demo uses invented students. Real student information never leaves the classroom."],

@@ -32,6 +32,7 @@ function caseCards(){
         <p class="eyebrow">${esc(c.eyebrow)}</p>
         <h3>${esc(c.title)}</h3>
         <p class="muted">${esc(c.summary)}</p>
+        ${c.payoff?`<p class="payoff"><span aria-hidden="true">✓</span> ${esc(c.payoff)}</p>`:""}
         <div class="case-meta">${c.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>
         <span class="more">Read the case study →</span>
       </div>${art(c.id)}
@@ -57,7 +58,7 @@ const views = {
     <section class="hero"><div class="wrap">
       <p class="eyebrow">ELA educator · Curriculum development · Instructional design</p>
       <h1>I design learning that <em>teachers trust</em> and students enjoy.</h1>
-      <p class="lede">I’m Darren D. Echols, a Grade 4 and 5 teacher. I write standards-aligned reading passages and questions, track what my students learn, and design courses that carry those foundations into <span class="nowrap">Grades 6–12</span>.</p>
+      <p class="lede">I’m Darren D. Echols, a Grade 4 and 5 teacher. I write standards-aligned reading passages and questions, track what students learn, and design courses that carry those foundations into <span class="nowrap">Grades 6–12</span>.</p>
       <div class="hero-ctas"><a class="btn" href="#/work">See the work</a><a class="btn btn-ghost" href="${C}" ${ext}>Browse the ELA courses</a></div>
       <div class="stats">
         <div class="stat"><b>4 and 5</b><span>the grades I teach, write for and track data in</span></div>
@@ -123,7 +124,7 @@ const views = {
       ${c.links?`<div class="hero-ctas" style="margin-top:24px">${c.links.map(([l,u],j)=>`<a class="btn ${j?"btn-ghost":""}" href="${u}" ${ext}>${esc(l)} ↗</a>`).join("")}</div>`:""}
     </div></section>
     <section style="padding-top:8px"><div class="wrap">
-      <div class="prose"><h2>The problem</h2><p>${esc(c.problem)}</p><h2>Design decisions</h2></div>
+      <div class="prose"><h2>The problem</h2><p>${esc(c.problem)}</p>${c.learn?`<h2>${esc(c.learnHead||"What students learn")}</h2><ul>${c.learn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<h2>Design decisions</h2></div>
       <div class="decisions">${c.decisions.map(([h,p])=>`<div class="decision"><b>${esc(h)}</b><p>${esc(p)}</p></div>`).join("")}</div>
       <div class="prose" style="max-width:none">${built}</div>
       <div class="prose" style="margin-top:56px"><a class="btn btn-ghost" href="#/case/${next.id}">Next: ${esc(next.title)} →</a></div>
@@ -159,7 +160,7 @@ const views = {
       <div class="prose">
         <p class="lede" style="margin-top:0">I teach a combined 4th/5th grade class at Morehead Montessori Elementary in Durham, North Carolina, where I plan and teach ELA across two grade levels and lead reading intervention groups. Earlier in my career I taught English in Florida and in England, where I prepared students for their GCSE exams.</p>
         <p>I write and edit practice passages and question sets for district CDAs, the MOY benchmark and the EOG, co-plan common assessments in our weekly PLC, and work with our MTSS, ESL and multilingual teachers on student supports. When my classroom needed tools that didn’t exist, I started building them — and found I love designing learning as much as delivering it.</p>
-        <p>That work grew into 20+ apps my students use daily through Google Classroom, a reusable novel-study system and a set of teacher tools. Using what my Grade 4 and 5 data shows about the skills students carry forward, I also designed a 36-course ELA library for Grades 6–12.</p>
+        <p>That work grew into 20+ apps students use daily through Google Classroom, a reusable novel-study system and a set of teacher tools. Using what my Grade 4 and 5 data shows about the skills students carry forward, I also designed a 36-course ELA library for Grades 6–12.</p>
         <p>I build with HTML, CSS and JavaScript, with Claude as a coding partner. I decide what to teach and how, write the content, and test every activity in my own classroom.</p>
       </div>
     </div></section>
