@@ -38,7 +38,7 @@ window.EC_STUDENT_APPS=[{"id":"comprehension-studio","s":"ela","t":"Comprehensio
 {"id":"eog-road-trip","s":"rev","t":"Road Trip Review","d":"Ten questions, ten towns across North Carolina. At Manteo students get a report of standards mastered and ones to practice.","u":"/eog-road-trip/"},
 {"id":"math-test-prep-4","s":"rev","t":"Grade 4 Math Test Prep","d":"Eureka Math² Modules 1–6: worked examples one step at a time, practice questions, module tests and a mixed EOG review.","u":"/math-test-prep-4/"},
 {"id":"math-test-prep-5","s":"rev","t":"Grade 5 Math Test Prep","d":"Eureka Math² Modules 1–6: worked examples one step at a time, practice questions, module tests and a mixed EOG review.","u":"/math-test-prep-5/"},
-{"id":"check-in-challenge","s":"rev","t":"Check-In Challenge","d":"EOG-style check-in with 30 Grade 5 science and 30 fraction questions, plus a score-by-standard chart.","u":"/check-in-challenge/"},
+{"id":"check-in-challenge","s":"rev","t":"Check-In Challenge","d":"EOG-style check-in with 30 Grade 5 science, 30 fraction and 30 long division questions, plus a score-by-standard chart.","u":"/check-in-challenge/"},
 {"id": "brain-blast", "s": "rev", "t": "Brain Blast Live", "d": "Whole-class review game show you run from the front of the room.", "u": "/brain-blast/", "lead": true},
 {"id": "fluency-sprints", "s": "flu", "t": "Fluency Sprints", "d": "One-minute oral reading fluency checks you run with a student.", "u": "/fluency-sprints/", "lead": true},
 {"id": "reading-level-check", "s": "ela", "t": "Reading Level Check", "d": "Answer 16 questions to find your reading level, then practice the skills on your path.", "u": "/reading-level-check/"},

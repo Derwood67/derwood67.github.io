@@ -15,11 +15,12 @@ pdfmetrics.registerFont(TTFont("Sans-B", D + "DejaVuSans-Bold.ttf"))
 pdfmetrics.registerFontFamily("Sans", normal="Sans", bold="Sans-B")
 
 data = json.load(open("questions.json"))
-SCI, FR = data["SCI"], data["FR"]
+SCI, FR, DIV = data["SCI"], data["FR"], data["DIV"]
 
 INK = colors.HexColor("#16303a"); MUTED = colors.HexColor("#56717b"); LINE = colors.HexColor("#c9dade")
 SCIC = colors.HexColor("#0f8a7e"); FRC = colors.HexColor("#d9572b")
 SCISOFT = colors.HexColor("#d9f1ee"); FRSOFT = colors.HexColor("#fbe4da")
+DIVC = colors.HexColor("#5a4fcf"); DIVSOFT = colors.HexColor("#e6e3fb")
 
 ss = lambda **k: ParagraphStyle("x", **{"fontName":"Sans","textColor":INK, **k})
 H1 = ss(fontName="Sans-B", fontSize=24, leading=28)
@@ -64,7 +65,7 @@ story = []
 
 # ---- Page 1: name + standards chart
 story += [Paragraph("Check-In Challenge Review Packet", H1), Spacer(1, 4),
-          Paragraph("5th Grade Science (NC) and Equivalent Fractions (NC.4.NF.1)", ss(fontSize=11, leading=14, textColor=MUTED)),
+          Paragraph("5th Grade Science (NC), Equivalent Fractions (NC.4.NF.1) and Long Division (NC.4.NBT.6)", ss(fontSize=11, leading=14, textColor=MUTED)),
           Spacer(1, 14)]
 nm = Table([["Student name:", "", "Date:", ""], ["Teacher:", "", "Deck played:", ""]],
            colWidths=[1.1*inch, 2.9*inch, 1.0*inch, 2.0*inch], rowHeights=[28, 28])
@@ -83,7 +84,7 @@ def topics(qs):
 hdr = ["Standard", "Score", "0%      25%      50%      75%     100%", "Needs\nhelp", "Almost\nthere", "On\ntrack"]
 rows = [hdr]
 bands = []
-for label, qs, col in [("SCIENCE", SCI, SCISOFT), ("FRACTIONS", FR, FRSOFT)]:
+for label, qs, col in [("SCIENCE", SCI, SCISOFT), ("FRACTIONS", FR, FRSOFT), ("LONG DIVISION", DIV, DIVSOFT)]:
     rows.append([label, "", "", "", "", ""]); bands.append((len(rows)-1, col))
     for t, n in topics(qs):
         rows.append([Paragraph(esc(t), ss(fontSize=9.5, leading=12)), f"___ / {n}", "", "☐", "☐", "☐"])
@@ -127,11 +128,13 @@ story += section("Part 1 · 5th Grade Science", SCI, SCIC, SCISOFT, 1)
 story.append(PageBreak())
 story += section("Part 2 · Equivalent Fractions (NC.4.NF.1)", FR, FRC, FRSOFT, 31)
 story.append(PageBreak())
+story += section("Part 3 · Long Division (NC.4.NBT.6, NC.4.OA.3)", DIV, DIVC, DIVSOFT, 61)
+story.append(PageBreak())
 
 # ---- Answer key
 story += [Paragraph("Answer Key and Explanations", H2),
           Paragraph("✓ marks the correct answer. Every choice explains why it is right or wrong.", SMALL), Spacer(1, 8)]
-for start, qs in [(1, SCI), (31, FR)]:
+for start, qs in [(1, SCI), (31, FR), (61, DIV)]:
     for i, q in enumerate(qs):
         blk = [Paragraph(f"{start+i}. Answer: {'ABCD'[q['c']]} &nbsp;<font color='#56717b'>({esc(q['s'])})</font>", KEYQ)]
         for j, (t, why) in enumerate(q["a"]):
