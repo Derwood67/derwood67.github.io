@@ -9,7 +9,7 @@
 (function () {
   if (window.ECRequiredQuiz) return;
   var HOOKED = ["lemonade-war", "love-amalia", "word-parts", "story-trail", "place-value-power", "check-in-challenge",
-    "reading-level-check", "math-test-prep-4", "math-test-prep-5", "fraction-summit", "water-cycle-practice", "weather-watchers", "fluency-studio"];
+    "reading-level-check", "math-test-prep-4", "math-test-prep-5", "fraction-summit", "water-cycle-practice", "weather-watchers", "fluency-studio", "comprehension-studio", "english-learner-studio"];
   var PASS = 8, LEN = 10, root = document.documentElement;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }

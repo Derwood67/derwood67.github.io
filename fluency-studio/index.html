@@ -150,8 +150,9 @@ $('#bLang').onclick = () => teacherGate(() => dialog(`<h2>Language</h2><p class=
 /* ---------------- speech ---------------- */
 function speak(text, opts = {}) {
   return new Promise(res => {
+    if (window.ECDemoRunning) return setTimeout(res, 1200); // the demo has its own voice
     try {
-      speechSynthesis.cancel();
+      (window.ECDemoRunning || speechSynthesis.cancel());
       const u = new SpeechSynthesisUtterance(text); u.rate = opts.rate || .95; u.lang = opts.lang || 'en-US';
       const pre = u.lang.slice(0, 2), vs = speechSynthesis.getVoices();
       const v = vs.find(v => v.lang.replace('_', '-') === u.lang && /male|guy|david|mark|daniel/i.test(v.name)) || vs.find(v => v.lang.replace('_', '-') === u.lang) || vs.find(v => v.lang.startsWith(pre)); if (v) u.voice = v;
@@ -211,8 +212,8 @@ async function host(el, l, clip, text, hooks = {}) {
         for (const p of parts) { if (stop) break; cap.textContent = p.t; await speak(p.t, hooks.onb ? { onb: hooks.onb(p.t) } : {}); }
         cap.textContent = ''; el.querySelector('.who') && el.querySelector('.who').classList.remove('talk'); end();
       })();
-      el.querySelector('[data-a=again]').onclick = () => { stop = true; try { speechSynthesis.cancel(); } catch (e) {} over = false; host(el, l, clip, text, hooks).then(resolve); };
-      stopHost = () => { stop = true; try { speechSynthesis.cancel(); } catch (e) {} end(); };
+      el.querySelector('[data-a=again]').onclick = () => { stop = true; try { (window.ECDemoRunning || speechSynthesis.cancel()); } catch (e) {} over = false; host(el, l, clip, text, hooks).then(resolve); };
+      stopHost = () => { stop = true; try { (window.ECDemoRunning || speechSynthesis.cancel()); } catch (e) {} end(); };
     }
   });
 }
@@ -269,7 +270,7 @@ function readAloud(panel, l, onDone) {
     rec.onresult = ev => { interim = []; for (let i = ev.resultIndex; i < ev.results.length; i++) { const t = ev.results[i][0].transcript.trim().split(/\s+/); if (ev.results[i].isFinal) finals = finals.concat(t); else interim = interim.concat(t); } paint(); };
     rec.onend = () => { if (live) { try { rec.start(); } catch (e) {} } };
     rec.onerror = ev => { if (ev.error === 'not-allowed') { live = false; ui.insertAdjacentHTML('beforeend', '<p class="fb bad" style="width:100%">The microphone is blocked. Click the camera icon in the address bar, allow the microphone, then reload.</p>'); } };
-    try { speechSynthesis.cancel(); } catch (x) {}
+    try { (window.ECDemoRunning || speechSynthesis.cancel()); } catch (x) {}
     live = true; t0 = Date.now(); tLast = t0; rec.start(); panel.querySelector('#micst').className = 'mic on'; panel.querySelector('#micst').lastChild.textContent = 'Listening…'; paint();
   };
   panel.querySelector('#rDone').onclick = finish;
@@ -426,7 +427,7 @@ function teacherGate(fn) {
 $('#bTr').onclick = () => { const l = S ? S.l : null; dialog(`<h2>Transcript</h2>${(l ? [l] : L).map(l => `<h3>${esc(l.title)}</h3>${CLIPS.map(c => `<p><b>${c[1]}:</b> ${esc(c[0] === 'model' ? l.scripts.model + ' [Mr. Echols reads the passage.]' : l.scripts[c[0]])}</p>`).join('')}`).join('')}`); };
 $('#bTeach').onclick = () => teacherGate(dash);
 function dash() {
-  document.querySelectorAll('#scr video').forEach(v => v.pause()); try { speechSynthesis.cancel(); } catch (e) {}
+  document.querySelectorAll('#scr video').forEach(v => v.pause()); try { (window.ECDemoRunning || speechSynthesis.cancel()); } catch (e) {}
   const d = dialog(`<h2>Teacher dashboard</h2><div class="tabs" role="tablist"><button role="tab" data-t="results">Results</button><button role="tab" data-t="studio">Video studio</button><button role="tab" data-t="scripts">Scripts & shot list</button></div><div id="tbody"></div>`, (box, dd) => {
     const draw = () => { box.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab)); box.querySelector('#tbody').innerHTML = ''; ({ results, studio, scripts })[tab](box.querySelector('#tbody'), dd); };
     box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { stopCam(); tab = b.dataset.t; draw(); }); draw();

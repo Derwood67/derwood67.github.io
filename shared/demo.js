@@ -25,7 +25,7 @@
     "fraction-summit","frog-hop-fractions","landform-word-match","lemonade-war","love-amalia","minute-math-sprint","minute-reading-sprint",
     "note-taking-lab","novel-study","paragraph-quest","phonics-sprint","phonics-voice","research-lab","science-lab","science-lab-echols","spelling",
     "standards","standards-explorer","story-trail","text-analyzer","water-cycle-games","word-parts","honeycomb-hustle","crack-the-code","smart-grading-demo","reading-level-check","skill-elevator",
-    "place-value-power","reading-power-up","weather-watchers","fraction-review","operations-review","math-test-prep-4","math-test-prep-5"];
+    "place-value-power","reading-power-up","weather-watchers","fraction-review","operations-review","math-test-prep-4","math-test-prep-5","fluency-studio","comprehension-studio","english-learner-studio"];
   var RUN="ec-demo-run", SNAP="ec-demo-snap", KEEP=/^(ec-standards$|ec-access$|ec-demo-)/;
   var LS=window.localStorage, SS=window.sessionStorage;
   var rawSet=Storage.prototype.setItem, rawRemove=Storage.prototype.removeItem, rawGet=Storage.prototype.getItem;
