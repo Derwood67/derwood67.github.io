@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr. Echols' Binder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, tidy classroom — a teacher's launcher, not a website
+   IDEA: a three-ring teaching binder with coloured divider tabs
+   PICTURE: the divider tabs themselves, big and coloured, over a white page of index-card rows
+   COLOUR/TYPE: crayon-box dividers on white paper; Baloo 2 headings, Nunito text
+   LAYOUT: title strip, search, tab row, then the open section's cards in a responsive grid */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f6,#12151c);--paper:light-dark(#fff,#1c212b);--ink:light-dark(#1b2030,#eef0f5);--soft:light-dark(#5b6275,#a6adbf);--line:light-dark(#dfe3ec,#2c3342);--c:#2b59d9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:4px 0 0;color:var(--soft)}
+.find{position:relative;flex:1 1 280px;max-width:420px}
+.find input{width:100%;font:16px Nunito,sans-serif;padding:12px 14px 12px 40px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);min-height:48px}
+.find svg{position:absolute;left:13px;top:50%;translate:0 -50%;width:18px;height:18px;stroke:var(--soft)}
+</style>
+<header class="top">
+  <div>
+    <h1>Mr. Echols' Binder</h1>
+    <p>Every app, worksheet and doc, sorted behind tabs. Tap a card to open it.</p>
+  </div>
+  <label class="find">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+    <input id="q" type="search" placeholder="Search all tabs (e.g. fractions, Thunder Rose)" aria-label="Search all tabs">
+  </label>
+</header>
+
+<style>
+.tabs{max-width:1240px;margin:22px auto 0;padding:0 max(4vw,16px);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;cursor:pointer;font:700 15px Nunito,sans-serif;color:#fff;background:var(--t);padding:12px 18px 14px;border-radius:14px 14px 0 0;min-height:48px;opacity:.72;translate:0 6px;transition:translate .15s,opacity .15s;display:flex;gap:8px;align-items:center}
+.tab:hover{opacity:.9}
+.tab[aria-selected=true]{opacity:1;translate:0 0}
+.tab b{font-size:12px;background:rgba(255,255,255,.25);border-radius:99px;padding:1px 8px}
+.page{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 48px}
+.sheet{background:var(--paper);border-top:8px solid var(--c);border-radius:0 16px 16px 16px;padding:clamp(20px,3vw,36px);box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(20,30,60,.35);min-height:360px}
+.sheet h2{font-size:clamp(26px,3.4vw,34px);color:var(--c)}
+.sheet .lede{margin:4px 0 22px;color:var(--soft);max-width:70ch}
+.grp{font:700 13px Nunito,sans-serif;color:var(--soft);margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.card{display:flex;gap:12px;align-items:center;text-decoration:none;padding:12px 14px;border:2px solid var(--line);border-radius:12px;min-height:60px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--c);transform:translateY(-1px)}
+.ic{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.ic svg{width:18px;height:18px}
+.card span{display:block;font-weight:700;line-height:1.25}
+.card small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.empty{color:var(--soft);padding:30px 0}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--soft);font-size:13px}
+@media(max-width:600px){.tab{padding:10px 14px 12px;font-size:14px}}
+</style>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Binder sections"></nav>
+<main class="page"><section class="sheet" id="sheet" role="tabpanel"></section></main>
+<p class="foot">Links open your own Claude artifacts, so they work when you're signed in. Kinds: app = interactive page, doc = printable document, sheet = spreadsheet, design = poster or card canvas.</p>
+
+<script>
+{
+const T=[
+ {id:'pinned',name:'Pinned',color:'#e85d04',lede:'Your everyday go-tos: the grading app, the job search tools, your resume and your portfolio.',groups:[
+  ['Grading',[
+   ['Smart Grading','4avTJE2Sxi3XQNH75y4gLs','A','NC standards gradebook']]],
+  ['Job search',[
+   ['Resume Tailor','5GenewibVAZyqpERcGUqCG','A','Updates your resume for each job'],['Resume – Curriculum Design','NazQ9MZaiLDhhJ1uhYfg94','D']]],
+  ['Portfolio',[
+   ['Darren D. Echols — Learning Design','VSy3pCRprPXMFMd7niBjkJ','A'],['Darren Echols Portfolio','6dvz67v9ZfdeLiFaspRDv3','A'],['Portfolio Picks','YSQR9oSwsHAgkPrMG6GagE','A'],['Portfolio Apps Log','6vNxfMRvbCqHZtcoq164Wp','S']]]]},
+ {id:'recent',name:'Recent',color:'#6b4f2a',lede:'The 12 things you changed most recently, newest first (as of Dec 6). Ask Claude to refresh this tab.',groups:[
+  ['This week',[
+   ['Darren D. Echols — Learning Design','VSy3pCRprPXMFMd7niBjkJ','A','Dec 5'],['Reading Quiz: Short Passages','UhSuAk7JABE3wiAB5AUYhJ','D','Dec 5'],['The Lighthouse Keeper’s Cat (Grade 5)','XLSHEcPw8r1ZtuMpsxAA3q','D','Dec 5'],['Grade 5 Sample: Learning from Failure','8fMskwZpiw8442woPWeYbc','D','Dec 5'],['Grade 4 Sample: Sea Turtles','QQAiMKzRw95RdxZ8NWLwV7','D','Dec 5'],['Grade 3 Sample: Seeds','DcePuzRJ3pzbyjiTSQvejP','D','Dec 5'],['Orange Logic Application','KRAdcLPTwhAZFvG1qiDy2d','D','Dec 5'],['Skill Elevator: Grades 3–12','Lp6hsxfvrUadowfEpqZLmR','A','Dec 4'],['Interactive Learning in Grades 3–12','W3mjqaeofievZn8ot9j6k3','D','Dec 4'],['Weather and Water Cycle','AMxYHmoXU1R2K7m3jCZFJC','A','Dec 3'],['Grade 5 Module 1 Review – Practice CDA','YN6BivvERSPqAPCZtrhYYk','D','Dec 3'],['Grade 5 Module 2 Review – Practice CDA','VQBzKEeJCBFbbsHcPf36EV','D','Dec 3']]]]},
+ {id:'math-games',name:'Math games',color:'#2b59d9',lede:'Interactive math games, sprints and test prep your students play on screen.',groups:[
+  ['Climbs & quests',[
+   ['Summit Math Climb','2KCjELvCW3phxinkELqGPS','A'],['Fraction Summit','5iDFzesqSfa4Hgw2wrdbsD','A','NC.4.NF.1 · NC.5.NF.1'],['Mount Mitchell Math Climb','7MhHdwU5PZS9ysNoUkFeYQ','A'],['Captain Spark Math','DcjJjwNWStER54D1oLd2sP','A'],['Honeycomb Hustle','GNJdrQa2NFW3JMWXVx5f2N','A'],['Place Value Power','31b2DAtQPVSZKXMRhRHBzk','A']]],
+  ['Fractions',[
+   ['Frog Hop Fractions','5DoJ66X9fNwzmDRfRAe57g','A'],['Fernando’s Fraction Pond','9RgxzmgZuYT8aPt2SaqkYv','A'],['Fraction Bingo','JZxiM82rNFVsZ5VV1Le3of','A'],['Fraction Hacktion','Le915njzvNPiRQSrhPWsVz','A'],['Fractions Practice · 1-Minute Timer','5Nk1wsjqkJxtHMjbWXf5JL','A'],['Fractions Answer Key','Q5oFzo6Nih6xd6cA16FZ5b','A','Tap-to-grade, for going over it in class'],['Fraction Bar Multiplication','CP76ZYscTPo377j8at4o9d','G']]],
+  ['Sprints & test prep',[
+   ['Minute Math Sprint','4cnJ7vdfbbnmyNHmupUU1w','A'],['Minute Math Sprint (second copy)','RcfCYbRp3vYEhi84tNRQ45','A'],['Cross Math','QpY5Tj6NUYq4m3zD3kZixE','A'],['Grade 4 Math Test Prep','8HknMpjU2ZZGmpwcHA5jEz','A'],['Grade 5 Math Test Prep','1yUtC7rA75upNJTPMcJT75','A']]]]},
+ {id:'math-sheets',name:'Math worksheets',color:'#0f8f8a',lede:'Printable math practice, extensions and answer keys.',groups:[
+  ['Operations & place value',[
+   ['Math Practice Worksheet: Grades 4–5','9o3zuFfDHA4k2aPwsgRaVM','D'],['Multi-Digit Addition & Subtraction','QPeAmAf89ACLde3r3HTtKx','D'],['4th Grade Add & Subtract (NC.4.NBT.4)','6sD3MtDhBRPB9VkzS9aXAu','D'],['3rd Grade Addition & Subtraction','DhCAs32UPSPMrAMnQJ6Awr','D'],['4th & 5th Grade Multiply & Divide','W3nE912CHPHhUvPTbQbwbD','D'],['Division with Remainders (NC.5.NBT.6)','CXBBFCFKjtE7HNZrHkPD9g','D'],['Grade 4 Operations & Fractions','SBzdWNRzpi9XgYnLS3w9NW','D'],['Grade 4 Operations & Fractions (Version B)','Fx7fyYT6UCdtkMc7f874EN','D']]],
+  ['Exponents, fractions & measurement',[
+   ['Exponents Worksheet (Grades 4 & 5)','VzcWU2jntg7JksY49nxJk2','D'],['Exponents Worksheet & Answer Sheet','896D3oQEAqQXuzRMwb4gFR','D'],['Exponents Answer Sheet','DQtEQKy4vNkjqdPfHBtGNB','D'],['Introduction to Fractions','7ArpGW35JUeDaGGmcDuhqB','D'],['Introduction to Fractions — Student Worksheet','RzJnmjRRmE5swidzugE6M8','D'],['Measurement Conversions Worksheet','4J7ruaaEaF7tY97xR7ste8','D']]],
+  ['Themed quests (grade level & AIG)',[
+   ['Cargo Crew (Grade 4)','GMP5ayqqASrwtKs2onS1H8','D'],['Cargo Crew (Grade 4 AIG)','CaJF7nXGJpqYuWZUUo5f4f','D'],['Power-Up Quest (Grade 5)','Q5JpVTcksuwmrDtoiwy33x','D'],['Power-Up Quest (Grade 5 AIG)','SGg5Uhz88p4M6VFRwWKt6q','D'],['Thrill Park: Telling Time (Grade 4)','3d5oRnB9MwXF27aysabEPb','D'],['Speedrun Showdown: Time (Grade 5)','1DX8kvGPJMRwdCcYhsTpht','D'],['AIG Math Extension Classwork','8vPTTZCWkyDAFppDR4SP8T','D']]],
+  ['Checks & CDA practice',[
+   ['Math Check-In Answer Key (4th Grade)','4UYM8derFFRkBYKBrqcDHB','D'],['Grade 5 Module 1 Review – Practice CDA','YN6BivvERSPqAPCZtrhYYk','D'],['Grade 5 Module 2 Review – Practice CDA','VQBzKEeJCBFbbsHcPf36EV','D'],['Mt. Mitchell Math Climb: Standards Alignment','WYG5sJH47RxRgKfy2ivF9E','D']]]]},
+ {id:'reading-apps',name:'Reading apps',color:'#d9442b',lede:'Interactive reading, phonics, vocabulary and novel-study apps.',groups:[
+  ['Fluency & word work',[
+   ['Fluency Sprints','4uwz81MTX6PPtc9dzW99Ck','A'],['Minute Reading Sprint','2USPtbvW4bamMwYACVRBJx','A'],['Minute Word Sprint','6kiTRy5EfruJJ8G5RAy9er','A'],['Phonics Practice & Sprint','57yTP8FLbHMfyzbF4ymYvi','A'],['Word Parts Workshop','8DgkVXcFhqeAwFAemBzxc3','A'],['Word Wise Bingo','VXHLCWJMXtZ7hq2UTp2qZV','A'],['Crack the Code','PAY7hAFniyTT7ceqVELukS','A'],['Reading Level Check','NvUPBap9oZEkKBbDPgykwB','A']]],
+  ['Story, theme & writing',[
+   ['Tar Heel Story Lab','QQfwVyXRtYJoke3F4JVcJV','A','Story structure app'],['Story Trail','3yLgcStqP39XXoNNLZAx9c','A'],['Theme Detectives: Beyond the Topic','AViaCVZ4KfipxyVcFDqu3J','A'],['Build the Case: Claim, Evidence, Reasoning','S336EABtEGE3KMAVo19qt2','A'],['Paragraph Quest','KNkSsQBCGZTkweeFB6hvxV','A'],['Reading Power-Up','6PzYccn7mjDWRJBKG8iXZz','A'],['Puente Learning Studio','A5FhoswUuzbLvvuwtJGJYX','A','Bilingual math & literacy']]],
+  ['Novel studies',[
+   ['Love, Amalia — Story Explorer','PmnV3PuAL8pMq4HNfq1JyP','A'],['Love, Amalia Questions','7STzZU5VWPZsfr2ZtiK6ZY','A'],['The Egypt Game: Chapter Quest','1jq71UTasjEbqdhotS3r6y','A'],['Tomb of World Treasures','MyM16aAroLuB9D8rF7QHza','A'],['Lemonade War Reading Stand','LjQz3wicvRsbWFv7YtUoY7','A']]]]},
+ {id:'reading-sheets',name:'Reading worksheets',color:'#c2367a',lede:'Passages, exit tickets, comprehension questions and story-structure handouts.',groups:[
+  ['Passages & quizzes',[
+   ['The Lighthouse Keeper’s Cat (Grade 5)','XLSHEcPw8r1ZtuMpsxAA3q','D'],['Reading Quiz: Short Passages','UhSuAk7JABE3wiAB5AUYhJ','D'],['Reading Quiz: Answer Sheet','4o7g6bHmmTBjjAx3KtERLi','D'],['Bog Bites Fluency Passages','5XbZNpdJvjppiBGtFB4nQa','D'],['Grades 3–5 ELA Reading Passages','AJ8rw6uTyCUHHtiiLa1Ps7','D'],['Grade 3 Sample: Seeds','DcePuzRJ3pzbyjiTSQvejP','D'],['Grade 4 Sample: Sea Turtles','QQAiMKzRw95RdxZ8NWLwV7','D'],['Grade 5 Sample: Learning from Failure','8fMskwZpiw8442woPWeYbc','D'],['Into the Deep: The Mariana Trench','AkkEg71AQ23XPFx7bgEDFK','D'],['Mariana Trench — End-of-Selection Test','DrYyixrPK66KLrzoTJQEG6','D']]],
+  ['Thunder Rose & King Adobe',[
+   ['Thunder Rose Exit Ticket','2jg4QFXsvBauwvzY7LPfLB','D'],['In the Days of King Adobe – Exit Ticket','Kmr8b236gZtyGSJt3wigUd','D'],['Open-Ended Question Worksheets','2DFDXvG3xuAibT94FLFMbW','D'],['Simplified Worksheets (Grade 3)','7Ei4WEBd4ksT6FkuJyM5ce','D'],['Tricksters & Tall Tales: ELA Extension','JjtfmLwMrxGLCV3WQN4N68','D']]],
+  ['Food for Thought (Module 8)',[
+   ['Grade 4 Module 8 Extension: Food for Thought','KiFJefCwwzMPeKTJyRqoos','D'],['Mash-Up: The Cricket Cook-Off','QWTcZz4NKL5HoWgT6g3soQ','D']]],
+  ['Story structure, theme & grammar',[
+   ['Story Structure Diagram','SiRS6VM4QjjkJaKa25RLeP','A'],['Story Structure Diagram (design copy)','QJYjNpgTdfaQtDZWV8NE5F','G'],['Theme or Not a Theme Cards','6bSUioiCiww6L9NmYxtHmD','G'],['Story Elements Practice Worksheet','SEkA5jLYvkRjtf6ZnQ7ooB','D'],['Grades 4–5 Story Elements Worksheet','D5F7JPkLCJuXPPEHrtN7Yo','D'],['4th & 5th Grade Story Elements Practice','4v7AWG2Zxqg2VP4DZZxd8c','D'],['Grades 4–5 Grammar & Story Structure Guide','BCtAoEBpT81X78eqCbvuyv','D'],['4th & 5th Grade Grammar Practice','3mgyfY3vci73ScWrQxeaf5','D'],['Word Parts List','FWmF4Xgw8ya8VP4TX3RquB','S']]],
+  ['Novel questions & extras',[
+   ['Love, Amalia — Comprehension Questions','A5VdhmH73WUazoYcJyknbf','D'],['The Egypt Game — Discussion Q&A','D8xkBpbwWNt5XjcU4uR79W','D'],['The Lemonade War — Comprehension','DDGnWuvfGPCkMZ25ndJTtX','D'],['AIG ELA Extension Classwork','CDzBzBdhUrHa4gwLP1bxHs','D'],['Funny Ad-Lib Stories','V4gGrwm9udhK3QiARaeQiG','D']]]]},
+ {id:'social-science',name:'Social studies & science',color:'#7a52c7',lede:'North Carolina history and Grade 5 science — apps and printables together.',groups:[
+  ['North Carolina history',[
+   ['Murphy to Manteo EOG Road Trip','Rw53hW8CHYRZ3wWESexuqR','A'],['Capital Research Lab','2ZBsayXysPkd1y8P5nhTN5','A'],['Landform Word Match','5MTLBDjX3Tduy63EWTzCZY','A'],['North Carolina History Packet','1ibf9HPaAcKVzXTp4d5iuZ','D'],['Grade 5: NC in United States History','WNU4ngRDGoKCTJ48gKGeDz','D'],['Early NC History Check-In Quiz','H9HDoaB2xncBzgy68PDuea','D'],['Early NC History Quiz — Answer Key','TmqwH3YnMvtDNk4Sb1W2Ef','D'],['The NC State Seal Assignment','Axof3KbXoKzC6ajVd5fSTh','D']]],
+  ['Science',[
+   ['Echols Science Lab','BnNku8cM6AR2dB2MQo58eY','A'],['NC Grade 5 Science Lab','5AG9Rn64UJUuVNjpBSgNe5','A'],['Weather and Water Cycle','AMxYHmoXU1R2K7m3jCZFJC','A'],['Water Cycle Game Room','XmZttZ4mZj9HpZnkgZLzaZ','A'],['Water Cycle Practice 40','Ti4TTQuQJ9AjyLSY5PHi18','A'],['Water Cycle Worksheet','AcxTVUL9o5Ha5ZyqQmB67B','D'],['Marvels of Nature — Museum Placard','5HdiPoiwPnHr3nrWZRUVYZ','G']]]]},
+ {id:'teacher-tools',name:'Teacher tools',color:'#c27a00',lede:'Grading, planning, groups, behavior and classroom helpers.',groups:[
+  ['Grading & assessment',[
+   ['Smart Grading','4avTJE2Sxi3XQNH75y4gLs','A','Echols Standards Gradebook'],['Mastery Marks','FnqhnwcrKL3A1oQTFeZRaE','A'],['Practice Assessment Center','PLJhKK5zENB7htmRjcR6vt','A'],['Check-In Challenge','PPNinyvKxunT5Mk4jc8gsV','A'],['Brain Blast Live','AWSfXT68FgJaQM4XJxt75t','A']]],
+  ['Planning & standards',[
+   ['Grade 4–5 Plan Book','STrszV3LWpiXT71hq9G7C8','A','Pacing guide schedule'],['Standards Guide and Planner','HNpqZp5qKuUZLHQ3ChhkCd','A'],['Standards Scaffolder','8zRZoUzK2M7X8MjuoHH65S','A'],['Skill Elevator: Grades 3–12','Lp6hsxfvrUadowfEpqZLmR','A'],['Sub Plans: Nov 4–6','JcX5AtrMDXtTP289hkASk1','D']]],
+  ['Students & families',[
+   ['Echols’ Intervention Groups','7xe73M9xaPEvR2uaXyCJQZ','A'],['Weekly Behavior Log','EBjh54KnfCADg8dePS9y5W','A'],['Students to Support – 4th Grade','JV2kUfX5FijdxWzLdpA7pX','D'],['Students to Support – 5th Grade','8QjHETAbxChPQUr8SUEqfU','D'],['Classroom Management Profile','VKTSdQbqKRsCVZjgvkorr8','D'],['Parent Conference Sign-Up','Y1VViZS62MM1fBkUoNx5uc','A']]],
+  ['Classroom helpers',[
+   ['Scan to Doc','5WZ7wUJXJk7LnEwFGfHcAn','A','Scanned material to PDF/Doc'],['Text Analyzer for Teachers','1MCF4LA5dpgBfo1hmxEXKY','A'],['Note-Taking Lab','Y39q3ZDsDVcnx3jBECTzUg','A'],['Home Row Typing Tutor','LSsDVe5WqVJurwiZMxze2Q','A'],['My Artifact Links','HpPhWPu3DjDGnmShtGYacn','S']]]]},
+ {id:'career',name:'Career & personal',color:'#3d4a66',lede:'Resumes, cover letters, portfolio pieces and personal projects.',groups:[
+  ['Resume & cover letters',[
+   ['Resume – Curriculum Design','NazQ9MZaiLDhhJ1uhYfg94','D'],['Resume Tailor','5GenewibVAZyqpERcGUqCG','A'],['Cover Letter – IXL Learning','UDpuid9Jx7ZJx1rmAU7Xuj','D'],['Cover Letter – Curriculum Associates','KUjM5C8gcHQ1shZpWh9Swt','D'],['Cover Letter Plan: Online ELA (6–12)','Wda6xjvrG9f2cX4zZ9xfZC','D'],['Orange Logic Application','KRAdcLPTwhAZFvG1qiDy2d','D']]],
+  ['Portfolio',[
+   ['Darren D. Echols — Learning Design','VSy3pCRprPXMFMd7niBjkJ','A'],['Darren Echols Portfolio','6dvz67v9ZfdeLiFaspRDv3','A'],['Portfolio Picks','YSQR9oSwsHAgkPrMG6GagE','A'],['Portfolio Apps Log','6vNxfMRvbCqHZtcoq164Wp','S'],['AI Tutor Learning Design Studio','NLGorLrUrwu9s9rF28cfe9','A'],['ELA Storyline Courses 6–12: Plan & Storyboards','RfoS2gd1FUhXiP2HjvjqQo','D'],['The Power of the Podium (Douglass)','SVuecSfE1NbgLxZ3gmXzxj','A'],['Interactive Learning in Grades 3–12','W3mjqaeofievZn8ot9j6k3','D']]],
+  ['Other',[
+   ['Three Chairs: Instagram Short Film Series','Mt3R4WY4y14trJ6dTQa5Rd','D']]]]}
+];
+const KIND={A:['app','<path d="M4 5h16v11H4zM9 20h6M12 16v4"/>'],D:['doc','<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'],S:['sheet','<path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/>'],G:['design','<path d="M12 3l9 9-9 9-9-9z"/>']};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const count=t=>t.groups.reduce((n,g)=>n+g[1].length,0);
+const tabsEl=document.getElementById('tabs'),sheet=document.getElementById('sheet'),q=document.getElementById('q');
+let cur=T[0].id;
+try{const s=localStorage.getItem('binderTab');if(T.some(t=>t.id===s))cur=s}catch(e){}
+const h=location.hash.slice(1);if(T.some(t=>t.id===h))cur=h;
+
+const card=(it,color)=>{const k=KIND[it[2]];return `<a class="card" href="https://claude.ai/artifact/${esc(it[1])}" target="_blank" rel="noopener" style="--c:${color}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${k[1]}</svg></div><div><span>${esc(it[0])}</span><small>${k[0]}${it[3]?' · '+esc(it[3]):''}</small></div></a>`};
+
+function renderTabs(active){
+  tabsEl.innerHTML=T.map(t=>`<button class="tab" role="tab" id="tab-${t.id}" aria-selected="${t.id===active}" style="--t:${t.color}" data-id="${t.id}">${esc(t.name)} <b>${count(t)}</b></button>`).join('');
+}
+function show(id){
+  cur=id;const t=T.find(x=>x.id===id);
+  document.documentElement.style.setProperty('--c',t.color);
+  renderTabs(id);
+  sheet.setAttribute('aria-labelledby','tab-'+id);
+  sheet.innerHTML=`<h2>${esc(t.name)}</h2><p class="lede">${esc(t.lede)}</p>`+t.groups.map(g=>`<h3 class="grp">${esc(g[0])}</h3><div class="grid">${g[1].map(it=>card(it,t.color)).join('')}</div>`).join('');
+  try{localStorage.setItem('binderTab',id)}catch(e){}
+  if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);
+}
+function search(term){
+  term=term.trim().toLowerCase();
+  if(!term){show(cur);return}
+  document.documentElement.style.setProperty('--c','#2b59d9');
+  renderTabs('');
+  const hits=T.filter(t=>t.id!=='pinned'&&t.id!=='recent').map(t=>[t,t.groups.flatMap(g=>g[1]).filter(it=>(it[0]+' '+(it[3]||'')+' '+g0(t,it)).toLowerCase().includes(term))]).filter(x=>x[1].length);
+  sheet.innerHTML=`<h2>Search results</h2><p class="lede">Matches for “${esc(term)}” across every tab.</p>`+(hits.length?hits.map(([t,its])=>`<h3 class="grp" style="color:${t.color}">${esc(t.name)}</h3><div class="grid">${its.map(it=>card(it,t.color)).join('')}</div>`).join(''):'<p class="empty">Nothing matches. Try a shorter word.</p>');
+}
+function g0(t,it){const g=t.groups.find(g=>g[1].includes(it));return g?g[0]:''}
+
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;q.value='';show(b.dataset.id)});
+tabsEl.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=T.findIndex(t=>t.id===cur);const n=T[(i+(e.key==='ArrowRight'?1:T.length-1))%T.length];show(n.id);document.getElementById('tab-'+n.id).focus()});
+q.addEventListener('input',()=>search(q.value));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(T.some(t=>t.id===h)&&h!==cur){q.value='';show(h)}});
+show(cur);
+}
+</script>
+</body>
+</html>
