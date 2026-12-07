@@ -248,6 +248,11 @@ main{max-width:820px;margin:0 auto;padding:24px max(4vw,14px) 56px}
 .st[disabled]{opacity:.55;cursor:not-allowed}
 .st.done .num{background:var(--ok)}
 .quizbtn{background:var(--sun);color:#1b1b1b}
+.gtabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.gtabs button{background:var(--card);color:var(--ink);border-color:var(--line);text-align:left;font-size:19px}
+.gtabs button small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.gtabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.gtabs button[aria-pressed=true] small{color:#dfe8f8}
 .pill{display:inline-block;background:var(--blue2);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:700;font-size:15px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .prob{font:800 clamp(34px,8vw,54px)/1.1 "Baloo 2",sans-serif;margin:6px 0 4px}
@@ -302,12 +307,14 @@ textarea{width:100%;min-height:130px;border:3px solid var(--line);border-radius:
 @media print{header,.noprint,#cg-badge{display:none!important}.card{box-shadow:none;border:0}body{background:#fff;color:#000}}
 </style>
 
-<header><div class="hd"><div class="flask" aria-hidden="true">🧪</div><div><h1>Long Division Lab</h1><p>Divide 2- and 3-digit numbers by 1-digit numbers. Grade 4 · NC.4.NBT.6 · NC.4.OA.3</p></div></div></header>
+<header><div class="hd"><div class="flask" aria-hidden="true">🧪</div><div><h1>Long Division Lab</h1><p>Grade 4: divide by 1-digit numbers (NC.4.NBT.6, NC.4.OA.3). Grade 5: divide by 2-digit numbers, divide decimals, and fractions as division (NC.5.NBT.6, NC.5.NBT.7, NC.5.NF.3).</p></div></div></header>
 <main>
   <section id="home" class="card">
     <div class="top"><h2 id="hi">Welcome, scientist!</h2><span class="pill">⭐ <span id="stars">0</span> stars</span></div>
     <p>Finish each station to open the next one. If you miss a problem, you'll see a <b>lab demo</b> with different numbers. Then you try again.</p>
     <p class="note">Remember the steps: <b>D</b>ivide, <b>M</b>ultiply, <b>S</b>ubtract, <b>B</b>ring down. (<i>Does McDonald's Sell Burgers?</i>)</p>
+    <div class="gtabs" id="gtabs" role="group" aria-label="Choose your grade"></div>
+    <p class="note" id="wslinks" style="margin:10px 0 0"></p>
     <div class="stations" id="stations"></div>
     <p class="tlink noprint"><button class="ghost small" id="tbtn" type="button">Teacher dashboard</button></p>
   </section>
@@ -344,7 +351,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[
 
 /* ---------- problems (same numbers as the printed packet) ---------- */
 const D=(n,a,b)=>({n,kind:'div',a,b,ex:'div'});
-const STATIONS=[
+const ST4=[
  {t:'2-digit numbers, no leftovers',s:'Problems 1–5',items:[D(1,84,4),D(2,96,3),D(3,75,5),D(4,92,4),D(5,57,3)]},
  {t:'2-digit numbers with remainders',s:'Problems 6–10',items:[D(6,87,6),D(7,79,4),D(8,65,7),D(9,98,8),D(10,94,5)]},
  {t:'3-digit numbers, no leftovers',s:'Problems 11–18 · watch for zeros!',items:[D(11,248,2),D(12,369,3),D(13,516,4),D(14,735,5),D(15,432,6),D(16,618,3),D(17,824,4),D(18,539,7)]},
@@ -364,8 +371,60 @@ const STATIONS=[
   {n:35,prompt:'A farmer packs 468 eggs into cartons. Each carton holds 6 eggs. How many cartons does the farmer fill?',choices:['A. 68','B. 78','C. 708','D. 87'],ca:1,ex:'div',a:468,b:6},
   {n:36,kind:'write',prompt:'Write your own word problem for 150 ÷ 7 where the correct answer is 22. Then explain why the answer is 22 and not 21.',ex:'roundup'}]}
 ];
-STATIONS.forEach(s=>s.items.forEach(it=>{if(it.kind==='div'){const q=Math.floor(it.a/it.b),r=it.a%it.b;it.fields=[{l:'Quotient (the answer on top)',a:q,k:'q'},{l:'Remainder (R). Type 0 if nothing is left.',a:r,k:'r',blank0:true}]}}));
-const ALL=STATIONS.flatMap(s=>s.items);
+ST4.forEach(s=>s.items.forEach(it=>{if(it.kind==='div'){const q=Math.floor(it.a/it.b),r=it.a%it.b;it.fields=[{l:'Quotient (the answer on top)',a:q,k:'q'},{l:'Remainder (R). Type 0 if nothing is left.',a:r,k:'r',blank0:true}]}}));
+const ALL4=ST4.flatMap(s=>s.items);
+/* ---------- Grade 5 stations (same numbers as the four Grade 5 printable worksheets) ---------- */
+const ST5=[{"t": "3-digit ÷ 2-digit numbers", "s": "NC.5.NBT.6 · Worksheet 1 · Problems 1–14", "items": [{"n": "g5w1-1", "prompt": "Which is the best estimate for 476 ÷ 23?", "choices": ["2", "20", "200", "12"], "ca": 1, "ex": "est2", "num": 1, "ws": "W1"}, {"n": "g5w1-2", "prompt": "Which is the best estimate for 358 ÷ 12?", "choices": ["3", "13", "30", "300"], "ca": 2, "ex": "est2", "num": 2, "ws": "W1"}, {"n": "g5w1-3", "kind": "div", "a": 744, "b": 24, "ex": "div", "num": 3, "ws": "W1"}, {"n": "g5w1-4", "kind": "div", "a": 936, "b": 36, "ex": "div", "num": 4, "ws": "W1"}, {"n": "g5w1-5", "kind": "div", "a": 851, "b": 37, "ex": "div", "num": 5, "ws": "W1"}, {"n": "g5w1-6", "kind": "div", "a": 912, "b": 48, "ex": "div", "num": 6, "ws": "W1"}, {"n": "g5w1-7", "kind": "div", "a": 539, "b": 22, "ex": "div", "num": 7, "ws": "W1"}, {"n": "g5w1-8", "kind": "div", "a": 700, "b": 15, "ex": "div", "num": 8, "ws": "W1"}, {"n": "g5w1-9", "kind": "div", "a": 487, "b": 32, "ex": "div", "num": 9, "ws": "W1"}, {"n": "g5w1-10", "kind": "div", "a": 925, "b": 41, "ex": "div", "num": 10, "ws": "W1"}, {"n": "g5w1-11", "prompt": "Dev says 683 ÷ 21 = 32 R11. Multiply to check his work.", "fields": [{"l": "21 × 32 =", "a": 672}, {"l": "Add the remainder 11:", "a": 683}], "choices": ["Yes, Dev is correct.", "No, Dev is not correct."], "ca": 0, "ex": "check2", "num": 11, "ws": "W1"}, {"n": "g5w1-12", "prompt": "345 students are going on a field trip. Each bus holds 42 students. How many buses are needed so every student can go?", "fields": [{"l": "Buses needed", "a": 9, "floor": 8}], "ex": "roundup", "num": 12, "ws": "W1"}, {"n": "g5w1-13", "prompt": "A store has 500 stickers. It puts them in packs of 24. How many full packs can it make?", "fields": [{"l": "Full packs", "a": 20, "ceil": 21}], "ex": "drop", "num": 13, "ws": "W1"}, {"n": "g5w1-14", "prompt": "A baker puts 288 cupcakes on 16 trays, with the same number on each tray. How many cupcakes are on each tray?", "fields": [{"l": "Cupcakes on each tray", "a": 18}], "ex": "div", "a": 288, "b": 16, "num": 14, "ws": "W1"}], "code": "W1", "title": "Dividing by 2-Digit Numbers (3-digit ÷ 2-digit)"}, {"t": "4-digit ÷ 2-digit numbers", "s": "NC.5.NBT.6 · Worksheet 2 · Problems 1–14", "items": [{"n": "g5w2-1", "prompt": "Finish the area model to solve 1,512 ÷ 12. The parts are 1,200 + 240 + 72.", "area": [12, [1200, 240, 72]], "fields": [{"l": "Top of the 1,200 box", "a": 100}, {"l": "Top of the 240 box", "a": 20}, {"l": "Top of the 72 box", "a": 6}, {"l": "1,512 ÷ 12 =", "a": 126}], "ex": "area2", "num": 1, "ws": "W2"}, {"n": "g5w2-2", "prompt": "Solve 2,275 ÷ 25 with partial quotients. 2,275 is broken into 2,000 + 275. Divide each part by 25.", "fields": [{"l": "2,000 ÷ 25 =", "a": 80}, {"l": "275 ÷ 25 =", "a": 11}, {"l": "Add them up: 2,275 ÷ 25 =", "a": 91}], "ex": "partial2", "num": 2, "ws": "W2"}, {"n": "g5w2-3", "kind": "div", "a": 1824, "b": 32, "ex": "div", "num": 3, "ws": "W2"}, {"n": "g5w2-4", "kind": "div", "a": 3276, "b": 42, "ex": "div", "num": 4, "ws": "W2"}, {"n": "g5w2-5", "kind": "div", "a": 5175, "b": 45, "ex": "div", "num": 5, "ws": "W2"}, {"n": "g5w2-6", "kind": "div", "a": 4816, "b": 16, "ex": "div", "num": 6, "ws": "W2"}, {"n": "g5w2-7", "kind": "div", "a": 2950, "b": 14, "ex": "div", "num": 7, "ws": "W2"}, {"n": "g5w2-8", "kind": "div", "a": 6423, "b": 31, "ex": "div", "num": 8, "ws": "W2"}, {"n": "g5w2-9", "kind": "div", "a": 7580, "b": 52, "ex": "div", "num": 9, "ws": "W2"}, {"n": "g5w2-10", "kind": "div", "a": 9999, "b": 33, "ex": "div", "num": 10, "ws": "W2"}, {"n": "g5w2-11", "prompt": "Which is the best estimate for 3,589 ÷ 59?", "choices": ["6", "60", "600", "6,000"], "ca": 1, "ex": "est2", "num": 11, "ws": "W2"}, {"n": "g5w2-12", "prompt": "1,250 people are coming to a school concert. Each row has 24 seats. How many rows are needed so everyone has a seat?", "fields": [{"l": "Rows needed", "a": 53, "floor": 52}], "ex": "roundup", "num": 12, "ws": "W2"}, {"n": "g5w2-13", "prompt": "A factory packs 2,016 crayons into boxes of 64. How many boxes can it fill?", "fields": [{"l": "Full boxes", "a": 31, "ceil": 32}], "ex": "drop", "num": 13, "ws": "W2"}, {"n": "g5w2-14", "prompt": "A school raised $4,320. It splits the money equally among 18 classrooms. How much money does each classroom get?", "fields": [{"l": "Dollars for each classroom", "a": 240}], "ex": "div", "a": 4320, "b": 18, "num": 14, "ws": "W2"}], "code": "W2", "title": "4-Digit ÷ 2-Digit: Area Models and Partial Quotients"}, {"t": "Dividing decimals", "s": "NC.5.NBT.7 · Worksheet 3 · Problems 1–14", "items": [{"n": "g5w3-1", "prompt": "4.8 ÷ 4 =", "fields": [{"l": "4.8 ÷ 4 =", "a": 1.2}], "ex": "dec", "dd": [4.8, 4], "num": 1, "ws": "W3"}, {"n": "g5w3-2", "prompt": "7.35 ÷ 5 =", "fields": [{"l": "7.35 ÷ 5 =", "a": 1.47}], "ex": "dec", "dd": [7.35, 5], "num": 2, "ws": "W3"}, {"n": "g5w3-3", "prompt": "9.6 ÷ 3 =", "fields": [{"l": "9.6 ÷ 3 =", "a": 3.2}], "ex": "dec", "dd": [9.6, 3], "num": 3, "ws": "W3"}, {"n": "g5w3-4", "prompt": "12.84 ÷ 6 =", "fields": [{"l": "12.84 ÷ 6 =", "a": 2.14}], "ex": "dec", "dd": [12.84, 6], "num": 4, "ws": "W3"}, {"n": "g5w3-5", "prompt": "0.72 ÷ 8 =", "fields": [{"l": "0.72 ÷ 8 =", "a": 0.09}], "ex": "dec", "dd": [0.72, 8], "num": 5, "ws": "W3"}, {"n": "g5w3-6", "prompt": "15.6 ÷ 12 =", "fields": [{"l": "15.6 ÷ 12 =", "a": 1.3}], "ex": "dec", "dd": [15.6, 12], "num": 6, "ws": "W3"}, {"n": "g5w3-7", "prompt": "3 ÷ 0.5 =", "fields": [{"l": "3 ÷ 0.5 =", "a": 6}], "ex": "decw", "num": 7, "ws": "W3"}, {"n": "g5w3-8", "prompt": "2 ÷ 0.25 =", "fields": [{"l": "2 ÷ 0.25 =", "a": 8}], "ex": "decw", "num": 8, "ws": "W3"}, {"n": "g5w3-9", "prompt": "4 ÷ 0.2 =", "fields": [{"l": "4 ÷ 0.2 =", "a": 20}], "ex": "decw", "num": 9, "ws": "W3"}, {"n": "g5w3-10", "prompt": "6 ÷ 0.1 =", "fields": [{"l": "6 ÷ 0.1 =", "a": 60}], "ex": "decw", "num": 10, "ws": "W3"}, {"n": "g5w3-11", "prompt": "Use an area model to solve 8.4 ÷ 4. 8.4 is broken into 8 + 0.4.", "area": [4, [8, 0.4]], "fields": [{"l": "Top of the 8 box", "a": 2}, {"l": "Top of the 0.4 box", "a": 0.1}, {"l": "8.4 ÷ 4 =", "a": 2.1}], "ex": "decarea", "num": 11, "ws": "W3"}, {"n": "g5w3-12", "prompt": "4 friends share $13.20 equally. How much money does each friend get?", "fields": [{"l": "Dollars for each friend", "a": 3.3}], "ex": "dec", "dd": [13.2, 4], "num": 12, "ws": "W3"}, {"n": "g5w3-13", "prompt": "Mia has 3 liters of juice. She pours it into cups that each hold 0.25 liter. How many cups can she fill?", "fields": [{"l": "Cups", "a": 12}], "ex": "decw", "num": 13, "ws": "W3"}, {"n": "g5w3-14", "prompt": "A rope is 6.75 meters long. It is cut into 5 equal pieces. How long is each piece?", "fields": [{"l": "Meters in each piece", "a": 1.35}], "ex": "dec", "dd": [6.75, 5], "num": 14, "ws": "W3"}], "code": "W3", "title": "Dividing Decimals"}, {"t": "Fractions as division", "s": "NC.5.NF.3 · Worksheet 4 · Problems 1–14", "items": [{"n": "g5w4-1", "prompt": "3 ÷ 4 =", "fields": [{"l": "3 ÷ 4 =", "a": 0.75, "frac": 1, "show": "3/4"}], "ex": "frac", "num": 1, "ws": "W4"}, {"n": "g5w4-2", "prompt": "5 ÷ 8 =", "fields": [{"l": "5 ÷ 8 =", "a": 0.625, "frac": 1, "show": "5/8"}], "ex": "frac", "num": 2, "ws": "W4"}, {"n": "g5w4-3", "prompt": "2 ÷ 3 =", "fields": [{"l": "2 ÷ 3 =", "a": 0.6666666666666666, "frac": 1, "show": "2/3"}], "ex": "frac", "num": 3, "ws": "W4"}, {"n": "g5w4-4", "prompt": "7 ÷ 2 = (write a mixed number)", "fields": [{"l": "7 ÷ 2 =", "a": 3.5, "frac": 1, "show": "3 1/2"}], "ex": "mixed", "num": 4, "ws": "W4"}, {"n": "g5w4-5", "prompt": "10 ÷ 4 = (write a mixed number)", "fields": [{"l": "10 ÷ 4 =", "a": 2.5, "frac": 1, "show": "2 1/2"}], "ex": "mixed", "num": 5, "ws": "W4"}, {"n": "g5w4-6", "prompt": "9 ÷ 5 = (write a mixed number)", "fields": [{"l": "9 ÷ 5 =", "a": 1.8, "frac": 1, "show": "1 4/5"}], "ex": "mixed", "num": 6, "ws": "W4"}, {"n": "g5w4-7", "prompt": "Which division is the same as 5/6?", "choices": ["5 ÷ 6", "6 ÷ 5", "5 × 6", "6 − 5"], "ca": 0, "ex": "frac", "num": 7, "ws": "W4"}, {"n": "g5w4-8", "prompt": "17 ÷ 3 is between which two whole numbers?", "choices": ["3 and 4", "4 and 5", "5 and 6", "16 and 17"], "ca": 2, "ex": "between", "num": 8, "ws": "W4"}, {"n": "g5w4-9", "prompt": "4 friends share 3 pizzas equally. How much pizza does each friend get?", "fields": [{"l": "Pizza for each friend", "a": 0.75, "frac": 1, "show": "3/4"}], "ex": "frac", "num": 9, "ws": "W4"}, {"n": "g5w4-10", "prompt": "Sam cuts 5 yards of ribbon into 2 equal pieces. How long is each piece?", "fields": [{"l": "Yards in each piece", "a": 2.5, "frac": 1, "show": "2 1/2"}], "ex": "mixed", "num": 10, "ws": "W4"}, {"n": "g5w4-11", "prompt": "Ana pours 8 cups of soup equally into 3 bowls. How many cups are in each bowl?", "fields": [{"l": "Cups in each bowl", "a": 2.6666666666666665, "frac": 1, "show": "2 2/3"}], "ex": "mixed", "num": 11, "ws": "W4"}, {"n": "g5w4-12", "prompt": "6 students share 4 granola bars equally. How much of a bar does each student get?", "fields": [{"l": "Granola bar for each student", "a": 0.6666666666666666, "frac": 1, "show": "2/3"}], "ex": "frac", "num": 12, "ws": "W4"}, {"n": "g5w4-13", "prompt": "5 groups share 12 pounds of clay equally. How many pounds does each group get?", "fields": [{"l": "Pounds for each group", "a": 2.4, "frac": 1, "show": "2 2/5"}], "ex": "mixed", "num": 13, "ws": "W4"}, {"n": "g5w4-14", "prompt": "Ms. Lee says 3 ÷ 8 = 8/3. Is she correct?", "choices": ["Yes, 3 ÷ 8 = 8/3", "No, 3 ÷ 8 = 3/8", "No, 3 ÷ 8 = 5", "No, 3 ÷ 8 = 24"], "ca": 1, "ex": "frac", "num": 14, "ws": "W4"}], "code": "W4", "title": "Fractions as Division"}];
+ST5.forEach(s=>s.items.forEach(it=>{if(it.kind==='div'){const q=Math.floor(it.a/it.b),r=it.a%it.b;it.fields=[{l:'Quotient (the answer on top)',a:q,k:'q'},{l:'Remainder (R). Type 0 if nothing is left.',a:r,k:'r',blank0:true}]}
+  if(it.area){const [b,parts]=it.area;it.visual=()=>areaModel(b,parts,parts.map(()=>'?'))}}));
+const ALL5=ST5.flatMap(s=>s.items);
+const GKEY='ldlab-grade';
+let GRADE=(()=>{try{return localStorage.getItem(GKEY)==='5'?5:4}catch(e){return 4}})();
+let STATIONS=GRADE===5?ST5:ST4;
+function setGrade(g){GRADE=g;STATIONS=g===5?ST5:ST4;try{localStorage.setItem(GKEY,String(g))}catch(e){}home()}
+/* fractions: "3/4", "3 1/2", "7/2", "2" → value; a decimal answer is not a fraction */
+function parseFrac(t){t=String(t).trim().replace(/\s+/g,' ');if(/\./.test(t))return 'dec';
+ let m=/^(\d+)$/.exec(t);if(m)return +m[1];
+ m=/^(\d+)\s*\/\s*(\d+)$/.exec(t);if(m&&+m[2])return m[1]/m[2];
+ m=/^(\d+) (\d+)\s*\/\s*(\d+)$/.exec(t);if(m&&+m[3])return +m[1]+m[2]/m[3];return NaN}
+const same=(x,y)=>typeof x==='number'&&Math.abs(x-y)<1e-9;
+function genDiv2(nd,rem,notA){for(let t=0;t<800;t++){const b=11+rnd(78),r=rem?1+rnd(b-1):0,lo=Math.ceil((10**(nd-1)-r)/b),hi=Math.floor((10**nd-1-r)/b);if(hi<lo)continue;
+  const q=lo+rnd(hi-lo+1),a=q*b+r;if(String(a).length!==nd||a===notA||String(q).includes('0'))continue;if(b%10===0)continue;return [a,b]}return nd===3?[672,21]:[1536,24]}
+const g=(a,b)=>b?g(b,a%b):a;
+function fracStr(n,d){const k=g(n,d);n/=k;d/=k;const w=Math.floor(n/d),r=n%d;return r?(w?w+' ':'')+r+'/'+d:String(w)}
+function demo5(it){const k=it.ex;let h='';
+ if(k==='est2'){const b=pick([21,32,19,48,29,61]),rb=Math.round(b/10)*10,q=pick([2,3,4,5,6,7,8]),a=rb*q*10+pick([-7,-4,3,6,8]);
+  h=`<p>Let's estimate <b>${fmt(a)} ÷ ${b}</b>.</p><ol><li>Round the divisor: ${b} is close to <b>${rb}</b>.</li><li>Find a friendly number close to ${fmt(a)} that ${rb} divides easily: <b>${fmt(rb*q*10)}</b>. (Use your facts: ${rb/10*q} ÷ ${rb/10} = ${q}.)</li><li>${fmt(rb*q*10)} ÷ ${rb} = <b>${q*10}</b>. So the answer is about ${q*10}.</li></ol>`}
+ else if(k==='check2'){const [a,b]=genDiv2(3,true),q=Math.floor(a/b),r=a%b;
+  h=`<p>Is <b>${a} ÷ ${b} = ${q} R ${r}</b> right? Check it backward!</p><ol><li>Multiply: ${b} × ${q} = <b>${fmt(b*q)}</b>.</li><li>Add the remainder: ${fmt(b*q)} + ${r} = <b>${fmt(a)}</b>.</li><li>Is it the number you started with? Yes, so it's correct! A different number means the answer is wrong.</li></ol>`}
+ else if(k==='area2'){const b=pick([12,14,15,16,21,22]),hu=1+rnd(2),te=1+rnd(8),on=1+rnd(9),q=hu*100+te*10+on,parts=[b*hu*100,b*te*10,b*on];
+  h=`<p>Let's solve <b>${fmt(b*q)} ÷ ${b}</b> with an area model.</p>${areaModel(b,parts,[hu*100,te*10,on])}<ol><li>Break ${fmt(b*q)} into parts that ${b} divides easily: ${parts.map(fmt).join(' + ')}.</li><li>Divide each part by ${b}: ${hu*100}, ${te*10} and ${on}. Write them on top.</li><li>Add the tops: ${hu*100} + ${te*10} + ${on} = <b>${q}</b>.</li></ol>`}
+ else if(k==='partial2'){const b=pick([15,25,12,20]),t=2+rnd(7),o=1+rnd(9),q=t*10+o,a=b*q;
+  h=`<p>Let's solve <b>${fmt(a)} ÷ ${b}</b> with partial quotients. Take away big, easy groups of ${b}.</p><ol><li>${t*10} groups of ${b} = ${fmt(t*10*b)}. ${fmt(a)} − ${fmt(t*10*b)} = ${o*b} left.</li><li>${o} groups of ${b} = ${o*b}. Nothing left!</li><li>Add the groups: ${t*10} + ${o} = <b>${q}</b>.</li></ol>`}
+ else if(k==='dec'){const dp=x=>(String(x).split('.')[1]||'').length;let b,q,a;do{b=pick([2,3,4,5,6]);q=pick([1.2,2.4,1.35,3.15,0.6,2.05,1.08,1.6,2.3]);a=+(q*b).toFixed(2)}while(dp(a)!==dp(q));const places=dp(a),whole=Math.round(a*10**places),wq=whole/b;
+  h=`<p>Let's solve <b>${a} ÷ ${b}</b>.</p><ol><li>Put the decimal point in the answer straight above the decimal point in ${a}.</li><li>Divide like whole numbers: ${whole} ÷ ${b} = ${wq}.</li><li>${a} has ${places} digit${places>1?'s':''} after the decimal point, so the answer does too: <b>${q}</b>.</li><li>Check: ${q} × ${b} = ${a}. ✔</li></ol><p><b>Tip:</b> Does it make sense? ${a} ÷ ${b} should be a bit ${q<1?'less than 1':'more than '+Math.floor(q)}.</p>`}
+ else if(k==='decw'){const [d,per]=pick([[0.5,2],[0.25,4],[0.2,5],[0.1,10]]),w=2+rnd(4);
+  h=`<p>Let's solve <b>${w} ÷ ${d}</b>. Ask: <i>how many ${d}s fit in ${w}?</i></p><ol><li>${per} pieces of ${d} make 1 whole.</li><li>There are ${w} wholes, so ${w} × ${per} = <b>${w*per}</b>.</li><li>Check: ${w*per} × ${d} = ${w}. ✔</li></ol><p><b>Tip:</b> Dividing by a number less than 1 gives a <b>bigger</b> answer.</p>`}
+ else if(k==='decarea'){const b=pick([2,3,5]),w=pick([2,3,4]),t=pick([1,2,3]),a=+(b*w+b*t/10).toFixed(1);
+  h=`<p>Let's solve <b>${a} ÷ ${b}</b> with an area model.</p>${areaModel(b,[b*w,+(b*t/10).toFixed(1)],[w,t/10])}<ol><li>Break ${a} into ${b*w} and ${+(b*t/10).toFixed(1)}.</li><li>${b*w} ÷ ${b} = ${w}, and ${+(b*t/10).toFixed(1)} ÷ ${b} = ${t/10}.</li><li>Add the tops: ${w} + ${t/10} = <b>${+(w+t/10).toFixed(1)}</b>.</li></ol>`}
+ else if(k==='frac'){const [n,d]=pick([[2,3],[3,5],[1,4],[5,6],[3,8]]);
+  h=`<p><b>Story:</b> ${d} friends share ${n} sandwich${n>1?'es':''} equally. How much does each friend get?</p><ol><li>Write the division: ${n} ÷ ${d}.</li><li>The number being shared (${n}) goes <b>on top</b>. The number of friends (${d}) goes <b>on the bottom</b>.</li><li>Each friend gets <b>${n}/${d}</b> of a sandwich.</li></ol><p><b>Remember:</b> a ÷ b = a/b.</p>`}
+ else if(k==='mixed'){const [n,d]=pick([[7,3],[9,4],[11,2],[13,5],[17,6]]),w=Math.floor(n/d),r=n%d;
+  h=`<p>Let's write <b>${n} ÷ ${d}</b> as a mixed number.</p><ol><li>As a fraction: ${n} ÷ ${d} = <b>${n}/${d}</b>.</li><li>How many whole groups? ${n} ÷ ${d} = ${w} R ${r}. That's <b>${w} wholes</b>.</li><li>The ${r} left over is split into ${d} parts: <b>${r}/${d}</b>.</li><li>So ${n} ÷ ${d} = <b>${w} ${r}/${d}</b>.</li></ol>`}
+ else if(k==='between'){const d=pick([3,4,6]),n=d*(2+rnd(5))+1+rnd(d-1),w=Math.floor(n/d);
+  h=`<p>Where is <b>${n} ÷ ${d}</b>?</p><ol><li>${d} × ${w} = ${d*w}, which is less than ${n}.</li><li>${d} × ${w+1} = ${d*(w+1)}, which is more than ${n}.</li><li>So ${n} ÷ ${d} is between <b>${w} and ${w+1}</b>. (It's ${fracStr(n,d)}.)</li></ol>`}
+ else return null;
+ return `<div class="demo"><h4>🧪 Lab demo (different numbers)</h4>${h}</div>`}
+/* Grade 5 quiz: new problems every try */
+function q5Div(nd,rem){const [a,b]=genDiv2(nd,rem);const q=Math.floor(a/b),r=a%b;return {kind:'div',a,b,ex:'div',fields:[{l:'Quotient (the answer on top)',a:q},{l:'Remainder (R). Type 0 if nothing is left.',a:r,blank0:true}]}}
+function q5Dec(){const b=pick([2,3,4,5,6,8]),q=pick([1.2,2.4,1.35,3.15,0.6,2.05,1.08,4.5,0.35]),a=+(q*b).toFixed(2);return {prompt:`${a} ÷ ${b} =`,fields:[{l:`${a} ÷ ${b} =`,a:q}],ex:'dec'}}
+function q5DecW(){const [d,per]=pick([[0.5,2],[0.25,4],[0.2,5],[0.1,10]]),w=2+rnd(7);return {prompt:`${w} ÷ ${d} =`,fields:[{l:`${w} ÷ ${d} =`,a:w*per}],ex:'decw'}}
+function q5Frac(m){const d=pick([2,3,4,5,6,8,10,12]);let n=m?d+1+rnd(2*d-1):1+rnd(d-1);if(m&&n%d===0)n++;
+ return {prompt:m?`${d} friends share ${n} pounds of trail mix equally. How many pounds does each friend get? Write a mixed number.`:`${d} friends share ${n} pizza${n>1?'s':''} equally. How much pizza does each friend get?`,fields:[{l:'Each friend gets',a:n/d,frac:1,show:fracStr(n,d)}],ex:m?'mixed':'frac'}}
+function q5Word(){const b=pick([24,32,45,18,52]),q=11+rnd(30),r=1+rnd(b-1),a=q*b+r;return {prompt:`${fmt(a)} people are going to a game. Each bus holds ${b} people. How many buses are needed so everyone can go?`,fields:[{l:'Buses needed',a:q+1,floor:q}],ex:'roundup'}}
+function startQuiz5(){const items=shuffle([q5Div(3,false),q5Div(3,true),q5Div(4,false),q5Div(4,true),q5Dec(),q5Dec(),q5DecW(),q5Frac(false),q5Frac(true),q5Word()]);
+ S.quiz={items,res:Array(items.length).fill(null),g:5};S.i=0;renderItem();show('work')}
+const ALL=ALL4.concat(ALL5);
 
 /* ---------- long division worked example ---------- */
 function ld(a,b){const ds=String(a).split('').map(Number);let cur=0,started=false;const steps=[];
@@ -400,11 +459,11 @@ function genDiv(nd,rem,zero,notA,qlen){for(let t=0;t<800;t++){const b=2+rnd(8),r
     if(String(a).length!==nd||a===notA)continue;if(qlen&&qs.length!==qlen)continue;
     if(zero?!/^\d+0\d$/.test(qs):qs.includes('0'))continue;return [a,b]}
   return nd===2?(rem?[47,3]:[72,4]):(zero?[315,3]:(rem?[517,4]:[364,4]))}
-function similar(a,b){const q=Math.floor(a/b);return genDiv(String(a).length,a%b>0,/\d0\d$/.test(String(q)),a,String(q).length)}
+function similar(a,b){const q=Math.floor(a/b);if(b>=10)return genDiv2(String(a).length,a%b>0,a);return genDiv(String(a).length,a%b>0,/\d0\d$/.test(String(q)),a,String(q).length)}
 function areaModel(b,parts,tops){return `<div class="am" style="grid-template-columns:auto repeat(${parts.length},auto)"><div class="lab"></div>${tops.map(t=>`<div class="lab">${t}</div>`).join('')}<div class="lab" style="align-self:center">${b}</div>${parts.map(p=>`<div>${fmt(p)}</div>`).join('')}</div>`}
 
 /* lab demos: a different example, in the simplest words */
-function demo(it){const k=it.ex;let h='';
+function demo(it){const k=it.ex;let h='';const d5=demo5(it);if(d5)return d5;
  if(k==='div'){const [a,b]=similar(it.a,it.b);h=worked(a,b)}
  else if(k==='area'){const b=3+rnd(7),t=2+rnd(8),o=1+rnd(9),a=b*(t*10+o);
   h=`<p>Let's solve <b>${a} ÷ ${b}</b> with an area model.</p>${areaModel(b,[b*t*10,b*o],[t*10,o])}<ol><li>Break ${a} into two parts that ${b} can split easily: <b>${b*t*10}</b> and <b>${b*o}</b>.</li><li>${b*t*10} ÷ ${b} = <b>${t*10}</b>. Write it on top of that box.</li><li>${b*o} ÷ ${b} = <b>${o}</b>. Write it on top of that box.</li><li>Add the tops: ${t*10} + ${o} = <b>${t*10+o}</b>.</li></ol><p><b>Answer:</b> ${a} ÷ ${b} = ${t*10+o}.</p>`}
@@ -436,7 +495,9 @@ function hint(it,vals){
   if(uq*b>a)return `Your answer is too big. ${uq} × ${b} = ${fmt(uq*b)}, which is more than ${a}.`;
   return `Not yet. Go slowly: Divide, Multiply, Subtract, Bring down. Then check by multiplying.`}
  const f=it.fields||[];
- for(let i=0;i<f.length;i++){const v=vals[i];if(v===f[i].a)continue;
+ for(let i=0;i<f.length;i++){const v=vals[i];if(same(v,f[i].a))continue;
+  if(f[i].frac&&typeof v==='number'&&v>0&&same(1/v,f[i].a))return `Your fraction is upside down. The number being shared goes on top, and the number of groups goes on the bottom.`;
+  if(typeof v==='number'&&!f[i].frac&&f[i].a%1!==0&&(same(v*10,f[i].a)||same(v/10,f[i].a)||same(v*100,f[i].a)||same(v/100,f[i].a)))return `The digits are right, but the decimal point is in the wrong place. Line it up straight above the decimal point in the problem.`;
   if(f[i].floor!=null&&v===f[i].floor)return `Some students would be left without a van! Think about the leftovers.`;
   if(f[i].ceil!=null&&v===f[i].ceil)return `That last piece is too short to be a full bookmark. Does it count?`;
   if(f[i].quo!=null&&v===f[i].quo)return `That's how many boxes get filled. The question asks how many cookies are <b>left over</b>.`}
@@ -455,21 +516,25 @@ const open=(p,s)=>s===0||sDone(p,s-1);
 let S={st:0,i:0,quiz:null};
 function show(id){['home','work','teach'].forEach(x=>$(x).classList.toggle('hide',x!==id));try{speechSynthesis.cancel()}catch(e){}window.scrollTo(0,0)}
 function home(){const p=P();$('hi').textContent=`Welcome, ${who()}!`;$('stars').textContent=p.stars;
- const all=STATIONS.every((s,i)=>sDone(p,i));
+ const all=STATIONS.every((s,i)=>sDone(p,i)),passed=GRADE===5?p.passed5:p.passed;
+ $('gtabs').innerHTML=[4,5].map(g=>`<button type="button" data-g="${g}" aria-pressed="${GRADE===g}">Grade ${g}<small>${g===4?'1-digit divisors':'2-digit divisors, decimals, fractions'}</small></button>`).join('');
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>setGrade(+b.dataset.g));
+ const WS={4:[['Long division practice','long-division-practice']],5:[['Worksheet 1','worksheet-1-divide-by-2-digit'],['Worksheet 2','worksheet-2-4-digit-by-2-digit'],['Worksheet 3','worksheet-3-dividing-decimals'],['Worksheet 4','worksheet-4-fractions-as-division']]};
+ $('wslinks').innerHTML='🖨️ Printable: '+WS[GRADE].map(([t,f])=>`<a href="worksheets/${f}.pdf" target="_blank" rel="noopener">${t}</a>`).join(' · ');
  $('stations').innerHTML=STATIONS.map((s,i)=>{const d=s.items.filter(it=>p.done[it.n]).length,o=open(p,i);
   return `<button type="button" class="st${sDone(p,i)?' done':''}" data-s="${i}" ${o?'':'disabled'}><span class="num">${sDone(p,i)?'✓':i+1}</span><span><b>Station ${i+1}: ${esc(s.t)}</b><small>${esc(s.s)}</small></span><span class="tag">${o?`${d}/${s.items.length}`:'🔒'}</span></button>`}).join('')+
-  `<button type="button" class="st quizbtn" id="qbtn" ${all?'':'disabled'}><span class="num" style="background:#1b1b1b">Q</span><span><b>Lab Quiz: 10 new problems</b><small>${all?'Get 8 or more right to pass. New problems every try.':'Opens when all 6 stations are done.'}</small></span><span class="tag">${p.passed?'Passed ✓':all?'Go!':'🔒'}</span></button>`;
+  `<button type="button" class="st quizbtn" id="qbtn" ${all?'':'disabled'}><span class="num" style="background:#1b1b1b">Q</span><span><b>${GRADE===5?'Grade 5 ':''}Lab Quiz: 10 new problems</b><small>${all?'Get 8 or more right to pass. New problems every try.':`Opens when all ${STATIONS.length} stations are done.`}</small></span><span class="tag">${passed?'Passed ✓':all?'Go!':'🔒'}</span></button>`;
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=+b.dataset.s,its=STATIONS[s].items;S.quiz=null;S.st=s;S.i=Math.max(0,its.findIndex(it=>!p.done[it.n]));if(S.i<0)S.i=0;renderItem();show('work')});
- const q=$('qbtn');if(q)q.onclick=startQuiz;
+ const q=$('qbtn');if(q)q.onclick=GRADE===5?startQuiz5:startQuiz;
  show('home')}
 
 function list(){return S.quiz?S.quiz.items:STATIONS[S.st].items}
 function renderItem(){const p=P(),its=list(),it=its[S.i],quiz=!!S.quiz;
- $('wtitle').textContent=quiz?'Lab Quiz':`Station ${S.st+1}: ${STATIONS[S.st].t}`;
+ $('wtitle').textContent=quiz?(S.quiz.g===5?'Grade 5 Lab Quiz':'Lab Quiz'):`${GRADE===5?'Grade 5 · ':''}Station ${S.st+1}: ${STATIONS[S.st].t}`;
  $('dots').innerHTML=its.map((x,k)=>`<i class="${(quiz?S.quiz.res[k]!=null:p.done[x.n])?'d':''}${k===S.i?' c':''}"></i>`).join('');
  $('count').textContent=`${S.i+1} of ${its.length}`;
  const done=quiz?S.quiz.res[S.i]!=null:!!p.done[it.n];
- const label=quiz?`Quiz problem ${S.i+1}`:`Problem ${it.n}`;
+ const label=quiz?`Quiz problem ${S.i+1}`:(it.ws?`Worksheet ${it.ws.slice(1)} · Problem ${it.num}`:`Problem ${it.n}`);
  const box=it.kind==='div'&&!quiz&&!done&&window.ECLongDiv;
  let h=`<p class="note" style="margin:0">${label}</p>`;
  if(it.kind==='div')h+=`<p class="prob">${it.a} ÷ ${it.b} = ?</p>`;else h+=`<p class="prompt">${esc(it.prompt)}</p>`;
@@ -493,7 +558,7 @@ function renderItem(){const p=P(),its=list(),it=its[S.i],quiz=!!S.quiz;
  $('next').disabled=!done;
  const fi=box?null:$('item').querySelector('.fld input:not([disabled])');if(fi&&!done)fi.focus({preventScroll:true})}
 
-function vals(it){return (it.fields||[]).map((f,k)=>{const v=$('f'+k).value.replace(/[,\s]/g,'');if(v===''&&f.blank0)return 0;return v===''?null:Number(v)})}
+function vals(it){return (it.fields||[]).map((f,k)=>{if(f.frac){const t=$('f'+k).value.trim();return t===''?null:parseFrac(t)}const v=$('f'+k).value.replace(/[,\s$]/g,'');if(v===''&&f.blank0)return 0;return v===''?null:Number(v)})}
 function realWords(t){const w=t.toLowerCase().match(/[a-z]+/g)||[];if(w.length<12)return false;const ok=w.filter(x=>/[aeiouy]/.test(x)&&x.length<=14&&!/(.)\1\1/.test(x)&&!/[bcdfghjklmnpqrstvwxz]{5}/.test(x));return ok.length/w.length>=.85}
 
 function check(){const its=list(),it=its[S.i],p=P(),quiz=!!S.quiz;
@@ -502,9 +567,10 @@ function check(){const its=list(),it=its[S.i],p=P(),quiz=!!S.quiz;
   if(!/150/.test(t)||!/\b7\b|seven/i.test(t)||!/22|twenty[- ]two/i.test(t)){$('fb').innerHTML=`<div class="fb no"><h3>Almost</h3><p>Your story needs the numbers <b>150</b> and <b>7</b>, and your answer <b>22</b>.</p>${demo(it)}</div>`;return}
   p.written=t;p.done[it.n]=true;saveP(p);$('fb').innerHTML=`<div class="fb ok"><h3>✓ Saved for Mr. Echols</h3><p>Great thinking! Your teacher will read your story.</p></div>`;finish(true);return}
  const v=vals(it);
- if(v.some(x=>x===null||Number.isNaN(x))){$('fb').innerHTML=`<div class="fb no"><p>Fill in every box with a number first.</p></div>`;return}
+ if(v.some(x=>x==='dec')){$('fb').innerHTML=`<div class="fb no"><p>Write your answer as a fraction or mixed number, like 3/4 or 2 1/3.</p></div>`;return}
+ if(v.some(x=>x===null||Number.isNaN(x))){$('fb').innerHTML=`<div class="fb no"><p>Fill in every box with a number first.${(it.fields||[]).some(f=>f.frac)?' For fractions, type like 3/4 or 2 1/3.':''}</p></div>`;return}
  let sel=-1;if(it.choices){const b=document.querySelector('#ch button[aria-pressed=true]');if(!b){$('fb').innerHTML=`<div class="fb no"><p>Pick an answer choice first.</p></div>`;return}sel=+b.dataset.c}
- const fOk=(it.fields||[]).map((f,k)=>v[k]===f.a),cOk=!it.choices||sel===it.ca,ok=fOk.every(Boolean)&&cOk;
+ const fOk=(it.fields||[]).map((f,k)=>same(v[k],f.a)),cOk=!it.choices||sel===it.ca,ok=fOk.every(Boolean)&&cOk;
  (it.fields||[]).forEach((f,k)=>{$('f'+k).classList.toggle('good',fOk[k]);$('f'+k).classList.toggle('bad',!fOk[k])});
  if(it.choices&&!cOk)document.querySelector(`#ch button[data-c="${sel}"]`).classList.add('bad');
  if(quiz){S.quiz.res[S.i]=ok;$('fb').innerHTML=ok?`<div class="fb ok"><h3>✓ Correct!</h3></div>`:`<div class="fb no"><h3>Not quite</h3><p>${hint(it,v)}</p>${demo(it)}</div>`;
@@ -528,7 +594,7 @@ function finish(){$('chk').disabled=true;$('item').querySelectorAll('input,texta
 $('prev').onclick=()=>{if(S.i>0){S.i--;renderItem();window.scrollTo(0,0)}};
 $('next').onclick=()=>{const its=list();if(S.i<its.length-1){S.i++;renderItem();window.scrollTo(0,0);return}
  if(S.quiz)return quizEnd();
- const p=P(),s=S.st;$('item').innerHTML=`<p class="big">🎉</p><h2 class="center">Station ${s+1} complete!</h2><p class="center">${s<STATIONS.length-1?'The next station is open.':'All stations done! The Lab Quiz is open.'}</p><p class="center"><button class="go" id="h2" type="button">Back to stations</button></p>`;
+ const p=P(),s=S.st;$('item').innerHTML=`<p class="big">🎉</p><h2 class="center">Station ${s+1} complete!</h2><p class="center">${s<STATIONS.length-1?'The next station is open.':`All stations done! The ${GRADE===5?'Grade 5 ':''}Lab Quiz is open.`}</p><p class="center"><button class="go" id="h2" type="button">Back to stations</button></p>`;
  $('h2').onclick=home;$('next').disabled=true;$('prev').disabled=true;try{window.ECFun&&ECFun.confetti&&ECFun.confetti()}catch(e){}};
 $('back').onclick=()=>{if(S.quiz&&!confirm('Leave the quiz? Your answers will not count.'))return;S.quiz=null;home()};
 
@@ -541,11 +607,11 @@ function qWord(k){const b=4+rnd(6);let q,r,a;
  q=20+rnd(30);r=1+rnd(b-1);a=q*b+r;return {prompt:`${b} classes share ${a} pencils equally. How many pencils does each class get? How many are left over?`,fields:[{l:'Pencils for each class',a:q},{l:'Pencils left over',a:r}],ex:'share'}}
 function startQuiz(){const items=shuffle([qDiv(2,false,false),qDiv(2,true,false),qDiv(3,false,false),qDiv(3,false,true),qDiv(3,true,false),qDiv(3,true,false),qWord('roundup'),qWord('drop'),qWord('leftover'),qWord('share')]);
  S.quiz={items,res:Array(items.length).fill(null)};S.i=0;renderItem();show('work')}
-function quizEnd(){const sc=S.quiz.res.filter(Boolean).length,n=S.quiz.items.length,pass=sc>=8,p=P();
- p.quiz.push({score:sc,n,d:Date.now()});if(pass)p.passed=true;saveP(p);
- try{window.ECGrades&&ECGrades.report({quiz:'Long Division Lab quiz',score:sc,total:n,passed:pass,kind:'app quiz'})}catch(e){}
+function quizEnd(){const sc=S.quiz.res.filter(Boolean).length,n=S.quiz.items.length,pass=sc>=8,p=P(),g5=S.quiz.g===5;
+ p.quiz.push({score:sc,n,d:Date.now(),g:g5?5:4});if(pass){if(g5)p.passed5=true;else p.passed=true}saveP(p);
+ try{window.ECGrades&&ECGrades.report({quiz:g5?'Long Division Lab Grade 5 quiz':'Long Division Lab quiz',score:sc,total:n,passed:pass,kind:'app quiz'})}catch(e){}
  S.quiz=null;
- $('item').innerHTML=`<p class="big">${pass?'🏆':'💪'}</p><h2 class="center">You got ${sc} out of ${n}</h2><p class="center">${pass?'<b>Mastery!</b> You passed the Lab Quiz. Your score was sent to Mr. Echols.':sc>=6?'<b>Almost!</b> You need 8 to pass. Look over the lab demos and try again. You will get new problems.':'<b>Not yet.</b> Go back to a station for more practice, then try again. You will get new problems.'}</p><p class="center"><button class="go" id="h2" type="button">Back to stations</button></p>`;
+ $('item').innerHTML=`<p class="big">${pass?'🏆':'💪'}</p><h2 class="center">You got ${sc} out of ${n}</h2><p class="center">${pass?`<b>Mastery!</b> You passed the ${g5?'Grade 5 ':''}Lab Quiz. Your score was sent to Mr. Echols.`:sc>=6?'<b>Almost!</b> You need 8 to pass. Look over the lab demos and try again. You will get new problems.':'<b>Not yet.</b> Go back to a station for more practice, then try again. You will get new problems.'}</p><p class="center"><button class="go" id="h2" type="button">Back to stations</button></p>`;
  $('h2').onclick=home;$('next').disabled=true;$('prev').disabled=true;$('dots').innerHTML='';$('count').textContent='';
  if(pass)try{window.ECFun&&ECFun.confetti&&ECFun.confetti()}catch(e){}}
 
@@ -571,14 +637,17 @@ $('tf').addEventListener('submit',e=>{e.preventDefault();const c=$('tc').value;
  const go=r=>{if(r==='ok'){$('tf').classList.add('hide');$('tbody').classList.remove('hide');renderT()}else $('terr').textContent=(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||'That code is not right.'};
  if(window.ClassGate&&ClassGate.checkCode)ClassGate.checkCode(c).then(go);else go(c==='8531'?'ok':'wrong')});
 const day=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-function keyText(it){if(it.kind==='div'){const q=Math.floor(it.a/it.b),r=it.a%it.b;return q+(r?' R '+r:'')}
+function keyText(it){if(it.kind==='div'){const q=Math.floor(it.a/it.b),r=it.a%it.b;return fmt(q)+(r?' R '+r:'')}
  if(it.kind==='write')return 'Answers vary. 150 ÷ 7 = 21 R 3, so the story must need one more group for the 3 left over (round up to 22).';
- const parts=(it.fields||[]).map(f=>`${f.l} ${fmt(f.a)}`);if(it.choices)parts.unshift(it.choices[it.ca]);return parts.join('; ')}
+ const parts=(it.fields||[]).map(f=>`${f.l} ${f.frac?f.show:fmt(f.a)}`);if(it.choices)parts.unshift(it.choices[it.ca]);return parts.join('; ')}
+const label=k=>{const it=ALL.find(x=>x.n==k);return it&&it.ws?`G5 ${it.ws} #${it.num}`:`#${k}`};
 function renderT(){const all=store.get(),names=Object.keys(all).sort();
- $('tres').innerHTML=names.length?`<table class="tt"><thead><tr><th>Student</th><th>Problems done</th><th>Stars</th><th>Most missed</th><th>Quiz scores</th><th>Passed</th></tr></thead><tbody>${names.map(n=>{const p=all[n],d=Object.keys(p.done||{}).length,mm=Object.entries(p.miss||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`#${k} (${v}×)`).join(', ');
-  return `<tr><td>${esc(n)}</td><td>${d}/${ALL.length}</td><td>${p.stars||0}</td><td>${mm||'None'}</td><td>${(p.quiz||[]).map(q=>`${q.score}/${q.n} <span class="note">${day(q.d)}</span>`).join('<br>')||'—'}</td><td>${p.passed?'✓ Mastery':'Not yet'}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">No student work on this Chromebook yet.</p>';
+ const cnt=(p,list)=>list.filter(it=>(p.done||{})[it.n]).length;
+ $('tres').innerHTML=names.length?`<table class="tt"><thead><tr><th>Student</th><th>Grade 4 done</th><th>Grade 5 done</th><th>Stars</th><th>Most missed</th><th>Quiz scores</th><th>Passed</th></tr></thead><tbody>${names.map(n=>{const p=all[n],mm=Object.entries(p.miss||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${label(k)} (${v}×)`).join(', ');
+  return `<tr><td>${esc(n)}</td><td>${cnt(p,ALL4)}/${ALL4.length}</td><td>${cnt(p,ALL5)}/${ALL5.length}</td><td>${p.stars||0}</td><td>${mm||'None'}</td><td>${(p.quiz||[]).map(q=>`${q.g===5?'G5 ':'G4 '}${q.score}/${q.n} <span class="note">${day(q.d)}</span>`).join('<br>')||'—'}</td><td>G4: ${p.passed?'✓ Mastery':'Not yet'}<br>G5: ${p.passed5?'✓ Mastery':'Not yet'}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">No student work on this Chromebook yet.</p>';
  const w=names.filter(n=>all[n].written);$('twrite').innerHTML=w.length?w.map(n=>`<p><b>${esc(n)}:</b> ${esc(all[n].written)}</p>`).join(''):'<p class="note">None yet.</p>';
- $('tkey').innerHTML=`<table class="tt"><thead><tr><th>#</th><th>Problem</th><th>Answer</th></tr></thead><tbody>${ALL.map(it=>`<tr><td>${it.n}</td><td>${esc(it.kind==='div'?`${it.a} ÷ ${it.b}`:it.prompt)}</td><td>${esc(keyText(it))}</td></tr>`).join('')}</tbody></table>`}
+ const tbl=(title,list)=>`<h4 style="margin:14px 0 4px">${esc(title)}</h4><table class="tt"><thead><tr><th>#</th><th>Problem</th><th>Answer</th></tr></thead><tbody>${list.map(it=>`<tr><td>${it.num||it.n}</td><td>${esc(it.kind==='div'?`${fmt(it.a)} ÷ ${it.b}`:it.prompt)}</td><td>${esc(keyText(it))}</td></tr>`).join('')}</tbody></table>`;
+ $('tkey').innerHTML=tbl('Grade 4 · Long Division Practice (problems 1–36)',ALL4)+ST5.map(st=>tbl(`Grade 5 · ${st.code.replace('W','Worksheet ')}: ${st.title} (${st.s.split(' · ')[0]})`,st.items)).join('')}
 $('tprint').onclick=()=>window.print();
 $('tclr').onclick=()=>{if(confirm('Delete every saved result on this Chromebook?')){store.set({});renderT()}};
 

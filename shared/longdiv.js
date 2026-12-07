@@ -66,7 +66,7 @@
     function prompt(task) {
       var s = task.k != null ? P.steps[task.k] : null;
       if (task.t === "fit") return ["Can " + b + " fit into " + P.ds[0] + "?", "Look at the first digit of " + a + "."];
-      if (task.t === "div") return ["Divide: How many " + b + "s fit in " + s.cur + "?", s.qd === 0 ? "If none fit, type 0." : "Type the number on top, in the yellow column."];
+      if (task.t === "div") return ["Divide: How many " + b + "s fit in " + s.cur + "?", s.qd === 0 ? "If none fit, type 0." : b >= 10 ? "Tip: round " + b + " to " + Math.round(b / 10) * 10 + " to estimate, then check with multiplying." : "Type the number on top, in the yellow column."];
       if (task.t === "mul") return ["Multiply: " + s.qd + " × " + b + " = ?", "Type it under " + s.cur + "."];
       if (task.t === "sub") return ["Subtract: " + s.cur + " − " + s.prod + " = ?", "Type what is left."];
       if (task.t === "bring") return ["Bring down the " + P.steps[task.k].d + ".", "Press the button to bring it down next to " + P.steps[task.k - 1].rem + "."];
