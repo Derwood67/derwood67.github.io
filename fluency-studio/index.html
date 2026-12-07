@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluency Studio · Grades 6–12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Lexend:wght@400;600&family=Noto+Sans+SC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Fluency Studio" data-subject="flu" data-tags="Grades 6–12|RL/RI.10|RL/RI.1–2, 4"></script>
+<style>
+/* Fluency Studio: a video lesson with a real teacher as the host, then the student reads aloud and answers questions.
+   Video lesson structure: hook, model, think-aloud, your turn, practice, second read, check, wrap. */
+:root{--navy:#14213D;--navy2:#1F2E52;--ink:#16202F;--mut:#5B6578;--line:#DCE1EA;--paper:#fff;--bg:#F3F5F9;
+  --coral:#E8604C;--coralD:#C94A37;--mint:#2BB39A;--mintBg:#E3F6F1;--sun:#F6C445;--sky:#3E7CC9;--bad:#B3261E;--badBg:#FCE6E3;
+  --disp:"Fraunces",Georgia,serif;--body:"Inter","Segoe UI",system-ui,sans-serif;--read:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
+body.readable{--disp:"Lexend",sans-serif;--body:"Lexend",sans-serif;--read:"Lexend",sans-serif;letter-spacing:.03em;word-spacing:.12em}
+body.readable .text{line-height:2.2}
+html[lang^=zh] body{--body:"Noto Sans SC","Inter",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{background:var(--navy);color:#fff;padding:12px max(3vw,14px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font:700 20px/1.2 var(--disp);margin:0}.top .sub{color:#AFC0DD;font-size:14px}
+.top .sp{flex:1}
+.tb{background:#2B3B63;border:0;border-radius:8px;min-height:40px;padding:0 12px;font-weight:600;font-size:14px;color:#fff}
+.tb[aria-pressed=true]{background:var(--sun);color:var(--navy)}
+.steps[hidden]{display:none}.steps{display:flex;gap:4px;padding:10px max(3vw,14px);background:var(--navy2);overflow-x:auto}
+.steps span{flex:1;min-width:92px;text-align:center;font-size:12px;font-weight:600;color:#9FB0CF;padding:8px 6px 6px;border-top:4px solid #3A4A73;border-radius:2px;white-space:nowrap}
+.steps span.done{color:#fff;border-color:var(--mint)}.steps span.on{color:#fff;border-color:var(--coral)}
+main{max-width:1320px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+/* home */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin:10px 0 26px}
+.hero h2{font:700 clamp(28px,4vw,46px)/1.08 var(--disp);margin:0 0 10px}.hero p{color:var(--mut);margin:0 0 8px;max-width:60ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.lcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 22px rgba(20,33,61,.06)}
+.lcard .band{background:var(--navy);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lcard .band b{font:700 20px/1.2 var(--disp)}.lcard .band span{font-size:13px;color:#C9D5EA}
+.lcard .in{padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pill{display:inline-block;background:var(--mintBg);color:#11705F;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.lcard .stds{font-size:13px;color:var(--mut)}
+.go{background:var(--coral);color:#fff;border:0;border-radius:10px;min-height:48px;padding:0 22px;font-weight:700;font-size:16px;box-shadow:0 2px 0 var(--coralD)}
+.go:hover{background:var(--coralD)}.go:disabled{opacity:.45;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.go.mint{background:var(--mint);box-shadow:0 2px 0 #1E8A76}
+/* lesson */
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.screen{position:relative;background:#0D1424;border-radius:14px;overflow:hidden;aspect-ratio:16/9;box-shadow:0 10px 30px rgba(13,20,36,.25)}
+.screen video{width:100%;height:100%;object-fit:cover;display:block;background:#0D1424}
+.screen .cap{position:absolute;left:4%;right:4%;bottom:5%;text-align:center;pointer-events:none}
+.screen .cap span:empty{display:none}.screen .cap span{background:rgba(8,12,22,.82);color:#fff;font:600 clamp(14px,1.6vw,19px)/1.45 var(--body);padding:.25em .6em;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.screen .tag{position:absolute;top:12px;left:12px;background:rgba(8,12,22,.7);color:#fff;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 12px}
+.screen .ctrls{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.screen .ctrls button{background:rgba(8,12,22,.7);border:0;color:#fff;border-radius:999px;min-width:40px;height:40px;font-weight:700;padding:0 12px}
+.nocam{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#C9D5EA;padding:20px;background:radial-gradient(circle at 50% 35%,#24345C,#0D1424 70%)}
+.nocam .who{width:86px;height:86px;border-radius:50%;background:#2B3B63;display:grid;place-items:center;font:700 30px var(--disp);color:#fff;margin:0 auto 10px;box-shadow:0 0 0 6px rgba(255,255,255,.06)}
+.nocam .who.talk{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(232,96,76,.25)}}
+.nocam small{display:block;color:#8FA2C6;margin-top:4px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 22px rgba(20,33,61,.06)}
+.panel h2{font:700 24px/1.15 var(--disp);margin:0 0 6px}.panel h3{font:700 18px/1.2 var(--disp);margin:0 0 6px}
+.panel .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--coralD)}
+.text{font:17.5px/1.85 var(--read);max-height:52vh;overflow:auto;padding-right:6px}
+.text p{margin:0 0 .8em}
+.w{border-radius:4px;padding:0 1px;transition:background .15s}
+.w.now{background:#FFE7A3;box-shadow:inset 0 -3px 0 var(--sun)}.w.ok{color:#0E6B5A}.w.miss{background:var(--badBg);text-decoration:underline wavy var(--bad)}
+.w.heard{background:#E6F0FB}
+.vocab{display:grid;gap:8px;margin-top:12px}.vocab div{border-left:4px solid var(--sky);background:#F2F6FC;border-radius:6px;padding:8px 12px}
+.vocab b{font-family:var(--read)}
+.callout{border-left:5px solid var(--coral);background:#FFF4F1;border-radius:6px;padding:10px 14px;margin:0 0 10px;font-weight:500;opacity:0;transform:translateY(8px);transition:.5s}
+.callout.on{opacity:1;transform:none}
+.phr{font:19px/1.9 var(--read);background:#F8F9FC;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.phr .sl{color:var(--coral);font-weight:700;padding:0 .2em}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.bar .sp{flex:1}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat div{background:#F8F9FC;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.stat b{display:block;font:700 30px/1.1 var(--disp)}.stat span{font-size:13px;color:var(--mut)}
+.up{color:#0E6B5A}.down{color:var(--bad)}
+.mic{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--mut)}.mic i{width:12px;height:12px;border-radius:50%;background:#C5CCD8}.mic.on i{background:var(--coral);animation:pulse2 1s infinite}@keyframes pulse2{50%{opacity:.3}}
+.q{font-weight:600;font-size:17px;margin:4px 0 12px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:0 0 8px;min-height:48px}
+.opt:hover{border-color:var(--sky);background:#F5F9FF}.opt .L{flex:none;width:28px;height:28px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt.right{border-color:var(--mint);background:var(--mintBg)}.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.fb{border-radius:10px;padding:10px 14px;margin:8px 0;font-weight:500}.fb.good{background:var(--mintBg);color:#0B5B4C}.fb.bad{background:var(--badBg);color:#8A1D16}
+.rate{display:grid;gap:8px;margin:10px 0}.rate div{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.rate .opts{display:flex;gap:4px}.rate .opts button{min-width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:700}
+.rate .opts button[aria-pressed=true]{background:var(--navy);color:#fff}
+.note{font-size:13.5px;color:var(--mut)}
+.flash{animation:fl .7s}@keyframes fl{0%{box-shadow:0 0 0 6px var(--sun)}100%{box-shadow:0 0 0 0 transparent}}
+#ruler{position:fixed;left:0;right:0;height:2.4em;pointer-events:none;z-index:50;background:rgba(255,236,150,.28);border-top:2px solid rgba(180,140,0,.5);border-bottom:2px solid rgba(180,140,0,.5);display:none}body.readable #ruler{display:block}
+/* dialogs */
+.dlg{position:fixed;inset:0;background:rgba(10,16,30,.55);display:grid;place-items:center;z-index:100;padding:16px}
+.dlg .box{background:#fff;border-radius:14px;max-width:1100px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.dlg h2{font:700 24px var(--disp);margin:0 0 6px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:10px 0 14px}.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font-weight:600;color:var(--mut);min-height:44px}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--coral)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#F3F5F9;font-size:13px}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.prompter{background:#0D1424;color:#fff;border-radius:12px;padding:16px 18px;font:500 20px/1.6 var(--body);max-height:46vh;overflow:auto}
+.cliprow{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 6px}
+.cliprow.sel{border-color:var(--coral);background:#FFF4F1}.ok{color:#0E6B5A;font-weight:700}.no{color:var(--mut)}
+.goog-te-banner-frame,.skiptranslate>iframe,#goog-gt-tt{display:none!important}body{top:0!important}#gte{position:absolute;left:-9999px}
+@media(max-width:900px){.stage,.hero,.rec{grid-template-columns:minmax(0,1fr)}.text{max-height:none}}
+@media(prefers-reduced-motion:reduce){.callout,.w{transition:none}.nocam .who.talk,.mic.on i{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Fluency Studio</h1><div class="sub" id="crumb">Read aloud, read smarter · Grades 6–12</div></div>
+  <span class="sp"></span>
+  <button class="tb" id="bCC" aria-pressed="true" title="Captions on the video (deaf or hard of hearing)">CC Captions</button>
+  <button class="tb" id="bTr" title="Full transcript of what the teacher says">Transcript</button>
+  <button class="tb" id="bAa" aria-pressed="false" title="Dyslexia-friendly font, wider spacing and a reading ruler">Aa Easier reading</button>
+  <button class="tb" id="bLang" title="Language (the teacher sets this)">🌐 <span id="langlbl" translate="no" class="notranslate">English</span></button>
+  <button class="tb" id="bTeach" title="Teacher dashboard and video studio">Teacher</button>
+</header>
+<nav class="steps" id="steps" aria-label="Lesson steps" hidden></nav>
+<main id="app"></main>
+<div id="ruler" aria-hidden="true"></div><div id="gte"></div>
+<script src="lessons.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s), app = $('#app'), L = window.FS_LESSONS, CLIPS = window.FS_CLIPS;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const CODE = '8531';
+const norm = w => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
+const words = l => l.paras.flat().join(' ').split(/\s+/).filter(Boolean);
+const NUMS = { '2019': ['twenty', 'nineteen'], '1863': ['eighteen', 'sixty', 'three'] };
+const SAY = { '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten', '11': 'eleven', '12': 'twelve', '20': 'twenty', '80': 'eighty', '1st': 'first', '2nd': 'second', '3rd': 'third', '4th': 'fourth', '5th': 'fifth', '6th': 'sixth', '7th': 'seventh', '8th': 'eighth', '9th': 'ninth', '10th': 'tenth', 'cannot': 'can', 'dr': 'doctor', 'mr': 'mister' };
+let cc = true, tab = 'results';
+
+/* ---------------- access + language ---------------- */
+$('#bCC').onclick = e => { cc = !cc; e.currentTarget.setAttribute('aria-pressed', cc); document.querySelectorAll('.cap').forEach(c => c.hidden = !cc); };
+$('#bAa').onclick = e => { const on = document.body.classList.toggle('readable'); e.currentTarget.setAttribute('aria-pressed', on); store.set('fs-readable', on); };
+if (store.get('fs-readable', false) || /dyslexia/.test(location.search)) { document.body.classList.add('readable'); $('#bAa').setAttribute('aria-pressed', 'true'); }
+document.addEventListener('pointermove', e => { $('#ruler').style.top = (e.clientY - 18) + 'px'; });
+const LANGS = [['en', 'English', 'en-US'], ['es', 'Español', 'es'], ['fr', 'Français', 'fr'], ['zh-CN', '中文 (普通话)', 'zh-CN'], ['pt', 'Português', 'pt-BR']];
+const qL = (new URLSearchParams(location.search).get('lang') || '').replace(/^zh$/i, 'zh-CN');
+let lang = LANGS.some(l => l[0] === qL) ? qL : store.get('ec-lang-fs', 'en'); if (qL) store.set('ec-lang-fs', lang);
+const LG = () => LANGS.find(l => l[0] === lang) || LANGS[0];
+$('#langlbl').textContent = LG()[1];
+function gtCookie(code) { const v = code === 'en' ? '' : '/en/' + code, x = code === 'en' ? ';expires=Thu, 01 Jan 1970 00:00:00 GMT' : ''; document.cookie = 'googtrans=' + v + ';path=/' + x; if (location.hostname) document.cookie = 'googtrans=' + v + ';path=/;domain=' + location.hostname + x; }
+if (lang !== 'en') { document.documentElement.lang = lang; gtCookie(lang); window.fsGT = () => { try { new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'en,es,fr,zh-CN,pt', autoDisplay: false }, 'gte'); } catch (e) {} }; const s = document.createElement('script'); s.src = 'https://translate.google.com/translate_a/element.js?cb=fsGT'; document.head.appendChild(s); }
+$('#bLang').onclick = () => teacherGate(() => dialog(`<h2>Language</h2><p class="note">Instructions, captions, questions and feedback change language. The reading passages stay in English, because the student is practicing reading English aloud. Translation is by Google and needs an internet connection.</p>
+  <div style="display:grid;gap:8px;margin-top:12px">${LANGS.map(l => `<button class="go ${l[0] === lang ? '' : 'alt'}" data-l="${l[0]}" translate="no">${l[1]}</button>`).join('')}</div>`, box => box.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lang = b.dataset.l; store.set('ec-lang-fs', lang); gtCookie(lang); location.reload(); })));
+
+/* ---------------- speech ---------------- */
+function speak(text, opts = {}) {
+  return new Promise(res => {
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.rate = opts.rate || .95; u.lang = opts.lang || 'en-US';
+      const pre = u.lang.slice(0, 2), vs = speechSynthesis.getVoices();
+      const v = vs.find(v => v.lang.replace('_', '-') === u.lang && /male|guy|david|mark|daniel/i.test(v.name)) || vs.find(v => v.lang.replace('_', '-') === u.lang) || vs.find(v => v.lang.startsWith(pre)); if (v) u.voice = v;
+      if (opts.onb) u.onboundary = opts.onb;
+      let done = false; const fin = () => { if (!done) { done = true; res(); } };
+      u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+      setTimeout(fin, Math.max(3000, text.split(' ').length * 520 / u.rate + 2500));
+    } catch (e) { setTimeout(res, 1500); }
+  });
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+/* ---------------- recorded clips (this device) ---------------- */
+const DB = (() => { let p; const open = () => p || (p = new Promise((r, j) => { const q = indexedDB.open('fluency-studio', 1); q.onupgradeneeded = () => q.result.createObjectStore('clips'); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); }));
+  const tx = (m, f) => open().then(db => new Promise((r, j) => { const t = db.transaction('clips', m), s = t.objectStore('clips'), q = f(s); t.oncomplete = () => r(q && q.result); t.onerror = () => j(t.error); }));
+  return { get: k => tx('readonly', s => s.get(k)).catch(() => null), put: (k, v) => tx('readwrite', s => s.put(v, k)), del: k => tx('readwrite', s => s.delete(k)), keys: () => tx('readonly', s => s.getAllKeys()).catch(() => []) }; })();
+const found = {};
+async function clipSource(key) {
+  if (found[key] !== undefined) return found[key];
+  const local = await DB.get(key);
+  if (local && local.blob) return (found[key] = { url: URL.createObjectURL(local.blob), times: local.times, where: 'this device' });
+  for (const ext of ['mp4', 'webm']) {
+    try { const r = await fetch(`video/${key}.${ext}`, { method: 'HEAD', cache: 'no-store' }); if (r.ok) { let times = null; try { const t = await fetch(`video/${key}.json`, { cache: 'no-store' }); if (t.ok) times = await t.json(); } catch (e) {} return (found[key] = { url: `video/${key}.${ext}`, times, where: 'site' }); } } catch (e) {}
+  }
+  return (found[key] = null);
+}
+
+/* ---------------- captions timed from the script ---------------- */
+function cues(text, dur) {
+  const parts = text.match(/[^.!?]+[.!?”"]*\s*/g) || [text], tot = parts.reduce((a, p) => a + p.length, 0);
+  let t = 0; return parts.map(p => { const d = dur * p.length / tot, c = { a: t, b: t + d, t: p.trim() }; t += d; return c; });
+}
+
+/* ---------------- the host screen ---------------- */
+let stopHost = () => {};
+async function host(el, l, clip, text, hooks = {}) {
+  stopHost(); el.innerHTML = '';
+  const key = `${l.id}-${clip}`, src = await clipSource(key), tag = (CLIPS.find(c => c[0] === clip) || [, ''])[1];
+  return new Promise(resolve => {
+    let over = false; const end = () => { if (!over) { over = true; hooks.end && hooks.end(); resolve(); } };
+    if (src) {
+      el.innerHTML = `<video playsinline preload="auto" src="${src.url}"></video><span class="tag">${esc(tag)}</span><div class="ctrls"><button data-a="play" aria-label="Pause">❚❚</button><button data-a="again" aria-label="Replay">↺</button></div><div class="cap"${cc ? '' : ' hidden'}><span></span></div>`;
+      const v = el.querySelector('video'), cap = el.querySelector('.cap span'); let C = [];
+      v.onloadedmetadata = () => { C = cues(text, isFinite(v.duration) ? v.duration : 30); };
+      v.ontimeupdate = () => { const c = C.find(c => v.currentTime >= c.a && v.currentTime < c.b); cap.textContent = c ? c.t : ''; hooks.time && hooks.time(v.currentTime, v.duration, src.times); };
+      v.onended = () => { cap.textContent = ''; end(); };
+      v.onerror = () => { found[key] = null; host(el, l, clip, text, hooks).then(resolve); };
+      el.querySelector('[data-a=play]').onclick = e => { if (v.paused) { v.play(); e.currentTarget.textContent = '❚❚'; } else { v.pause(); e.currentTarget.textContent = '▶'; } };
+      el.querySelector('[data-a=again]').onclick = () => { v.currentTime = 0; v.play(); };
+      v.play().catch(() => { el.querySelector('[data-a=play]').textContent = '▶'; });
+      stopHost = () => { try { v.pause(); } catch (e) {} end(); };
+    } else {
+      el.innerHTML = `<div class="nocam"><div><div class="who talk" aria-hidden="true">E</div><b>Mr. Echols</b><small>${esc(tag)} · video not recorded yet, so the lesson is narrated</small></div></div><div class="cap"${cc ? '' : ' hidden'}><span></span></div><div class="ctrls"><button data-a="again" aria-label="Replay">↺</button></div>`;
+      const cap = el.querySelector('.cap span'), parts = cues(text, 1);
+      let stop = false;
+      (async () => {
+        for (const p of parts) { if (stop) break; cap.textContent = p.t; await speak(p.t, hooks.onb ? { onb: hooks.onb(p.t) } : {}); }
+        cap.textContent = ''; el.querySelector('.who') && el.querySelector('.who').classList.remove('talk'); end();
+      })();
+      el.querySelector('[data-a=again]').onclick = () => { stop = true; try { speechSynthesis.cancel(); } catch (e) {} over = false; host(el, l, clip, text, hooks).then(resolve); };
+      stopHost = () => { stop = true; try { speechSynthesis.cancel(); } catch (e) {} end(); };
+    }
+  });
+}
+
+/* ---------------- text rendering ---------------- */
+function textHTML(l, cls = '') {
+  let n = 0;
+  return `<div class="text notranslate ${cls}" translate="no">${l.paras.map(pa => `<p>${pa.join(' ').split(/\s+/).map(w => `<span class="w" data-i="${n++}">${esc(w)}</span>`).join(' ')}</p>`).join('')}</div>`;
+}
+const phraseHTML = p => `<div class="phr notranslate" translate="no">${esc(p).split(' / ').join('<span class="sl">/</span>')}</div>`;
+
+/* ---------------- reading tracker ---------------- */
+function align(passage, heard) {
+  const P = passage.map(norm), H = []; heard.forEach(h => { const n = norm(h); if (!n) return; if (n === 'cannot') { H.push('can', 'not'); return; } H.push(SAY[n] || n); });
+  const res = new Array(P.length).fill(0); let p = 0;
+  const close = (a, b) => a === b || (a.length > 4 && b.length > 4 && lev(a, b) <= 1) || (NUMS[a] && NUMS[a].includes(b)) || (a === 'battlefield' && (b === 'battle' || b === 'field'));
+  for (const h of H) {
+    if (p >= P.length) break;
+    for (let k = p; k < Math.min(P.length, p + 5); k++) {
+      if (close(P[k], h)) { for (let j = p; j < k; j++) res[j] = 2; res[k] = 1; p = k + 1; break; }
+    }
+  }
+  return { res, pos: p };
+}
+function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+
+function readAloud(panel, l, onDone) {
+  const W = words(l), spans = () => panel.querySelectorAll('.w');
+  const ui = panel.querySelector('.readbar');
+  if (!SR) {
+    ui.innerHTML = `<p class="note">Your browser can’t listen (speech recognition works in Chrome). Read aloud to your teacher. Tap any word you miss, then press Done.</p><button class="go" id="mStart">Start timer</button>`;
+    let t0 = 0; const miss = new Set();
+    panel.querySelector('#mStart').onclick = e => { t0 = Date.now(); e.currentTarget.outerHTML = '<button class="go mint" id="mDone">Done</button>'; panel.querySelector('#mDone').onclick = () => { const secs = (Date.now() - t0) / 1000, ok = W.length - miss.size; onDone({ secs, wcpm: Math.round(ok / secs * 60), acc: Math.round(ok / W.length * 100), missed: [...miss].map(i => W[i]), attempted: W.length, manual: 1 }); }; };
+    spans().forEach(s => s.onclick = () => { const i = +s.dataset.i; if (!t0) return; if (miss.has(i)) { miss.delete(i); s.classList.remove('miss'); } else { miss.add(i); s.classList.add('miss'); } });
+    return () => {};
+  }
+  ui.innerHTML = `<button class="go" id="rStart">● Start reading</button><span class="mic" id="micst"><i></i>Microphone off</span><span class="sp"></span><button class="go alt" id="rDone" disabled>I’m done</button>`;
+  let rec, live = false, finals = [], interim = [], t0 = 0, tLast = 0, lastPos = 0;
+  const paint = () => {
+    const { res, pos } = align(W, finals.concat(interim)); if (pos > lastPos) { lastPos = pos; tLast = Date.now(); }
+    spans().forEach((s, i) => { s.classList.toggle('ok', res[i] === 1); s.classList.toggle('miss', res[i] === 2); s.classList.toggle('now', i === pos); });
+    const cur = panel.querySelector('.w.now'); if (cur) cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (pos >= W.length) finish();
+  };
+  const finish = () => {
+    if (!live) return; live = false; try { rec.stop(); } catch (e) {}
+    panel.querySelector('#micst').className = 'mic'; panel.querySelector('#micst').lastChild.textContent = 'Microphone off';
+    const { res, pos } = align(W, finals.concat(interim)), ok = res.filter(x => x === 1).length, secs = Math.max(5, ((tLast || Date.now()) - t0) / 1000);
+    onDone({ secs: Math.round(secs), wcpm: Math.round(ok / secs * 60), acc: pos ? Math.round(ok / pos * 100) : 0, missed: W.filter((w, i) => res[i] === 2), attempted: pos, finished: pos >= W.length });
+  };
+  panel.querySelector('#rStart').onclick = e => {
+    e.currentTarget.disabled = true; panel.querySelector('#rDone').disabled = false;
+    rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.onresult = ev => { interim = []; for (let i = ev.resultIndex; i < ev.results.length; i++) { const t = ev.results[i][0].transcript.trim().split(/\s+/); if (ev.results[i].isFinal) finals = finals.concat(t); else interim = interim.concat(t); } paint(); };
+    rec.onend = () => { if (live) { try { rec.start(); } catch (e) {} } };
+    rec.onerror = ev => { if (ev.error === 'not-allowed') { live = false; ui.insertAdjacentHTML('beforeend', '<p class="fb bad" style="width:100%">The microphone is blocked. Click the camera icon in the address bar, allow the microphone, then reload.</p>'); } };
+    try { speechSynthesis.cancel(); } catch (x) {}
+    live = true; t0 = Date.now(); tLast = t0; rec.start(); panel.querySelector('#micst').className = 'mic on'; panel.querySelector('#micst').lastChild.textContent = 'Listening…'; paint();
+  };
+  panel.querySelector('#rDone').onclick = finish;
+  return () => { live = false; try { rec && rec.stop(); } catch (e) {} };
+}
+
+/* ---------------- lesson flow ---------------- */
+const STEPS = [['hook', 'Watch'], ['model', 'Listen'], ['think', 'Think'], ['cold', 'Your turn'], ['practice', 'Practice'], ['hot', 'Read again'], ['check', 'Show what you know'], ['wrap', 'Wrap-up']];
+let S = null, stopRead = () => {};
+function steps(i) { const n = $('#steps'); n.hidden = false; n.innerHTML = STEPS.map((s, j) => `<span class="${j < i ? 'done' : j === i ? 'on' : ''}">${j + 1}. ${s[1]}</span>`).join(''); }
+function shell(i, right, opts = {}) {
+  stopRead(); steps(i); S.step = i;
+  app.innerHTML = `<div class="stage"><div><div class="screen" id="scr"></div>${opts.under || ''}</div><div class="panel" id="pan">${right}</div></div>`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  return { scr: $('#scr'), pan: $('#pan') };
+}
+const nextBtn = (label = 'Next', id = 'nx') => `<div class="bar"><button class="go alt" id="bk">◀ Back</button><span class="sp"></span><button class="go" id="${id}" disabled>${label} ▶</button></div>`;
+function wire(enableAfter) { $('#bk').onclick = () => S.step > 0 ? go(S.step - 1) : home(); const n = $('#nx'); if (n) { n.onclick = () => go(S.step + 1); if (enableAfter) enableAfter.then(() => { n.disabled = false; n.classList.add('flash'); }); else n.disabled = false; } }
+
+function go(i) {
+  const l = S.l; stopHost();
+  if (i === 0) { const { scr } = shell(0, `<span class="k">${esc(l.band)} · ${esc(l.kind)}</span><h2>${esc(l.title)}</h2><p><b>Today’s focus: ${esc(l.focus)}.</b> ${esc(l.focusLong)}</p><h3 style="margin-top:14px">Words to know</h3><div class="vocab">${l.vocab.map(v => `<div><b class="notranslate" translate="no">${esc(v[0])}</b>: ${esc(v[1])}</div>`).join('')}</div>${nextBtn()}`); wire(host(scr, l, 'hook', l.scripts.hook)); return; }
+  if (i === 1) {
+    const { scr, pan } = shell(1, `<span class="k">Listen and follow along</span><h3>${esc(l.title)}</h3><p class="note notranslate" translate="no">${esc(l.by)}</p>${textHTML(l)}${nextBtn()}`);
+    const W = pan.querySelectorAll('.w'), mark = i => W.forEach((s, j) => s.classList.toggle('now', j === i));
+    const intro = l.scripts.model, full = intro + ' ' + l.paras.flat().join(' ');
+    const introN = intro.split(/\s+/).length, totN = introN + W.length;
+    // narrated fallback: highlight with speech boundaries; video: use recorded word times, or spread evenly after the intro
+    let base = 0;
+    const p = host(scr, l, 'model', full, {
+      time: (t, d, times) => { if (times && times.length) { let k = -1; for (let j = 0; j < times.length; j++) if (times[j] <= t) k = j; mark(k); } else if (d) { const f = t / d * totN - introN; mark(f < 0 ? -1 : Math.floor(f)); } },
+      onb: seg => { const segWords = seg.split(/\s+/).length, start = base; base += segWords; return ev => { if (ev.name !== 'word') return; const k = start + seg.slice(0, ev.charIndex).split(/\s+/).filter(Boolean).length - introN; mark(k); }; },
+      end: () => mark(-1)
+    });
+    wire(p); return;
+  }
+  if (i === 2) {
+    const { scr, pan } = shell(2, `<span class="k">How a strong reader thinks</span><h3>${esc(l.focus)}</h3>${l.think.map(t => `<div class="callout">${esc(t[1])}</div>`).join('')}${phraseHTML(l.phrases[1])}${nextBtn()}`);
+    const cs = pan.querySelectorAll('.callout'); let shown = 0;
+    const show = f => l.think.forEach((t, j) => { if (f >= t[0] && !cs[j].classList.contains('on')) { cs[j].classList.add('on'); shown++; } });
+    const p = host(scr, l, 'think', l.scripts.think, { time: (t, d) => d && show(t / d), onb: seg => { const all = l.scripts.think, at = all.indexOf(seg); return () => show(at / all.length); }, end: () => show(1) });
+    wire(p); return;
+  }
+  if (i === 3 || i === 5) {
+    const hot = i === 5;
+    const { scr, pan } = shell(i, `<span class="k">${hot ? 'Second read' : 'First read'}</span><h3>Read the ${esc(l.kind.toLowerCase())} out loud</h3><p class="note">The words turn green as you read them. Words you skip are marked so you can practice them.</p>${textHTML(l)}<div class="bar readbar"></div><div id="res"></div>${nextBtn('Next')}`);
+    host(scr, l, hot ? 'hotread' : 'yourturn', l.scripts[hot ? 'hotread' : 'yourturn']);
+    wire(); const nx = $('#nx'); nx.disabled = true;
+    stopRead = readAloud(pan, l, r => {
+      S[hot ? 'hot' : 'cold'] = r; stopHost();
+      const prev = hot && S.cold, d = prev ? r.wcpm - prev.wcpm : 0;
+      $('#res').innerHTML = `<div class="stat"><div><b>${r.wcpm}</b><span>words correct per minute${prev ? ` <span class="${d >= 0 ? 'up' : 'down'}">(${d >= 0 ? '+' : ''}${d} from first read)</span>` : ''}</span></div><div><b>${r.acc}%</b><span>accuracy</span></div><div><b>${r.secs}s</b><span>reading time</span></div></div>
+        ${r.missed.length ? `<p><b>Words to practice:</b> <span class="notranslate" translate="no">${[...new Set(r.missed)].slice(0, 12).map(esc).join(', ')}</span></p>` : '<p class="fb good">No skipped words. Nice!</p>'}
+        ${r.finished === false ? '<p class="note">You stopped before the end. That’s okay. Your rate counts the words you read.</p>' : ''}
+        <button class="go alt" id="again">↺ Read it again</button>`;
+      $('#again').onclick = () => go(i);
+      nx.disabled = false; nx.classList.add('flash');
+      if (hot) host(scr, l, 'celebrate', l.scripts.celebrate);
+    });
+    return;
+  }
+  if (i === 4) {
+    let k = 0;
+    const { scr, pan } = shell(4, `<span class="k">Phrase practice</span><h3>Read each chunk as one breath</h3><p class="note">Pause at each <b style="color:var(--coral)">/</b>. Press “Hear it” to hear a model, then read it out loud.</p><div id="ph"></div>${nextBtn()}`);
+    const draw = () => {
+      $('#ph').innerHTML = `<p class="note">Chunk ${k + 1} of ${l.phrases.length}</p>${phraseHTML(l.phrases[k])}<div class="bar"><button class="go alt" id="hear">🔊 Hear it</button>${SR ? '<button class="go" id="say">● Say it</button>' : ''}<span class="sp"></span><button class="go alt" id="pn" ${k === l.phrases.length - 1 ? 'disabled' : ''}>Next chunk ▶</button></div><div id="pfb"></div>`;
+      $('#hear').onclick = async () => { const parts = l.phrases[k].split(' / '); for (const p of parts) { await speak(p, { rate: .9 }); await new Promise(r => setTimeout(r, 280)); } };
+      $('#pn').onclick = () => { k++; draw(); if (k === l.phrases.length - 1) { $('#nx').disabled = false; $('#nx').classList.add('flash'); } };
+      if (SR) $('#say').onclick = e => {
+        const b = e.currentTarget; b.disabled = true; b.textContent = 'Listening…';
+        const r = new SR(); r.lang = 'en-US'; r.interimResults = false;
+        r.onresult = ev => { const heard = ev.results[0][0].transcript.split(/\s+/), target = l.phrases[k].replace(/\//g, ' ').split(/\s+/).filter(Boolean), a = align(target, heard), ok = a.res.filter(x => x === 1).length / target.length;
+          $('#pfb').innerHTML = ok >= .8 ? '<p class="fb good">Smooth! That chunk sounded like one idea.</p>' : `<p class="fb bad">Almost. Try again, and read it as one breath. Missed: <span class="notranslate" translate="no">${target.filter((w, i) => a.res[i] !== 1).map(esc).join(' ')}</span></p>`; };
+        r.onend = () => { b.disabled = false; b.textContent = '● Say it'; };
+        r.onerror = () => { b.disabled = false; b.textContent = '● Say it'; };
+        try { r.start(); } catch (x) { b.disabled = false; }
+      };
+    };
+    draw(); host(scr, l, 'practice', l.scripts.practice); wire(); $('#nx').disabled = l.phrases.length > 1; return;
+  }
+  if (i === 6) {
+    let qi = 0, score = 0, tries = 0;
+    const { scr, pan } = shell(6, `<span class="k">Show what you know</span><div id="qq"></div>`, { under: `<div class="panel" style="margin-top:16px"><h3>${esc(l.title)}</h3>${textHTML(l)}</div>` });
+    scr.innerHTML = `<div class="nocam"><div><b style="font:700 22px var(--disp);color:#fff">${l.questions.length} questions</b><small>Two tries each. The passage is below.</small></div></div>`;
+    const drawQ = () => {
+      const Q = l.questions[qi]; tries = 0;
+      $('#qq').innerHTML = `<p class="note">Question ${qi + 1} of ${l.questions.length} · ${esc(Q.std)}</p><p class="q">${esc(Q.q)} <button class="go alt" id="rq" style="min-height:36px;padding:0 10px;font-size:14px" aria-label="Read the question aloud">🔊</button></p>${Q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="L">${'ABCD'[j]}</span><span>${esc(o[0])}</span></button>`).join('')}<div id="qfb"></div>${nextBtn(qi === l.questions.length - 1 ? 'See my results' : 'Next question', 'qn')}`;
+      $('#bk').onclick = () => go(5);
+      $('#rq').onclick = () => speak(Q.q + ' ' + Q.opts.map((o, j) => 'ABCD'[j] + '. ' + o[0]).join(' '), { lang: LG()[2] });
+      document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        if ($('#qn').disabled === false) return;
+        const o = Q.opts[+b.dataset.j]; tries++;
+        if (o[1]) { b.classList.add('right'); if (tries === 1) score++; $('#qfb').innerHTML = `<p class="fb good">✔ ${esc(o[2])}</p>`; $('#qn').disabled = false; $('#qn').classList.add('flash'); }
+        else if (tries < 2) { b.classList.add('wrong'); b.disabled = true; $('#qfb').innerHTML = `<p class="fb bad">✖ ${esc(o[2])} Look back at the text and try once more.</p>`; }
+        else { b.classList.add('wrong'); const r = Q.opts.findIndex(x => x[1]); document.querySelector(`.opt[data-j="${r}"]`).classList.add('right'); $('#qfb').innerHTML = `<p class="fb bad">✖ ${esc(o[2])}</p><p class="fb good">The answer is ${'ABCD'[r]}: ${esc(Q.opts[r][2])}</p>`; $('#qn').disabled = false; }
+        document.querySelector('main').classList.remove('flash'); void document.body.offsetWidth; $('#pan').classList.add('flash'); setTimeout(() => $('#pan').classList.remove('flash'), 800);
+      });
+      $('#qn').onclick = () => { qi++; if (qi < l.questions.length) drawQ(); else { S.score = score; go(7); } };
+    };
+    drawQ(); return;
+  }
+  if (i === 7) {
+    const c = S.cold || {}, h = S.hot || {}, tot = l.questions.length;
+    const { scr, pan } = shell(7, `<span class="k">Wrap-up</span><h2>Nice work${S.name ? ', ' + esc(S.name) : ''}!</h2>
+      <div class="stat"><div><b>${c.wcpm ?? '—'} → ${h.wcpm ?? '—'}</b><span>words correct per minute, first read → second read</span></div><div><b>${h.acc ?? c.acc ?? '—'}%</b><span>accuracy</span></div><div><b>${S.score ?? 0}/${tot}</b><span>questions right on the first try</span></div></div>
+      <h3>Rate your second read</h3><p class="note">Be honest. Your teacher can see this.</p>
+      <div class="rate">${[['pace', 'My pace sounded natural, not too fast or slow'], ['phrase', 'I read in phrases and paused at punctuation'], ['expr', 'My voice showed what the words meant'], ['smooth', 'I fixed mistakes and kept going']].map(r => `<div><span>${r[1]}</span><span class="opts" data-r="${r[0]}">${[1, 2, 3, 4].map(n => `<button aria-pressed="false" data-n="${n}" aria-label="${n} of 4">${n}</button>`).join('')}</span></div>`).join('')}</div>
+      <p class="note">1 = not yet · 4 = yes, every time</p>
+      <div class="bar"><button class="go alt" id="bk">◀ Back</button><span class="sp"></span><button class="go mint" id="fin">Finish lesson ✔</button></div>`);
+    host(scr, l, 'wrap', l.scripts.wrap);
+    const self = {};
+    pan.querySelectorAll('[data-r]').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => { self[g.dataset.r] = +b.dataset.n; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+    $('#bk').onclick = () => go(6);
+    $('#fin').onclick = () => {
+      const rec = { ts: Date.now(), name: S.name || 'Student', lesson: l.id, title: l.title, grade: l.grade, cold: c, hot: h, score: S.score ?? 0, total: tot, self };
+      const log = store.get('fs-log', []); log.push(rec); store.set('fs-log', log.slice(-500));
+      try { window.ECGrades && ECGrades.report({ quiz: `${l.title}: comprehension (fluency ${c.wcpm ?? '—'} → ${h.wcpm ?? '—'} WCPM, ${h.acc ?? c.acc ?? '—'}% accuracy)`, score: S.score ?? 0, total: tot, kind: 'app quiz' }); } catch (e) {}
+      stopHost(); home(`<p class="fb good">Saved. ${esc(l.title)} is complete.</p>`);
+    };
+  }
+}
+
+/* ---------------- home ---------------- */
+function home(msg = '') {
+  stopHost(); stopRead(); $('#steps').hidden = true; S = null; $('#crumb').textContent = 'Read aloud, read smarter · Grades 6–12';
+  const done = store.get('fs-log', []);
+  app.innerHTML = `${msg}<section class="hero"><div><h2>Read it like you mean it.</h2><p>Watch Mr. Echols read and explain, read the text aloud yourself, practice the tricky parts, then read it again and show what you understood.</p><p class="note">Works best in Chrome with a microphone. Captions are on for every video.</p></div>
+    <div class="panel"><h3>How a lesson works</h3><p class="note">${STEPS.map((s, i) => `${i + 1}. ${s[1]}`).join(' · ')}</p><p class="note">Aligned to the NC ELA Standard Course of Study (2017): reading complex texts proficiently (RL/RI.10) plus the comprehension standards listed on each lesson.</p></div></section>
+    <div class="cards">${L.map(l => { const d = done.filter(r => r.lesson === l.id).slice(-1)[0]; return `<article class="lcard"><div class="band"><b>${esc(l.title)}</b><span>${esc(l.band)}</span></div><div class="in"><span><span class="pill">${esc(l.focus)}</span> <span class="pill" style="background:#EEF2FA;color:#2A3F6C">${esc(l.kind)}</span></span><p style="margin:0">${esc(l.focusLong)}</p><p class="stds">${l.standards.map(s => `<b>${s[0]}</b> ${esc(s[1])}`).join('<br>')}</p>${d ? `<p class="note">Last time: ${d.hot.wcpm ?? d.cold.wcpm ?? '—'} WCPM · ${d.score}/${d.total}</p>` : ''}<div style="margin-top:auto"><button class="go" data-go="${l.id}">Start lesson ▶</button></div></div></article>`; }).join('')}</div>`;
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => start(b.dataset.go));
+}
+function start(id) {
+  const l = L.find(x => x.id === id); if (!l) return home();
+  let name = ''; try { name = (window.ClassGate && (ClassGate.who && ClassGate.who() || ClassGate.name && ClassGate.name())) || sessionStorage.getItem('echols-classgate-name') || ''; } catch (e) {}
+  S = { l, name: name ? name.split(/\s+/)[0] : '' }; $('#crumb').textContent = `${l.title} · ${l.band}`; go(0);
+}
+
+/* ---------------- teacher ---------------- */
+function dialog(html, wire) {
+  const d = document.createElement('div'); d.className = 'dlg'; d.innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}<div class="bar"><span class="sp"></span><button class="go alt" data-x>Close</button></div></div>`;
+  document.body.appendChild(d); d.querySelector('[data-x]').onclick = () => { d.remove(); d._close && d._close(); }; d.onclick = e => { if (e.target === d) { d.remove(); d._close && d._close(); } };
+  wire && wire(d.querySelector('.box'), d); return d;
+}
+function teacherGate(fn) {
+  if (sessionStorage.getItem('fs-teacher') === '1') return fn();
+  dialog(`<h2>Teacher code</h2><form id="tc" style="display:flex;gap:8px"><input id="tp" type="password" inputmode="numeric" aria-label="Teacher code" style="flex:1;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px"><button class="go">Enter</button></form>`, (box, d) => { box.querySelector('#tp').focus(); box.querySelector('#tc').onsubmit = e => { e.preventDefault(); if (box.querySelector('#tp').value === CODE) { sessionStorage.setItem('fs-teacher', '1'); d.remove(); fn(); } else { box.querySelector('#tp').value = ''; box.querySelector('#tp').placeholder = 'Try again'; } }; });
+}
+$('#bTr').onclick = () => { const l = S ? S.l : null; dialog(`<h2>Transcript</h2>${(l ? [l] : L).map(l => `<h3>${esc(l.title)}</h3>${CLIPS.map(c => `<p><b>${c[1]}:</b> ${esc(c[0] === 'model' ? l.scripts.model + ' [Mr. Echols reads the passage.]' : l.scripts[c[0]])}</p>`).join('')}`).join('')}`); };
+$('#bTeach').onclick = () => teacherGate(dash);
+function dash() {
+  document.querySelectorAll('#scr video').forEach(v => v.pause()); try { speechSynthesis.cancel(); } catch (e) {}
+  const d = dialog(`<h2>Teacher dashboard</h2><div class="tabs" role="tablist"><button role="tab" data-t="results">Results</button><button role="tab" data-t="studio">Video studio</button><button role="tab" data-t="scripts">Scripts & shot list</button></div><div id="tbody"></div>`, (box, dd) => {
+    const draw = () => { box.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab)); box.querySelector('#tbody').innerHTML = ''; ({ results, studio, scripts })[tab](box.querySelector('#tbody'), dd); };
+    box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { stopCam(); tab = b.dataset.t; draw(); }); draw();
+  });
+  d._close = stopCam;
+}
+function results(el) {
+  const log = store.get('fs-log', []).slice().reverse();
+  el.innerHTML = `<p class="note">Results saved on this Chromebook. Comprehension scores (with the fluency numbers in the quiz name) also go to Control Center’s Grades panel. Speech recognition is generous with mispronunciations, so treat accuracy as a screener and listen in for a running record when it matters.</p>
+  ${log.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Student</th><th>Lesson</th><th>WCPM 1st → 2nd</th><th>Accuracy</th><th>Questions</th><th>Self-rating (pace, phrasing, expression, smoothness)</th><th>Words to practice</th></tr></thead><tbody>${log.map(r => `<tr><td>${new Date(r.ts).toLocaleDateString()}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td>${r.cold.wcpm ?? '—'} → ${r.hot.wcpm ?? '—'}</td><td>${r.hot.acc ?? r.cold.acc ?? '—'}%</td><td>${r.score}/${r.total}</td><td>${['pace', 'phrase', 'expr', 'smooth'].map(k => r.self[k] || '—').join(' · ')}</td><td>${esc([...new Set([...(r.cold.missed || []), ...(r.hot.missed || [])])].slice(0, 8).join(', '))}</td></tr>`).join('')}</tbody></table></div>
+  <div class="bar"><button class="go alt" id="csv">Download CSV</button><button class="go alt" id="clr">Clear this device</button></div>` : '<p>No lessons finished on this device yet.</p>'}`;
+  const c = el.querySelector('#csv'); if (c) c.onclick = () => { const rows = [['date', 'student', 'lesson', 'wcpm1', 'wcpm2', 'accuracy', 'score', 'total', 'pace', 'phrasing', 'expression', 'smoothness']].concat(log.map(r => [new Date(r.ts).toISOString().slice(0, 10), r.name, r.title, r.cold.wcpm ?? '', r.hot.wcpm ?? '', r.hot.acc ?? r.cold.acc ?? '', r.score, r.total, r.self.pace || '', r.self.phrase || '', r.self.expr || '', r.self.smooth || ''])); dl(new Blob([rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), 'fluency-studio-results.csv'); };
+  const z = el.querySelector('#clr'); if (z) z.onclick = () => { if (confirm('Clear all Fluency Studio results on this device?')) { store.set('fs-log', []); results(el); } };
+}
+function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+let cam = null, mr = null, recog = null;
+function stopCam() { try { mr && mr.state !== 'inactive' && mr.stop(); } catch (e) {} try { recog && recog.stop(); } catch (e) {} if (cam) cam.getTracks().forEach(t => t.stop()); cam = null; }
+async function studio(el) {
+  let sel = { l: L[0].id, c: 'hook' };
+  const keys = new Set(await DB.keys());
+  const site = {}; await Promise.all(L.flatMap(l => CLIPS.map(async c => { const k = `${l.id}-${c[0]}`; if (!keys.has(k)) { found[k] = undefined; const s = await clipSource(k); site[k] = !!s; } })));
+  const draw = () => {
+    const l = L.find(x => x.id === sel.l), key = `${sel.l}-${sel.c}`, script = sel.c === 'model' ? l.scripts.model + '\n\n' + l.paras.map(p => p.join(' ')).join('\n\n') : l.scripts[sel.c];
+    el.innerHTML = `<p class="note">Record each clip with your webcam while the script scrolls. Clips save on this computer right away, so you can watch the lesson here. To put a clip on the site for students, download it and upload it to <b>fluency-studio/video/</b> in your GitHub site (or send the files to Claude). File names are set for you.</p>
+    <div class="rec"><div>
+      <label class="note">Lesson <select id="sl">${L.map(x => `<option value="${x.id}" ${x.id === sel.l ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</select></label>
+      <div style="margin-top:10px">${CLIPS.map(c => { const k = `${sel.l}-${c[0]}`; return `<div class="cliprow ${c[0] === sel.c ? 'sel' : ''}"><button class="go alt" style="min-height:36px;padding:0 10px;font-size:14px" data-c="${c[0]}">${c[1]}</button><span class="${keys.has(k) || site[k] ? 'ok' : 'no'}">${keys.has(k) ? '✔ on this computer' : site[k] ? '✔ on the site' : 'not recorded'}</span></div>`; }).join('')}</div>
+    </div><div>
+      <div class="screen" style="aspect-ratio:16/9"><video id="cv" playsinline muted autoplay></video></div>
+      <div class="bar"><button class="go" id="rc">● Record</button><button class="go alt" id="st" disabled>■ Stop</button><span class="mic" id="rst"><i></i>Ready</span><span class="sp"></span><button class="go alt" id="dlb" ${keys.has(key) ? '' : 'disabled'}>⬇ Download</button><button class="go alt" id="rm" ${keys.has(key) ? '' : 'disabled'}>Delete</button></div>
+      <div class="prompter" id="pr">${esc(script).replace(/\n/g, '<br>')}</div>
+      <p class="note">${sel.c === 'model' ? 'Model read: read the passage at a natural pace. While you record, the app listens and saves the time of each word, so the words light up in sync for students. Download both files (.webm and .json).' : 'Tip: look at the camera lens, smile, keep it under a minute. Re-record as many times as you like.'}</p>
+    </div></div>`;
+    el.querySelector('#sl').onchange = e => { sel.l = e.target.value; draw(); };
+    el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { sel.c = b.dataset.c; draw(); });
+    const v = el.querySelector('#cv');
+    const startCam = async () => { if (!cam) { try { cam = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: true }); } catch (e) { el.querySelector('#rst').lastChild.textContent = 'Camera blocked: allow camera and microphone in the address bar.'; return false; } } v.srcObject = cam; return true; };
+    startCam();
+    el.querySelector('#rc').onclick = async () => {
+      if (!(await startCam())) return;
+      const chunks = [], times = [], t0 = performance.now(), W = words(l);
+      mr = new MediaRecorder(cam, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm' });
+      mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+      mr.onstop = async () => { const blob = new Blob(chunks, { type: 'video/webm' }); await DB.put(key, { blob, times: sel.c === 'model' ? times : null, ts: Date.now() }); found[key] = undefined; keys.add(key); draw(); };
+      if (sel.c === 'model' && SR) { // log when each passage word is heard, relative to the start of the recording
+        const intro = l.scripts.model.split(/\s+/).length; let heard = [];
+        recog = new SR(); recog.lang = 'en-US'; recog.continuous = true; recog.interimResults = true;
+        recog.onresult = ev => { let all = []; for (let i = 0; i < ev.results.length; i++) all = all.concat(ev.results[i][0].transcript.trim().split(/\s+/)); const now = (performance.now() - t0) / 1000; const { res } = align(W, all.slice(Math.max(0, intro - 2))); res.forEach((r, i) => { if (r === 1 && times[i] == null) times[i] = +(now - .35).toFixed(2); }); };
+        recog.onend = () => { if (mr && mr.state === 'recording') try { recog.start(); } catch (e) {} };
+        try { recog.start(); } catch (e) {}
+      }
+      mr.start(500); el.querySelector('#rc').disabled = true; el.querySelector('#st').disabled = false; el.querySelector('#rst').className = 'mic on'; el.querySelector('#rst').lastChild.textContent = 'Recording…';
+      const pr = el.querySelector('#pr'); pr.scrollTop = 0; const scroll = setInterval(() => { if (!mr || mr.state !== 'recording') return clearInterval(scroll); pr.scrollTop += 1; }, 60);
+    };
+    el.querySelector('#st').onclick = () => { try { recog && recog.stop(); } catch (e) {} mr && mr.stop(); el.querySelector('#rst').className = 'mic'; el.querySelector('#rst').lastChild.textContent = 'Saved'; };
+    el.querySelector('#dlb').onclick = async () => { const r = await DB.get(key); if (!r) return; dl(r.blob, `${key}.webm`); if (r.times) { const t = r.times.slice(); for (let i = 1; i < t.length; i++) if (t[i] == null) t[i] = t[i - 1]; setTimeout(() => dl(new Blob([JSON.stringify(t)], { type: 'application/json' }), `${key}.json`), 600); } };
+    el.querySelector('#rm').onclick = async () => { if (!confirm('Delete this clip from this computer?')) return; await DB.del(key); keys.delete(key); found[key] = undefined; draw(); };
+  };
+  draw();
+}
+function scripts(el) {
+  el.innerHTML = `<p class="note">Film in landscape (16:9), chest-up, with the light in front of you. Keep each clip under a minute. Use a plain or classroom background, and speak to the camera like you’re talking to one student. For the Model read, read the passage at a natural pace with expression.</p>
+  ${L.map(l => `<h3 style="margin-top:16px">${esc(l.title)} <span class="note">(${esc(l.band)})</span></h3><table><thead><tr><th>Clip</th><th>File name</th><th>Script</th></tr></thead><tbody>${CLIPS.map(c => `<tr><td>${c[1]}</td><td><code>${l.id}-${c[0]}.webm</code></td><td>${esc(c[0] === 'model' ? l.scripts.model + ' Then read the full passage aloud.' : l.scripts[c[0]])}</td></tr>`).join('')}</tbody></table>`).join('')}
+  <div class="bar"><button class="go alt" id="pr">Print scripts</button></div>`;
+  el.querySelector('#pr').onclick = () => window.print();
+}
+home();
+window.__fs = { start, go, L };
+})();
+</script>
+</body>
+</html>
