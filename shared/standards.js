@@ -27,6 +27,8 @@
     mdmath:{name:"Maryland 2025 Mathematics Standards (MCCRS)", url:"https://marylandpublicschools.org/about/pages/dcaa/math/revised-standards.aspx", summary:true},
     mdccrs:{name:"Maryland College and Career Ready Standards for ELA", url:"https://marylandpublicschools.org/programs/pages/ela/mccr.aspx"},
     mdngss:{name:"Maryland Science Standards (NGSS)", url:"https://msde.maryland.gov/academics-0/curriculum-academic-standards"},
+    teks:  {name:"Texas TEKS for English Language Arts and Reading (2017)", url:"https://tea.texas.gov/about-tea/laws-and-rules/texas-administrative-code/19-tac-chapter-110"},
+    elps:  {name:"Texas English Language Proficiency Standards (ELPS, 19 TAC §74.4)", url:"https://www.law.cornell.edu/regulations/texas/19-Tex-Admin-Code-SS-74-4"},
     mdss:  {name:"Maryland Social Studies Frameworks", url:"https://marylandpublicschools.org/about/pages/dcaa/social-studies/msss.aspx", summary:true},
     dcss:  {name:"DC Social Studies Standards (2023)", url:"https://osse.dc.gov/page/social-studies-0", summary:true}
   };
@@ -96,7 +98,7 @@
             links:{math:["DCPS math (units by grade)","https://dcps.dc.gov/page/math"],ela:["DCPS English language arts","https://dcps.dc.gov/page/english-language-arts-01"],sci:["DCPS science","https://dcps.dc.gov/page/science"]}}
     },
     note:"DC uses Common Core for ELA and math, NGSS for science, and its own 2023 social studies standards."};
-  JURIS.tx={label:"Texas", short:"TX", kind:"state", loaded:false, math:"ccss", ela:"ccss", sci:"ngss", ss:"c3",
+  JURIS.tx={label:"Texas", short:"TX", kind:"state", loaded:false, math:"ccss", ela:"ccss", sci:"ngss", ss:"c3", ela612:"teks", eld:"elps",
     stdName:"Texas Essential Knowledge and Skills (TEKS)", stdUrl:"https://tea.texas.gov/curriculum-and-instruction/texas-essential-knowledge-and-skills-teks",
     note:"Texas teaches its own standards, the TEKS, which aren't loaded here yet, so this shows the national sets instead: Common Core (math and ELA), NGSS (science) and the C3 Framework (social studies). The TEKS link has the exact Texas standards.",
     districts:{
@@ -264,7 +266,7 @@
     "ESS.5.1.1":A(["4.4"]), "ESS.5.1.2":A(["4.4"]), "ESS.5.1.3":A(["4.7","6.7"]), "ESS.5.1.4":A(["3.7"],"Virginia teaches the water cycle in grade 3.")
   };
   /* Common Core ELA code → the Virginia 2024 English strand that covers it */
-  function vaEla(cc){var m=/^(RL|RI|RF|W|SL|L)\.(K|\d)\.(\d+)/.exec(cc);if(!m)return null;var s=m[1],g=m[2],n=+m[3],t;
+  function vaEla(cc){var m=/^(RL|RI|RF|W|SL|L)\.(K|\d{1,2})(?:-\d{1,2})?\.(\d+)/.exec(cc);if(!m)return null;var s=m[1],g=m[2],n=+m[3],t;
     if(s==="RL")t=n<=3?"RL.1":n===4?"RV.1":n<=6?"RL.2":n<=9?"RL.3":"DSR";
     else if(s==="RI")t=n<=3||n===8?"RI.1":n===4?"RV.1":n<=7?"RI.2":n===9?"RI.3":"DSR";
     else if(s==="RF")t=n===1?"FFR.1":n===2?"FFR.2":n===3?"FFR.3":"DSR";
@@ -327,9 +329,32 @@
 
   /* ---------- lookup ---------- */
   function norm(m){if(!m)return null;if(Array.isArray(m))return {c:m};return m}
+  /* ---------- grades 6–12 ELA → Texas TEKS (19 TAC ch. 110: grades 6–8 §110.22–.24, English I §110.36, English III §110.38).
+     Only the codes the grades 6–12 studio apps use. Grade 9–10 bands use English I (English II has the same numbering);
+     11–12 bands use English III. ---------- */
+  function T(c,n){return {c:c,approx:true,note:n||""}}
+  var TEKS={
+    "RL.7.10":["7.3"], "RL.7.1":["7.5(F)","7.6(C)"], "RL.7.2":["7.7(A)"], "RL.7.3":["7.7(D)"], "RL.7.4":["7.9(D)"],
+    "SL.6.1":["6.1(D)"], "W.8.2":["8.11(B)","8.10(B)(i)"],
+    "RI.9-10.10":T(["Eng I 3"],"Texas high school TEKS have no fluency standard; this is self-sustained reading."),
+    "RI.9-10.1":["Eng I 5(C)"], "RI.9-10.2":T(["Eng I 7(D)"]), "RI.9-10.4":T(["Eng I 2(B)"]),
+    "RI.9-10.6":["Eng I 8(A)"], "RI.9-10.8":["Eng I 7(E)"], "W.9-10.1":["Eng I 10(C)"],
+    "RI.11-12.10":T(["Eng III 3"],"Texas high school TEKS have no fluency standard; this is self-sustained reading."),
+    "RI.11-12.9":T(["Eng III 8(G)"],"Rhetorical devices; the TEKS do not name foundational U.S. documents."),
+    "RI.11-12.6":["Eng III 8(A)"], "RI.11-12.4":T(["Eng III 2(B)"]),
+    "RL.11-12.1":["Eng III 5(C)"], "RL.11-12.2":["Eng III 6(A)"], "RL.11-12.4":["Eng III 8(E)","Eng III 2(B)"]
+  };
+  /* WIDA ELD standards → Texas ELPS (19 TAC §74.4(c)). WIDA states keep the WIDA code. */
+  var ELPS={
+    "WIDA ELD Standard 1":T(["ELPS 3(E)","ELPS 3(G)"],"Sharing information and expressing ideas in English."),
+    "WIDA ELD Standard 2":T(["ELPS 3(H)","ELPS 5(G)"],"Narrating, describing and explaining in speaking and writing.")
+  };
+  function gradeOf(code){var m=/^(?:RL|RI|RF|W|SL|L)\.(K|\d{1,2})/.exec(code);return m?(m[1]==="K"?0:+m[1]):null}
+
   /* Which subject an NC code belongs to */
   function subjectOf(code){
-    if(/^NC\.(K|\d)\.(RL|RI|RF|W|SL|L)\./.test(code)||/^(RL|RI|RF|W|SL|L)\.(K|\d)\./.test(code))return "ela";
+    if(/^NC\.(K|\d)\.(RL|RI|RF|W|SL|L)\./.test(code)||/^(RL|RI|RF|W|SL|L)\.(K|\d{1,2}(?:-\d{1,2})?)\./.test(code))return "ela";
+    if(/^WIDA ELD Standard \d$/.test(code))return "eld";
     if(/^NC\./.test(code))return "math";
     if(/^(PS|LS|ESS)\./.test(code))return "sci";
     if(/^\d\.(H|G|E|B|C&G)\.\d\.\d$/.test(code))return "ss";
@@ -339,6 +364,9 @@
   function match(code,jurisKey){
     var j=JURIS[jurisKey]; if(!j)return null;
     var subj=subjectOf(code); if(!subj)return null;
+    if(subj==="eld"){var me=j.eld&&ELPS[code];if(!me)return null;me=norm(me);return {codes:me.c,approx:!!me.approx,note:me.note||"",set:SETS[j.eld]}}
+    if(subj==="ela"&&j.ela612&&gradeOf(code)>=6){var mt=norm(TEKS[code]);
+      if(mt)return {codes:mt.c,approx:!!mt.approx,note:mt.note||"",set:SETS[j.ela612]}}
     var set=j[subj]; if(set==="nc")return null;
     var base=SAME_CODES[set]||set, m;
     /* sets with their own codes: go through Common Core/NGSS first where that is how they line up */

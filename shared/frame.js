@@ -29,10 +29,13 @@
   var STD_ON=a("data-standards")!=="off", JKEY="ec-standards";
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   var STD=window.ECStandards, PICK=(STD_ON&&STD&&ls(JKEY))||"nc";
+  /* data-std-grades="6-12": the app teaches grades 6–12, where Texas TEKS and ELPS are loaded */
+  var UPPER=a("data-std-grades")==="6-12";
+  function own(j){return j.loaded!==false||(UPPER&&!!j.ela612)}
   function place(key){var p=String(key||"nc").split("/"),j=STD&&STD.JURIS[p[0]];if(!j)return {state:"nc",j:STD?STD.JURIS.nc:null};
     var d=p[1]&&j.districts&&j.districts[p[1]];return {state:p[0],j:j,d:d}}
   function options(sel){var o="";(STD.order?STD.order():Object.keys(STD.JURIS)).forEach(function(k){var j=STD.JURIS[k];
-      o+='<option value="'+k+'"'+(sel===k?" selected":"")+'>'+esc(j.kind==="national"?j.label:j.label+(k==="nc"?" (NCDPI)":"")+(j.loaded===false?" (national sets)":""))+'</option>';
+      o+='<option value="'+k+'"'+(sel===k?" selected":"")+'>'+esc(j.kind==="national"?j.label:j.label+(k==="nc"?" (NCDPI)":"")+(own(j)?"":" (national sets)"))+'</option>';
       if(j.districts)Object.keys(j.districts).forEach(function(dk){var v=k+"/"+dk;o+='<option value="'+v+'"'+(sel===v?" selected":"")+'>   '+esc(j.districts[dk].label)+'</option>'})});
     return o}
   window.ECPlace=function(){return place(PICK)};
@@ -103,15 +106,15 @@
     if(!STD_ON||!STD||place(PICK).state==="nc"||document.querySelector(".ec-std-note"))return;
     var p=place(PICK),j=p.j,who=p.d?p.d.label:j.label;
     var n=document.createElement("div");n.className="ec-std-note";
-    if(j.loaded===false){n.innerHTML='<b>'+esc(j.label)+'’s own standards aren’t loaded yet.</b> <span class="ec-more">Codes in this app show the national sets instead (Common Core, NGSS, C3); ≈ means closest match. The activities were written for North Carolina.</span> <a href="/standards-explorer/">See the standards →</a>';
+    if(!own(j)){n.innerHTML='<b>'+esc(j.label)+'’s own standards aren’t loaded yet.</b> <span class="ec-more">Codes in this app show the national sets instead (Common Core, NGSS, C3); ≈ means closest match. The activities were written for North Carolina.</span> <a href="/standards-explorer/">See the standards →</a>';
       document.querySelector(".ec-bar").after(n);return}
-    n.innerHTML='<b>Showing '+esc(who)+' standards.</b> <span class="ec-more">'+esc(p.d&&p.d.note?p.d.note:(j.note||""))+
+    n.innerHTML='<b>Showing '+esc(who)+' standards.</b> <span class="ec-more">'+esc(p.d&&p.d.note?p.d.note:(j.loaded===false?(j.label+" teaches its own standards"+(j.stdName?", the "+j.stdName+".":".")):(j.note||"")))+
       ' Codes in this app are switched to the matching '+esc(j.kind==="national"?"national":j.label)+' standard; ≈ means closest match. The activities were written for North Carolina.</span>'+
       (j.tests?' <span class="ec-tests">State tests: '+esc(j.tests)+'.</span>':'')+
       ' <a href="/standards-explorer/">See all '+esc(who)+' standards →</a>';
     document.querySelector(".ec-bar").after(n);
   }
-  var RX=/\bNC\.(?:K|\d)\.[A-Z]{1,4}\.\d+[a-z]?(?:-[a-z])?|\b(?:RL|RI|RF|W|SL|L)\.\d\.\d+[a-z]?\b|\b(?:PS|LS|ESS)\.\d\.\d(?:\.\d)?\b|\b[45]\.(?:H|G|E|B|C&G)\.\d\.\d\b/g;
+  var RX=/\bNC\.(?:K|\d)\.[A-Z]{1,4}\.\d+[a-z]?(?:-[a-z])?|(?:\bNC )?\b(?:RL|RI|RF|W|SL|L)\.(?:\d{1,2}-\d{1,2}|\d{1,2})\.\d+[a-z]?\b|\bWIDA ELD Standard \d\b|\b(?:PS|LS|ESS)\.\d\.\d(?:\.\d)?\b|\b[45]\.(?:H|G|E|B|C&G)\.\d\.\d\b/g;
   function swapIn(root){
     if(!STD_ON||!STD||place(PICK).state==="nc"||!root)return;
     var st=place(PICK).state, w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(t){
@@ -119,11 +122,11 @@
       RX.lastIndex=0;return RX.test(t.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}}), list=[];
     while(w.nextNode())list.push(w.currentNode);
     list.forEach(function(t){var txt=t.nodeValue,frag=document.createDocumentFragment(),last=0,m,did=false;RX.lastIndex=0;
-      while((m=RX.exec(txt))){var r=STD.match(m[0],st);if(!r)continue;did=true;
+      while((m=RX.exec(txt))){var r=STD.match(m[0].replace(/^NC /,""),st);if(!r)continue;did=true;
         frag.appendChild(document.createTextNode(txt.slice(last,m.index)));
         var sp=document.createElement("span");sp.className="ec-std"+(r.approx?" ec-approx":"");
         sp.textContent=(r.approx?"≈ ":"")+(r.codes.length?r.codes.join(", "):"no match");
-        sp.title="NC "+m[0]+" → "+r.set.name+": "+(r.codes.join(", ")||"no matching standard")+(r.approx?" (closest match)":"")+(r.note?". "+r.note:"");
+        sp.title="NC "+m[0].replace(/^NC /,"")+" → "+r.set.name+": "+(r.codes.join(", ")||"no matching standard")+(r.approx?" (closest match)":"")+(r.note?". "+r.note:"");
         frag.appendChild(sp);last=m.index+m[0].length}
       if(!did)return;frag.appendChild(document.createTextNode(txt.slice(last)));t.parentNode.replaceChild(frag,t)});
   }
