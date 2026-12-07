@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long Division Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient math coach for 4th graders; short sentences, plain words
+   IDEA: a science lab: each level is a lab station, missed problems get a worked "lab demo" with different numbers
+   COLOUR and TYPE: lab blue, sunny yellow, mint right / coral try-again; Baloo 2 + Atkinson Hyperlegible
+   LAYOUT: one centred column; Previous bottom-left, Next bottom-right of each card */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7ff,#10161f);--card:light-dark(#fff,#1a2330);--ink:light-dark(#14233a,#e9f0fb);--soft:light-dark(#566a85,#a9b8cc);--blue:#2456a6;--blue2:light-dark(#e2ecfb,#1d3354);--sun:#f5c022;--ok:#23804a;--okbg:light-dark(#e1f5e8,#143522);--no:#c44536;--nobg:light-dark(#fde7e3,#43201b);--line:light-dark(#d6e1f1,#2e3c50)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+button,input,textarea{font:inherit;font-size:17px}
+button{min-height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;padding:8px 18px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hide{display:none!important}
+button[disabled]{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Long Division Lab" data-subject="math" data-tags="Grade 4|NC.4.NBT.6|NC.4.OA.3"></script>
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  function sweep(){if(locked)return;
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+<style>
+header{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 26px}
+.hd{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:clamp(30px,6vw,44px)}
+header p{margin:2px 0 0;opacity:.92}
+.flask{font-size:46px;line-height:1}
+main{max-width:820px;margin:0 auto;padding:24px max(4vw,14px) 56px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px);box-shadow:0 6px 0 var(--line)}
+.stations{display:grid;gap:12px;margin-top:16px}
+.st{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:var(--blue2);color:var(--ink);border-color:var(--line);padding:14px 16px}
+.st .num{flex:none;width:46px;height:46px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 22px "Baloo 2",sans-serif}
+.st small{display:block;font-weight:400;color:var(--soft)}
+.st .tag{margin-left:auto;flex:none;font-size:15px}
+.st[disabled]{opacity:.55;cursor:not-allowed}
+.st.done .num{background:var(--ok)}
+.quizbtn{background:var(--sun);color:#1b1b1b}
+.pill{display:inline-block;background:var(--blue2);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:700;font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.prob{font:800 clamp(34px,8vw,54px)/1.1 "Baloo 2",sans-serif;margin:6px 0 4px}
+.prompt{font-size:20px;margin:6px 0 8px}
+.fields{display:grid;gap:12px;margin:16px 0}
+.fld{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fld label{font-weight:700;flex:1 1 220px}
+.fld input{width:140px;min-height:52px;border:3px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--bg);color:var(--ink);font-size:24px;font-weight:700;text-align:center}
+.fld input.good{border-color:var(--ok);background:var(--okbg)}
+.fld input.bad{border-color:var(--no);background:var(--nobg)}
+.choices{display:grid;gap:10px;margin:14px 0}
+.choices button{text-align:left;background:var(--blue2);color:var(--ink);border-color:var(--line)}
+.choices button[aria-pressed=true]{border-color:var(--blue);background:var(--sun);color:#1b1b1b}
+.choices button.bad{border-color:var(--no);background:var(--nobg);color:var(--ink)}
+textarea{width:100%;min-height:130px;border:3px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.go{background:var(--blue);color:#fff}
+.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.small{font-size:15px;min-height:40px;padding:6px 12px}
+.fb{margin-top:16px;border-radius:16px;padding:16px 18px}
+.fb.ok{background:var(--okbg);border:2px solid var(--ok)}
+.fb.no{background:var(--nobg);border:2px solid var(--no)}
+.fb h3{font-size:24px;margin-bottom:6px}
+.demo{margin-top:12px;background:var(--card);border:2px dashed var(--blue);border-radius:14px;padding:14px 16px}
+.demo h4{margin:0 0 6px;font:800 19px "Baloo 2",sans-serif;color:var(--blue)}
+:root[data-theme=dark] .demo h4{color:#9cc0ff}
+.demo ol{margin:8px 0 0;padding-left:22px}.demo li{margin:4px 0}
+.ld{display:inline-grid;gap:0;font:700 26px/1.35 ui-monospace,"Courier New",monospace;margin:8px 0;padding:6px 10px;background:var(--bg);border-radius:10px}
+.ld span{display:block;text-align:center;min-width:1.05em;position:relative}
+.ld .t{border-top:3px solid currentColor}
+.ld .brk{border-left:3px solid currentColor;border-top-left-radius:10px}
+.ld .u{border-bottom:3px solid currentColor}
+.ld .m::before{content:"−";position:absolute;left:-.75em}
+.ld .qd{color:var(--blue)}
+:root[data-theme=dark] .ld .qd{color:#9cc0ff}
+.ld .dv{padding-right:6px}
+.ld .rr{padding-left:8px;text-align:left;color:var(--blue)}
+.am{display:inline-grid;margin:8px 0;font-weight:700;text-align:center}
+.am div{border:3px solid var(--ink);padding:14px 18px;min-width:80px}
+.am .lab{border:0;padding:4px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px}
+.nav .mid{color:var(--soft);font-size:15px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 0}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line);display:block}
+.dots i.d{background:var(--ok)}.dots i.c{outline:3px solid var(--sun)}
+.tt{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.tt th,.tt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.note{color:var(--soft)}
+.big{font-size:56px;text-align:center;margin:0}
+.center{text-align:center}
+.tlink{margin-top:26px;text-align:center}
+@media print{header,.noprint,#cg-badge{display:none!important}.card{box-shadow:none;border:0}body{background:#fff;color:#000}}
+</style>
+
+<header><div class="hd"><div class="flask" aria-hidden="true">🧪</div><div><h1>Long Division Lab</h1><p>Divide 2- and 3-digit numbers by 1-digit numbers. Grade 4 · NC.4.NBT.6 · NC.4.OA.3</p></div></div></header>
+<main>
+  <section id="home" class="card">
+    <div class="top"><h2 id="hi">Welcome, scientist!</h2><span class="pill">⭐ <span id="stars">0</span> stars</span></div>
+    <p>Finish each station to open the next one. If you miss a problem, you'll see a <b>lab demo</b> with different numbers. Then you try again.</p>
+    <p class="note">Remember the steps: <b>D</b>ivide, <b>M</b>ultiply, <b>S</b>ubtract, <b>B</b>ring down. (<i>Does McDonald's Sell Burgers?</i>)</p>
+    <div class="stations" id="stations"></div>
+    <p class="tlink noprint"><button class="ghost small" id="tbtn" type="button">Teacher dashboard</button></p>
+  </section>
+
+  <section id="work" class="card hide">
+    <div class="top"><div><h2 id="wtitle"></h2><div class="dots" id="dots"></div></div><button class="ghost small" id="back" type="button">← All stations</button></div>
+    <div id="item"></div>
+    <div class="nav noprint"><button class="ghost" id="prev" type="button">← Previous</button><span class="mid" id="count"></span><button class="go" id="next" type="button">Next →</button></div>
+  </section>
+
+  <section id="teach" class="card hide">
+    <div class="top"><h2>Teacher dashboard</h2><button class="ghost small noprint" id="tclose" type="button">← Back</button></div>
+    <form id="tf" class="noprint"><label for="tc" style="font-weight:700">Teacher code</label><div class="row" style="margin-top:6px"><input id="tc" type="password" inputmode="numeric" autocomplete="off" style="min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)"><button class="go" type="submit">Open</button></div><p id="terr" style="color:var(--no)"></p></form>
+    <div id="tbody" class="hide">
+      <div class="row noprint"><button class="go small" id="tprint" type="button">Print answer key</button><button class="ghost small" id="tclr" type="button">Clear results on this device</button></div>
+      <h3 style="margin-top:18px">Students on this Chromebook</h3>
+      <p class="note">Quiz scores also go to Control Center → Grades.</p>
+      <div id="tres"></div>
+      <h3 style="margin-top:18px">Problem 36 written answers</h3>
+      <div id="twrite"></div>
+      <h3 style="margin-top:18px">Answer key (teacher only)</h3>
+      <div id="tkey"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const fmt=n=>Number(n).toLocaleString('en-US');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- problems (same numbers as the printed packet) ---------- */
+const D=(n,a,b)=>({n,kind:'div',a,b,ex:'div'});
+const STATIONS=[
+ {t:'2-digit numbers, no leftovers',s:'Problems 1–5',items:[D(1,84,4),D(2,96,3),D(3,75,5),D(4,92,4),D(5,57,3)]},
+ {t:'2-digit numbers with remainders',s:'Problems 6–10',items:[D(6,87,6),D(7,79,4),D(8,65,7),D(9,98,8),D(10,94,5)]},
+ {t:'3-digit numbers, no leftovers',s:'Problems 11–18 · watch for zeros!',items:[D(11,248,2),D(12,369,3),D(13,516,4),D(14,735,5),D(15,432,6),D(16,618,3),D(17,824,4),D(18,539,7)]},
+ {t:'3-digit numbers with remainders',s:'Problems 19–24',items:[D(19,457,4),D(20,683,5),D(21,925,8),D(22,742,9),D(23,815,4),D(24,960,7)]},
+ {t:'Strategies and checking',s:'Problems 25–29',items:[
+  {n:25,prompt:'Finish the area model to solve 372 ÷ 6.',visual:()=>areaModel(6,[360,12],['?','?']),fields:[{l:'Top of the 360 box',a:60},{l:'Top of the 12 box',a:2},{l:'372 ÷ 6 =',a:62}],ex:'area'},
+  {n:26,prompt:'Solve 584 ÷ 4 with partial quotients. 584 is broken into 400 + 160 + 24. Divide each part by 4.',fields:[{l:'400 ÷ 4 =',a:100},{l:'160 ÷ 4 =',a:40},{l:'24 ÷ 4 =',a:6},{l:'Add them up: 584 ÷ 4 =',a:146}],ex:'partial'},
+  {n:27,prompt:'A student solved 436 ÷ 4 and got 19. What did the student forget?',choices:['To bring down a number','To write a 0 on top when 4 did not fit','To subtract','Nothing. 19 is right.'],ca:1,fields:[{l:'The correct answer for 436 ÷ 4 is',a:109}],ex:'zero'},
+  {n:28,prompt:'Lena says 527 ÷ 6 = 87 R5. Multiply to check her work.',fields:[{l:'6 × 87 =',a:522},{l:'Add the remainder 5:',a:527}],choices:['Yes, Lena is correct.','No, Lena is not correct.'],ca:0,ex:'check'},
+  {n:29,prompt:'Which number is the best estimate for 279 ÷ 3?',choices:['9','90','900','9,000'],ca:1,fields:[{l:'Now find the exact answer: 279 ÷ 3 =',a:93}],ex:'estimate'}]},
+ {t:'Word problems: what does the remainder mean?',s:'Problems 30–36',items:[
+  {n:30,prompt:'A school has 156 students going on a field trip. Each van holds 8 students. How many vans are needed so every student can go?',fields:[{l:'Vans needed',a:20,floor:19}],ex:'roundup'},
+  {n:31,prompt:'A teacher shares 245 stickers equally among 6 students. How many stickers does each student get? How many are left over?',fields:[{l:'Stickers for each student',a:40},{l:'Stickers left over',a:5}],ex:'share'},
+  {n:32,prompt:'Maya has a ribbon 125 inches long. She cuts it into 4-inch pieces for bookmarks. How many full bookmarks can she make?',fields:[{l:'Full bookmarks',a:31,ceil:32}],ex:'drop'},
+  {n:33,prompt:'A baker puts 87 cookies into boxes. Each box holds 6 cookies. After filling as many boxes as possible, how many cookies are left over?',fields:[{l:'Cookies left over',a:3,quo:14}],ex:'leftover'},
+  {n:34,prompt:'The library puts 312 books on 4 shelves, with the same number on each shelf. Later, 18 more books are added to the first shelf. How many books are on the first shelf now?',fields:[{l:'Step 1: books on each shelf at first',a:78},{l:'Step 2: books on the first shelf now',a:96}],ex:'twostep'},
+  {n:35,prompt:'A farmer packs 468 eggs into cartons. Each carton holds 6 eggs. How many cartons does the farmer fill?',choices:['A. 68','B. 78','C. 708','D. 87'],ca:1,ex:'div',a:468,b:6},
+  {n:36,kind:'write',prompt:'Write your own word problem for 150 ÷ 7 where the correct answer is 22. Then explain why the answer is 22 and not 21.',ex:'roundup'}]}
+];
+STATIONS.forEach(s=>s.items.forEach(it=>{if(it.kind==='div'){const q=Math.floor(it.a/it.b),r=it.a%it.b;it.fields=[{l:'Quotient (the answer on top)',a:q,k:'q'},{l:'Remainder (R). Type 0 if nothing is left.',a:r,k:'r',blank0:true}]}}));
+const ALL=STATIONS.flatMap(s=>s.items);
+
+/* ---------- long division worked example ---------- */
+function ld(a,b){const ds=String(a).split('').map(Number);let cur=0,started=false;const steps=[];
+  ds.forEach((d,i)=>{const prev=cur;cur=cur*10+d;if(!started&&cur<b&&i<ds.length-1)return;
+    started=true;const qd=Math.floor(cur/b),prod=qd*b,rem=cur-prod;steps.push({i,prev,d,cur,qd,prod,rem});cur=rem});
+  return {steps,ds,q:Math.floor(a/b),r:a%b}}
+function ldGrid(a,b){const L=ld(a,b),n=L.ds.length,rows=[];
+  const blank=()=>Array.from({length:n},()=>({t:'',c:''}));
+  const put=(row,str,end,cls)=>{str=String(str);for(let k=0;k<str.length;k++){const col=end-str.length+1+k;if(col>=0)row[col]={t:str[k],c:(cls||'')+(k===0&&cls&&cls.includes('u')?' m':'')}}};
+  const q=blank();L.steps.forEach(s=>q[s.i]={t:s.qd,c:'qd'});rows.push({left:'',cells:q,right:L.r?'R '+L.r:''});
+  rows.push({left:b,cells:L.ds.map((d,i)=>({t:d,c:'t'+(i===0?' brk':'')})),right:'',dv:true});
+  L.steps.forEach((s,k)=>{if(k>0){const r=blank();put(r,(s.prev>0?String(s.prev):'0')+s.d,s.i,'');rows.push({left:'',cells:r,right:''})}
+    const p=blank();put(p,s.prod,s.i,'u');rows.push({left:'',cells:p,right:''})});
+  const last=L.steps[L.steps.length-1],fr=blank();put(fr,last.rem,last.i,'');rows.push({left:'',cells:fr,right:''});
+  let h=`<div class="ld" style="grid-template-columns:auto repeat(${n},1.15em) auto" aria-label="${a} divided by ${b} worked out">`;
+  rows.forEach(r=>{h+=`<span class="dv">${r.left}</span>`+r.cells.map(c=>`<span class="${c.c}">${c.t}</span>`).join('')+`<span class="rr">${r.right}</span>`});
+  return h+'</div>'}
+function ldWords(a,b){const L=ld(a,b),li=[];
+  const f=L.steps[0];if(f.i>0)li.push(`${b} is bigger than ${L.ds[0]}, so ${b} can't fit. Use the first ${f.i+1} digits: <b>${f.cur}</b>.`);
+  L.steps.forEach((s,k)=>{if(k>0)li.push(`<b>Bring down</b> the ${s.d}. Now you have <b>${s.cur}</b>.`);
+    li.push(s.qd===0?`<b>Divide:</b> ${b} does not fit in ${s.cur}. Write a <b>0</b> on top. Don't skip it!`:`<b>Divide:</b> How many ${b}s fit in ${s.cur}? <b>${s.qd}</b>. Write ${s.qd} on top.`);
+    li.push(`<b>Multiply:</b> ${s.qd} × ${b} = ${s.prod}.`);
+    li.push(`<b>Subtract:</b> ${s.cur} − ${s.prod} = ${s.rem}.`)});
+  li.push(L.r?`Nothing left to bring down. <b>${L.r}</b> is left over, so the remainder is ${L.r}.`:`Nothing left to bring down and nothing left over. No remainder!`);
+  return `<ol>${li.map(x=>`<li>${x}</li>`).join('')}</ol><p><b>Answer:</b> ${a} ÷ ${b} = ${L.q}${L.r?' R '+L.r:''}.<br><b>Check:</b> ${L.q} × ${b} = ${fmt(L.q*b)}${L.r?`, then ${fmt(L.q*b)} + ${L.r} = ${fmt(a)}`:''}. ✔</p>`}
+function worked(a,b){return `<p>Let's divide <b>${a} ÷ ${b}</b>. Division means making equal groups.</p>${ldGrid(a,b)}${ldWords(a,b)}`}
+
+/* similar problem with different numbers */
+function genDiv(nd,rem,zero,notA,qlen){for(let t=0;t<800;t++){const b=2+rnd(8),r=rem?1+rnd(b-1):0;
+    const lo=Math.ceil((10**(nd-1)-r)/b),hi=Math.floor((10**nd-1-r)/b);if(hi<lo)continue;
+    const q=lo+rnd(hi-lo+1),qs=String(q),a=q*b+r;
+    if(String(a).length!==nd||a===notA)continue;if(qlen&&qs.length!==qlen)continue;
+    if(zero?!/^\d+0\d$/.test(qs):qs.includes('0'))continue;return [a,b]}
+  return nd===2?(rem?[47,3]:[72,4]):(zero?[315,3]:(rem?[517,4]:[364,4]))}
+function similar(a,b){const q=Math.floor(a/b);return genDiv(String(a).length,a%b>0,/\d0\d$/.test(String(q)),a,String(q).length)}
+function areaModel(b,parts,tops){return `<div class="am" style="grid-template-columns:auto repeat(${parts.length},auto)"><div class="lab"></div>${tops.map(t=>`<div class="lab">${t}</div>`).join('')}<div class="lab" style="align-self:center">${b}</div>${parts.map(p=>`<div>${fmt(p)}</div>`).join('')}</div>`}
+
+/* lab demos: a different example, in the simplest words */
+function demo(it){const k=it.ex;let h='';
+ if(k==='div'){const [a,b]=similar(it.a,it.b);h=worked(a,b)}
+ else if(k==='area'){const b=3+rnd(7),t=2+rnd(8),o=1+rnd(9),a=b*(t*10+o);
+  h=`<p>Let's solve <b>${a} ÷ ${b}</b> with an area model.</p>${areaModel(b,[b*t*10,b*o],[t*10,o])}<ol><li>Break ${a} into two parts that ${b} can split easily: <b>${b*t*10}</b> and <b>${b*o}</b>.</li><li>${b*t*10} ÷ ${b} = <b>${t*10}</b>. Write it on top of that box.</li><li>${b*o} ÷ ${b} = <b>${o}</b>. Write it on top of that box.</li><li>Add the tops: ${t*10} + ${o} = <b>${t*10+o}</b>.</li></ol><p><b>Answer:</b> ${a} ÷ ${b} = ${t*10+o}.</p>`}
+ else if(k==='partial'){const b=2+rnd(4),hu=1+rnd(Math.max(1,Math.floor(9/b))),te=1+rnd(9),on=1+rnd(9),q=hu*100+te*10+on,a=q*b;
+  h=`<p>Let's solve <b>${a} ÷ ${b}</b> with partial quotients. Take away big, easy groups of ${b}.</p><ol><li>Take away ${hu*100} groups of ${b}: ${hu*100} × ${b} = ${fmt(hu*100*b)}. ${fmt(a)} − ${fmt(hu*100*b)} = ${a-hu*100*b} left.</li><li>Take away ${te*10} groups: ${te*10} × ${b} = ${te*10*b}. ${a-hu*100*b} − ${te*10*b} = ${on*b} left.</li><li>Take away ${on} groups: ${on} × ${b} = ${on*b}. Nothing left!</li><li>Add the groups: ${hu*100} + ${te*10} + ${on} = <b>${q}</b>.</li></ol><p><b>Answer:</b> ${a} ÷ ${b} = ${q}.</p>`}
+ else if(k==='zero'){const [a,b]=genDiv(3,false,true,436);h=`<p><b>Zeros matter!</b> When the divisor can't fit, you still write a 0 on top. If you skip it, your answer is way too small.</p>`+worked(a,b)}
+ else if(k==='check'){const [a,b]=genDiv(2,true,false),q=Math.floor(a/b),r=a%b;
+  h=`<p>Is <b>${a} ÷ ${b} = ${q} R ${r}</b> right? Check it backward!</p><ol><li>Multiply the answer by the divisor: ${q} × ${b} = <b>${q*b}</b>.</li><li>Add the remainder: ${q*b} + ${r} = <b>${a}</b>.</li><li>Did you get the number you started with? ${a} = ${a}. <b>Yes, it's correct!</b> If you get a different number, the answer is wrong.</li></ol>`}
+ else if(k==='estimate'){const b=2+rnd(4),kk=2+rnd(Math.floor(9/b)),f=b*kk*10,a=f+1+rnd(b-1);
+  h=`<p>Let's estimate <b>${a} ÷ ${b}</b>.</p><ol><li>Find a friendly number close to ${a} that ${b} splits easily: <b>${f}</b>.</li><li>${f} ÷ ${b} = <b>${kk*10}</b>. Use your facts: ${kk*b} ÷ ${b} = ${kk}, so ${f} ÷ ${b} = ${kk*10}.</li><li>So ${a} ÷ ${b} is about <b>${kk*10}</b>. Your exact answer should be close to that.</li></ol>`}
+ else if(k==='roundup'){const b=4+rnd(3),q=4+rnd(4),r=1+rnd(b-1),a=q*b+r;
+  h=`<p><b>Story:</b> ${a} kids need rides. Each car holds ${b} kids. How many cars?</p><ol><li>${a} ÷ ${b} = ${q} R ${r}.</li><li>${q} cars carry ${q*b} kids. But <b>${r} kids are still waiting!</b></li><li>They need one more car: ${q} + 1 = <b>${q+1} cars</b>.</li></ol><p><b>Tip:</b> When <i>everyone</i> needs a spot, add 1 for the leftovers.</p>`}
+ else if(k==='drop'){const b=3+rnd(4),q=3+rnd(5),r=1+rnd(b-1),a=q*b+r;
+  h=`<p><b>Story:</b> A rope is ${a} feet long. You cut ${b}-foot pieces. How many full pieces?</p><ol><li>${a} ÷ ${b} = ${q} R ${r}.</li><li>You get <b>${q} full pieces</b>.</li><li>The ${r} feet left over is too short to be a full piece, so it does not count.</li></ol><p><b>Tip:</b> When the question says <i>full</i>, ignore the leftover.</p>`}
+ else if(k==='leftover'){const b=4+rnd(4),q=3+rnd(5),r=1+rnd(b-1),a=q*b+r;
+  h=`<p><b>Story:</b> ${a} apples go into bags of ${b}. How many apples are left over?</p><ol><li>${a} ÷ ${b} = ${q} R ${r}.</li><li>${q} bags are full. The question asks what is <b>left over</b>.</li><li>So the answer is the remainder: <b>${r} apples</b>.</li></ol>`}
+ else if(k==='share'){const b=3+rnd(4),q=5+rnd(5),r=1+rnd(b-1),a=q*b+r;
+  h=`<p><b>Story:</b> ${b} friends share ${a} cards equally. How many does each friend get? How many are left?</p><ol><li>${a} ÷ ${b} = ${q} R ${r}.</li><li>Each friend gets <b>${q} cards</b>.</li><li>There are <b>${r} cards</b> left over, not enough for everyone to get one more.</li></ol>`}
+ else if(k==='twostep'){const b=3+rnd(3),e=10+rnd(10),add=3+rnd(7);
+  h=`<p><b>Story:</b> ${b*e} toys go on ${b} shelves equally. Then ${add} more toys go on the first shelf. How many are on the first shelf?</p><ol><li><b>Step 1:</b> ${b*e} ÷ ${b} = <b>${e}</b> toys on each shelf.</li><li><b>Step 2:</b> Add the new toys: ${e} + ${add} = <b>${e+add}</b>.</li></ol><p><b>Tip:</b> Do step 1 first, then use that answer in step 2.</p>`}
+ return `<div class="demo"><h4>🧪 Lab demo (different numbers)</h4>${h}</div>`}
+
+/* what probably went wrong, in kid words (never shows the answer) */
+function hint(it,vals){
+ if(it.kind==='div'||it.isDiv){const a=it.a,b=it.b,q=Math.floor(a/b),r=a%b,uq=vals[0],ur=vals[1]||0;
+  if(ur>=b)return `Your remainder is ${ur}. That's too big! The remainder must be smaller than ${b}. If ${ur} is ${b} or more, another group of ${b} fits.`;
+  if(uq===q&&ur!==r)return `Your top number is right! Now check the leftover. Multiply ${uq} × ${b}, then subtract that from ${a}.`;
+  if(String(q).includes('0')&&String(uq)===String(q).replace(/0/g,''))return `Look for a missing 0 on top. When ${b} can't fit, you must write a 0.`;
+  if(uq*b>a)return `Your answer is too big. ${uq} × ${b} = ${fmt(uq*b)}, which is more than ${a}.`;
+  return `Not yet. Go slowly: Divide, Multiply, Subtract, Bring down. Then check by multiplying.`}
+ const f=it.fields||[];
+ for(let i=0;i<f.length;i++){const v=vals[i];if(v===f[i].a)continue;
+  if(f[i].floor!=null&&v===f[i].floor)return `Some students would be left without a van! Think about the leftovers.`;
+  if(f[i].ceil!=null&&v===f[i].ceil)return `That last piece is too short to be a full bookmark. Does it count?`;
+  if(f[i].quo!=null&&v===f[i].quo)return `That's how many boxes get filled. The question asks how many cookies are <b>left over</b>.`}
+ return `Some boxes are not right yet. The red boxes need another look.`}
+
+/* ---------- progress ---------- */
+const KEY='ldlab-v1';
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+function who(){let n='';try{n=(window.ClassGate&&(ClassGate.who()||ClassGate.name()))||''}catch(e){}return n||'Guest'}
+function P(){const all=store.get(),n=who();all[n]=Object.assign({done:{},first:{},miss:{},stars:0,quiz:[],passed:false,written:''},all[n]||{});return all[n]}
+function saveP(p){const all=store.get();all[who()]=p;store.set(all)}
+const sDone=(p,s)=>STATIONS[s].items.every(it=>p.done[it.n]);
+const open=(p,s)=>s===0||sDone(p,s-1);
+
+/* ---------- screens ---------- */
+let S={st:0,i:0,quiz:null};
+function show(id){['home','work','teach'].forEach(x=>$(x).classList.toggle('hide',x!==id));try{speechSynthesis.cancel()}catch(e){}window.scrollTo(0,0)}
+function home(){const p=P();$('hi').textContent=`Welcome, ${who()}!`;$('stars').textContent=p.stars;
+ const all=STATIONS.every((s,i)=>sDone(p,i));
+ $('stations').innerHTML=STATIONS.map((s,i)=>{const d=s.items.filter(it=>p.done[it.n]).length,o=open(p,i);
+  return `<button type="button" class="st${sDone(p,i)?' done':''}" data-s="${i}" ${o?'':'disabled'}><span class="num">${sDone(p,i)?'✓':i+1}</span><span><b>Station ${i+1}: ${esc(s.t)}</b><small>${esc(s.s)}</small></span><span class="tag">${o?`${d}/${s.items.length}`:'🔒'}</span></button>`}).join('')+
+  `<button type="button" class="st quizbtn" id="qbtn" ${all?'':'disabled'}><span class="num" style="background:#1b1b1b">Q</span><span><b>Lab Quiz: 10 new problems</b><small>${all?'Get 8 or more right to pass. New problems every try.':'Opens when all 6 stations are done.'}</small></span><span class="tag">${p.passed?'Passed ✓':all?'Go!':'🔒'}</span></button>`;
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=+b.dataset.s,its=STATIONS[s].items;S.quiz=null;S.st=s;S.i=Math.max(0,its.findIndex(it=>!p.done[it.n]));if(S.i<0)S.i=0;renderItem();show('work')});
+ const q=$('qbtn');if(q)q.onclick=startQuiz;
+ show('home')}
+
+function list(){return S.quiz?S.quiz.items:STATIONS[S.st].items}
+function renderItem(){const p=P(),its=list(),it=its[S.i],quiz=!!S.quiz;
+ $('wtitle').textContent=quiz?'Lab Quiz':`Station ${S.st+1}: ${STATIONS[S.st].t}`;
+ $('dots').innerHTML=its.map((x,k)=>`<i class="${(quiz?S.quiz.res[k]!=null:p.done[x.n])?'d':''}${k===S.i?' c':''}"></i>`).join('');
+ $('count').textContent=`${S.i+1} of ${its.length}`;
+ const done=quiz?S.quiz.res[S.i]!=null:!!p.done[it.n];
+ const label=quiz?`Quiz problem ${S.i+1}`:`Problem ${it.n}`;
+ let h=`<p class="note" style="margin:0">${label}</p>`;
+ if(it.kind==='div')h+=`<p class="prob">${it.a} ÷ ${it.b} = ?</p>`;else h+=`<p class="prompt">${esc(it.prompt)}</p>`;
+ if(it.visual)h+=it.visual();
+ h+=`<div class="row noprint"><button class="ghost small" id="read" type="button">🔊 Read aloud</button><button class="ghost small" id="mic" type="button">🎤 Say it</button></div>`;
+ if(it.choices)h+=`<div class="choices" id="ch">${it.choices.map((c,k)=>`<button type="button" data-c="${k}" aria-pressed="false">${esc(c)}</button>`).join('')}</div>`;
+ if(it.kind==='write')h+=`<p><label for="wr" style="font-weight:700">Your word problem and explanation</label></p><textarea id="wr">${esc(p.written||'')}</textarea>`;
+ if(it.fields)h+=`<div class="fields">${it.fields.map((f,k)=>`<div class="fld"><label for="f${k}">${esc(f.l)}</label><input id="f${k}" inputmode="numeric" autocomplete="off" aria-label="${esc(f.l)}"></div>`).join('')}</div>`;
+ h+=`<div class="row"><button class="go" id="chk" type="button">Check my answer</button></div><div id="fb"></div>`;
+ $('item').innerHTML=h;
+ if(done&&!quiz)$('fb').innerHTML=`<div class="fb ok"><h3>✓ Already solved</h3><p>Nice work! Press Next to keep going.</p></div>`;
+ if(done&&quiz)$('fb').innerHTML=S.quiz.res[S.i]?`<div class="fb ok"><h3>✓ Correct</h3></div>`:`<div class="fb no"><h3>Answered</h3><p>Go on to the next problem.</p></div>`;
+ if(done){$('chk').disabled=true;$('item').querySelectorAll('input,textarea,#ch button').forEach(x=>x.disabled=true)}
+ document.querySelectorAll('#ch button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#ch button').forEach(x=>{x.setAttribute('aria-pressed','false');x.classList.remove('bad')});b.setAttribute('aria-pressed','true')});
+ $('item').querySelectorAll('.fld input').forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter')check()}));
+ $('chk').onclick=check;$('read').onclick=()=>read(it);$('mic').onclick=listen;
+ $('prev').disabled=S.i===0;
+ $('next').textContent=S.i===its.length-1?(quiz?'See my score →':'Finish station →'):'Next →';
+ $('next').disabled=!done;
+ const fi=$('item').querySelector('.fld input:not([disabled])');if(fi&&!done)fi.focus({preventScroll:true})}
+
+function vals(it){return (it.fields||[]).map((f,k)=>{const v=$('f'+k).value.replace(/[,\s]/g,'');if(v===''&&f.blank0)return 0;return v===''?null:Number(v)})}
+function realWords(t){const w=t.toLowerCase().match(/[a-z]+/g)||[];if(w.length<12)return false;const ok=w.filter(x=>/[aeiouy]/.test(x)&&x.length<=14&&!/(.)\1\1/.test(x)&&!/[bcdfghjklmnpqrstvwxz]{5}/.test(x));return ok.length/w.length>=.85}
+
+function check(){const its=list(),it=its[S.i],p=P(),quiz=!!S.quiz;
+ if(it.kind==='write'){const t=$('wr').value.trim();
+  if(!realWords(t)){$('fb').innerHTML=`<div class="fb no"><h3>Not yet</h3><p>Write at least two full sentences with real words. Tell a story about 150 things and groups of 7, then explain your answer.</p></div>`;return}
+  if(!/150/.test(t)||!/\b7\b|seven/i.test(t)||!/22|twenty[- ]two/i.test(t)){$('fb').innerHTML=`<div class="fb no"><h3>Almost</h3><p>Your story needs the numbers <b>150</b> and <b>7</b>, and your answer <b>22</b>.</p>${demo(it)}</div>`;return}
+  p.written=t;p.done[it.n]=true;saveP(p);$('fb').innerHTML=`<div class="fb ok"><h3>✓ Saved for Mr. Echols</h3><p>Great thinking! Your teacher will read your story.</p></div>`;finish(true);return}
+ const v=vals(it);
+ if(v.some(x=>x===null||Number.isNaN(x))){$('fb').innerHTML=`<div class="fb no"><p>Fill in every box with a number first.</p></div>`;return}
+ let sel=-1;if(it.choices){const b=document.querySelector('#ch button[aria-pressed=true]');if(!b){$('fb').innerHTML=`<div class="fb no"><p>Pick an answer choice first.</p></div>`;return}sel=+b.dataset.c}
+ const fOk=(it.fields||[]).map((f,k)=>v[k]===f.a),cOk=!it.choices||sel===it.ca,ok=fOk.every(Boolean)&&cOk;
+ (it.fields||[]).forEach((f,k)=>{$('f'+k).classList.toggle('good',fOk[k]);$('f'+k).classList.toggle('bad',!fOk[k])});
+ if(it.choices&&!cOk)document.querySelector(`#ch button[data-c="${sel}"]`).classList.add('bad');
+ if(quiz){S.quiz.res[S.i]=ok;$('fb').innerHTML=ok?`<div class="fb ok"><h3>✓ Correct!</h3></div>`:`<div class="fb no"><h3>Not quite</h3><p>${hint(it,v)}</p>${demo(it)}</div>`;
+  $('chk').disabled=true;$('item').querySelectorAll('input,#ch button').forEach(x=>x.disabled=true);$('next').disabled=false;renderDots();return}
+ if(ok){const firstTry=!p.miss[it.n];p.done[it.n]=true;if(firstTry&&!p.first[it.n]){p.first[it.n]=true;p.stars++}saveP(p);
+  $('fb').innerHTML=`<div class="fb ok"><h3>✓ Correct!${firstTry?' ⭐ +1 star':''}</h3><p>${pick(['You did it!','Great division!','Nice work, scientist!','You followed every step!'])}</p></div>`;finish(true)}
+ else{p.miss[it.n]=(p.miss[it.n]||0)+1;saveP(p);
+  const diag=it.choices&&!cOk&&fOk.every(Boolean)?`Your numbers are right, but check the answer choice.`:it.choices&&!it.fields&&!cOk?'That choice is not right. Look at the lab demo, then try again.':hint(it,v);
+  $('fb').innerHTML=`<div class="fb no"><h3>Not yet. Let's learn it!</h3><p>${diag}</p>${demo(it)}<p><b>Now try your problem again.</b> Fix the red boxes and press Check.</p></div>`}}
+function renderDots(){const its=list();$('dots').innerHTML=its.map((x,k)=>`<i class="${S.quiz.res[k]!=null?'d':''}${k===S.i?' c':''}"></i>`).join('')}
+function finish(){$('chk').disabled=true;$('item').querySelectorAll('input,textarea,#ch button').forEach(x=>x.disabled=true);$('next').disabled=false;
+ const p=P();$('dots').innerHTML=list().map((x,k)=>`<i class="${p.done[x.n]?'d':''}${k===S.i?' c':''}"></i>`).join('')}
+
+$('prev').onclick=()=>{if(S.i>0){S.i--;renderItem();window.scrollTo(0,0)}};
+$('next').onclick=()=>{const its=list();if(S.i<its.length-1){S.i++;renderItem();window.scrollTo(0,0);return}
+ if(S.quiz)return quizEnd();
+ const p=P(),s=S.st;$('item').innerHTML=`<p class="big">🎉</p><h2 class="center">Station ${s+1} complete!</h2><p class="center">${s<STATIONS.length-1?'The next station is open.':'All stations done! The Lab Quiz is open.'}</p><p class="center"><button class="go" id="h2" type="button">Back to stations</button></p>`;
+ $('h2').onclick=home;$('next').disabled=true;$('prev').disabled=true;try{window.ECFun&&ECFun.confetti&&ECFun.confetti()}catch(e){}};
+$('back').onclick=()=>{if(S.quiz&&!confirm('Leave the quiz? Your answers will not count.'))return;S.quiz=null;home()};
+
+/* ---------- quiz: new problems every try ---------- */
+function qDiv(nd,rem,zero){const [a,b]=genDiv(nd,rem,zero);const q=Math.floor(a/b),r=a%b;return {kind:'div',a,b,ex:'div',fields:[{l:'Quotient (the answer on top)',a:q},{l:'Remainder (R). Type 0 if nothing is left.',a:r,blank0:true}]}}
+function qWord(k){const b=4+rnd(6);let q,r,a;
+ if(k==='roundup'){q=12+rnd(15);r=1+rnd(b-1);a=q*b+r;return {prompt:`${a} students are going to the science museum. Each van holds ${b} students. How many vans are needed so every student can go?`,fields:[{l:'Vans needed',a:q+1,floor:q}],ex:'roundup'}}
+ if(k==='drop'){q=11+rnd(20);r=1+rnd(b-1);a=q*b+r;return {prompt:`A rope is ${a} inches long. Jamal cuts it into ${b}-inch pieces. How many full pieces can he make?`,fields:[{l:'Full pieces',a:q,ceil:q+1}],ex:'drop'}}
+ if(k==='leftover'){q=11+rnd(15);r=1+rnd(b-1);a=q*b+r;return {prompt:`A store packs ${a} markers into boxes of ${b}. After filling as many boxes as possible, how many markers are left over?`,fields:[{l:'Markers left over',a:r,quo:q}],ex:'leftover'}}
+ q=20+rnd(30);r=1+rnd(b-1);a=q*b+r;return {prompt:`${b} classes share ${a} pencils equally. How many pencils does each class get? How many are left over?`,fields:[{l:'Pencils for each class',a:q},{l:'Pencils left over',a:r}],ex:'share'}}
+function startQuiz(){const items=shuffle([qDiv(2,false,false),qDiv(2,true,false),qDiv(3,false,false),qDiv(3,false,true),qDiv(3,true,false),qDiv(3,true,false),qWord('roundup'),qWord('drop'),qWord('leftover'),qWord('share')]);
+ S.quiz={items,res:Array(items.length).fill(null)};S.i=0;renderItem();show('work')}
+function quizEnd(){const sc=S.quiz.res.filter(Boolean).length,n=S.quiz.items.length,pass=sc>=8,p=P();
+ p.quiz.push({score:sc,n,d:Date.now()});if(pass)p.passed=true;saveP(p);
+ try{window.ECGrades&&ECGrades.report({quiz:'Long Division Lab quiz',score:sc,total:n,passed:pass,kind:'app quiz'})}catch(e){}
+ S.quiz=null;
+ $('item').innerHTML=`<p class="big">${pass?'🏆':'💪'}</p><h2 class="center">You got ${sc} out of ${n}</h2><p class="center">${pass?'<b>Mastery!</b> You passed the Lab Quiz. Your score was sent to Mr. Echols.':sc>=6?'<b>Almost!</b> You need 8 to pass. Look over the lab demos and try again. You will get new problems.':'<b>Not yet.</b> Go back to a station for more practice, then try again. You will get new problems.'}</p><p class="center"><button class="go" id="h2" type="button">Back to stations</button></p>`;
+ $('h2').onclick=home;$('next').disabled=true;$('prev').disabled=true;$('dots').innerHTML='';$('count').textContent='';
+ if(pass)try{window.ECFun&&ECFun.confetti&&ECFun.confetti()}catch(e){}}
+
+/* ---------- read aloud and speech to text ---------- */
+const say=t=>String(t).replace(/÷/g,' divided by ').replace(/×/g,' times ').replace(/−/g,' minus ').replace(/R (\d)/g,'remainder $1');
+function read(it){if(!window.speechSynthesis)return;speechSynthesis.cancel();
+ let t=it.kind==='div'?`What is ${it.a} divided by ${it.b}?`:it.prompt;if(it.choices)t+='. '+it.choices.join('. ');
+ const u=new SpeechSynthesisUtterance(say(t));u.rate=.88;speechSynthesis.speak(u)}
+const WORDS={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+function listen(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('Speech typing does not work in this browser. Try Chrome.');return}
+ const r=new R();r.lang='en-US';r.interimResults=false;$('mic').textContent='🎤 Listening…';
+ r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase().replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/g,m=>WORDS[m]);
+  const wr=$('wr');if(wr&&!wr.disabled){wr.value=(wr.value+' '+e.results[0][0].transcript).trim();return}
+  const nums=(t.replace(/,/g,'').match(/\d+/g)||[]);const ins=[...document.querySelectorAll('.fld input:not([disabled])')];
+  const start=ins.indexOf(document.activeElement)>-1?ins.indexOf(document.activeElement):ins.findIndex(x=>!x.value);
+  nums.forEach((n,k)=>{const x=ins[(start<0?0:start)+k];if(x)x.value=n})};
+ r.onend=()=>{$('mic').textContent='🎤 Say it'};r.onerror=r.onend;r.start()}
+
+/* ---------- teacher ---------- */
+$('tbtn').onclick=()=>{show('teach');$('tc').value='';$('terr').textContent='';$('tf').classList.remove('hide');$('tbody').classList.add('hide');$('tc').focus()};
+$('tclose').onclick=home;
+$('tf').addEventListener('submit',e=>{e.preventDefault();const c=$('tc').value;
+ const go=r=>{if(r==='ok'){$('tf').classList.add('hide');$('tbody').classList.remove('hide');renderT()}else $('terr').textContent=(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||'That code is not right.'};
+ if(window.ClassGate&&ClassGate.checkCode)ClassGate.checkCode(c).then(go);else go(c==='8531'?'ok':'wrong')});
+const day=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function keyText(it){if(it.kind==='div'){const q=Math.floor(it.a/it.b),r=it.a%it.b;return q+(r?' R '+r:'')}
+ if(it.kind==='write')return 'Answers vary. 150 ÷ 7 = 21 R 3, so the story must need one more group for the 3 left over (round up to 22).';
+ const parts=(it.fields||[]).map(f=>`${f.l} ${fmt(f.a)}`);if(it.choices)parts.unshift(it.choices[it.ca]);return parts.join('; ')}
+function renderT(){const all=store.get(),names=Object.keys(all).sort();
+ $('tres').innerHTML=names.length?`<table class="tt"><thead><tr><th>Student</th><th>Problems done</th><th>Stars</th><th>Most missed</th><th>Quiz scores</th><th>Passed</th></tr></thead><tbody>${names.map(n=>{const p=all[n],d=Object.keys(p.done||{}).length,mm=Object.entries(p.miss||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`#${k} (${v}×)`).join(', ');
+  return `<tr><td>${esc(n)}</td><td>${d}/${ALL.length}</td><td>${p.stars||0}</td><td>${mm||'None'}</td><td>${(p.quiz||[]).map(q=>`${q.score}/${q.n} <span class="note">${day(q.d)}</span>`).join('<br>')||'—'}</td><td>${p.passed?'✓ Mastery':'Not yet'}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">No student work on this Chromebook yet.</p>';
+ const w=names.filter(n=>all[n].written);$('twrite').innerHTML=w.length?w.map(n=>`<p><b>${esc(n)}:</b> ${esc(all[n].written)}</p>`).join(''):'<p class="note">None yet.</p>';
+ $('tkey').innerHTML=`<table class="tt"><thead><tr><th>#</th><th>Problem</th><th>Answer</th></tr></thead><tbody>${ALL.map(it=>`<tr><td>${it.n}</td><td>${esc(it.kind==='div'?`${it.a} ÷ ${it.b}`:it.prompt)}</td><td>${esc(keyText(it))}</td></tr>`).join('')}</tbody></table>`}
+$('tprint').onclick=()=>window.print();
+$('tclr').onclick=()=>{if(confirm('Delete every saved result on this Chromebook?')){store.set({});renderT()}};
+
+document.addEventListener('classgate:signin',home);
+home();
+</script>
+</body>
+</html>
