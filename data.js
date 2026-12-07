@@ -224,6 +224,7 @@ const GALLERY = [
   ["Math","Cross Math","Number puzzles.","cross-math/"],
   ["Math","Honeycomb Hustle","Math game.","Honeycomb%20Hustle.html"],
   ["Science & social studies","Science Lab","Grade 5 science lab, including a standards-aligned water cycle unit.","science-lab/"],
+  ["Science & social studies","Weather Watchers","Grade 5 weather and water cycle lesson to project or use one-on-one, with a built-in notes panel, EOG-style questions and easy-to-read explanations.","weather-watchers/"],
   ["Science & social studies","Water Cycle Game Room","Games on the water cycle.","water-cycle-games/"],
   ["Science & social studies","Water Cycle Practice 40","40 practice items.","water-cycle-practice/"],
   ["Science & social studies","Capital Research Lab","Research practice.","research-lab/"],
