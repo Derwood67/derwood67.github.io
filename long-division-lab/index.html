@@ -25,6 +25,7 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 </style>
 <link rel="stylesheet" href="/shared/brand.css">
 <script src="/shared/frame.js" data-app="Long Division Lab" data-subject="math" data-tags="Grade 4|NC.4.NBT.6|NC.4.OA.3"></script>
+<script src="/shared/longdiv.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
@@ -457,25 +458,28 @@ function renderItem(){const p=P(),its=list(),it=its[S.i],quiz=!!S.quiz;
  $('count').textContent=`${S.i+1} of ${its.length}`;
  const done=quiz?S.quiz.res[S.i]!=null:!!p.done[it.n];
  const label=quiz?`Quiz problem ${S.i+1}`:`Problem ${it.n}`;
+ const box=it.kind==='div'&&!quiz&&!done&&window.ECLongDiv;
  let h=`<p class="note" style="margin:0">${label}</p>`;
  if(it.kind==='div')h+=`<p class="prob">${it.a} ÷ ${it.b} = ?</p>`;else h+=`<p class="prompt">${esc(it.prompt)}</p>`;
  if(it.visual)h+=it.visual();
  h+=`<div class="row noprint"><button class="ghost small" id="read" type="button">🔊 Read aloud</button><button class="ghost small" id="mic" type="button">🎤 Say it</button></div>`;
  if(it.choices)h+=`<div class="choices" id="ch">${it.choices.map((c,k)=>`<button type="button" data-c="${k}" aria-pressed="false">${esc(c)}</button>`).join('')}</div>`;
  if(it.kind==='write')h+=`<p><label for="wr" style="font-weight:700">Your word problem and explanation</label></p><textarea id="wr">${esc(p.written||'')}</textarea>`;
- if(it.fields)h+=`<div class="fields">${it.fields.map((f,k)=>`<div class="fld"><label for="f${k}">${esc(f.l)}</label><input id="f${k}" inputmode="numeric" autocomplete="off" aria-label="${esc(f.l)}"></div>`).join('')}</div>`;
- h+=`<div class="row"><button class="go" id="chk" type="button">Check my answer</button></div><div id="fb"></div>`;
+ if(box)h+=`<p class="note" style="margin:8px 0 4px">Work it out in the long division box. Fill in each step.</p><div id="ws"></div>`;
+ else if(it.fields)h+=`<div class="fields">${it.fields.map((f,k)=>`<div class="fld"><label for="f${k}">${esc(f.l)}</label><input id="f${k}" inputmode="numeric" autocomplete="off" aria-label="${esc(f.l)}"></div>`).join('')}</div>`;
+ h+=`<div class="row${box?' hide':''}"><button class="go" id="chk" type="button">Check my answer</button></div><div id="fb"></div>`;
  $('item').innerHTML=h;
  if(done&&!quiz)$('fb').innerHTML=`<div class="fb ok"><h3>✓ Already solved</h3><p>Nice work! Press Next to keep going.</p></div>`;
  if(done&&quiz)$('fb').innerHTML=S.quiz.res[S.i]?`<div class="fb ok"><h3>✓ Correct</h3></div>`:`<div class="fb no"><h3>Answered</h3><p>Go on to the next problem.</p></div>`;
  if(done){$('chk').disabled=true;$('item').querySelectorAll('input,textarea,#ch button').forEach(x=>x.disabled=true)}
  document.querySelectorAll('#ch button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#ch button').forEach(x=>{x.setAttribute('aria-pressed','false');x.classList.remove('bad')});b.setAttribute('aria-pressed','true')});
  $('item').querySelectorAll('.fld input').forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter')check()}));
+ if(box)ECLongDiv.mount($('ws'),it.a,it.b,{color:'#2456a6',onDone:r=>boxDone(it,r)});
  $('chk').onclick=check;$('read').onclick=()=>read(it);$('mic').onclick=listen;
  $('prev').disabled=S.i===0;
  $('next').textContent=S.i===its.length-1?(quiz?'See my score →':'Finish station →'):'Next →';
  $('next').disabled=!done;
- const fi=$('item').querySelector('.fld input:not([disabled])');if(fi&&!done)fi.focus({preventScroll:true})}
+ const fi=box?null:$('item').querySelector('.fld input:not([disabled])');if(fi&&!done)fi.focus({preventScroll:true})}
 
 function vals(it){return (it.fields||[]).map((f,k)=>{const v=$('f'+k).value.replace(/[,\s]/g,'');if(v===''&&f.blank0)return 0;return v===''?null:Number(v)})}
 function realWords(t){const w=t.toLowerCase().match(/[a-z]+/g)||[];if(w.length<12)return false;const ok=w.filter(x=>/[aeiouy]/.test(x)&&x.length<=14&&!/(.)\1\1/.test(x)&&!/[bcdfghjklmnpqrstvwxz]{5}/.test(x));return ok.length/w.length>=.85}
@@ -498,6 +502,13 @@ function check(){const its=list(),it=its[S.i],p=P(),quiz=!!S.quiz;
  else{p.miss[it.n]=(p.miss[it.n]||0)+1;saveP(p);
   const diag=it.choices&&!cOk&&fOk.every(Boolean)?`Your numbers are right, but check the answer choice.`:it.choices&&!it.fields&&!cOk?'That choice is not right. Look at the lab demo, then try again.':hint(it,v);
   $('fb').innerHTML=`<div class="fb no"><h3>Not yet. Let's learn it!</h3><p>${diag}</p>${demo(it)}<p><b>Now try your problem again.</b> Fix the red boxes and press Check.</p></div>`}}
+function boxDone(it,r){const p=P(),clean=r.misses===0&&!p.miss[it.n];
+ if(r.misses)p.miss[it.n]=(p.miss[it.n]||0)+r.misses;
+ p.done[it.n]=true;if(clean&&!p.first[it.n]){p.first[it.n]=true;p.stars++}saveP(p);
+ $('fb').innerHTML=clean?`<div class="fb ok"><h3>✓ Solved with no mistakes! ⭐ +1 star</h3><p>${pick(['You did every step right!','Great division!','Nice work, scientist!'])}</p></div>`
+  :`<div class="fb ok"><h3>✓ Solved!</h3><p>You fixed ${r.misses} step${r.misses===1?'':'s'} along the way. That's how you learn! No star this time, but you can earn one on the next problem.</p><button class="ghost small" id="seedemo" type="button">See a lab demo with different numbers</button><div id="demobox"></div></div>`;
+ const sd=$('seedemo');if(sd)sd.onclick=()=>{$('demobox').innerHTML=demo(it);sd.remove()};
+ $('next').disabled=false;$('dots').innerHTML=list().map((x,k)=>`<i class="${p.done[x.n]?'d':''}${k===S.i?' c':''}"></i>`).join('')}
 function renderDots(){const its=list();$('dots').innerHTML=its.map((x,k)=>`<i class="${S.quiz.res[k]!=null?'d':''}${k===S.i?' c':''}"></i>`).join('')}
 function finish(){$('chk').disabled=true;$('item').querySelectorAll('input,textarea,#ch button').forEach(x=>x.disabled=true);$('next').disabled=false;
  const p=P();$('dots').innerHTML=list().map((x,k)=>`<i class="${p.done[x.n]?'d':''}${k===S.i?' c':''}"></i>`).join('')}
@@ -536,7 +547,7 @@ function listen(){const R=window.SpeechRecognition||window.webkitSpeechRecogniti
  const r=new R();r.lang='en-US';r.interimResults=false;$('mic').textContent='🎤 Listening…';
  r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase().replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/g,m=>WORDS[m]);
   const wr=$('wr');if(wr&&!wr.disabled){wr.value=(wr.value+' '+e.results[0][0].transcript).trim();return}
-  const nums=(t.replace(/,/g,'').match(/\d+/g)||[]);const ins=[...document.querySelectorAll('.fld input:not([disabled])')];
+  const nums=(t.replace(/,/g,'').match(/\d+/g)||[]);const ins=[...document.querySelectorAll('.fld input:not([disabled]), .ecld input')];
   const start=ins.indexOf(document.activeElement)>-1?ins.indexOf(document.activeElement):ins.findIndex(x=>!x.value);
   nums.forEach((n,k)=>{const x=ins[(start<0?0:start)+k];if(x)x.value=n})};
  r.onend=()=>{$('mic').textContent='🎤 Say it'};r.onerror=r.onend;r.start()}

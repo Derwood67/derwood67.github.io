@@ -129,6 +129,7 @@ button:focus-visible{outline:3px solid var(--accent,var(--sci));outline-offset:3
 <link rel="stylesheet" href="/shared/brand.css">
 <script src="/shared/standards.js"></script>
 <script src="/shared/frame.js" data-app="Check-In Challenge" data-subject="rev" data-tags="Grades 4–5|Science · Fractions · Long Division" data-guest="#sname"></script>
+<script src="/shared/longdiv.js"></script>
 </head>
 <body>
 <!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
@@ -668,11 +669,13 @@ const DIV = [{"s": "NC.4.NBT.6 · 2-digit ÷ 1-digit", "q": "What is 72 ÷ 3?", 
  {"s": "NC.4.OA.3 · Word problems with remainders", "q": "A teacher shares 245 stickers equally among 6 students. How many stickers does each student get?", "c": 2, "a": [["41", "41 × 6 = 246, which is more stickers than the teacher has."], ["1,470", "This multiplies 245 × 6. Sharing means dividing."], ["40", "245 ÷ 6 = 40 R5. Each student gets 40, and 5 stickers are left over."], ["5", "5 is the number of stickers left over, not how many each student gets."]]},
  {"s": "NC.4.OA.3 · Word problems with remainders", "q": "The library puts 312 books on 4 shelves, the same number on each. Then 18 more books go on the first shelf. How many books are on the first shelf now?", "c": 2, "a": [["82", "This adds 18 before dividing. The 18 books go only on the first shelf, so divide first, then add."], ["78", "That is only step 1. Don't forget to add the 18 new books."], ["96", "Step 1: 312 ÷ 4 = 78 on each shelf. Step 2: 78 + 18 = 96."], ["330", "This adds 312 + 18. First share the books on 4 shelves, then add 18 to one shelf."]]},
  {"s": "NC.4.OA.3 · Word problems with remainders", "q": "A farmer packs 468 eggs into cartons. Each carton holds 6 eggs. How many cartons does the farmer fill?", "c": 0, "a": [["78", "468 ÷ 6 = 78. Check: 78 × 6 = 468."], ["68", "Too small. 68 × 6 = 408, and 60 eggs are still left."], ["708", "There should be no 0 here. 708 × 6 = 4,248, way too many eggs."], ["87", "The digits are switched. 87 × 6 = 522, more than 468."]]}];
+/* "What is a ÷ b?" questions are worked step by step in the long division box (shared/longdiv.js). The A–D choices stay for the printed packet. */
+DIV.forEach(q=>{const m=/^What is (\d+) ÷ (\d)\?$/.exec(q.q);if(m)q.ld=[+m[1],+m[2]]});
 const TEACHER="darren-echols@dpsnc.net";
 const DECKS = {
   sci:{name:"5th Grade Science",tag:"NC Science · Grade 5",blurb:"Matter, forces and motion, ecosystems, cells and body systems, and weather.",qs:SCI,c:"var(--sci)",soft:"var(--sci-soft)"},
   frac:{name:"Equivalent Fractions",tag:"NC.4.NF.1 · Grade 4",blurb:"Find, model, and explain equivalent fractions with bar models.",qs:FR,c:"var(--frac)",soft:"var(--frac-soft)"},
-  div:{name:"Long Division",tag:"NC.4.NBT.6 · Grade 4",blurb:"Divide 2- and 3-digit numbers by 1-digit numbers: remainders, zeros in the answer, strategies, and word problems.",qs:DIV,c:"var(--div)",soft:"var(--div-soft)"},
+  div:{name:"Long Division",tag:"NC.4.NBT.6 · Grade 4",blurb:"Work 2- and 3-digit long division step by step in the long division box, plus strategies and word problems with remainders.",qs:DIV,c:"var(--div)",soft:"var(--div-soft)"},
   mix:{name:"Mixed Review",tag:"Both strands",blurb:"15 science and 15 fraction questions, shuffled together.",qs:null,c:"var(--ink)",soft:"var(--line)"}
 };
 const app = document.getElementById('app');
@@ -718,6 +721,7 @@ function bars(v){
 
 function render(){
   const {qs,i,d,answered}=st, q=qs[i];
+  if(q.ld&&window.ECLongDiv)return renderLD();
   const dots = qs.map((_,j)=>`<span class="dot ${st.res[j]===true?'ok':st.res[j]===false?'no':j===i?'now':''}"></span>`).join('');
   app.innerHTML = `<div class="bar"><div class="left">
     <span class="chip">Score <b>${st.score}</b>/${qs.length}</span>
@@ -741,6 +745,32 @@ function render(){
   const n=document.getElementById('next'); if(n){n.onclick=advance;n.focus();}
 }
 
+function renderLD(){
+  const {qs,i}=st, q=qs[i], [a,b]=q.ld, P=ECLongDiv.plan(a,b), ans=P.q+(P.r?' R'+P.r:'');
+  const dots = qs.map((_,j)=>`<span class="dot ${st.res[j]===true?'ok':st.res[j]===false?'no':j===i?'now':''}"></span>`).join('');
+  app.innerHTML = `<div class="bar"><div class="left">
+    <span class="chip">Score <b>${st.score}</b>/${qs.length}</span>
+    <span class="chip">Streak <b>${st.streak}</b></span><span class="chip">${esc(st.name)}</span></div>
+    <button class="ghost" id="quit">← Decks</button></div>
+  <div class="dots">${dots}</div>
+  <div class="card">
+    <div class="qhead"><span class="qnum">Question ${i+1} of ${qs.length}</span><span class="std">${esc(q.s)}</span></div>
+    <p class="qtext">${esc(q.q)}</p>
+    <p class="hint" style="margin:0 0 6px">Work it out in the long division box: Divide, Multiply, Subtract, Bring down. Get every step right the first time to score the point.</p>
+    <div id="ldw"></div><div id="ldfb"></div>
+  </div>`;
+  document.getElementById('quit').onclick=menu;
+  const col=getComputedStyle(document.documentElement).getPropertyValue('--div').trim()||'#5a4fcf';
+  ECLongDiv.mount(document.getElementById('ldw'),a,b,{color:col,onDone:r=>{
+    if(st.answered!==null)return;
+    const ok=r.misses===0;st.answered='ld';st.res[st.i]=ok;st.picks[st.i]=r.misses;
+    if(ok){st.score++;st.streak++;st.best=Math.max(st.best,st.streak)}else st.streak=0;
+    document.getElementById('ldfb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?(st.streak>=3?`Correct! ${st.streak} in a row`:'Correct! Every step was right.'):`You finished: ${a} ÷ ${b} = ${ans}.`}</strong><p>${ok?'Great job following Divide, Multiply, Subtract, Bring down.':`You fixed ${r.misses} step${r.misses===1?'':'s'} along the way, so this one counts as a miss. Read the hints and try to get every step right next time.`}</p></div>
+      <button class="next" id="next">${st.i+1<qs.length?'Next question →':'See results →'}</button>`;
+    const sc=document.querySelector('.bar .chip b');if(sc)sc.textContent=st.score;
+    const n=document.getElementById('next');n.onclick=advance;n.focus();
+  }});
+}
 function pick(j){
   if(st.answered!==null)return;
   const q=st.qs[st.i], ok=j===q.c;
@@ -784,7 +814,7 @@ function results(){
       <div class="row"><button class="btn" id="copy">Copy report</button><span id="copied" class="hint" hidden></span></div></div>
     <div class="row"><button class="btn" id="again">Play this deck again</button><button class="btn alt" id="home">Choose a different deck</button></div>
     ${missed.length?`<h3 style="font-size:22px;margin-top:8px">Review the ${missed.length} you missed</h3>
-    <div class="miss">${missed.map(({q,j})=>`<div><b>Q${j+1}. ${esc(q.q)}</b><span>You chose: ${esc(q.a[st.picks[j]][0])}. ${esc(q.a[st.picks[j]][1])}<br>Correct: ${esc(q.a[q.c][0])}. ${esc(q.a[q.c][1])}</span></div>`).join('')}</div>`:'<p style="margin:0">Perfect score. Nothing to review!</p>'}
+    <div class="miss">${missed.map(({q,j})=>`<div><b>Q${j+1}. ${esc(q.q)}</b><span>${q.ld?`You worked it in the long division box and fixed ${st.picks[j]} step${st.picks[j]===1?'':'s'}. Answer: ${esc(q.a[q.c][0])}. ${esc(q.a[q.c][1])}`:`You chose: ${esc(q.a[st.picks[j]][0])}. ${esc(q.a[st.picks[j]][1])}<br>Correct: ${esc(q.a[q.c][0])}. ${esc(q.a[q.c][1])}`}</span></div>`).join('')}</div>`:'<p style="margin:0">Perfect score. Nothing to review!</p>'}
   </div>`;
   document.getElementById('again').onclick=()=>start(st.k);
   document.getElementById('home').onclick=menu;
