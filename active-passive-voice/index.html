@@ -671,6 +671,12 @@ heads:["Introducción","Cómo empezamos","Un problema","Cómo lo resolvimos","Co
 /* Portfolio demo (?visitor): made-up students and sample work only. No real names, nothing sent, saved separately. */
 const DEMO=(()=>{try{return /[?&]visitor\b/.test(location.search)||sessionStorage.getItem("ec-visitor")==="1"}catch(e){return /[?&]visitor\b/.test(location.search)}})();
 const DEMO_KIDS=["Ava","Ben","Carlos","Dana","Eli","Fatima","Gabe","Hana"];
+/* In the portfolio demo, real students' first names in the sentences become made-up names. */
+if(DEMO){const NM={Jae:"Leo",Mason:"Owen",Katie:"Rosa",Paula:"Nina",Aiyana:"Zoe",Erial:"Iris",Jose:"Mateo",José:"Mateo",Ravi:"Arjun",Noah:"Finn",Sabrina:"Lena",Vivaan:"Omar",Lily:"Ruby",Tate:"Cole",Abey:"Ada",Ellis:"Milo",Michael:"Nate",Dmitri:"Ivan",Nzinga:"Amara",Monifa:"Kiara",Harrison:"Hugo",Aaron:"Theo",Jolen:"Jude"};
+ const RX=new RegExp("\\b("+Object.keys(NM).join("|")+")\\b","g"),sw=t=>String(t).replace(RX,m=>NM[m]);
+ const walk=o=>{if(Array.isArray(o)){o.forEach((v,i)=>{if(typeof v==="string")o[i]=sw(v);else if(v&&typeof v==="object")walk(v)})}else if(o&&typeof o==="object"){Object.keys(o).forEach(k=>{const v=o[k];if(typeof v==="string")o[k]=sw(v);else if(v&&typeof v==="object")walk(v)})}};
+ [TENSES,QUIZ,STORY,WRITE,ES_STORY].forEach(walk);
+ Object.keys(ES_SENT).forEach(k=>{const v=ES_SENT[k],nk=sw(k);delete ES_SENT[k];ES_SENT[nk]=sw(v)})}
 let STUDENTS=DEMO?DEMO_KIDS.slice():["Aiyana","Vivaan","Noah","Katie","Erial","Paula","Sabrina","Jose","Jae","Harrison","Aaron","Reading","Mason","Nzinga","Monifa","Lily","Jolen","Tate","Abey","Ellis","Michael","Dmitri"];
 /* Class settings: roster, blocked names, and the teacher's video recorder switch ("videoOff"). Checked every 20 seconds. */
 let CFGJ=null,lastOff=null;
@@ -1232,7 +1238,7 @@ function teacher(){
  bindNav(()=>{teacherOK=false;armed=null;go(me?"home":"start")});
 }
 document.addEventListener("classgate:signin",()=>{if(view==="start")render()});
-if(DEMO){const bar=$("#demobar");bar.hidden=false;$("#dStu").onclick=()=>{me=me&&DEMO_KIDS.includes(me)?me:"Ava";go("home")};$("#dTch").onclick=()=>{teacherOK=true;go("teacher")}}
+if(DEMO){document.body.classList.add("demo");const hs=document.createElement("style");hs.textContent="body.demo a[href$=\".pdf\"]{display:none!important}";document.head.appendChild(hs);const bar=$("#demobar");bar.hidden=false;$("#dStu").onclick=()=>{me=me&&DEMO_KIDS.includes(me)?me:"Ava";go("home")};$("#dTch").onclick=()=>{teacherOK=true;go("teacher")}}
 render();
 }
 </script>
