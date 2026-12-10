@@ -22,7 +22,7 @@ h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(24px,3.6vw,30px)}h3{font-si
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 mark{background:linear-gradient(transparent 35%,var(--hi) 35%);color:inherit;padding:0 2px}
-.wrap{max-width:840px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 90px}
+.wrap{max-width:840px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 90px}.wrap.wide{max-width:1280px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .lead{font-size:20px;color:var(--soft);max-width:62ch}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin:22px 0}
@@ -68,10 +68,24 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px
 .pin{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);color:var(--ink);width:12em}
 .err{color:var(--red);font-weight:700}
 .key li{margin:6px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:14px 0}
+.tile{border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper)}.tile b{display:block;font-family:Literata,serif;font-size:32px;line-height:1.1}.tile span{font-size:14px;color:var(--soft)}
+.gi{width:4.4em;min-height:44px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--paper);color:var(--ink);text-align:right}
+.gn{width:11em;min-height:44px;font:inherit;font-size:15px;border:2px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--paper);color:var(--ink)}
+.num{text-align:right;white-space:nowrap}
+#copyout{width:100%;min-height:120px;font:13px/1.4 monospace;margin-top:8px}
+.cam{position:relative;background:#111;border-radius:14px;overflow:hidden;aspect-ratio:4/3;max-width:560px;margin:12px 0}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}.cam video.live{transform:scaleX(-1)}
+.cam .rd{position:absolute;top:10px;left:10px;background:#d61f3a;color:#fff;font-weight:700;border-radius:999px;padding:4px 12px;font-size:16px}
+.cam .msg{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:20px;font-size:18px}
+.btn.rec{background:#d61f3a;border-color:#d61f3a;color:#fff}
+.clips{display:grid;gap:10px}.clip{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--paper)}.clip video{width:100%;max-width:420px;border-radius:10px;margin-top:8px;display:block}
 @media print{#cg-badge,.navrow,.row,.noprint{display:none!important}body{font-size:13px}.box{background:none;border:1px solid #999}}
 </style>
 <link rel="stylesheet" href="/shared/brand.css">
 <script src="/shared/frame.js" data-app="Active & Passive Voice" data-subject="ela" data-tags="Grades 4–5|Grammar|Verb tense"></script>
+<script src="/shared/gate-admin.js"></script>
+<script src="/shared/video-switch.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
@@ -97,7 +111,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px
 #cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
 </style>
-<script data-login data-unblock="ravi">
+<script data-login>
 (function(){
   var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
   var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
@@ -132,10 +146,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px
   var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
   var current="", locked=false, shown="", denied="";
   function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
-  /* data-unblock / classgate.json apps[APP].unblock: names blocked site-wide that THIS app still lets in */
-  var UNB=attr("data-unblock").split(",").map(first).filter(Boolean);
-  function unblocked(n){var s=(CFG&&CFG.apps&&CFG.apps[APP])||{},u=UNB.concat((s.unblock||[]).map(first));return u.indexOf(first(n))>-1}
-  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1&&!unblocked(n)}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1}
   function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
   function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
   function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
@@ -218,7 +229,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px
   }
   window.ClassGate={
     /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
-    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length&&!UNB.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
     name:function(){return ssGet(NAME_KEY)||""},
     app:function(){return APP},
     /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
@@ -241,7 +252,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px
       var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
     return true}
   function sweep(){if(locked)return;if(kickCheck())return;
-    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length&&!UNB.length){locked=true;showBlocked();return}
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
     if(appLocked()){showAppLocked();return}
     var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
     for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
@@ -270,7 +281,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px
     if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
     if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
   function start(){
-    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length&&!UNB.length){locked=true;showBlocked();return}
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
     var n=ssGet(NAME_KEY);
     if(n&&isBlocked(n)){lock();return}
     if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
@@ -368,8 +379,14 @@ const QUIZ=[
 ];
 
 /* Everyone on the class list in /classgate.json (same list as Control Center); Guest and Demo are left out of the teacher view. */
-let STUDENTS=["Aiyana","Vivaan","Noah","Katie","Erial","Paula","Sabrina","Jose","Jae","Harrison","Aaron","Reading","Mason","Nzinga","Monifa","Lily","Jolen","Tate","Abey","Ellis","Michael","Dmitri","Ravi"];
-try{fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.roster)){const r=j.roster.filter(n=>!/^(guest|demo)$/i.test(String(n).trim()));if(r.length){STUDENTS=r;if(view==="start"||view==="teacher")render()}}}).catch(()=>{})}catch(e){}
+let STUDENTS=["Aiyana","Vivaan","Noah","Katie","Erial","Paula","Sabrina","Jose","Jae","Harrison","Aaron","Reading","Mason","Nzinga","Monifa","Lily","Jolen","Tate","Abey","Ellis","Michael","Dmitri"];
+/* Class settings: roster, blocked names, and the teacher's video recorder switch ("videoOff"). Checked every 20 seconds. */
+let CFGJ=null,lastOff=null;
+function recOff(){const o=(CFGJ&&CFGJ.videoOff)||{},now=Date.now(),f=String(me||"").trim().split(/\s+/)[0].toLowerCase();return +o["*"]>now||(!!f&&+o[f]>now)}
+function recCheck(){const off=recOff();if(off&&vid&&(vid.stream||vid.rec||vid.blob)){vid.discard=true;stopCam();if(vid.url)URL.revokeObjectURL(vid.url);vid.blob=null;vid.url=null;vid.state="idle"}
+ if(off!==lastOff){lastOff=off;if(view==="video"||view==="home"||view==="practice"){const y=window.scrollY;render();window.scrollTo(0,y)}}}
+function pollCfg(){try{fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;if(j&&Array.isArray(j.roster)){const bl=(Array.isArray(j.blocked)?j.blocked:[]).map(x=>String(x).trim().toLowerCase());const r=j.roster.filter(n=>!/^(guest|demo)$/i.test(String(n).trim())&&!bl.includes(String(n).trim().toLowerCase()));if(r.length){STUDENTS=r;if(view==="start"||view==="teacher")render()}};recCheck()}).catch(()=>{})}catch(e){}}
+pollCfg();setInterval(()=>{if(!document.hidden)pollCfg()},20000);
 const STORE="activePassive.v1",CODE="8531";
 const lvl=(s,t)=>{const r=s/t;return r>=.8?["Mastery","ok"]:r>=.6?["Near Mastery","mid"]:["Remediation","no"]};
 let db={};try{db=JSON.parse(localStorage.getItem(STORE))||{}}catch(e){db={}}
@@ -394,10 +411,22 @@ function bindNav(p,n){const a=$("#pv"),b=$("#nx");if(a)a.onclick=p;if(b)b.onclic
 function gateName(){try{return(window.ClassGate&&ClassGate.who&&ClassGate.who())||""}catch(e){return""}}
 function match(n){n=String(n||"").trim().toLowerCase();if(!n)return null;return STUDENTS.find(s=>s.toLowerCase()===n||s.split(" ")[0].toLowerCase()===n.split(" ")[0])||null}
 function isTeacherMode(){try{return sessionStorage.getItem("echols-classgate-teacher")==="1"||+(localStorage.getItem("echols-classgate-teacher-until")||0)>Date.now()}catch(e){return false}}
+/* Videos stay on this Chromebook only (browser storage), newest 5 per student. Nothing is uploaded. */
+const VDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);if(!window.indexedDB)return rej(new Error("no storage"));const r=indexedDB.open("activePassiveVideos",1);r.onupgradeneeded=()=>r.result.createObjectStore("clips",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
+ tx(mode,fn){return this.open().then(db=>new Promise((res,rej)=>{const t=db.transaction("clips",mode),q=fn(t.objectStore("clips"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}))},
+ all(){return this.tx("readonly",st=>st.getAll()).then(r=>r||[])},add(c){return this.tx("readwrite",st=>st.add(c))},del(id){return this.tx("readwrite",st=>st.delete(id))}};
+const MAXSEC=60;let vid=null;
+/* Chrome leaves the length out of recorded videos; this makes the play bar show the real length. */
+function fixDur(el){if(!el)return;el.addEventListener("loadedmetadata",function f(){if(el.duration===Infinity){el.currentTime=1e7;el.addEventListener("timeupdate",function g(){el.removeEventListener("timeupdate",g);el.currentTime=0},{once:true})}},{once:true})}
+const CAMOPT={video:{width:{ideal:640},height:{ideal:480},facingMode:"user"},audio:true};
+function stopCam(){if(vid){try{vid.rec&&vid.rec.state==="recording"&&vid.rec.stop()}catch(e){}if(vid.stream)vid.stream.getTracks().forEach(t=>t.stop());clearInterval(vid.timer);vid.stream=null}}
+function pickPassive(){const all=TENSES.flatMap(t=>t.items).filter(x=>x.p);return all[Math.floor(Math.random()*all.length)]}
+function openVideo(it,from){stopCam();vid={it:it||pickPassive(),from:from||"home",stream:null,rec:null,chunks:[],blob:null,url:null,secs:0,timer:null,state:"idle",err:""};go("video")}
+function camOn(v){navigator.mediaDevices.getUserMedia(CAMOPT).then(st=>{v.stream=st;v.err="";video()}).catch(e=>{v.err=(e&&e.name==="NotAllowedError")?"The camera is blocked. Click the camera icon in the address bar and choose Allow, or ask Mr. Echols.":"No camera was found on this Chromebook.";video()})}
 let me=null,view="start",T=null,ss=null,qz=null,teacherOK=false,ttab="grades",armed=null;
-function go(v){view=v;try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
+function go(v){if(v!=="video")stopCam();view=v;try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
 const allDone=()=>me&&TENSES.every(t=>db[me]&&db[me][t.id]&&db[me][t.id].runs.length);
-function render(){({start,home,learn,practice,done,quiz,quizdone,teacher})[view]()}
+function render(){main.classList.toggle("wide",view==="teacher");({start,home,learn,practice,done,quiz,quizdone,teacher,video})[view]()}
 
 function start(){
  const gn=gateName(),g=match(gn)||(gn?gn.trim().split(" ")[0]:null);if(g){me=g;view="home";return home()}
@@ -414,15 +443,16 @@ function home(){
  <div class="cards">
  <button class="card" id="ln"><span><span class="code">Start here</span><b>Learn: Active vs. Passive</b><p>What they mean, examples, and how to fix a passive sentence.</p></span><span class="tag">${db[me]&&db[me].learned?"Done":"Read first"}</span></button>
  ${TENSES.map((t,i)=>`<button class="card" data-i="${i}"><span><span class="code">20 sentences</span><b>${t.name}</b><p>Things that ${t.when}. Passive looks like: <b>${t.pv}</b>.</p></span>${tag(db[me]&&db[me][t.id],20)}</button>`).join("")}
+ <button class="card" id="vd" ${recOff()?"disabled":""}><span><span class="code">🎥 Video</span><b>Record &amp; Play</b><p>${recOff()?"Mr. Echols turned the recorder off for now.":"Record yourself reading a sentence and fixing it out loud. Then watch it back."}</p></span><span class="tag ${recOff()?"no":""}">${recOff()?"Off":"Camera"}</span></button>
  <button class="card quiz" id="qzb" ${ok?"":"disabled"}><span><span class="code">Final quiz · 10 sentences</span><b>${ok?"Take the final quiz":"Final quiz (locked)"}</b><p>${ok?"No hints on the quiz. Your grade goes to Mr. Echols.":"Finish all three tenses to unlock the quiz."}</p></span>${qr&&qr.runs.length?tag(qr,10):`<span class="tag">${ok?"Ready":"Locked"}</span>`}</button>
  </div>
  <div class="row"><a class="say" href="active-passive-worksheet.pdf" target="_blank" rel="noopener">🖨️ Printable worksheet (PDF)</a></div>
- ${navrow(()=>{me=null;go("start")},null,"Change name")}<button class="linkbtn" id="tch">Teacher view</button>`;
- $("#ln").onclick=()=>go("learn");
+ ${navrow(()=>{me=null;go("start")},(isTeacherMode()||teacherOK)?()=>go("teacher"):null,"Change name","Teacher view")}${(isTeacherMode()||teacherOK)?"":`<button class="linkbtn" id="tch">Teacher view</button>`}`;
+ $("#ln").onclick=()=>go("learn");$("#vd").onclick=()=>{if(!recOff())openVideo(null,"home")};
  main.querySelectorAll(".card[data-i]").forEach(b=>b.onclick=()=>{T=TENSES[+b.dataset.i];ss={i:0,st:T.items.map(()=>({vt:0,vd:false,vf:null,picked:[],rt:0,rd:false,ok:false,typed:[]}))};go("practice")});
  $("#qzb").onclick=()=>{if(!ok)return;qz={i:0,a:QUIZ.map(()=>({v:null,txt:""}))};go("quiz")};
- $("#tch").onclick=()=>go("teacher");
- bindNav(()=>{me=null;go("start")});
+ const tc=$("#tch");if(tc)tc.onclick=()=>go("teacher");
+ bindNav(()=>{me=null;go("start")},()=>go("teacher"));
 }
 
 function learn(){
@@ -469,12 +499,13 @@ function paintP(){
  let x="";
  if(s.vd&&it.p){
   x=`<p><b>Step 2:</b> Fix it. Rewrite the sentence in <b>active voice</b>.</p>
-  <form class="fix" id="ff"><input id="fi" autocomplete="off" spellcheck="true" placeholder="Start with the doer…" ${s.rd?"disabled":""} value="${esc(s.typed[s.typed.length-1]||"")}" aria-label="Your active voice sentence"><button class="btn" ${s.rd?"disabled":""}>Check</button></form>`;
+  ${recOff()?"":`<p><button type="button" class="say" id="vbtn">🎥 Say it on video</button></p>`}<form class="fix" id="ff"><input id="fi" autocomplete="off" spellcheck="true" placeholder="Start with the doer…" ${s.rd?"disabled":""} value="${esc(s.typed[s.typed.length-1]||"")}" aria-label="Your active voice sentence"><button class="btn" ${s.rd?"disabled":""}>Check</button></form>`;
   if(s.rd&&s.ok)x+=`<div class="fb ok"><h3>${s.rt===1?"Perfect fix!":"Good fixing!"}</h3><p class="ex">${esc(it.a[0])}</p></div>`;
   else if(s.rd)x+=`<div class="fb re"><h3>Here is the active sentence.</h3><p class="ex">${esc(it.a[0])}</p><p>Doer first (<b>${esc(doer(it))}</b>), then the action, then <b>${esc(low(it.s))}</b>. Keep the same tense.</p></div>`;
   else if(s.rt===1)x+=`<div class="fb re"><h3>Almost. Try one more time.</h3><p>${s.still?"That sentence is still passive. Take out <b>by</b> and the helping verb.":""}</p><p>Who did it? <b>${esc(cap(doer(it)))}</b>. Put the doer first, then the action, then <b>${esc(low(it.s))}</b>. Keep it in the ${T.name.split(" ")[0].toLowerCase()} tense. Check your spelling.</p></div>`;
  }
  $("#fx").innerHTML=x;
+ const vb=$("#vbtn");if(vb)vb.onclick=()=>openVideo(it,"practice");
  const ff=$("#ff");if(ff){ff.onsubmit=e=>{e.preventDefault();checkFix($("#fi").value)};if(!s.rd)setTimeout(()=>{try{$("#fi").focus()}catch(e){}},50)}
  const nx=$("#nx");if(nx)nx.disabled=!(s.vd&&(!it.p||s.rd));
 }
@@ -538,6 +569,84 @@ function quizdone(){
  bindNav(()=>go("home"));
 }
 
+function clipHTML(c,who){return`<div class="clip">${who?`<b>${esc(c.name)}</b> · `:""}<b>${esc(c.sentence)}</b><br><span class="sm">${esc(c.when)} · ${c.secs||0} sec</span><div class="row" style="margin:6px 0"><button class="say" data-play="${c.id}">▶ Play</button><button class="say" data-del="${c.id}">🗑 Delete</button></div><div id="pl${c.id}"></div></div>`}
+function bindClips(box,list){
+ box.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const c=list.find(x=>x.id===+b.dataset.play);const d=c&&$("#pl"+c.id);if(!d)return;if(d.innerHTML){d.innerHTML="";return}d.innerHTML=`<video controls playsinline src="${URL.createObjectURL(c.blob)}"></video>`;const ve=d.querySelector("video");fixDur(ve);ve.addEventListener("loadedmetadata",()=>{try{ve.play()}catch(e){}},{once:true})});
+ box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.armed){VDB.del(+b.dataset.del).then(()=>render())}else{b.dataset.armed=1;b.textContent="Tap again to delete"}});
+}
+function video(){
+ const v=vid,it=v.it,off=recOff(),can=!off&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+ const back=()=>go(v.from==="practice"?"practice":"home");
+ main.innerHTML=`<span class="code">🎥 Record &amp; Play</span><h1>Say it on video</h1>
+ <div class="box p"><h3>Your sentence</h3><p class="ex">${esc(it.t)}</p><ol><li>Read the sentence out loud.</li><li>Say if it is <b>active</b> or <b>passive</b>, and how you know.</li><li>Say it in <b>active voice</b>.</li></ol></div>
+ <div class="row"><button class="say" id="newS">🔀 New sentence</button><button class="say" id="sayS">🔊 Read it to me</button></div>
+ <div class="cam">${v.blob?`<video id="pb" controls playsinline src="${v.url}"></video>`:`<video id="lv" class="live" autoplay muted playsinline></video>`}${v.state==="rec"?`<span class="rd" id="tm">● REC 0:00</span>`:""}${!v.blob&&!v.stream?`<div class="msg">${off?"🔒 Mr. Echols turned the recorder off.":esc(v.err||(can?"Tap “Turn on camera” to start.":"This Chromebook can’t record video here. Ask Mr. Echols for help."))}</div>`:""}</div>
+ <div class="row" id="ctl">${!can?"":v.blob?`<button class="btn" id="sv">💾 Save my video</button><button class="btn ghost" id="again">🔁 Record again</button>`:!v.stream?`<button class="btn" id="on">📷 Turn on camera</button>`:v.state==="rec"?`<button class="btn rec" id="stop">■ Stop</button>`:`<button class="btn rec" id="go">● Record</button><button class="btn ghost" id="off">Turn off camera</button>`}</div>
+ ${v.saved?`<div class="fb ok"><b>Saved!</b> Watch it under “My videos.”</div>`:""}
+ <p class="sm">You can record up to ${MAXSEC} seconds. Your videos stay on this Chromebook. Only you and Mr. Echols can watch them here.</p>
+ ${off?`<div class="fb re"><b>The recorder is off.</b> Mr. Echols turned it off for now. You can still watch your saved videos and keep practicing.</div>`:""}<h2>My videos</h2><div class="clips" id="mine"><p class="sm">Loading</p></div>
+ ${navrow(back,null,v.from==="practice"?"Back to my sentence":"Skills page")}`;
+ if(v.stream&&!v.blob){const lv=$("#lv");if(lv)lv.srcObject=v.stream}
+ fixDur($("#pb"));
+ $("#newS").onclick=()=>{if(v.state==="rec")return;v.it=pickPassive();if(v.url)URL.revokeObjectURL(v.url);v.blob=null;v.url=null;v.saved=false;v.state="idle";video()};
+ $("#sayS").onclick=()=>say(v.it.t);
+ const on=$("#on");if(on)on.onclick=()=>{if(!recOff())camOn(v)};
+ const offB=$("#off");if(offB)offB.onclick=()=>{stopCam();video()};
+ const g=$("#go");if(g)g.onclick=()=>{const types=["video/webm;codecs=vp8,opus","video/webm","video/mp4"],mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+  try{v.rec=new MediaRecorder(v.stream,mt?{mimeType:mt,videoBitsPerSecond:600000}:undefined)}catch(e){v.err="This Chromebook can’t record video here.";stopCam();return video()}
+  v.chunks=[];v.secs=0;v.saved=false;v.rec.ondataavailable=e=>{if(e.data&&e.data.size)v.chunks.push(e.data)};
+  v.rec.onstop=()=>{clearInterval(v.timer);if(v.discard||recOff()){v.chunks=[];v.state="idle";v.discard=false;if(view==="video")video();return}v.blob=new Blob(v.chunks,{type:v.rec.mimeType||"video/webm"});v.url=URL.createObjectURL(v.blob);v.state="done";if(v.stream){v.stream.getTracks().forEach(t=>t.stop());v.stream=null}if(view==="video")video()};
+  v.rec.start(500);v.state="rec";video();
+  v.timer=setInterval(()=>{v.secs++;const tm=$("#tm");if(tm)tm.textContent=`● REC ${Math.floor(v.secs/60)}:${String(v.secs%60).padStart(2,"0")}`;if(v.secs>=MAXSEC)try{v.rec.stop()}catch(e){}},1000)};
+ const sp=$("#stop");if(sp)sp.onclick=()=>{try{v.rec.stop()}catch(e){}};
+ const ag=$("#again");if(ag)ag.onclick=()=>{if(v.url)URL.revokeObjectURL(v.url);v.blob=null;v.url=null;v.state="idle";camOn(v)};
+ const sv=$("#sv");if(sv)sv.onclick=()=>{sv.disabled=true;VDB.add({name:me,sentence:v.it.t,when:today(),secs:v.secs,blob:v.blob}).then(()=>VDB.all()).then(all=>{const mine=all.filter(c=>c.name===me).sort((a,b)=>a.id-b.id);return Promise.all(mine.slice(0,Math.max(0,mine.length-5)).map(c=>VDB.del(c.id)))}).then(()=>{URL.revokeObjectURL(v.url);v.blob=null;v.url=null;v.state="idle";v.saved=true;video()}).catch(()=>{sv.disabled=false;sv.textContent="Could not save. Try again."})};
+ VDB.all().then(all=>{const mine=all.filter(c=>c.name===me).sort((a,b)=>b.id-a.id),box=$("#mine");if(!box)return;
+  box.innerHTML=mine.length?mine.map(c=>clipHTML(c,false)).join(""):`<p class="sm">No saved videos yet.</p>`;bindClips(box,mine)})
+  .catch(()=>{const box=$("#mine");if(box)box.innerHTML=`<p class="sm">Videos can’t be saved on this browser, but you can still record and watch.</p>`});
+ bindNav(back);
+}
+
+/* Grade Recorder: paper scores the teacher types in (saved on this computer), next to the app scores. */
+const PCOLS=[["present","Present",20],["past","Past",20],["future","Future",20],["quiz","Quiz",10]];
+function paperOf(n){db[n]=db[n]||{};db[n].PAPER=db[n].PAPER||{};return db[n].PAPER}
+function appBest(n,k){const r=db[n]&&db[n][k==="quiz"?"QUIZ":k];return r&&r.runs.length?best(r):null}
+const has=v=>v!==""&&v!=null&&!isNaN(v);
+function calc(n){const p=paperOf(n);let ps=0,pt=0,as=0,at=0;PCOLS.forEach(([k,,m])=>{if(has(p[k])){ps+=+p[k];pt+=m}const a=appBest(n,k);if(a!=null){as+=a;at+=m}});
+ const pp=pt?Math.round(ps/pt*100):null,ap=at?Math.round(as/at*100):null,b=[pp,ap].filter(x=>x!=null);return{ps,pt,pp,as,at,ap,ov:b.length?Math.round(b.reduce((x,y)=>x+y,0)/b.length):null}}
+const pct=x=>x==null?"—":x+"%";
+function lvTag(x){if(x==null)return"—";const v=lvl(x,100);return`<span class="tag ${v[1]}">${v[0]}</span>`}
+function sendSig(n){const p=paperOf(n);return PCOLS.map(([k])=>has(p[k])?p[k]:"").join("|")}
+function sendPaper(n){const p=paperOf(n);let sent=0;
+ const ws=["present","past","future"].filter(k=>has(p[k]));
+ if(ws.length&&window.ECGrades){ECGrades.report({name:n,quiz:"Active & Passive Voice paper worksheet",score:ws.reduce((a,k)=>a+ +p[k],0),total:ws.length*20,kind:"paper"});sent++}
+ if(has(p.quiz)&&window.ECGrades){ECGrades.report({name:n,quiz:"Active & Passive Voice paper quiz",score:+p.quiz,total:10,kind:"paper"});sent++}
+ if(sent){p.sent=sendSig(n);p.sentAt=today();save()}return sent}
+function recRow(n){const p=paperOf(n),c=calc(n),dirty=p.sent!==sendSig(n),any=PCOLS.some(([k])=>has(p[k]));
+ return`<td><b>${esc(n)}</b></td>${PCOLS.map(([k,,m])=>`<td class="num"><input class="gi" type="number" inputmode="numeric" min="0" max="${m}" data-n="${esc(n)}" data-k="${k}" value="${has(p[k])?p[k]:""}" aria-label="${esc(n)} paper ${k} out of ${m}"><br><span class="sm">app ${appBest(n,k)??"—"}/${m}</span></td>`).join("")}
+ <td class="num">${pct(c.pp)}</td><td class="num">${pct(c.ap)}</td><td class="num"><b>${pct(c.ov)}</b></td><td>${lvTag(c.ov)}</td>
+ <td><input class="gn" data-n="${esc(n)}" data-k="note" value="${esc(p.note||"")}" placeholder="Note" aria-label="${esc(n)} note"></td>
+ <td>${!any?`<span class="sm">—</span>`:dirty?`<button class="say" data-send="${esc(n)}">Send</button>`:`<span class="tag ok">Sent ✓</span><br><span class="sm">${esc(p.sentAt||"")}</span>`}</td>`}
+function bindRec(){
+ main.querySelectorAll(".gi,.gn").forEach(i=>{i.oninput=()=>{const n=i.dataset.n,k=i.dataset.k,p=paperOf(n);
+  if(k==="note"){p.note=i.value.slice(0,120);save();return}
+  const m=PCOLS.find(x=>x[0]===k)[2];let v=i.value.trim();if(v!==""){v=Math.max(0,Math.min(m,Math.round(+v)));if(isNaN(v))v=""}p[k]=v;save();
+  const tr=i.closest("tr"),c=calc(n),tds=tr.children;tds[5].textContent=pct(c.pp);tds[6].textContent=pct(c.ap);tds[7].innerHTML=`<b>${pct(c.ov)}</b>`;tds[8].innerHTML=lvTag(c.ov);
+  const any=PCOLS.some(([kk])=>has(p[kk]));tds[10].innerHTML=!any?`<span class="sm">—</span>`:p.sent!==sendSig(n)?`<button class="say" data-send="${esc(n)}">Send</button>`:`<span class="tag ok">Sent ✓</span>`;bindSend()};
+  i.onblur=()=>{if(i.classList.contains("gi")){const p=paperOf(i.dataset.n);i.value=has(p[i.dataset.k])?p[i.dataset.k]:""}}});
+ bindSend();
+ const sa=$("#sendall");if(sa)sa.onclick=()=>{let k=0;STUDENTS.forEach(n=>{if(PCOLS.some(([x])=>has(paperOf(n)[x]))&&paperOf(n).sent!==sendSig(n))k+=sendPaper(n)?1:0});$("#sendmsg").textContent=k?`Sent grades for ${k} student${k>1?"s":""} to Control Center → Grades.`:"Nothing new to send.";teacherKeep()};
+ const cp=$("#copy");if(cp)cp.onclick=()=>{const head=["Student",...PCOLS.map(([,l,m])=>`Paper ${l} /${m}`),...PCOLS.map(([,l,m])=>`App ${l} /${m}`),"Paper %","App %","Overall %","Level","Note"];
+  const rows=STUDENTS.map(n=>{const p=paperOf(n),c=calc(n);return[n,...PCOLS.map(([k])=>has(p[k])?p[k]:""),...PCOLS.map(([k])=>appBest(n,k)??""),c.pp??"",c.ap??"",c.ov??"",c.ov==null?"":lvl(c.ov,100)[0],(p.note||"").replace(/\t|\n/g," ")].join("\t")});
+  const txt=[head.join("\t"),...rows].join("\n");
+  const done=()=>{$("#sendmsg").textContent="Copied! Paste it into your gradebook or a spreadsheet."};
+  try{navigator.clipboard.writeText(txt).then(done).catch(()=>show(txt))}catch(e){show(txt)}
+  function show(t){$("#sendmsg").innerHTML=`Select all and copy:<textarea id="copyout" readonly></textarea>`;const ta=$("#copyout");ta.value=t;ta.select()}};
+ const pr=$("#prrec");if(pr)pr.onclick=()=>{try{window.print()}catch(e){}};
+}
+function bindSend(){main.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>{const n=b.dataset.send;if(sendPaper(n)){const tr=b.closest("tr");tr.innerHTML=recRow(n);bindRec()}})}
+function teacherKeep(){const y=window.scrollY;teacher();window.scrollTo(0,y)}
+
 function teacher(){
  if(!teacherOK&&isTeacherMode())teacherOK=true;
  if(!teacherOK){
@@ -548,17 +657,31 @@ function teacher(){
  }
  const cols=[...TENSES.map(t=>({id:t.id,label:t.name,tot:20,items:t.items})),{id:"QUIZ",label:"Final quiz",tot:10,items:QUIZ}];
  const dist=cols.map(c=>{const n={Mastery:0,"Near Mastery":0,Remediation:0,none:0};STUDENTS.forEach(st=>{const r=db[st]&&db[st][c.id];if(r&&r.runs.length)n[lvl(best(r),c.tot)[0]]++;else n.none++});return[c,n]});
- const grades=`<div class="box"><h3>Student mastery distribution</h3><p class="sm">Mastery = 80% and up · Near Mastery = 60–79% · Remediation = below 60% (best score)</p>${dist.map(([c,n])=>`<p><b>${c.label}:</b> Mastery ${n.Mastery} · Near Mastery ${n["Near Mastery"]} · Remediation ${n.Remediation}${n.none?` · Not started ${n.none}`:""}</p>`).join("")}</div>
+ const started=STUDENTS.filter(n=>cols.some(c=>db[n]&&db[n][c.id]&&db[n][c.id].runs.length));
+ const qb=STUDENTS.map(n=>appBest(n,"quiz")).filter(x=>x!=null);
+ const help=STUDENTS.filter(n=>{const q=appBest(n,"quiz");return (q!=null&&q<6)||TENSES.some(t=>{const b=appBest(n,t.id);return b!=null&&b<12})});
+ const notyet=STUDENTS.filter(n=>!started.includes(n));
+ const overview=`<div class="tiles"><div class="tile"><b>${started.length}/${STUDENTS.length}</b><span>students started</span></div><div class="tile"><b>${qb.length}</b><span>took the final quiz</span></div><div class="tile"><b>${qb.length?Math.round(qb.reduce((a,b)=>a+b,0)/qb.length*10)+"%":"—"}</b><span>quiz average (best)</span></div><div class="tile"><b>${qb.filter(x=>x>=8).length}</b><span>quiz Mastery (8+)</span></div></div>
+ <div class="box"><h3>Needs reteaching</h3><p>${help.length?help.map(esc).join(", "):"No one yet."}</p><p class="sm">Quiz below 6/10 or a tense below 12/20.</p><h3>Not started</h3><p>${notyet.length?notyet.map(esc).join(", "):"Everyone has started."}</p></div>`;
+ const grades=overview+`<div class="box"><h3>Student mastery distribution</h3><p class="sm">Mastery = 80% and up · Near Mastery = 60–79% · Remediation = below 60% (best score)</p>${dist.map(([c,n])=>`<p><b>${c.label}:</b> Mastery ${n.Mastery} · Near Mastery ${n["Near Mastery"]} · Remediation ${n.Remediation}${n.none?` · Not started ${n.none}`:""}</p>`).join("")}</div>
  <div class="scroll"><table><thead><tr><th>Student</th>${cols.map(c=>`<th>${c.label}</th>`).join("")}<th></th></tr></thead><tbody>
  ${STUDENTS.map(n=>`<tr><td><b>${n}</b></td>${cols.map(c=>{const r=db[n]&&db[n][c.id];if(!r||!r.runs.length)return`<td>—</td>`;const l=last(r),b=best(r),v=lvl(b,c.tot);const fx=Object.entries(l.fixes||{});return`<td><span class="tag ${v[1]}">${v[0]}</span><br><span class="sm">Best ${b}/${c.tot} · Last ${l.score}/${c.tot} · ${r.runs.length} tr${r.runs.length>1?"ies":"y"}${l.missed.length?`<br>Missed #${l.missed.join(", #")}`:""}${fx.length?`<br><details><summary>Their rewrites</summary>${fx.map(([k,t])=>`#${k}: “${esc(t)}”${fixOk(c.items[k-1],t)?" ✓":""}`).join("<br>")}</details>`:""}<br>${l.when}</span></td>`}).join("")}<td><button class="say" data-r="${n}">${armed===n?"Tap again to clear":"Clear"}</button></td></tr>`).join("")}
  </tbody></table></div><p class="note">Scores are saved on this device. Final quiz grades are also sent to Control Center → Grades.</p>`;
+ const recorder=`<p class="lead">After you grade the <b>paper worksheets and quizzes</b>, type each score here. The app scores fill in on their own. Overall = the average of paper % and app %.</p>
+ <div class="row noprint"><button class="btn" id="sendall">Send new grades to Control Center</button><button class="btn ghost" id="copy">Copy for my gradebook</button><button class="btn ghost" id="prrec">Print</button></div><p id="sendmsg" class="sm" role="status"></p>
+ <div class="scroll"><table><thead><tr><th>Student</th>${PCOLS.map(([,l,m])=>`<th class="num">Paper ${l}<br>/${m}</th>`).join("")}<th class="num">Paper %</th><th class="num">App %</th><th class="num">Overall</th><th>Level</th><th>Note</th><th>Control Center</th></tr></thead>
+ <tbody>${STUDENTS.map(n=>`<tr>${recRow(n)}</tr>`).join("")}</tbody></table></div>
+ <p class="note">Paper scores are saved on this computer. “Send” adds the paper worksheet and paper quiz to Control Center → Grades. Mastery = 80%+ · Near Mastery = 60–79% · Remediation = below 60%.</p>`;
  const li=it=>`<li>${mark(it)} — <b>${it.p?"Passive":"Active"}</b>${it.p?`<br>Active: <b>${esc(it.a[0])}</b>`:""}</li>`;
  const key=`<div class="row"><button class="btn ghost" id="pr">Print this answer key</button><a class="say" href="active-passive-answer-key.pdf" target="_blank" rel="noopener">Answer key (PDF)</a><a class="say" href="active-passive-worksheet.pdf" target="_blank" rel="noopener">Student worksheet (PDF)</a></div>
  ${TENSES.map(t=>`<div class="box key"><h3>${t.name} (${t.items.filter(x=>x.p).length} passive, ${t.items.filter(x=>!x.p).length} active)</h3><ol>${t.items.map(li).join("")}</ol></div>`).join("")}
  <div class="box key"><h3>Final quiz</h3><ol>${QUIZ.map(it=>`<li><span class="code">${it.tense}</span> ${mark(it)} — <b>${it.p?"Passive":"Active"}</b>${it.p?`<br>Active: <b>${esc(it.a[0])}</b>`:""}</li>`).join("")}</ol></div>
  <p class="sm">Highlight = the doer. Underline = the verb.</p>`;
- main.innerHTML=`<h1>Teacher view</h1><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button></div>${ttab==="grades"?grades:key}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
- $("#tg").onclick=()=>{ttab="grades";teacher()};$("#tk").onclick=()=>{ttab="key";teacher()};
+ main.innerHTML=`<div class="row" style="justify-content:space-between;margin-top:0"><h1 style="margin:0">Teacher view</h1><button class="btn" id="goapp">▶ Go to the app</button></div><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button><button class="btn ${ttab==="rec"?"":"ghost"}" id="tr">Grade Recorder</button><button class="btn ${ttab==="vid"?"":"ghost"}" id="tv">Videos</button></div>${ttab==="grades"?grades:ttab==="key"?key:ttab==="rec"?recorder:`<div class="box" id="vsw"></div><p class="lead">Videos students saved on <b>this Chromebook</b>. Videos are not uploaded anywhere, so open this view on a student’s Chromebook to watch theirs.</p><div class="clips" id="allv"><p class="sm">Loading</p></div>`}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
+ $("#goapp").onclick=()=>{if(!me)me="Mr. Echols";go("home")};
+ $("#tg").onclick=()=>{ttab="grades";teacher()};$("#tk").onclick=()=>{ttab="key";teacher()};$("#tv").onclick=()=>{ttab="vid";teacher()};$("#tr").onclick=()=>{ttab="rec";teacher()};if(ttab==="rec")bindRec();
+ if(ttab==="vid"){try{window.ECVideoSwitch?ECVideoSwitch.mount($("#vsw")):($("#vsw").innerHTML=`<p class="sm">The recorder on/off switch works on the live site and in Control Center.</p>`)}catch(e){}}
+ if(ttab==="vid")VDB.all().then(all=>{const box=$("#allv");if(!box)return;all.sort((a,b)=>b.id-a.id);box.innerHTML=all.length?all.map(c=>clipHTML(c,true)).join(""):`<p class="sm">No videos saved on this Chromebook yet.</p>`;bindClips(box,all)}).catch(()=>{const box=$("#allv");if(box)box.innerHTML=`<p class="sm">This browser can’t store videos.</p>`});
  const pr=$("#pr");if(pr)pr.onclick=()=>{try{window.print()}catch(e){}};
  main.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const n=b.dataset.r;if(armed===n){delete db[n];save();armed=null}else armed=n;teacher()});
  bindNav(()=>{teacherOK=false;armed=null;go(me?"home":"start")});

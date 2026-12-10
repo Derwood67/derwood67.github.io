@@ -53,7 +53,8 @@
       device: device(), page: location.pathname + location.search, at: Date.now() };
     var a = []; try { a = JSON.parse(ls(LOG)) || []; } catch (e) {}
     a.push(rec); ls(LOG, JSON.stringify(a.slice(-200)));
-    if (skip(name)) return false;
+    /* paper grades the teacher records (kind "paper") are sent even in teacher mode */
+    if (rec.kind === "paper" ? /^(guest|demo)$/i.test(name || "") : skip(name)) return false;
     getUrl().then(function (u) {
       if (!u) return;
       try { fetch(u, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(rec), keepalive: true }); } catch (e) {}
