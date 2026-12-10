@@ -68,6 +68,11 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px
 .pin{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);color:var(--ink);width:12em}
 .err{color:var(--red);font-weight:700}
 .key li{margin:6px 0}
+#inbox{max-width:840px;margin:0 auto;padding:0 max(4vw,16px)}
+.msgc{margin-top:16px;border:3px solid var(--blue);background:var(--blueBg);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
+.msgc p{margin:2px 0;font-size:20px}.msgc .from{font-weight:700;color:var(--blue);font-size:15px}
+.tform{display:grid;gap:8px;max-width:720px}.tform select,.tform textarea{font:inherit;font-size:17px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);color:var(--ink)}
+.tform textarea{min-height:90px}
 .vidbox{margin:10px 0 6px}.vidbox video{width:100%;max-width:860px;aspect-ratio:16/9;border-radius:14px;background:#111;display:block}
 details.box summary{cursor:pointer;min-height:32px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:14px 0}
@@ -298,6 +303,7 @@ details.box summary{cursor:pointer;min-height:32px}
 </script>
 <!-- /Class sign-in gate -->
 
+<div id="inbox" aria-live="polite"></div>
 <main id="main" class="wrap" aria-live="polite"></main>
 <script>
 {
@@ -387,7 +393,7 @@ let CFGJ=null,lastOff=null;
 function recOff(){const o=(CFGJ&&CFGJ.videoOff)||{},now=Date.now(),f=String(me||"").trim().split(/\s+/)[0].toLowerCase();return +o["*"]>now||(!!f&&+o[f]>now)}
 function recCheck(){const off=recOff();if(off&&vid&&(vid.stream||vid.rec||vid.blob)){vid.discard=true;stopCam();if(vid.url)URL.revokeObjectURL(vid.url);vid.blob=null;vid.url=null;vid.state="idle"}
  if(off!==lastOff){lastOff=off;if(view==="video"||view==="home"||view==="practice"){const y=window.scrollY;render();window.scrollTo(0,y)}}}
-function pollCfg(){try{fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;if(j&&Array.isArray(j.roster)){const bl=(Array.isArray(j.blocked)?j.blocked:[]).map(x=>String(x).trim().toLowerCase());const r=j.roster.filter(n=>!/^(guest|demo)$/i.test(String(n).trim())&&!bl.includes(String(n).trim().toLowerCase()));if(r.length){STUDENTS=r;if(view==="start"||view==="teacher")render()}};recCheck()}).catch(()=>{})}catch(e){}}
+function pollCfg(){try{fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;if(j&&Array.isArray(j.roster)){const bl=(Array.isArray(j.blocked)?j.blocked:[]).map(x=>String(x).trim().toLowerCase());const r=j.roster.filter(n=>!/^(guest|demo)$/i.test(String(n).trim())&&!bl.includes(String(n).trim().toLowerCase()));if(r.length){STUDENTS=r;if(view==="start"||view==="teacher")render()}};recCheck();pollInbox()}).catch(()=>{})}catch(e){}}
 pollCfg();setInterval(()=>{if(!document.hidden)pollCfg()},20000);
 const STORE="activePassive.v1",CODE="8531";
 const lvl=(s,t)=>{const r=s/t;return r>=.8?["Mastery","ok"]:r>=.6?["Near Mastery","mid"]:["Remediation","no"]};
@@ -418,6 +424,30 @@ const VDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(t
  tx(mode,fn){return this.open().then(db=>new Promise((res,rej)=>{const t=db.transaction("clips",mode),q=fn(t.objectStore("clips"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}))},
  all(){return this.tx("readonly",st=>st.getAll()).then(r=>r||[])},add(c){return this.tx("readwrite",st=>st.add(c))},del(id){return this.tx("readwrite",st=>st.delete(id))}};
 const MAXSEC=60;let vid=null;
+const APPID="active-passive-voice";
+/* The Teacher Watch Google Sheet (set in Control Center): videos go to Mr. Echols' Google Drive, messages come back. */
+function WURL(){const u=CFGJ&&CFGJ.watchUrl;return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||"")?u:""}
+function tcode(){try{return sessionStorage.getItem("ap-tcode")||""}catch(e){return""}}
+function setTcode(v){try{sessionStorage.setItem("ap-tcode",v)}catch(e){}}
+function sendVideo(blob,meta){const u=WURL();if(!u)return Promise.resolve("noconn");
+ return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const r=String(fr.result),i=r.indexOf("base64,");res(i>-1?r.slice(i+7):"")};fr.onerror=rej;fr.readAsDataURL(blob)}).then(data=>{
+  if(data.length>14000000)return"toobig";
+  const body=JSON.stringify(Object.assign({type:"video",app:APPID,appName:"Active & Passive Voice",mime:blob.type,data},meta));
+  return fetch(u,{method:"POST",headers:{"Content-Type":"text/plain"},body}).then(r=>r.json()).then(j=>j.ok?"sent":(j.why==="too many"?"toomany":"failed"))
+   .catch(()=>fetch(u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body}).then(()=>"sent").catch(()=>"failed"))})}
+function tget(params){const u=WURL(),c=tcode();if(!u)return Promise.reject(new Error("noconn"));if(!c)return Promise.reject(new Error("nocode"));
+ return fetch(u+"?"+new URLSearchParams(Object.assign({code:c,t:Date.now()},params)).toString(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.wait?"wait":"code");return j})}
+/* Messages from Mr. Echols to this student */
+let INBOX=[],readLocal=[];try{readLocal=JSON.parse(localStorage.getItem("ap-read")||"[]")}catch(e){}
+function pollInbox(){const u=WURL();if(!u||!me||me==="Mr. Echols"||view==="teacher")return drawInbox();
+ fetch(u+"?kind=inbox&app="+APPID+"&name="+encodeURIComponent(me)+"&t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.ok){INBOX=j.rows||[];drawInbox()}}).catch(()=>{})}
+function drawInbox(){const box=$("#inbox");if(!box)return;
+ const show=(view==="teacher"||!me)?[]:INBOX.filter(m=>!m.read&&!readLocal.includes(me+":"+m.id)).sort((a,b)=>a.at-b.at);
+ box.innerHTML=show.map(m=>`<div class="msgc" role="alert"><div><div class="from">📩 Message from Mr. Echols${m.all?" (to the class)":""}</div><p>${esc(m.text)}</p></div><div class="row" style="margin:0"><button class="say" data-say="${esc(m.id)}">🔊</button><button class="btn" data-got="${esc(m.id)}">Got it</button></div></div>`).join("");
+ box.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{const m=INBOX.find(x=>x.id===b.dataset.say);if(m)say("Message from Mr. Echols. "+m.text)});
+ box.querySelectorAll("[data-got]").forEach(b=>b.onclick=()=>{const id=b.dataset.got;readLocal.push(me+":"+id);try{localStorage.setItem("ap-read",JSON.stringify(readLocal.slice(-200)))}catch(e){}
+  const u=WURL();if(u)fetch(u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({type:"read",id,name:me})}).catch(()=>{});drawInbox()})}
+setInterval(()=>{if(!document.hidden)pollInbox()},30000);
 /* Chrome leaves the length out of recorded videos; this makes the play bar show the real length. */
 function fixDur(el){if(!el)return;el.addEventListener("loadedmetadata",function f(){if(el.duration===Infinity){el.currentTime=1e7;el.addEventListener("timeupdate",function g(){el.removeEventListener("timeupdate",g);el.currentTime=0},{once:true})}},{once:true})}
 const CAMOPT={video:{width:{ideal:640},height:{ideal:480},facingMode:"user"},audio:true};
@@ -429,7 +459,7 @@ const TRANSCRIPT=["Hi, friends! Today we are learning about active voice and pas
 let me=null,view="start",T=null,ss=null,qz=null,teacherOK=false,ttab="grades",armed=null;
 function go(v){if(v!=="video")stopCam();view=v;try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
 const allDone=()=>me&&TENSES.every(t=>db[me]&&db[me][t.id]&&db[me][t.id].runs.length);
-function render(){main.classList.toggle("wide",view==="teacher");({start,home,learn,practice,done,quiz,quizdone,teacher,video})[view]()}
+function render(){main.classList.toggle("wide",view==="teacher");drawInbox();if(view==="home"&&!INBOX.length)setTimeout(pollInbox,50);({start,home,learn,practice,done,quiz,quizdone,teacher,video})[view]()}
 
 function start(){
  const gn=gateName(),g=match(gn)||(gn?gn.trim().split(" ")[0]:null);if(g){me=g;view="home";return home()}
@@ -589,8 +619,8 @@ function video(){
  <div class="row"><button class="say" id="newS">🔀 New sentence</button><button class="say" id="sayS">🔊 Read it to me</button></div>
  <div class="cam">${v.blob?`<video id="pb" controls playsinline src="${v.url}"></video>`:`<video id="lv" class="live" autoplay muted playsinline></video>`}${v.state==="rec"?`<span class="rd" id="tm">● REC 0:00</span>`:""}${!v.blob&&!v.stream?`<div class="msg">${off?"🔒 Mr. Echols turned the recorder off.":esc(v.err||(can?"Tap “Turn on camera” to start.":"This Chromebook can’t record video here. Ask Mr. Echols for help."))}</div>`:""}</div>
  <div class="row" id="ctl">${!can?"":v.blob?`<button class="btn" id="sv">💾 Save my video</button><button class="btn ghost" id="again">🔁 Record again</button>`:!v.stream?`<button class="btn" id="on">📷 Turn on camera</button>`:v.state==="rec"?`<button class="btn rec" id="stop">■ Stop</button>`:`<button class="btn rec" id="go">● Record</button><button class="btn ghost" id="off">Turn off camera</button>`}</div>
- ${v.saved?`<div class="fb ok"><b>Saved!</b> Watch it under “My videos.”</div>`:""}
- <p class="sm">You can record up to ${MAXSEC} seconds. Your videos stay on this Chromebook. Only you and Mr. Echols can watch them here.</p>
+ ${v.saved?`<div class="fb ${v.sendState==="failed"||v.sendState==="toobig"||v.sendState==="toomany"?"re":"ok"}"><b>Saved!</b> Watch it under “My videos.” ${({sending:"Sending it to Mr. Echols…",sent:"✓ Sent to Mr. Echols.",failed:"It could not be sent to Mr. Echols right now, but it is saved here.",toobig:"It was too long to send, but it is saved here.",toomany:"You sent a lot of videos. This one is saved here.",noconn:""})[v.sendState]||""}</div>`:""}
+ <p class="sm">You can record up to ${MAXSEC} seconds. ${WURL()?"When you save a video, it is also sent to Mr. Echols.":"Your videos stay on this Chromebook."}</p>
  ${off?`<div class="fb re"><b>The recorder is off.</b> Mr. Echols turned it off for now. You can still watch your saved videos and keep practicing.</div>`:""}<h2>My videos</h2><div class="clips" id="mine"><p class="sm">Loading</p></div>
  ${navrow(back,null,v.from==="practice"?"Back to my sentence":"Skills page")}`;
  if(v.stream&&!v.blob){const lv=$("#lv");if(lv)lv.srcObject=v.stream}
@@ -607,7 +637,7 @@ function video(){
   v.timer=setInterval(()=>{v.secs++;const tm=$("#tm");if(tm)tm.textContent=`● REC ${Math.floor(v.secs/60)}:${String(v.secs%60).padStart(2,"0")}`;if(v.secs>=MAXSEC)try{v.rec.stop()}catch(e){}},1000)};
  const sp=$("#stop");if(sp)sp.onclick=()=>{try{v.rec.stop()}catch(e){}};
  const ag=$("#again");if(ag)ag.onclick=()=>{if(v.url)URL.revokeObjectURL(v.url);v.blob=null;v.url=null;v.state="idle";camOn(v)};
- const sv=$("#sv");if(sv)sv.onclick=()=>{sv.disabled=true;VDB.add({name:me,sentence:v.it.t,when:today(),secs:v.secs,blob:v.blob}).then(()=>VDB.all()).then(all=>{const mine=all.filter(c=>c.name===me).sort((a,b)=>a.id-b.id);return Promise.all(mine.slice(0,Math.max(0,mine.length-5)).map(c=>VDB.del(c.id)))}).then(()=>{URL.revokeObjectURL(v.url);v.blob=null;v.url=null;v.state="idle";v.saved=true;video()}).catch(()=>{sv.disabled=false;sv.textContent="Could not save. Try again."})};
+ const sv=$("#sv");if(sv)sv.onclick=()=>{sv.disabled=true;const blob=v.blob;v.sendState="sending";sendVideo(blob,{name:me,sentence:v.it.t,secs:v.secs}).then(r=>{v.sendState=r;if(view==="video")video()});VDB.add({name:me,sentence:v.it.t,when:today(),secs:v.secs,blob}).then(()=>VDB.all()).then(all=>{const mine=all.filter(c=>c.name===me).sort((a,b)=>a.id-b.id);return Promise.all(mine.slice(0,Math.max(0,mine.length-5)).map(c=>VDB.del(c.id)))}).then(()=>{URL.revokeObjectURL(v.url);v.blob=null;v.url=null;v.state="idle";v.saved=true;video()}).catch(()=>{sv.disabled=false;sv.textContent="Could not save. Try again."})};
  VDB.all().then(all=>{const mine=all.filter(c=>c.name===me).sort((a,b)=>b.id-a.id),box=$("#mine");if(!box)return;
   box.innerHTML=mine.length?mine.map(c=>clipHTML(c,false)).join(""):`<p class="sm">No saved videos yet.</p>`;bindClips(box,mine)})
   .catch(()=>{const box=$("#mine");if(box)box.innerHTML=`<p class="sm">Videos can’t be saved on this browser, but you can still record and watch.</p>`});
@@ -654,12 +684,46 @@ function bindRec(){
 function bindSend(){main.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>{const n=b.dataset.send;if(sendPaper(n)){const tr=b.closest("tr");tr.innerHTML=recRow(n);bindRec()}})}
 function teacherKeep(){const y=window.scrollY;teacher();window.scrollTo(0,y)}
 
+let TV={vids:null,msgs:null,err:"",busy:false,to:"*",draft:""};
+function teacherSent(){const box=$("#tsent");if(!box)return;
+ if(!WURL()){box.innerHTML=`<div class="box"><h3>Student videos and messages</h3><p>To get student videos and send messages, connect your <b>Teacher Watch</b> Google Sheet in Control Center (the same sheet your Grades use), and paste in the newest sheet script.</p></div>`;return}
+ if(!tcode()){box.innerHTML=`<div class="box"><h3>Student videos and messages</h3><form class="row" id="tcf"><label class="code" for="tci">Type your teacher code to load them</label><input class="pin" id="tci" type="password" inputmode="numeric" autocomplete="off"><button class="btn">Load</button></form><p id="tce" class="err"></p></div>`;
+  $("#tcf").onsubmit=e=>{e.preventDefault();const v=$("#tci").value.trim();if(!v)return;setTcode(v);loadSent()};return}
+ const opts=[["*","Everyone"],...STUDENTS.map(n=>[n,n])];
+ const vids=(TV.vids||[]).filter(r=>!r.app||r.app===APPID).sort((a,b)=>b.at-a.at);
+ const msgs=(TV.msgs||[]).sort((a,b)=>b.at-a.at);
+ box.innerHTML=`<div class="box"><div class="row" style="margin:0 0 6px;justify-content:space-between"><h3 style="margin:0">💬 Send a message</h3><button class="say" id="tref">${TV.busy?"Loading…":"🔄 Refresh"}</button></div>
+ <form class="tform" id="mf"><label><b>To</b> <select id="mto">${opts.map(([v,l])=>`<option value="${esc(v)}" ${TV.to===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
+ <textarea id="mtx" maxlength="500" placeholder="Example: Great job fixing your sentences! Now try the Past Tense set.">${esc(TV.draft)}</textarea><div class="row" style="margin:0"><button class="btn">Send message</button><span class="sm" id="mmsg" role="status"></span></div></form>
+ <p class="sm">Students see your message at the top of the app within about 30 seconds and tap “Got it.”</p>
+ ${msgs.length?`<details><summary><b>Messages you sent (${msgs.length})</b></summary>${msgs.map(m=>`<p><b>To ${m.to==="*"?"everyone":esc(m.to)}</b> · <span class="sm">${new Date(m.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span><br>${esc(m.text)}<br><span class="sm">${m.readBy?"✓ Read by "+esc(m.readBy):"Not read yet"}</span> <button class="say" data-dm="${esc(m.id)}">Delete</button></p>`).join("")}</details>`:""}</div>
+ <div class="box"><h3>🎥 Videos students sent you ${vids.length?`(${vids.length})`:""}</h3>${TV.err?`<p class="err">${esc(TV.err)}</p>`:""}
+ ${TV.vids==null?`<p class="sm">${TV.busy?"Loading…":""}</p>`:vids.length?`<div class="clips">${vids.map(r=>`<div class="clip"><b>${esc(r.name)}</b> · ${esc(r.sentence)}<br><span class="sm">${new Date(r.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})} · ${r.secs} sec</span>
+  <div class="row" style="margin:6px 0"><button class="say" data-tp="${esc(r.id)}">▶ Play</button><a class="say" href="${esc(r.url)}" target="_blank" rel="noopener">Open in Google Drive</a><button class="say" data-tm="${esc(r.name)}">💬 Message ${esc(r.name)}</button><button class="say" data-td="${esc(r.id)}">🗑 Delete</button></div><div id="tp${esc(r.id)}"></div></div>`).join("")}</div>`:`<p class="sm">No videos yet. When a student saves a video, it shows up here.</p>`}
+ <p class="sm">The video files are saved in your Google Drive, in the folder “Room 2 Student Videos.”</p></div>`;
+ $("#tref").onclick=loadSent;
+ $("#mto").onchange=e=>{TV.to=e.target.value};$("#mtx").oninput=e=>{TV.draft=e.target.value};
+ $("#mf").onsubmit=e=>{e.preventDefault();const text=$("#mtx").value.trim();if(!text){$("#mmsg").textContent="Type a message first.";return}
+  $("#mmsg").textContent="Sending…";tget({kind:"send",to:TV.to,text,app:APPID}).then(()=>{TV.draft="";$("#mmsg").textContent="";loadSent(`Sent to ${TV.to==="*"?"everyone":TV.to}.`)}).catch(er=>{$("#mmsg").textContent=er.message==="code"?"The sheet did not accept the code, or it needs the newest script.":"Could not send. Try again."})};
+ box.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{TV.to=b.dataset.tm;teacherSent();const t=$("#mtx");t.focus();t.scrollIntoView({block:"center"})});
+ box.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to delete";return}tget({kind:"delmsg",id:b.dataset.dm}).then(()=>loadSent()).catch(()=>{})});
+ box.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to delete";return}b.textContent="Deleting…";tget({kind:"delvideo",id:b.dataset.td}).then(()=>loadSent()).catch(()=>{b.textContent="Could not delete"})});
+ box.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{const id=b.dataset.tp,d=document.getElementById("tp"+id);if(!d)return;if(d.innerHTML){d.innerHTML="";return}
+  d.innerHTML='<p class="sm">Loading the video…</p>';tget({kind:"video",id}).then(j=>{const bin=atob(j.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+   d.innerHTML=`<video controls playsinline src="${URL.createObjectURL(new Blob([u8],{type:j.mime||"video/webm"}))}"></video>`;const ve=d.querySelector("video");fixDur(ve);ve.addEventListener("loadedmetadata",()=>{try{ve.play()}catch(e){}},{once:true})})
+   .catch(er=>{console.log("play error",er&&er.message);d.innerHTML='<p class="err">Could not load it here. Use “Open in Google Drive.”</p>'})});
+}
+function loadSent(okMsg){if(!WURL()||!tcode())return teacherSent();TV.busy=true;TV.err="";teacherSent();
+ Promise.all([tget({kind:"videos"}),tget({kind:"messages",app:APPID})]).then(([v,m])=>{TV.vids=v.rows||[];TV.msgs=m.rows||[];TV.busy=false;teacherSent();if(okMsg){const mm=$("#mmsg");if(mm)mm.textContent=okMsg}})
+  .catch(er=>{TV.busy=false;if(er.message==="code"||er.message==="wait"){try{sessionStorage.removeItem("ap-tcode")}catch(e){}teacherSent();const te=$("#tce");if(te)te.textContent=er.message==="wait"?"Too many wrong codes. Wait 10 minutes.":"The sheet did not accept that code, or it still has the old script. In Control Center, copy the new sheet script, paste it into your sheet's Apps Script, and deploy a new version."}
+   else{TV.err="Could not reach your Teacher Watch sheet.";TV.vids=TV.vids||[];teacherSent()}})}
+
 function teacher(){
  if(!teacherOK&&isTeacherMode())teacherOK=true;
  if(!teacherOK){
   main.innerHTML=`<h1>Teacher view</h1><p class="lead">Type the teacher code to see grades and the answer key.</p><form id="f" class="row"><label for="c" class="code">Code</label><input class="pin" id="c" type="password" inputmode="numeric" autocomplete="off"><button class="btn">Open</button></form><p id="er"></p>${navrow(()=>go(me?"home":"start"),null,"Back")}`;
-  $("#f").onsubmit=e=>{e.preventDefault();const v=$("#c").value.trim();if(v===CODE){teacherOK=true;return teacher()}
-   Promise.resolve(window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(v):"wrong").then(r=>{if(r==="ok"){teacherOK=true;teacher()}else $("#er").innerHTML=`<span class="err">${(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||"That code is not right."}</span>`}).catch(()=>{})};
+  $("#f").onsubmit=e=>{e.preventDefault();const v=$("#c").value.trim();if(v===CODE){setTcode(v);teacherOK=true;return teacher()}
+   Promise.resolve(window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(v):"wrong").then(r=>{if(r==="ok"){setTcode(v);teacherOK=true;teacher()}else $("#er").innerHTML=`<span class="err">${(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||"That code is not right."}</span>`}).catch(()=>{})};
   bindNav(()=>go(me?"home":"start"));return;
  }
  const cols=[...TENSES.map(t=>({id:t.id,label:t.name,tot:20,items:t.items})),{id:"QUIZ",label:"Final quiz",tot:10,items:QUIZ}];
@@ -684,9 +748,10 @@ function teacher(){
  ${TENSES.map(t=>`<div class="box key"><h3>${t.name} (${t.items.filter(x=>x.p).length} passive, ${t.items.filter(x=>!x.p).length} active)</h3><ol>${t.items.map(li).join("")}</ol></div>`).join("")}
  <div class="box key"><h3>Final quiz</h3><ol>${QUIZ.map(it=>`<li><span class="code">${it.tense}</span> ${mark(it)} — <b>${it.p?"Passive":"Active"}</b>${it.p?`<br>Active: <b>${esc(it.a[0])}</b>`:""}</li>`).join("")}</ol></div>
  <p class="sm">Highlight = the doer. Underline = the verb.</p>`;
- main.innerHTML=`<div class="row" style="justify-content:space-between;margin-top:0"><h1 style="margin:0">Teacher view</h1><button class="btn" id="goapp">▶ Go to the app</button></div><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button><button class="btn ${ttab==="rec"?"":"ghost"}" id="tr">Grade Recorder</button><button class="btn ${ttab==="vid"?"":"ghost"}" id="tv">Videos</button></div>${ttab==="grades"?grades:ttab==="key"?key:ttab==="rec"?recorder:`<div class="box" id="vsw"></div><p class="lead">Videos students saved on <b>this Chromebook</b>. Videos are not uploaded anywhere, so open this view on a student’s Chromebook to watch theirs.</p><div class="clips" id="allv"><p class="sm">Loading</p></div>`}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
+ main.innerHTML=`<div class="row" style="justify-content:space-between;margin-top:0"><h1 style="margin:0">Teacher view</h1><button class="btn" id="goapp">▶ Go to the app</button></div><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button><button class="btn ${ttab==="rec"?"":"ghost"}" id="tr">Grade Recorder</button><button class="btn ${ttab==="vid"?"":"ghost"}" id="tv">Videos</button></div>${ttab==="grades"?grades:ttab==="key"?key:ttab==="rec"?recorder:`<div id="tsent"></div><div class="box" id="vsw"></div><h2>On this Chromebook</h2><p class="lead">Videos students saved on <b>this Chromebook</b>. Videos are not uploaded anywhere, so open this view on a student’s Chromebook to watch theirs.</p><div class="clips" id="allv"><p class="sm">Loading</p></div>`}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
  $("#goapp").onclick=()=>{if(!me)me="Mr. Echols";go("home")};
  $("#tg").onclick=()=>{ttab="grades";teacher()};$("#tk").onclick=()=>{ttab="key";teacher()};$("#tv").onclick=()=>{ttab="vid";teacher()};$("#tr").onclick=()=>{ttab="rec";teacher()};if(ttab==="rec")bindRec();
+ if(ttab==="vid"){if(TV.vids==null&&!TV.busy)loadSent();else teacherSent()}
  if(ttab==="vid"){try{window.ECVideoSwitch?ECVideoSwitch.mount($("#vsw")):($("#vsw").innerHTML=`<p class="sm">The recorder on/off switch works on the live site and in Control Center.</p>`)}catch(e){}}
  if(ttab==="vid")VDB.all().then(all=>{const box=$("#allv");if(!box)return;all.sort((a,b)=>b.id-a.id);box.innerHTML=all.length?all.map(c=>clipHTML(c,true)).join(""):`<p class="sm">No videos saved on this Chromebook yet.</p>`;bindClips(box,all)}).catch(()=>{const box=$("#allv");if(box)box.innerHTML=`<p class="sm">This browser can’t store videos.</p>`});
  const pr=$("#pr");if(pr)pr.onclick=()=>{try{window.print()}catch(e){}};
