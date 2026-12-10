@@ -401,14 +401,14 @@ function home(){
  const ok=allPracticed(),qr=db[me]&&db[me].QUIZ;
  main.innerHTML=`<h1>Hi, ${me}!</h1><p class="lead">Pick a skill. First you read a short lesson. Then you answer 10 questions. If you miss one, you get a hint and one more try.</p>
  <div class="cards">${S.map((s,i)=>`<button class="card" data-i="${i}"><span><span class="code">NCDPI ${s.id}</span><b>${s.name}</b><p>${s.ican}</p></span>${tag(db[me]&&db[me][s.id])}</button>`).join("")}
- <button class="card quizcard" id="qz" ${ok?"":"disabled"}><span><span class="code">Final quiz · ${QUIZ.qs.length} questions</span><b>${ok?"Take the final quiz":"Final quiz (locked)"}</b><p>${ok?"No hints on the quiz. Do your best!":"Finish the practice for every skill to unlock the quiz."}</p></span>${qr&&qr.runs.length?tag(qr):`<span class="tag">${ok?"Ready":"Locked"}</span>`}</button></div>
+ <button class="card quizcard" id="qz" ${ok?"":"disabled"}><span><span class="code">Exit Ticket · ${S.map(s=>s.id).join(" · ")} · ${QUIZ.qs.length} questions</span><b>${ok?"Take the Exit Ticket":"Exit Ticket (locked)"}</b><p>${ok?"Show what you learned. No hints on the Exit Ticket. Do your best!":"Finish the practice for every skill to unlock the Exit Ticket."}</p></span>${qr&&qr.runs.length?tag(qr):`<span class="tag">${ok?"Ready":"Locked"}</span>`}</button></div>
  <p class="note">Stories are written for this app. History and science facts are real.</p>
- ${navrow(()=>{me=null;go("start")},null,"Change name")}
- <button class="linkbtn" id="tch">Teacher view</button>`;
+ ${navrow(()=>{me=null;go("start")},(teacherOK||isTeacherMode())?()=>go("teacher"):null,"Change name","Teacher view")}
+ ${(teacherOK||isTeacherMode())?"":`<button class="linkbtn" id="tch">Teacher view</button>`}`;
  main.querySelectorAll(".card[data-i]").forEach(b=>b.onclick=()=>{cur=S[+b.dataset.i];go("lesson")});
  $("#qz").onclick=()=>{if(!ok)return;qz={ans:Array(QUIZ.qs.length).fill(null)};qi=0;go("quiz")};
- $("#tch").onclick=()=>go("teacher");
- bindNav(()=>{me=null;go("start")});
+ {const tc=$("#tch");if(tc)tc.onclick=()=>go("teacher")}
+ bindNav(()=>{me=null;go("start")},()=>go("teacher"));
 }
 
 function lesson(){
@@ -466,20 +466,20 @@ function done(){
  main.innerHTML=`<span class="code">${cur.id} · ${cur.name}</span><h1>${v[0]==="Mastery"?"You did it!":"Good work. Let's keep learning."}</h1>
  <div class="score">${r.score}/10</div><p class="lead">right on the first try · <span class="tag ${v[1]}">${v[0]}</span></p>
  ${r.missed.length?`<div class="box"><h3>Look at these again</h3><ul>${r.missed.map(n=>{const q=cur.qs[n-1];return`<li><b>#${n}:</b> ${q.q}<br>Answer: <b>${L[q.a]}. ${q.o[q.a]}</b></li>`}).join("")}</ul></div>`:""}
- ${allPracticed()?`<div class="box"><h3>The final quiz is open!</h3><p>You finished practice for every skill. Go back to the skills page to take the quiz.</p></div>`:""}
+ ${allPracticed()?`<div class="box"><h3>The Exit Ticket is open!</h3><p>You finished practice for every skill. Go back to the skills page to take the Exit Ticket.</p></div>`:""}
  ${navrow(()=>go("home"),()=>go("lesson"),"All skills","Learn it again")}`;
  bindNav(()=>go("home"),()=>go("lesson"));
 }
 
 function quiz(){
  const q=QUIZ.qs[qi],n=QUIZ.qs.length,a=qz.ans[qi],sk=S.find(s=>s.id===q.s);
- main.innerHTML=`<span class="code">Final quiz · ${sk.name}</span><h2>Question ${qi+1} of ${n}</h2>
+ main.innerHTML=`<span class="code">Exit Ticket · NCDPI ${q.s} · ${sk.name}</span><h2>Question ${qi+1} of ${n}</h2><p class="sm" style="margin:-4px 0 6px"><b>I can:</b> ${sk.ican}</p>
  <div class="dots">${QUIZ.qs.map((_,i)=>`<span class="dot ${i===qi?"now":""} ${qz.ans[i]!=null?"y":""}">${i+1}</span>`).join("")}</div>
  ${q.p?paper(q.p):""}<p class="q">${q.q}</p>
  <div class="opts">${q.o.map((o,k)=>`<button class="opt ${a===k?"picked":""}" data-k="${k}"><span class="l">${L[k]}</span><span>${o}</span></button>`).join("")}</div>
  <div class="row"><button class="say" id="sayQ">🔊 Read it to me</button></div>
- <p class="note">${a==null?"Pick an answer. You can change it before you turn in the quiz.":"Answer saved."}</p>
- ${navrow(1,1,qi===0?"Skills page":"Previous",qi===n-1?"Turn in my quiz":"Next",a!=null)}`;
+ <p class="note">${a==null?"Pick an answer. You can change it before you turn in your Exit Ticket.":"Answer saved."}</p>
+ ${navrow(1,1,qi===0?"Skills page":"Previous",qi===n-1?"Turn in my Exit Ticket":"Next",a!=null)}`;
  $("#sayQ").onclick=()=>say((q.p?q.p.t+". "+q.p.b+". ":"")+q.q+" "+q.o.map((o,k)=>L[k]+". "+o).join(". "));
  main.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{qz.ans[qi]=+b.dataset.k;quiz()});
  bindNav(()=>{if(qi===0)go("home");else{qi--;go("quiz")}},()=>{if(qz.ans[qi]==null)return;if(qi===n-1)turnIn();else{qi++;go("quiz")}});
@@ -490,12 +490,12 @@ function turnIn(){
  const bySkill={};S.forEach(s=>{const qs=QUIZ.qs.map((q,i)=>[q,i]).filter(([q])=>q.s===s.id);bySkill[s.id]=[qs.filter(([q,i])=>qz.ans[i]===q.a).length,qs.length]});
  const sc10=Math.round(score/n*10);
  rec(me,"QUIZ").runs.push({score:sc10,raw:score,total:n,missed,ans:qz.ans.slice(),bySkill,when:today()});save();
- try{window.ECGrades&&ECGrades.report({quiz:APPNAME+" final quiz",score,total:n,passed:score/n>=.8,kind:"app quiz",name:me})}catch(e){}
+ try{window.ECGrades&&ECGrades.report({quiz:APPNAME+" Exit Ticket ("+S.map(s=>s.id).join(", ")+")",score,total:n,passed:score/n>=.8,kind:"app quiz",name:me})}catch(e){}
  go("quizdone");
 }
 function quizdone(){
  const r=last(rec(me,"QUIZ")),v=lvl(r.score);
- main.innerHTML=`<span class="code">Final quiz</span><h1>${v[0]==="Mastery"?"Great job on the quiz!":"Quiz turned in. Let's keep growing."}</h1>
+ main.innerHTML=`<span class="code">Exit Ticket · ${S.map(s=>s.id).join(" · ")}</span><h1>${v[0]==="Mastery"?"Great job on your Exit Ticket!":"Exit Ticket turned in. Let's keep growing."}</h1>
  <div class="score">${r.raw}/${r.total}</div><p class="lead"><span class="tag ${v[1]}">${v[0]}</span> · Your grade was sent to Mr. Echols.</p>
  <div class="box"><h3>By skill</h3><ul>${S.map(s=>`<li><b>${s.id} ${s.name}:</b> ${r.bySkill[s.id][0]} of ${r.bySkill[s.id][1]}</li>`).join("")}</ul></div>
  ${r.missed.length?`<div class="box"><h3>Look at these again</h3><ul>${r.missed.map(n=>{const q=QUIZ.qs[n-1];return`<li><b>#${n}:</b> ${q.q}<br>Answer: <b>${L[q.a]}. ${q.o[q.a]}</b><br>${q.e}</li>`}).join("")}</ul></div>`:""}
@@ -513,16 +513,17 @@ function teacher(){
    Promise.resolve(window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(v):"wrong").then(r=>{if(r==="ok"){teacherOK=true;teacher()}else $("#er").innerHTML=`<span class="err">${(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||"That code is not right."}</span>`}).catch(()=>{$("#er").innerHTML='<span class="err">That code is not right.</span>'})};
   bindNav(()=>go(me?"home":"start"));try{$("#c").focus()}catch(e){}return;
  }
- const cols=[...S.map(s=>({id:s.id,label:s.id+" practice"})),{id:"QUIZ",label:"Final quiz"}];
+ const cols=[...S.map(s=>({id:s.id,label:s.id+" practice"})),{id:"QUIZ",label:"Exit Ticket"}];
  const dist=cols.map(c=>{const n={Mastery:0,"Near Mastery":0,Remediation:0,none:0};STUDENTS.forEach(st=>{const r=db[st]&&db[st][c.id];if(r&&r.runs.length)n[lvl(best(r))[0]]++;else n.none++});return[c,n]});
  const grades=`<div class="box"><h3>Student mastery distribution</h3><p class="note" style="margin-top:0">Mastery = 8–10 of 10 · Near Mastery = 6–7 · Remediation = 0–5 (best first-try score)</p>${dist.map(([c,n])=>`<p><b>${c.label}:</b> Mastery ${n.Mastery} · Near Mastery ${n["Near Mastery"]} · Remediation ${n.Remediation}${n.none?` · Not started ${n.none}`:""}</p>`).join("")}</div>
  <div class="scroll"><table><thead><tr><th>Student</th>${cols.map(c=>`<th>${c.label}</th>`).join("")}<th></th></tr></thead><tbody>
  ${STUDENTS.map(n=>`<tr><td><b>${n}</b></td>${cols.map(c=>{const r=db[n]&&db[n][c.id];if(!r||!r.runs.length)return`<td>—</td>`;const l=last(r),b=best(r),v=lvl(b);const raw=c.id==="QUIZ"?`${l.raw}/${l.total}`:`${l.score}/10`;return`<td><span class="tag ${v[1]}">${v[0]}</span><br><span class="sm">Best ${c.id==="QUIZ"?Math.max(...r.runs.map(x=>x.raw))+"/"+l.total:b+"/10"} · Last ${raw} · ${r.runs.length} tr${r.runs.length>1?"ies":"y"}${l.missed.length?`<br>Missed #${l.missed.join(", #")}`:""}${c.id==="QUIZ"?"<br>"+S.map(s=>s.id+": "+l.bySkill[s.id][0]+"/"+l.bySkill[s.id][1]).join(" · "):""}<br>${l.when}</span></td>`}).join("")}<td><button class="say" data-r="${n}">${armed===n?"Tap again to clear":"Clear"}</button></td></tr>`).join("")}
  </tbody></table></div>
- <p class="note">These scores are saved on this device. Final quiz grades are also sent to Control Center → Grades.</p>`;
+ <p class="note">These scores are saved on this device. Exit Ticket grades are also sent to Control Center → Grades.</p>`;
  const key=`${S.map(s=>`<div class="box">${stdBox(s)}<h3>Practice answer key: ${s.name}</h3><ol>${s.qs.map(q=>`<li>${q.q}<br><b>${L[q.a]}. ${q.o[q.a]}</b></li>`).join("")}</ol></div>`).join("")}
- <div class="box"><h3>Final quiz answer key</h3><ol>${QUIZ.qs.map(q=>`<li><span class="code">${q.s}</span> ${q.q}<br><b>${L[q.a]}. ${q.o[q.a]}</b><br><span class="sm">${q.e}</span></li>`).join("")}</ol></div>`;
- main.innerHTML=`<h1>Teacher view</h1><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button></div>${ttab==="grades"?grades:key}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
+ <div class="box"><h3>Exit Ticket answer key (${S.map(s=>s.id).join(", ")})</h3><ol>${QUIZ.qs.map(q=>`<li><span class="code">${q.s}</span> ${q.q}<br><b>${L[q.a]}. ${q.o[q.a]}</b><br><span class="sm">${q.e}</span></li>`).join("")}</ol></div>`;
+ main.innerHTML=`<div class="row" style="justify-content:space-between;margin-top:0"><h1 style="margin:0">Teacher view</h1><button class="btn" id="goapp">▶ Go to the app</button></div><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button></div>${ttab==="grades"?grades:key}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
+ $("#goapp").onclick=()=>{if(!me)me="Mr. Echols";go("home")};
  $("#tg").onclick=()=>{ttab="grades";teacher()};$("#tk").onclick=()=>{ttab="key";teacher()};
  main.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const n=b.dataset.r;if(armed===n){delete db[n];save();armed=null}else armed=n;teacher()});
  bindNav(()=>{teacherOK=false;armed=null;go(me?"home":"start")});
