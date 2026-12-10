@@ -68,6 +68,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px
 .pin{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);color:var(--ink);width:12em}
 .err{color:var(--red);font-weight:700}
 .key li{margin:6px 0}
+.vidbox{margin:10px 0 6px}.vidbox video{width:100%;max-width:860px;aspect-ratio:16/9;border-radius:14px;background:#111;display:block}
+details.box summary{cursor:pointer;min-height:32px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:14px 0}
 .tile{border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper)}.tile b{display:block;font-family:Literata,serif;font-size:32px;line-height:1.1}.tile span{font-size:14px;color:var(--soft)}
 .gi{width:4.4em;min-height:44px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--paper);color:var(--ink);text-align:right}
@@ -423,6 +425,7 @@ function stopCam(){if(vid){try{vid.rec&&vid.rec.state==="recording"&&vid.rec.sto
 function pickPassive(){const all=TENSES.flatMap(t=>t.items).filter(x=>x.p);return all[Math.floor(Math.random()*all.length)]}
 function openVideo(it,from){stopCam();vid={it:it||pickPassive(),from:from||"home",stream:null,rec:null,chunks:[],blob:null,url:null,secs:0,timer:null,state:"idle",err:""};go("video")}
 function camOn(v){navigator.mediaDevices.getUserMedia(CAMOPT).then(st=>{v.stream=st;v.err="";video()}).catch(e=>{v.err=(e&&e.name==="NotAllowedError")?"The camera is blocked. Click the camera icon in the address bar and choose Allow, or ask Mr. Echols.":"No camera was found on this Chromebook.";video()})}
+const TRANSCRIPT=["Hi, friends! Today we are learning about active voice and passive voice. By the end, you will be able to spot each one, and fix a passive sentence.", "Every sentence tells us about an action. Listen: The dog chased the ball.", "The action is chased. Who did the chasing? The dog! The one doing the action is called the doer.", "In active voice, the doer comes first. The dog chased the ball. The dog is the doer, and it is right at the beginning. Active voice is clear and strong.", "Now listen to this sentence: The ball was chased by the dog.", "Who did the chasing? Still the dog! But now the dog is at the end, after the word by.", "The ball comes first, and the ball did not do anything. It just got chased. This is passive voice.", "How can you spot passive voice? Look for three clues. Clue one: a helping verb, like is, are, was, were, or will be.", "Clue two: an action word right after it. Was chased.", "Clue three: the word by, with the doer after it. By the dog. If you see all three clues, the sentence is passive.", "Passive voice can happen in any tense. In the present tense, we use is or are. The cookies are baked by Grandma.", "In the past tense, we use was or were. The cake was eaten by the children.", "In the future tense, we use will be. The pizza will be delivered by the driver.", "Now let's fix a passive sentence. The song is sung by the choir. Step one: find the doer after the word by. It's the choir. Move the choir to the front.", "Step two: take out is and by, and write the action. Is sung becomes sings. Keep the same tense, present.", "Step three: put the song at the end. The choir sings the song. Now it is active!", "Your turn! Read this sentence: The window was broken by the baseball. Is it active or passive? Look for the three clues. Pause and think.", "It is passive! Was broken, by the baseball. Here is the fix: The baseball broke the window. Past tense, and the doer comes first.", "Remember: in active voice, the doer comes first. In passive voice, the doer comes after the word by. To fix a passive sentence, move the doer to the front, and keep the same tense.", "Now go try it in the app. Sort the sentences, fix the passive ones, and record yourself saying them. You've got this!"];
 let me=null,view="start",T=null,ss=null,qz=null,teacherOK=false,ttab="grades",armed=null;
 function go(v){if(v!=="video")stopCam();view=v;try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
 const allDone=()=>me&&TENSES.every(t=>db[me]&&db[me][t.id]&&db[me][t.id].runs.length);
@@ -441,7 +444,7 @@ function home(){
  const ok=allDone(),qr=db[me]&&db[me].QUIZ;
  main.innerHTML=`<h1>Hi, ${esc(me)}!</h1><p class="lead">Start with the lesson. Then sort 20 sentences in each tense. If a sentence is passive, you will fix it by rewriting it in active voice.</p>
  <div class="cards">
- <button class="card" id="ln"><span><span class="code">Start here</span><b>Learn: Active vs. Passive</b><p>What they mean, examples, and how to fix a passive sentence.</p></span><span class="tag">${db[me]&&db[me].learned?"Done":"Read first"}</span></button>
+ <button class="card" id="ln"><span><span class="code">Start here</span><b>Learn: Active vs. Passive</b><p>Watch the video, then read what they mean, examples, and how to fix a passive sentence.</p></span><span class="tag">${db[me]&&db[me].learned?"Done":"Read first"}</span></button>
  ${TENSES.map((t,i)=>`<button class="card" data-i="${i}"><span><span class="code">20 sentences</span><b>${t.name}</b><p>Things that ${t.when}. Passive looks like: <b>${t.pv}</b>.</p></span>${tag(db[me]&&db[me][t.id],20)}</button>`).join("")}
  <button class="card" id="vd" ${recOff()?"disabled":""}><span><span class="code">🎥 Video</span><b>Record &amp; Play</b><p>${recOff()?"Mr. Echols turned the recorder off for now.":"Record yourself reading a sentence and fixing it out loud. Then watch it back."}</p></span><span class="tag ${recOff()?"no":""}">${recOff()?"Off":"Camera"}</span></button>
  <button class="card quiz" id="qzb" ${ok?"":"disabled"}><span><span class="code">Final quiz · 10 sentences</span><b>${ok?"Take the final quiz":"Final quiz (locked)"}</b><p>${ok?"No hints on the quiz. Your grade goes to Mr. Echols.":"Finish all three tenses to unlock the quiz."}</p></span>${qr&&qr.runs.length?tag(qr,10):`<span class="tag">${ok?"Ready":"Locked"}</span>`}</button>
@@ -458,6 +461,10 @@ function home(){
 function learn(){
  const L1={t:"The dog chased the ball.",p:0,s:"The dog",v:"chased"},L2={t:"The ball was chased by the dog.",p:1,s:"The ball",v:"was chased"};
  main.innerHTML=`<span class="code">Lesson</span><h1>Active vs. Passive Voice</h1>
+ <h2 style="font-size:24px">▶ Watch the video first</h2>
+ <div class="vidbox"><video controls preload="metadata" playsinline poster="lesson-poster.jpg" src="active-passive-voice-lesson.mp4" aria-label="Video lesson: active and passive voice, with captions"></video></div>
+ <details class="box"><summary><b>Read the video</b> (all the words the teacher says)</summary>${TRANSCRIPT.map(t=>`<p>${esc(t)}</p>`).join("")}</details>
+ <h2 style="font-size:24px;margin-top:22px">Then read the lesson</h2>
  <div class="row"><button class="say" id="sayL">🔊 Read it to me</button></div>
  <div class="two"><div class="box"><h3>Active voice</h3><p>The <mark>doer</mark> comes <b>first</b> and DOES the action.</p><p class="ex">${mark(L1)}</p><p class="sm">The dog did the chasing. The dog is first.</p></div>
  <div class="box p"><h3>Passive voice</h3><p>The thing that GETS the action comes first. The <mark>doer</mark> comes <b>after the word “by.”</b></p><p class="ex">${mark(L2)}</p><p class="sm">The dog still did the chasing, but it is at the end.</p></div></div>
@@ -470,7 +477,7 @@ function learn(){
  <p class="ex">The song is sung by the choir. → <span class="doer">The choir</span> <span class="verb">sings</span> the song.</p></div>
  <p class="sm">Writers use active voice most of the time because it is clear and strong.</p>
  ${navrow(()=>go("home"),()=>{rec(me,"x");db[me].learned=1;save();go("home")},"Skills","I'm ready")}`;
- $("#sayL").onclick=()=>say(main.innerText);
+ $("#sayL").onclick=()=>{const c=main.cloneNode(true);c.querySelectorAll("details,.vidbox,h2").forEach(x=>x.remove());say(c.innerText)};
  bindNav(()=>go("home"),()=>{db[me]=db[me]||{};db[me].learned=1;save();go("home")});
 }
 
