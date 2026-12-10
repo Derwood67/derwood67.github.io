@@ -804,7 +804,7 @@ function home(){
  <button class="card" id="sty"><span><span class="code">📝 Essay Fix-Up · ${STORY.paras.length} paragraphs</span><b>${esc(STORY.title)}</b><p>Read a two-page essay. Some sentences are active and some are passive. Rewrite each paragraph so every sentence is active.${X("Lee un ensayo de dos páginas. Algunas oraciones son activas y otras pasivas. Vuelve a escribir cada párrafo para que todas sean activas, en inglés.")}</p></span>${tag(db[me]&&db[me].STORY,STORY_P().length)}</button>
  <button class="card" id="wr" ${db[me]&&db[me].STORY&&db[me].STORY.runs.length?"":"disabled"}><span><span class="code">✍️ My Essay · 5 paragraphs</span><b>${db[me]&&db[me].STORY&&db[me].STORY.runs.length?"Write your own essay":"Write your own essay (locked)"}</b><p>${db[me]&&db[me].STORY&&db[me].STORY.runs.length?"Write about a project you did with other people. A prompt and an example for every paragraph. Use active voice!":"Finish the Essay Fix-Up first."}${X(db[me]&&db[me].STORY&&db[me].STORY.runs.length?"Escribe sobre un proyecto que hiciste con otras personas. Hay una pregunta y un ejemplo para cada párrafo.":"Primero termina el Essay Fix-Up.")}</p></span>${db[me]&&db[me].ESSAY&&db[me].ESSAY.runs.length?`<span class="tag ok">Turned in</span>`:`<span class="tag">${db[me]&&db[me].STORY&&db[me].STORY.runs.length?"Ready":"Locked"}</span>`}</button>
  <button class="card" id="vd" ${recOff()?"disabled":""}><span><span class="code">🎥 Video</span><b>Record &amp; Play</b><p>${recOff()?"Mr. Echols turned the recorder off for now.":"Record yourself reading a sentence and fixing it out loud. Then watch it back."}</p></span><span class="tag ${recOff()?"no":""}">${recOff()?"Off":"Camera"}</span></button>
- <button class="card quiz" id="qzb" ${ok?"":"disabled"}><span><span class="code">Final quiz · 10 sentences</span><b>${ok?"Take the final quiz":"Final quiz (locked)"}</b>${X(ok?"Examen final: sin pistas.":"Examen final: termina los tres tiempos para abrirlo.")}<p>${ok?"No hints on the quiz. Your grade goes to Mr. Echols.":"Finish all three tenses to unlock the quiz."}</p></span>${qr&&qr.runs.length?tag(qr,10):`<span class="tag">${ok?"Ready":"Locked"}</span>`}</button>
+ <button class="card quiz" id="qzb" ${ok?"":"disabled"}><span><span class="code">Exit Ticket · L.4.1 · L.5.1 · 10 sentences</span><b>${ok?"Take the Exit Ticket":"Exit Ticket (locked)"}</b>${X(ok?"Boleto de salida: sin pistas.":"Boleto de salida: termina los tres tiempos para abrirlo.")}<p>${ok?"Show what you learned. No hints on the Exit Ticket. Your grade goes to Mr. Echols.":"Finish all three tenses to unlock the Exit Ticket."}</p></span>${qr&&qr.runs.length?tag(qr,10):`<span class="tag">${ok?"Ready":"Locked"}</span>`}</button>
  </div>
  <div class="row"><a class="say" href="active-passive-worksheet.pdf" target="_blank" rel="noopener">🖨️ Printable worksheet (PDF)</a></div>
  ${navrow(()=>{me=null;go("start")},(isTeacherMode()||teacherOK)?()=>go("teacher"):null,"Change name","Teacher view")}${(isTeacherMode()||teacherOK)?"":`<button class="linkbtn" id="tch">Teacher view</button>`}`;
@@ -898,7 +898,7 @@ function done(){
  main.innerHTML=`<span class="code">${T.name}</span><h1>${v[0]==="Mastery"?"Great work!":"Good effort. Keep practicing!"}${X(v[0]==="Mastery"?"¡Excelente trabajo!":"Buen esfuerzo. ¡Sigue practicando!")}</h1>
  <div class="score">${r.score}/${r.total}</div><p class="lead"><span class="tag ${v[1]}">${v[0]}</span> · A point means you picked the right voice on the first try, and fixed it if it was passive.</p>
  ${r.missed.length?`<div class="box"><h3>Look at these again</h3><ul>${r.missed.map(k=>{const it=byText(k);if(!it)return"";return`<li>${mark(it)} <b>(${it.p?"passive":"active"})</b>${it.p?`<br>Active: ${esc(it.a[0])}`:""}</li>`}).join("")}</ul></div>`:""}
- ${allDone()?`<div class="box"><h3>The final quiz is open!</h3><p>Go back to the skills page to take it.</p></div>`:""}
+ ${allDone()?`<div class="box"><h3>The Exit Ticket is open!</h3><p>Go back to the skills page to take it.</p></div>`:""}
  ${navrow(()=>go("home"),()=>{newRun(T);go("practice")},"Skills page","Try new sentences")}`;
  bindNav(()=>go("home"),()=>{newRun(T);go("practice")});
 }
@@ -1005,15 +1005,15 @@ function writedone(){const r=last(rec(me,"ESSAY"));
 
 function quiz(){
  const it=qz.items[qz.i],a=qz.a[qz.i],n=qz.items.length,ready=a.v===0||(a.v===1&&a.txt.trim().split(/\s+/).length>=3);
- main.innerHTML=`<span class="code">Final quiz · ${it.tense} tense</span><h2>Sentence ${qz.i+1} of ${n}</h2>
+ main.innerHTML=`<span class="code">Exit Ticket · NCDPI L.4.1 · L.5.1 · ${it.tense} tense</span><h2>Sentence ${qz.i+1} of ${n}</h2>
  <div class="dots">${qz.items.map((_,i)=>{const b=qz.a[i];return`<span class="dot ${i===qz.i?"now":""} ${b.v!=null?"y":""}">${i+1}</span>`}).join("")}</div>
  <div class="strip">${esc(it.t)}${XS(it.t)}</div>
  <p><b>Step 1:</b> Active or passive?${X("Paso 1: ¿Activa o pasiva?")}</p>
  <div class="vb"><button class="vbtn ${a.v===0?"on":""}" data-v="0">Active${esOn()?"<small lang=\"es\">Activa</small>":""}</button><button class="vbtn pas ${a.v===1?"on":""}" data-v="1">Passive${esOn()?"<small lang=\"es\">Pasiva</small>":""}</button></div>
  ${a.v===1?`<p><b>Step 2:</b> Fix it. Rewrite it in active voice.${X("Paso 2: Corrígela en voz activa, en inglés.")}</p><div class="fix"><input id="qi" autocomplete="off" spellcheck="true" placeholder="Start with the doer…" value="${esc(a.txt)}" aria-label="Your active voice sentence"></div>`:a.v===0?`<p class="sm">You said it is already active. No fix needed.</p>`:""}
  <div class="row"><button class="say" id="sayS">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayEs">🔊 Español</button><button class="say" id="sayBoth">🔊 English + Español</button>`:""}</div>
- <p class="note">You can change your answers before you turn in the quiz.</p>
- ${navrow(1,1,qz.i===0?"Skills page":"Previous",qz.i===n-1?"Turn in my quiz":"Next",ready)}`;
+ <p class="note">You can change your answers before you turn in your Exit Ticket.</p>
+ ${navrow(1,1,qz.i===0?"Skills page":"Previous",qz.i===n-1?"Turn in my Exit Ticket":"Next",ready)}`;
  $("#sayS").onclick=()=>say(it.t);{const se=$("#sayEs");if(se)se.onclick=()=>sayEs(ES_SENT[it.t]||"");const sb=$("#sayBoth");if(sb)sb.onclick=()=>sayBoth(it.t,ES_SENT[it.t]||"")}
  main.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{a.v=+b.dataset.v;quiz();const q=$("#qi");if(q)q.focus()});
  const qi=$("#qi");if(qi)qi.oninput=()=>{a.txt=qi.value;$("#nx").disabled=qi.value.trim().split(/\s+/).length<3};
@@ -1023,12 +1023,12 @@ function turnIn(){
  let score=0;const missed=[],fixes={};
  qz.items.forEach((it,i)=>{const a=qz.a[i],g=a.v===it.p&&(!it.p||fixOk(it,a.txt));if(g)score++;else missed.push(it.t);if(a.v===1)fixes[it.t]=a.txt.trim()});
  rec(me,"QUIZ").runs.push({score,total:qz.items.length,missed,fixes,items:qz.items.map(x=>x.t),ans:qz.a.map(x=>x.v),when:today()});save();
- try{window.ECGrades&&ECGrades.report({quiz:"Active & Passive Voice final quiz",score,total:qz.items.length,passed:score>=8,kind:"app quiz",name:me})}catch(e){}
+ try{window.ECGrades&&ECGrades.report({quiz:"Active & Passive Voice Exit Ticket (L.4.1, L.5.1)",score,total:qz.items.length,passed:score>=8,kind:"app quiz",name:me})}catch(e){}
  go("quizdone");
 }
 function quizdone(){
  const r=last(rec(me,"QUIZ")),v=lvl(r.score,10);
- main.innerHTML=`<span class="code">Final quiz</span><h1>${v[0]==="Mastery"?"Great job on the quiz!":"Quiz turned in."}${X(v[0]==="Mastery"?"¡Muy bien en el examen!":"Examen entregado.")}</h1>
+ main.innerHTML=`<span class="code">Exit Ticket · L.4.1 · L.5.1</span><h1>${v[0]==="Mastery"?"Great job on your Exit Ticket!":"Exit Ticket turned in."}${X(v[0]==="Mastery"?"¡Muy bien en tu boleto de salida!":"Boleto de salida entregado.")}</h1>
  <div class="score">${r.score}/10</div><p class="lead"><span class="tag ${v[1]}">${v[0]}</span> · Your grade was sent to Mr. Echols.</p>
  ${r.missed.length?`<div class="box"><h3>Look at these again</h3><ul>${r.missed.map(k=>{const it=byText(k);if(!it)return"";return`<li>${mark(it)} <b>(${it.p?"passive":"active"})</b>${it.p?`<br>Active: ${esc(it.a[0])}${r.fixes[k]?`<br><span class="sm">You wrote: ${esc(r.fixes[k])}</span>`:""}`:""}</li>`}).join("")}</ul></div>`:""}
  ${navrow(()=>go("home"),null,"Skills page")}`;
@@ -1074,7 +1074,7 @@ function video(){
 }
 
 /* Grade Recorder: paper scores the teacher types in (saved on this computer), next to the app scores. */
-const PCOLS=[["present","Present",20],["past","Past",20],["future","Future",20],["quiz","Quiz",10],["story","Essay Fix-Up",21],["essay","My Essay",4]];
+const PCOLS=[["present","Present",20],["past","Past",20],["future","Future",20],["quiz","Exit Ticket",10],["story","Essay Fix-Up",21],["essay","My Essay",4]];
 function paperOf(n){db[n]=db[n]||{};db[n].PAPER=db[n].PAPER||{};return db[n].PAPER}
 function appBest(n,k){if(k==="essay"){const g=db[n]&&db[n].ESSAYGRADE;return g&&has(g.score)?+g.score:null}const r=db[n]&&db[n][k==="quiz"?"QUIZ":k==="story"?"STORY":k];return r&&r.runs.length?best(r):null}
 const has=v=>v!==""&&v!=null&&!isNaN(v);
@@ -1086,7 +1086,7 @@ function sendSig(n){const p=paperOf(n);return PCOLS.map(([k])=>has(p[k])?p[k]:""
 function sendPaper(n){const p=paperOf(n);let sent=0;
  const ws=["present","past","future"].filter(k=>has(p[k]));
  if(ws.length&&window.ECGrades){ECGrades.report({name:n,quiz:"Active & Passive Voice paper worksheet",score:ws.reduce((a,k)=>a+ +p[k],0),total:ws.length*20,kind:"paper"});sent++}
- if(has(p.quiz)&&window.ECGrades){ECGrades.report({name:n,quiz:"Active & Passive Voice paper quiz",score:+p.quiz,total:10,kind:"paper"});sent++}
+ if(has(p.quiz)&&window.ECGrades){ECGrades.report({name:n,quiz:"Active & Passive Voice paper Exit Ticket",score:+p.quiz,total:10,kind:"paper"});sent++}
  if(has(p.story)&&window.ECGrades){ECGrades.report({name:n,quiz:"Active & Passive Voice paper essay fix-up",score:+p.story,total:21,kind:"paper"});sent++}
  if(has(p.essay)&&window.ECGrades){ECGrades.report({name:n,quiz:"Active & Passive Voice my essay (rubric 1-4)",score:+p.essay,total:4,kind:"paper"});sent++}
  if(sent){p.sent=sendSig(n);p.sentAt=today();save()}return sent}
@@ -1204,18 +1204,18 @@ function teacher(){
    Promise.resolve(window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(v):"wrong").then(r=>{if(r==="ok"){setTcode(v);teacherOK=true;teacher()}else $("#er").innerHTML=`<span class="err">${(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||"That code is not right."}</span>`}).catch(()=>{})};
   bindNav(()=>go(me?"home":"start"));return;
  }
- const cols=[...TENSES.map(t=>({id:t.id,label:t.name,tot:20,items:t.items})),{id:"QUIZ",label:"Final quiz",tot:10,items:QUIZ},{id:"STORY",label:"Essay Fix-Up",tot:STORY_P().length,items:STORY_P()}];
+ const cols=[...TENSES.map(t=>({id:t.id,label:t.name,tot:20,items:t.items})),{id:"QUIZ",label:"Exit Ticket",tot:10,items:QUIZ},{id:"STORY",label:"Essay Fix-Up",tot:STORY_P().length,items:STORY_P()}];
  const dist=cols.map(c=>{const n={Mastery:0,"Near Mastery":0,Remediation:0,none:0};STUDENTS.forEach(st=>{const r=db[st]&&db[st][c.id];if(r&&r.runs.length)n[lvl(best(r),c.tot)[0]]++;else n.none++});return[c,n]});
  const started=STUDENTS.filter(n=>cols.some(c=>db[n]&&db[n][c.id]&&db[n][c.id].runs.length));
  const qb=STUDENTS.map(n=>appBest(n,"quiz")).filter(x=>x!=null);
  const help=STUDENTS.filter(n=>{const q=appBest(n,"quiz");return (q!=null&&q<6)||TENSES.some(t=>{const b=appBest(n,t.id);return b!=null&&b<12})});
  const notyet=STUDENTS.filter(n=>!started.includes(n));
- const overview=`<div class="tiles"><div class="tile"><b>${started.length}/${STUDENTS.length}</b><span>students started</span></div><div class="tile"><b>${qb.length}</b><span>took the final quiz</span></div><div class="tile"><b>${qb.length?Math.round(qb.reduce((a,b)=>a+b,0)/qb.length*10)+"%":"—"}</b><span>quiz average (best)</span></div><div class="tile"><b>${qb.filter(x=>x>=8).length}</b><span>quiz Mastery (8+)</span></div></div>
- <div class="box"><h3>Needs reteaching</h3><p>${help.length?help.map(esc).join(", "):"No one yet."}</p><p class="sm">Quiz below 6/10 or a tense below 12/20.</p><h3>Not started</h3><p>${notyet.length?notyet.map(esc).join(", "):"Everyone has started."}</p></div>`;
+ const overview=`<div class="tiles"><div class="tile"><b>${started.length}/${STUDENTS.length}</b><span>students started</span></div><div class="tile"><b>${qb.length}</b><span>took the Exit Ticket</span></div><div class="tile"><b>${qb.length?Math.round(qb.reduce((a,b)=>a+b,0)/qb.length*10)+"%":"—"}</b><span>Exit Ticket average (best)</span></div><div class="tile"><b>${qb.filter(x=>x>=8).length}</b><span>Exit Ticket Mastery (8+)</span></div></div>
+ <div class="box"><h3>Needs reteaching</h3><p>${help.length?help.map(esc).join(", "):"No one yet."}</p><p class="sm">Exit Ticket below 6/10 or a tense below 12/20.</p><h3>Not started</h3><p>${notyet.length?notyet.map(esc).join(", "):"Everyone has started."}</p></div>`;
  const grades=`<div class="box" id="esp"></div>`+overview+`<div class="box"><h3>Student mastery distribution</h3><p class="sm">Mastery = 80% and up · Near Mastery = 60–79% · Remediation = below 60% (best score)</p>${dist.map(([c,n])=>`<p><b>${c.label}:</b> Mastery ${n.Mastery} · Near Mastery ${n["Near Mastery"]} · Remediation ${n.Remediation}${n.none?` · Not started ${n.none}`:""}</p>`).join("")}</div>
  <div class="scroll"><table><thead><tr><th>Student</th>${cols.map(c=>`<th>${c.label}</th>`).join("")}<th></th></tr></thead><tbody>
  ${STUDENTS.map(n=>`<tr><td><b>${n}</b></td>${cols.map(c=>{const r=db[n]&&db[n][c.id];if(!r||!r.runs.length)return`<td>—</td>`;const l=last(r),b=best(r),v=lvl(b,c.tot);const fx=Object.entries(l.fixes||{});return`<td><span class="tag ${v[1]}">${v[0]}</span><br><span class="sm">Best ${b}/${c.tot} · Last ${l.score}/${c.tot} · ${r.runs.length} tr${r.runs.length>1?"ies":"y"}${l.missed.length?`<br><details><summary>Missed ${l.missed.length}</summary>${l.missed.map(k=>typeof k==="number"?`#${k}`:esc(k)).join("<br>")}</details>`:""}${fx.length?`<details><summary>Their rewrites</summary>${fx.map(([k,t])=>`${/^\d+$/.test(k)?"#"+k:esc(k)}<br>→ “${esc(t)}”${fixOk(byText(k),t)?" ✓":""}`).join("<br>")}</details>`:""}${c.id==="STORY"&&l.paras?`<details><summary>Their paragraphs</summary>${l.paras.map((t,i)=>`<p><b>¶${i+1}</b> ${esc(t)}</p>`).join("")}</details>`:""}<br>${l.when}</span></td>`}).join("")}<td><button class="say" data-r="${n}">${armed===n?"Tap again to clear":"Clear"}</button></td></tr>`).join("")}
- </tbody></table></div><p class="note">Scores are saved on this device. Final quiz grades are also sent to Control Center → Grades.</p>`;
+ </tbody></table></div><p class="note">Scores are saved on this device. Exit Ticket grades are also sent to Control Center → Grades.</p>`;
  const recorder=`<p class="lead">After you grade the <b>paper worksheets and quizzes</b>, type each score here. The app scores fill in on their own. Overall = the average of paper % and app %.</p>
  <div class="row noprint"><button class="btn" id="sendall">Send new grades to Control Center</button><button class="btn ghost" id="copy">Copy for my gradebook</button><button class="btn ghost" id="prrec">Print</button></div><p id="sendmsg" class="sm" role="status"></p>
  <div class="scroll"><table><thead><tr><th>Student</th>${PCOLS.map(([,l,m])=>`<th class="num">Paper ${l}<br>/${m}</th>`).join("")}<th class="num">Paper %</th><th class="num">App %</th><th class="num">Overall</th><th>Level</th><th>Note</th><th>Control Center</th></tr></thead>
@@ -1224,7 +1224,7 @@ function teacher(){
  const li=it=>`<li>${mark(it)} — <b>${it.p?"Passive":"Active"}</b>${it.p?`<br>Active: <b>${esc(it.a[0])}</b>`:""}</li>`;
  const key=`<div class="row"><button class="btn ghost" id="pr">Print this answer key</button><a class="say" href="active-passive-answer-key.pdf" target="_blank" rel="noopener">Answer key (PDF)</a><a class="say" href="active-passive-worksheet.pdf" target="_blank" rel="noopener">Student worksheet (PDF)</a></div>
  ${TENSES.map(t=>`<div class="box key"><h3>${t.name}: bank of ${t.items.length} (${t.items.filter(x=>x.p).length} passive, ${t.items.filter(x=>!x.p).length} active)</h3><p class="sm">Each time a student starts this tense, the app picks 20 of these at random: 10 active and 10 passive.</p><ol>${t.items.map(li).join("")}</ol></div>`).join("")}
- <div class="box key"><h3>Final quiz: bank of ${QUIZ.length}</h3><p class="sm">Each quiz picks 10 of these at random: 6 passive and 4 active.</p><ol>${QUIZ.map(it=>`<li><span class="code">${it.tense}</span> ${mark(it)} — <b>${it.p?"Passive":"Active"}</b>${it.p?`<br>Active: <b>${esc(it.a[0])}</b>`:""}</li>`).join("")}</ol></div>
+ <div class="box key"><h3>Exit Ticket (L.4.1, L.5.1): bank of ${QUIZ.length}</h3><p class="sm">Each Exit Ticket picks 10 of these at random: 6 passive and 4 active.</p><ol>${QUIZ.map(it=>`<li><span class="code">${it.tense}</span> ${mark(it)} — <b>${it.p?"Passive":"Active"}</b>${it.p?`<br>Active: <b>${esc(it.a[0])}</b>`:""}</li>`).join("")}</ol></div>
  <div class="box key"><h3>Essay Fix-Up: ${esc(STORY.title)} (${STORY_P().length} passive, ${STORY.paras.flatMap(p=>p.s).filter(x=>!x.p).length} active)</h3>${STORY.paras.map((P,i)=>`<p><b>Paragraph ${i+1}: ${esc(STORY.heads[i]||"")} (${P.tense}):</b><br>${P.s.map(x=>esc(x.t)).join(" ")}<br>→ ${P.s.map(x=>x.p?`<b>${esc(x.a[0])}</b>`:esc(x.t)).join(" ")}</p>`).join("")}<p class="sm">Bold = the passive sentences rewritten in active voice.</p></div>
  <p class="sm">Highlight = the doer. Underline = the verb.</p>`;
  main.innerHTML=`<div class="row" style="justify-content:space-between;margin-top:0"><h1 style="margin:0">Teacher view</h1><button class="btn" id="goapp">▶ Go to the app</button></div><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button><button class="btn ${ttab==="rec"?"":"ghost"}" id="tr">Grade Recorder</button><button class="btn ${ttab==="ess"?"":"ghost"}" id="te">Essays</button><button class="btn ${ttab==="vid"?"":"ghost"}" id="tv">Videos</button></div>${ttab==="grades"?grades:ttab==="key"?key:ttab==="rec"?recorder:ttab==="ess"?`<div id="tess"></div>`:`<div id="tsent"></div><div class="box" id="vsw"></div><h2>On this Chromebook</h2><p class="lead">Videos students saved on <b>this Chromebook</b>. Videos are not uploaded anywhere, so open this view on a student’s Chromebook to watch theirs.</p><div class="clips" id="allv"><p class="sm">Loading</p></div>`}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
