@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active & Passive Voice</title>
+<meta name="claude:search" content="An interactive grammar lesson on active and passive voice. Students learn the difference with definitions and examples, then sort 60 sentences in present, past, and future tense as active or passive and rewrite the passive ones in active voice, then take a graded 10-question quiz. Looks like a lined notebook page; includes a code-locked teacher view with scores, student rewrites, and an answer key, plus a printable worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:opsz,wght@7..72,400;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, patient grammar coach; big type, plain words
+   IDEA: a grammar notebook — ruled sentence strips, red margin, highlighter on the doer and the verb
+   PICTURE: the sentence itself on a ruled strip, with Active and Passive as two big buttons under it
+   COLOUR+TYPE: notebook blue (active), plum (passive), highlighter yellow; Literata for sentences, Atkinson Hyperlegible for the rest
+   LAYOUT: one calm column; Previous bottom-left, Next bottom-right of every page */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13161b);--paper:light-dark(#fdfdf8,#1b1f26);--ink:light-dark(#1a2230,#e9edf3);--soft:light-dark(#566173,#a7b1c0);--blue:light-dark(#2453b3,#8fb0ff);--onblue:light-dark(#fff,#0f1420);--blueBg:light-dark(#e9effc,#1e2a44);--plum:light-dark(#7a2f86,#e2a6ec);--plumBg:light-dark(#f6eaf8,#33213a);--red:light-dark(#c93a4e,#ff8d9c);--redBg:light-dark(#fdecef,#3a1d24);--hi:light-dark(#ffe45c,#7a6600);--ok:light-dark(#17794a,#6fdca4);--okBg:light-dark(#e6f6ec,#173326);--mid:light-dark(#8a5a00,#ffc861);--midBg:light-dark(#fff3d6,#3a2c10);--rule:light-dark(#d9e3f3,#2a3343);--line:light-dark(#e3e6ec,#2c323d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(24px,3.6vw,30px)}h3{font-size:20px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+mark{background:linear-gradient(transparent 35%,var(--hi) 35%);color:inherit;padding:0 2px}
+.wrap{max-width:840px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 90px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lead{font-size:20px;color:var(--soft);max-width:62ch}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin:22px 0}
+.btn{min-height:52px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--onblue);padding:10px 20px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--blue)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.linkbtn{background:none;border:0;color:var(--blue);text-decoration:underline;min-height:44px;padding:0;margin-top:8px}
+.name{min-height:64px;font-size:21px;font-weight:700;border-radius:12px;border:2px solid var(--line);background:var(--paper);text-align:left;padding:12px 18px}
+.cards{display:grid;gap:12px;margin-top:18px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--paper);padding:16px 18px;width:100%}
+.card:hover:not(:disabled),.name:hover{border-color:var(--blue)}.card:disabled{opacity:.6;cursor:not-allowed}
+.card.quiz{border-style:dashed;border-color:var(--blue)}
+@media(max-width:560px){.card{grid-template-columns:minmax(0,1fr)}}
+.code{font-weight:700;color:var(--blue);font-size:15px}
+.card b{font-family:Literata,serif;font-size:21px;display:block}.card p{margin:2px 0 0;color:var(--soft);font-size:16px}
+.tag{display:inline-block;font-size:15px;font-weight:700;border-radius:999px;padding:4px 12px;white-space:nowrap;background:var(--line)}
+.tag.ok{background:var(--okBg);color:var(--ok)}.tag.mid{background:var(--midBg);color:var(--mid)}.tag.no{background:var(--redBg);color:var(--red)}
+.note,.sm{font-size:15px;color:var(--soft)}.note{margin-top:18px}
+.box{border-radius:12px;padding:14px 18px;margin:14px 0;background:var(--blueBg)}.box.p{background:var(--plumBg)}
+.box ol,.box ul{margin:6px 0;padding-left:1.3em}.box li{margin:6px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.two .box{margin:0}
+.ex{font-family:Literata,serif;font-size:20px;margin:8px 0}
+.doer{background:linear-gradient(transparent 35%,var(--hi) 35%);font-weight:700}.verb{border-bottom:3px solid var(--plum);font-weight:700}
+.strip{position:relative;background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 41px,var(--rule) 41px 42px);border:1px solid var(--line);border-radius:6px;padding:14px 20px 14px 58px;margin:16px 0;font-family:Literata,Georgia,serif;font-size:clamp(22px,3.4vw,28px);line-height:42px}
+.strip::before{content:"";position:absolute;left:40px;top:0;bottom:0;border-left:2px solid var(--red);opacity:.55}
+@media(max-width:600px){.strip{padding-left:30px}.strip::before{left:16px}}
+.vb{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.vbtn{min-height:72px;border-radius:14px;border:3px solid var(--blue);background:var(--blueBg);font-size:22px;font-weight:700;color:var(--blue)}
+.vbtn.pas{border-color:var(--plum);background:var(--plumBg);color:var(--plum)}
+.vbtn.on{outline:4px solid var(--ink);outline-offset:2px}.vbtn.x{opacity:.35;text-decoration:line-through}.vbtn:disabled{cursor:default}
+.fix{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.fix input{flex:1 1 320px;font:inherit;font-size:20px;min-height:56px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--paper);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.say{min-height:44px;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px;font-size:16px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 2px}
+.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:2px solid var(--line)}
+.dot.now{border-color:var(--blue);color:var(--blue)}.dot.y{background:var(--okBg);border-color:var(--ok);color:var(--ok)}.dot.n{background:var(--redBg);border-color:var(--red);color:var(--red)}
+.fb{border-radius:12px;padding:14px 18px;margin:16px 0}.fb.ok{background:var(--okBg)}.fb.re{background:var(--redBg)}.fb p{margin:6px 0}
+.score{font-family:Literata,serif;font-size:clamp(56px,12vw,96px);font-weight:700;line-height:1}
+.navrow{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:16px;border-top:2px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{font-size:14px}
+.scroll{overflow-x:auto}
+.pin{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);color:var(--ink);width:12em}
+.err{color:var(--red);font-weight:700}
+.key li{margin:6px 0}
+@media print{#cg-badge,.navrow,.row,.noprint{display:none!important}body{font-size:13px}.box{background:none;border:1px solid #999}}
+</style>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Active & Passive Voice" data-subject="ela" data-tags="Grades 4–5|Grammar|Verb tense"></script>
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login data-unblock="ravi">
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  /* data-unblock / classgate.json apps[APP].unblock: names blocked site-wide that THIS app still lets in */
+  var UNB=attr("data-unblock").split(",").map(first).filter(Boolean);
+  function unblocked(n){var s=(CFG&&CFG.apps&&CFG.apps[APP])||{},u=UNB.concat((s.unblock||[]).map(first));return u.indexOf(first(n))>-1}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1&&!unblocked(n)}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  /* Teacher mode: the teacher code opens EVERY app on this browser for 10 hours (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
+  var TEACH_UNTIL="echols-classgate-teacher-until";function teachLs(){return +(lsGet(TEACH_UNTIL)||0)>Date.now()}
+  function teacher(){return ssGet(TEACH_KEY)==="1"||teachLs()||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();if(teachLs()){b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>Teacher mode · all apps</span><button type="button">Turn off</button>';b.querySelector("button").onclick=function(){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);location.reload()};document.body.appendChild(b);return}var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+10*36e5));location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><span class="cg-small">Mr. Echols: type your teacher code here to open every app.</span><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      /* the teacher code typed in the name box turns on teacher mode for every app (same as Teacher preview) */
+      if(/^\d{3,8}$/.test(raw)){busy=true;checkCode(raw).then(function(r){busy=false;if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+10*36e5));location.reload();return}o.querySelector("#cg-name").value="";msg.textContent=CODE_MSG[r]||"That code is not right."});return}
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length&&!UNB.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  /* Kick out (Control Center → Kick out): classgate.json "kick" = {"firstname": until-time, "*": until-time for everyone}.
+     A kicked student is signed out of every app and can't sign back in until that time. Mr. Echols (teacher preview) is never kicked. */
+  var KICK={}, KICKED_KEY="echols-classgate-kicked";
+  function kickUntil(n){var f=first(n),now=Date.now(),u=0;if(!f)return 0;[KICK["*"],KICK[f]].forEach(function(t){t=+t||0;if(t>now&&t>u)u=t});return u}
+  function kickCheck(){if(teacher()||demoOn())return false;
+    var names=[ssGet(NAME_KEY),current,ssGet(KICKED_KEY)].concat(saved(),watched()),u=0,who="";
+    for(var i=0;i<names.length;i++){var t=kickUntil(names[i]);if(t>u){u=t;who=names[i]}}
+    if(!u){if(shown==="kicked"){ssSet(KICKED_KEY,null);location.reload()}return false}
+    if(shown!=="kicked"){shown="kicked";ssSet(KICKED_KEY,who);ssSet(NAME_KEY,null);try{clearSaved()}catch(e){}current="";
+      var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
+      var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
+    return true}
+  function sweep(){if(locked)return;if(kickCheck())return;
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length&&!UNB.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length&&!UNB.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+<main id="main" class="wrap" aria-live="polite"></main>
+<script>
+{
+/* p:1 = passive. s = subject, v = verb. a = accepted active-voice rewrites (passive only). */
+const TENSES=[
+{id:"present",name:"Present Tense",when:"happen now or every day",pv:"is / are + action word + by",items:[
+{t:"The cookies are baked by Grandma.",p:1,s:"The cookies",v:"are baked",a:["Grandma bakes the cookies."]},
+{t:"Maya reads a book every night.",p:0,s:"Maya",v:"reads"},
+{t:"The lunch is served by the cafeteria workers.",p:1,s:"The lunch",v:"is served",a:["The cafeteria workers serve the lunch.","The cafeteria workers serve lunch."]},
+{t:"The dog chases the ball.",p:0,s:"The dog",v:"chases"},
+{t:"The plants are watered by Jae.",p:1,s:"The plants",v:"are watered",a:["Jae waters the plants."]},
+{t:"Our class plants seeds in the garden.",p:0,s:"Our class",v:"plants"},
+{t:"The bus is driven by Ms. Lee.",p:1,s:"The bus",v:"is driven",a:["Ms. Lee drives the bus.","Ms Lee drives the bus."]},
+{t:"The wind blows the leaves.",p:0,s:"The wind",v:"blows"},
+{t:"The song is sung by the choir.",p:1,s:"The song",v:"is sung",a:["The choir sings the song."]},
+{t:"Mason kicks the soccer ball.",p:0,s:"Mason",v:"kicks"},
+{t:"The floor is swept by the janitor.",p:1,s:"The floor",v:"is swept",a:["The janitor sweeps the floor."]},
+{t:"The baby drinks warm milk.",p:0,s:"The baby",v:"drinks"},
+{t:"The letters are delivered by the mail carrier.",p:1,s:"The letters",v:"are delivered",a:["The mail carrier delivers the letters."]},
+{t:"Katie paints a picture of the sun.",p:0,s:"Katie",v:"paints"},
+{t:"The test is graded by Mr. Echols.",p:1,s:"The test",v:"is graded",a:["Mr. Echols grades the test.","Mr Echols grades the test."]},
+{t:"The birds build a nest in the tree.",p:0,s:"The birds",v:"build"},
+{t:"The cat is fed by Paula.",p:1,s:"The cat",v:"is fed",a:["Paula feeds the cat."]},
+{t:"The students write stories.",p:0,s:"The students",v:"write"},
+{t:"The door is opened by the principal.",p:1,s:"The door",v:"is opened",a:["The principal opens the door."]},
+{t:"Aiyana rides her bike to the park.",p:0,s:"Aiyana",v:"rides"}]},
+{id:"past",name:"Past Tense",when:"already happened",pv:"was / were + action word + by",items:[
+{t:"Sam kicked the ball.",p:0,s:"Sam",v:"kicked"},
+{t:"The window was broken by the baseball.",p:1,s:"The window",v:"was broken",a:["The baseball broke the window."]},
+{t:"The chef cooked dinner.",p:0,s:"The chef",v:"cooked"},
+{t:"The cake was eaten by the children.",p:1,s:"The cake",v:"was eaten",a:["The children ate the cake."]},
+{t:"Erial won the spelling bee.",p:0,s:"Erial",v:"won"},
+{t:"The letter was written by Grandpa.",p:1,s:"The letter",v:"was written",a:["Grandpa wrote the letter."]},
+{t:"The storm knocked down a tree.",p:0,s:"The storm",v:"knocked down"},
+{t:"The picture was drawn by Jose.",p:1,s:"The picture",v:"was drawn",a:["Jose drew the picture."]},
+{t:"We visited the museum.",p:0,s:"We",v:"visited"},
+{t:"The mouse was caught by the cat.",p:1,s:"The mouse",v:"was caught",a:["The cat caught the mouse."]},
+{t:"The teacher read a story to the class.",p:0,s:"The teacher",v:"read"},
+{t:"The game was won by the Tigers.",p:1,s:"The game",v:"was won",a:["The Tigers won the game."]},
+{t:"Ravi built a sandcastle.",p:0,s:"Ravi",v:"built"},
+{t:"The cookies were made by Dad.",p:1,s:"The cookies",v:"were made",a:["Dad made the cookies."]},
+{t:"The farmer planted corn.",p:0,s:"The farmer",v:"planted"},
+{t:"The phone was answered by Mom.",p:1,s:"The phone",v:"was answered",a:["Mom answered the phone."]},
+{t:"The puppy chewed my shoe.",p:0,s:"The puppy",v:"chewed"},
+{t:"The prize was given by the mayor.",p:1,s:"The prize",v:"was given",a:["The mayor gave the prize."]},
+{t:"Our team cleaned the classroom.",p:0,s:"Our team",v:"cleaned"},
+{t:"The bridge was built by the town workers.",p:1,s:"The bridge",v:"was built",a:["The town workers built the bridge."]}]},
+{id:"future",name:"Future Tense",when:"will happen later",pv:"will be + action word + by",items:[
+{t:"The pizza will be delivered by the driver.",p:1,s:"The pizza",v:"will be delivered",a:["The driver will deliver the pizza."]},
+{t:"We will go to the zoo tomorrow.",p:0,s:"We",v:"will go"},
+{t:"The play will be performed by the fifth graders.",p:1,s:"The play",v:"will be performed",a:["The fifth graders will perform the play."]},
+{t:"Mom will drive us to school.",p:0,s:"Mom",v:"will drive"},
+{t:"The books will be returned by the students.",p:1,s:"The books",v:"will be returned",a:["The students will return the books."]},
+{t:"The sun will rise at six o'clock.",p:0,s:"The sun",v:"will rise"},
+{t:"The trophy will be won by the best team.",p:1,s:"The trophy",v:"will be won",a:["The best team will win the trophy."]},
+{t:"Jae will feed the fish.",p:0,s:"Jae",v:"will feed"},
+{t:"The room will be cleaned by Mason.",p:1,s:"The room",v:"will be cleaned",a:["Mason will clean the room."]},
+{t:"The class will plant a tree.",p:0,s:"The class",v:"will plant"},
+{t:"The cake will be cut by the birthday girl.",p:1,s:"The cake",v:"will be cut",a:["The birthday girl will cut the cake."]},
+{t:"Katie will sing in the show.",p:0,s:"Katie",v:"will sing"},
+{t:"The homework will be checked by Mr. Echols.",p:1,s:"The homework",v:"will be checked",a:["Mr. Echols will check the homework.","Mr Echols will check the homework."]},
+{t:"The kitten will chase the string.",p:0,s:"The kitten",v:"will chase"},
+{t:"The poem will be read by Paula.",p:1,s:"The poem",v:"will be read",a:["Paula will read the poem."]},
+{t:"The coach will blow the whistle.",p:0,s:"The coach",v:"will blow"},
+{t:"The fence will be painted by the neighbors.",p:1,s:"The fence",v:"will be painted",a:["The neighbors will paint the fence."]},
+{t:"Aiyana will write a letter to her aunt.",p:0,s:"Aiyana",v:"will write"},
+{t:"The new rules will be explained by the principal.",p:1,s:"The new rules",v:"will be explained",a:["The principal will explain the new rules."]},
+{t:"The bus will leave at three o'clock.",p:0,s:"The bus",v:"will leave"}]}
+];
+const QUIZ=[
+{tense:"Present",t:"The trash is taken out by Ravi.",p:1,s:"The trash",v:"is taken out",a:["Ravi takes out the trash.","Ravi takes the trash out."]},
+{tense:"Past",t:"The girls jumped rope at recess.",p:0,s:"The girls",v:"jumped"},
+{tense:"Past",t:"The puzzle was solved by Erial.",p:1,s:"The puzzle",v:"was solved",a:["Erial solved the puzzle."]},
+{tense:"Future",t:"The class will visit the library.",p:0,s:"The class",v:"will visit"},
+{tense:"Future",t:"The lights will be turned off by the last student.",p:1,s:"The lights",v:"will be turned off",a:["The last student will turn off the lights.","The last student will turn the lights off."]},
+{tense:"Present",t:"The frog catches a fly.",p:0,s:"The frog",v:"catches"},
+{tense:"Present",t:"The flowers are picked by the children.",p:1,s:"The flowers",v:"are picked",a:["The children pick the flowers."]},
+{tense:"Past",t:"Dad fixed the broken chair.",p:0,s:"Dad",v:"fixed"},
+{tense:"Future",t:"The race will be won by the fastest runner.",p:1,s:"The race",v:"will be won",a:["The fastest runner will win the race."]},
+{tense:"Past",t:"The soup was stirred by the cook.",p:1,s:"The soup",v:"was stirred",a:["The cook stirred the soup."]}
+];
+
+/* Everyone on the class list in /classgate.json (same list as Control Center); Guest and Demo are left out of the teacher view. */
+let STUDENTS=["Aiyana","Vivaan","Noah","Katie","Erial","Paula","Sabrina","Jose","Jae","Harrison","Aaron","Reading","Mason","Nzinga","Monifa","Lily","Jolen","Tate","Abey","Ellis","Michael","Dmitri","Ravi"];
+try{fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.roster)){const r=j.roster.filter(n=>!/^(guest|demo)$/i.test(String(n).trim()));if(r.length){STUDENTS=r;if(view==="start"||view==="teacher")render()}}}).catch(()=>{})}catch(e){}
+const STORE="activePassive.v1",CODE="8531";
+const lvl=(s,t)=>{const r=s/t;return r>=.8?["Mastery","ok"]:r>=.6?["Near Mastery","mid"]:["Remediation","no"]};
+let db={};try{db=JSON.parse(localStorage.getItem(STORE))||{}}catch(e){db={}}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(db))}catch(e){}};
+const rec=(n,id)=>{db[n]=db[n]||{};db[n][id]=db[n][id]||{runs:[]};return db[n][id]};
+const $=s=>document.querySelector(s),main=$("#main");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[^a-z' ]/g," ").replace(/\s+/g," ").trim();
+const doer=it=>it.t.split(" by ")[1].replace(/\.$/,"");
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const low=s=>/^(Mr|Ms|Mrs)\.? |^[A-Z][a-z]+$/.test(s)&&!/^(The|Our)\b/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
+const fixOk=(it,v)=>!!(it&&it.a)&&it.a.some(a=>norm(a)===norm(v));
+const last=r=>r.runs[r.runs.length-1];
+const best=r=>r.runs.reduce((m,x)=>Math.max(m,x.score),-1);
+const mark=it=>{let h=esc(it.t);h=h.replace(esc(it.v),`<span class="verb">${esc(it.v)}</span>`);const d=it.p?doer(it):it.s;h=h.replace(new RegExp((it.p?"by ":"^")+d.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")),m=>m.replace(d,`<span class="doer">${esc(d)}</span>`));return h};
+const why=it=>it.p?`<b>${esc(it.s)}</b> is not doing the action. The verb <b>${esc(it.v)}</b> plus the word <b>by</b> shows <b>passive voice</b>. The doer, <b>${esc(doer(it))}</b>, comes at the end.`:`The doer, <b>${esc(it.s)}</b>, comes first and does the action (<b>${esc(it.v)}</b>). That is <b>active voice</b>.`;
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g," "));u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+function tag(r,t){if(!r||!r.runs.length)return`<span class="tag">Not started</span>`;const b=best(r),v=lvl(b,t);return`<span class="tag ${v[1]}">${v[0]} · ${b}/${t}</span>`}
+function today(){const d=new Date();return d.toLocaleDateString()+" "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function navrow(p,n,pl,nl,on=true){return`<div class="navrow"><span>${p?`<button class="btn ghost" id="pv">← ${pl||"Previous"}</button>`:""}</span><span>${n?`<button class="btn" id="nx" ${on?"":"disabled"}>${nl||"Next"} →</button>`:""}</span></div>`}
+function bindNav(p,n){const a=$("#pv"),b=$("#nx");if(a)a.onclick=p;if(b)b.onclick=n}
+function gateName(){try{return(window.ClassGate&&ClassGate.who&&ClassGate.who())||""}catch(e){return""}}
+function match(n){n=String(n||"").trim().toLowerCase();if(!n)return null;return STUDENTS.find(s=>s.toLowerCase()===n||s.split(" ")[0].toLowerCase()===n.split(" ")[0])||null}
+function isTeacherMode(){try{return sessionStorage.getItem("echols-classgate-teacher")==="1"||+(localStorage.getItem("echols-classgate-teacher-until")||0)>Date.now()}catch(e){return false}}
+let me=null,view="start",T=null,ss=null,qz=null,teacherOK=false,ttab="grades",armed=null;
+function go(v){view=v;try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
+const allDone=()=>me&&TENSES.every(t=>db[me]&&db[me][t.id]&&db[me][t.id].runs.length);
+function render(){({start,home,learn,practice,done,quiz,quizdone,teacher})[view]()}
+
+function start(){
+ const gn=gateName(),g=match(gn)||(gn?gn.trim().split(" ")[0]:null);if(g){me=g;view="home";return home()}
+ main.innerHTML=`<h1>Active &amp; Passive Voice</h1><p class="lead">Tap your name to start.</p>
+ <div class="names">${STUDENTS.map(n=>`<button class="name" data-n="${n}">${n}</button>`).join("")}</div>
+ <button class="linkbtn" id="tch">Teacher view</button>`;
+ main.querySelectorAll(".name").forEach(b=>b.onclick=()=>{me=b.dataset.n;go("home")});
+ $("#tch").onclick=()=>go("teacher");
+}
+
+function home(){
+ const ok=allDone(),qr=db[me]&&db[me].QUIZ;
+ main.innerHTML=`<h1>Hi, ${esc(me)}!</h1><p class="lead">Start with the lesson. Then sort 20 sentences in each tense. If a sentence is passive, you will fix it by rewriting it in active voice.</p>
+ <div class="cards">
+ <button class="card" id="ln"><span><span class="code">Start here</span><b>Learn: Active vs. Passive</b><p>What they mean, examples, and how to fix a passive sentence.</p></span><span class="tag">${db[me]&&db[me].learned?"Done":"Read first"}</span></button>
+ ${TENSES.map((t,i)=>`<button class="card" data-i="${i}"><span><span class="code">20 sentences</span><b>${t.name}</b><p>Things that ${t.when}. Passive looks like: <b>${t.pv}</b>.</p></span>${tag(db[me]&&db[me][t.id],20)}</button>`).join("")}
+ <button class="card quiz" id="qzb" ${ok?"":"disabled"}><span><span class="code">Final quiz · 10 sentences</span><b>${ok?"Take the final quiz":"Final quiz (locked)"}</b><p>${ok?"No hints on the quiz. Your grade goes to Mr. Echols.":"Finish all three tenses to unlock the quiz."}</p></span>${qr&&qr.runs.length?tag(qr,10):`<span class="tag">${ok?"Ready":"Locked"}</span>`}</button>
+ </div>
+ <div class="row"><a class="say" href="active-passive-worksheet.pdf" target="_blank" rel="noopener">🖨️ Printable worksheet (PDF)</a></div>
+ ${navrow(()=>{me=null;go("start")},null,"Change name")}<button class="linkbtn" id="tch">Teacher view</button>`;
+ $("#ln").onclick=()=>go("learn");
+ main.querySelectorAll(".card[data-i]").forEach(b=>b.onclick=()=>{T=TENSES[+b.dataset.i];ss={i:0,st:T.items.map(()=>({vt:0,vd:false,vf:null,picked:[],rt:0,rd:false,ok:false,typed:[]}))};go("practice")});
+ $("#qzb").onclick=()=>{if(!ok)return;qz={i:0,a:QUIZ.map(()=>({v:null,txt:""}))};go("quiz")};
+ $("#tch").onclick=()=>go("teacher");
+ bindNav(()=>{me=null;go("start")});
+}
+
+function learn(){
+ const L1={t:"The dog chased the ball.",p:0,s:"The dog",v:"chased"},L2={t:"The ball was chased by the dog.",p:1,s:"The ball",v:"was chased"};
+ main.innerHTML=`<span class="code">Lesson</span><h1>Active vs. Passive Voice</h1>
+ <div class="row"><button class="say" id="sayL">🔊 Read it to me</button></div>
+ <div class="two"><div class="box"><h3>Active voice</h3><p>The <mark>doer</mark> comes <b>first</b> and DOES the action.</p><p class="ex">${mark(L1)}</p><p class="sm">The dog did the chasing. The dog is first.</p></div>
+ <div class="box p"><h3>Passive voice</h3><p>The thing that GETS the action comes first. The <mark>doer</mark> comes <b>after the word “by.”</b></p><p class="ex">${mark(L2)}</p><p class="sm">The dog still did the chasing, but it is at the end.</p></div></div>
+ <div class="box"><h3>How to spot passive voice</h3><ol><li>Find the action word.</li><li>Look for a helping verb in front of it: <b>is, are, was, were, will be</b>.</li><li>Look for the word <b>by</b> and a doer after it.</li><li>If you see all three, it is <b>passive</b>. If the doer is first, it is <b>active</b>.</li></ol></div>
+ <div class="box"><h3>Passive in each tense</h3><ul>
+ <li><b>Present:</b> ${mark({t:"The cookies are baked by Grandma.",p:1,s:"The cookies",v:"are baked"})} → Active: <span class="doer">Grandma</span> <span class="verb">bakes</span> the cookies.</li>
+ <li><b>Past:</b> ${mark({t:"The cake was eaten by the children.",p:1,s:"The cake",v:"was eaten"})} → Active: <span class="doer">The children</span> <span class="verb">ate</span> the cake.</li>
+ <li><b>Future:</b> ${mark({t:"The pizza will be delivered by the driver.",p:1,s:"The pizza",v:"will be delivered"})} → Active: <span class="doer">The driver</span> <span class="verb">will deliver</span> the pizza.</li></ul></div>
+ <div class="box p"><h3>How to fix a passive sentence</h3><ol><li>Find the doer after <b>by</b>. Move it to the <b>front</b>.</li><li>Write the action word. Take out <b>is/are/was/were/be</b> and <b>by</b>.</li><li>Keep the <b>same tense</b> (past stays past).</li><li>Put the thing that got the action at the end.</li></ol>
+ <p class="ex">The song is sung by the choir. → <span class="doer">The choir</span> <span class="verb">sings</span> the song.</p></div>
+ <p class="sm">Writers use active voice most of the time because it is clear and strong.</p>
+ ${navrow(()=>go("home"),()=>{rec(me,"x");db[me].learned=1;save();go("home")},"Skills","I'm ready")}`;
+ $("#sayL").onclick=()=>say(main.innerText);
+ bindNav(()=>go("home"),()=>{db[me]=db[me]||{};db[me].learned=1;save();go("home")});
+}
+
+function practice(){
+ const it=T.items[ss.i],s=ss.st[ss.i],n=T.items.length,fin=s.vd&&(!it.p||s.rd);
+ main.innerHTML=`<span class="code">${T.name} · Sentence ${ss.i+1} of ${n}</span>
+ <div class="dots">${ss.st.map((x,i)=>{const it2=T.items[i],d=x.vd&&(!it2.p||x.rd),g=d&&x.vf&&(!it2.p||x.ok);return`<span class="dot ${i===ss.i?"now":""} ${d?(g?"y":"n"):""}">${i+1}</span>`}).join("")}</div>
+ <div class="strip">${s.vd?mark(it):esc(it.t)}</div>
+ <p><b>Step 1:</b> Is this sentence active or passive?</p>
+ <div class="vb"><button class="vbtn" data-v="0">Active</button><button class="vbtn pas" data-v="1">Passive</button></div>
+ <div id="fb"></div><div id="fx"></div>
+ <div class="row"><button class="say" id="sayS">🔊 Read it to me</button></div>
+ ${navrow(1,1,ss.i===0?"Skills page":"Previous",ss.i===n-1?"See my score":"Next",fin)}`;
+ $("#sayS").onclick=()=>say(it.t);
+ main.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>pickV(+b.dataset.v));
+ bindNav(()=>{if(ss.i===0)go("home");else{ss.i--;go("practice")}},()=>{const s2=ss.st[ss.i];if(!(s2.vd&&(!it.p||s2.rd)))return;if(ss.i===n-1)finish();else{ss.i++;go("practice")}});
+ paintP();
+}
+function paintP(){
+ const it=T.items[ss.i],s=ss.st[ss.i];
+ main.querySelectorAll(".vbtn").forEach(b=>{const v=+b.dataset.v;b.classList.toggle("x",s.picked.includes(v)&&v!==it.p);b.classList.toggle("on",s.vd&&v===it.p);b.disabled=s.vd||s.picked.includes(v)});
+ let f="";
+ if(s.vd)f=`<div class="fb ${s.vf?"ok":"re"}"><h3>${s.vf?"Yes! ":"Now you've got it. "}It is ${it.p?"passive":"active"}.</h3><p>${why(it)}</p>${it.p?"":"<p>It is already active, so it does not need fixing.</p>"}</div>`;
+ else if(s.vt===1)f=`<div class="fb re"><h3>Not yet. Look again.</h3><p>Ask: <b>Who is doing the action?</b> Is the doer at the <b>beginning</b> (active)? Or is the doer after the word <b>by</b>, with <b>is/are/was/were/will be</b> before the action word (passive)?</p></div>`;
+ $("#fb").innerHTML=f;
+ let x="";
+ if(s.vd&&it.p){
+  x=`<p><b>Step 2:</b> Fix it. Rewrite the sentence in <b>active voice</b>.</p>
+  <form class="fix" id="ff"><input id="fi" autocomplete="off" spellcheck="true" placeholder="Start with the doer…" ${s.rd?"disabled":""} value="${esc(s.typed[s.typed.length-1]||"")}" aria-label="Your active voice sentence"><button class="btn" ${s.rd?"disabled":""}>Check</button></form>`;
+  if(s.rd&&s.ok)x+=`<div class="fb ok"><h3>${s.rt===1?"Perfect fix!":"Good fixing!"}</h3><p class="ex">${esc(it.a[0])}</p></div>`;
+  else if(s.rd)x+=`<div class="fb re"><h3>Here is the active sentence.</h3><p class="ex">${esc(it.a[0])}</p><p>Doer first (<b>${esc(doer(it))}</b>), then the action, then <b>${esc(low(it.s))}</b>. Keep the same tense.</p></div>`;
+  else if(s.rt===1)x+=`<div class="fb re"><h3>Almost. Try one more time.</h3><p>${s.still?"That sentence is still passive. Take out <b>by</b> and the helping verb.":""}</p><p>Who did it? <b>${esc(cap(doer(it)))}</b>. Put the doer first, then the action, then <b>${esc(low(it.s))}</b>. Keep it in the ${T.name.split(" ")[0].toLowerCase()} tense. Check your spelling.</p></div>`;
+ }
+ $("#fx").innerHTML=x;
+ const ff=$("#ff");if(ff){ff.onsubmit=e=>{e.preventDefault();checkFix($("#fi").value)};if(!s.rd)setTimeout(()=>{try{$("#fi").focus()}catch(e){}},50)}
+ const nx=$("#nx");if(nx)nx.disabled=!(s.vd&&(!it.p||s.rd));
+}
+function pickV(v){
+ const it=T.items[ss.i],s=ss.st[ss.i];if(s.vd||s.picked.includes(v))return;
+ s.vt++;s.picked.push(v);const ok=v===it.p;if(s.vt===1)s.vf=ok;if(ok)s.vd=true;
+ if(ok)$(".strip").innerHTML=mark(it);
+ paintP();
+}
+function checkFix(v){
+ const it=T.items[ss.i],s=ss.st[ss.i];v=v.replace(/\s+/g," ").trim();if(!v||s.rd)return;
+ if(!/[a-z]{2}/i.test(v)||v.split(" ").length<3){$("#fi").placeholder="Write the whole sentence.";$("#fi").value="";return}
+ s.rt++;s.typed.push(v);s.still=/\bby\b/i.test(v);
+ if(fixOk(it,v)){s.rd=true;s.ok=true}else if(s.rt>=2){s.rd=true;s.ok=false}
+ paintP();
+}
+function finish(){
+ const n=T.items.length;let score=0;const missed=[],fixes={};
+ ss.st.forEach((s,i)=>{const it=T.items[i],g=s.vf&&(!it.p||s.ok);if(g)score++;else missed.push(i+1);if(it.p&&s.typed.length&&!s.ok)fixes[i+1]=s.typed[s.typed.length-1]});
+ rec(me,T.id).runs.push({score,total:n,missed,fixes,when:today()});save();go("done");
+}
+function done(){
+ const r=last(rec(me,T.id)),v=lvl(r.score,r.total);
+ main.innerHTML=`<span class="code">${T.name}</span><h1>${v[0]==="Mastery"?"Great work!":"Good effort. Keep practicing!"}</h1>
+ <div class="score">${r.score}/${r.total}</div><p class="lead"><span class="tag ${v[1]}">${v[0]}</span> · A point means you picked the right voice on the first try, and fixed it if it was passive.</p>
+ ${r.missed.length?`<div class="box"><h3>Look at these again</h3><ul>${r.missed.map(k=>{const it=T.items[k-1];return`<li><b>#${k}</b> ${mark(it)} <b>(${it.p?"passive":"active"})</b>${it.p?`<br>Active: ${esc(it.a[0])}`:""}</li>`}).join("")}</ul></div>`:""}
+ ${allDone()?`<div class="box"><h3>The final quiz is open!</h3><p>Go back to the skills page to take it.</p></div>`:""}
+ ${navrow(()=>go("home"),()=>{ss={i:0,st:T.items.map(()=>({vt:0,vd:false,vf:null,picked:[],rt:0,rd:false,ok:false,typed:[]}))};go("practice")},"Skills page","Try this tense again")}`;
+ bindNav(()=>go("home"),()=>{ss={i:0,st:T.items.map(()=>({vt:0,vd:false,vf:null,picked:[],rt:0,rd:false,ok:false,typed:[]}))};go("practice")});
+}
+
+function quiz(){
+ const it=QUIZ[qz.i],a=qz.a[qz.i],n=QUIZ.length,ready=a.v===0||(a.v===1&&a.txt.trim().split(/\s+/).length>=3);
+ main.innerHTML=`<span class="code">Final quiz · ${it.tense} tense</span><h2>Sentence ${qz.i+1} of ${n}</h2>
+ <div class="dots">${QUIZ.map((_,i)=>{const b=qz.a[i];return`<span class="dot ${i===qz.i?"now":""} ${b.v!=null?"y":""}">${i+1}</span>`}).join("")}</div>
+ <div class="strip">${esc(it.t)}</div>
+ <p><b>Step 1:</b> Active or passive?</p>
+ <div class="vb"><button class="vbtn ${a.v===0?"on":""}" data-v="0">Active</button><button class="vbtn pas ${a.v===1?"on":""}" data-v="1">Passive</button></div>
+ ${a.v===1?`<p><b>Step 2:</b> Fix it. Rewrite it in active voice.</p><div class="fix"><input id="qi" autocomplete="off" spellcheck="true" placeholder="Start with the doer…" value="${esc(a.txt)}" aria-label="Your active voice sentence"></div>`:a.v===0?`<p class="sm">You said it is already active. No fix needed.</p>`:""}
+ <div class="row"><button class="say" id="sayS">🔊 Read it to me</button></div>
+ <p class="note">You can change your answers before you turn in the quiz.</p>
+ ${navrow(1,1,qz.i===0?"Skills page":"Previous",qz.i===n-1?"Turn in my quiz":"Next",ready)}`;
+ $("#sayS").onclick=()=>say(it.t);
+ main.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{a.v=+b.dataset.v;quiz();const q=$("#qi");if(q)q.focus()});
+ const qi=$("#qi");if(qi)qi.oninput=()=>{a.txt=qi.value;$("#nx").disabled=qi.value.trim().split(/\s+/).length<3};
+ bindNav(()=>{if(qz.i===0)go("home");else{qz.i--;go("quiz")}},()=>{const b=qz.a[qz.i];if(b.v==null||(b.v===1&&b.txt.trim().split(/\s+/).length<3))return;if(qz.i===n-1)turnIn();else{qz.i++;go("quiz")}});
+}
+function turnIn(){
+ let score=0;const missed=[],fixes={};
+ QUIZ.forEach((it,i)=>{const a=qz.a[i],g=a.v===it.p&&(!it.p||fixOk(it,a.txt));if(g)score++;else missed.push(i+1);if(a.v===1)fixes[i+1]=a.txt.trim()});
+ rec(me,"QUIZ").runs.push({score,total:QUIZ.length,missed,fixes,ans:qz.a.map(x=>x.v),when:today()});save();
+ try{window.ECGrades&&ECGrades.report({quiz:"Active & Passive Voice final quiz",score,total:QUIZ.length,passed:score>=8,kind:"app quiz",name:me})}catch(e){}
+ go("quizdone");
+}
+function quizdone(){
+ const r=last(rec(me,"QUIZ")),v=lvl(r.score,10);
+ main.innerHTML=`<span class="code">Final quiz</span><h1>${v[0]==="Mastery"?"Great job on the quiz!":"Quiz turned in."}</h1>
+ <div class="score">${r.score}/10</div><p class="lead"><span class="tag ${v[1]}">${v[0]}</span> · Your grade was sent to Mr. Echols.</p>
+ ${r.missed.length?`<div class="box"><h3>Look at these again</h3><ul>${r.missed.map(k=>{const it=QUIZ[k-1];return`<li><b>#${k}</b> ${mark(it)} <b>(${it.p?"passive":"active"})</b>${it.p?`<br>Active: ${esc(it.a[0])}${r.fixes[k]?`<br><span class="sm">You wrote: ${esc(r.fixes[k])}</span>`:""}`:""}</li>`}).join("")}</ul></div>`:""}
+ ${navrow(()=>go("home"),null,"Skills page")}`;
+ bindNav(()=>go("home"));
+}
+
+function teacher(){
+ if(!teacherOK&&isTeacherMode())teacherOK=true;
+ if(!teacherOK){
+  main.innerHTML=`<h1>Teacher view</h1><p class="lead">Type the teacher code to see grades and the answer key.</p><form id="f" class="row"><label for="c" class="code">Code</label><input class="pin" id="c" type="password" inputmode="numeric" autocomplete="off"><button class="btn">Open</button></form><p id="er"></p>${navrow(()=>go(me?"home":"start"),null,"Back")}`;
+  $("#f").onsubmit=e=>{e.preventDefault();const v=$("#c").value.trim();if(v===CODE){teacherOK=true;return teacher()}
+   Promise.resolve(window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(v):"wrong").then(r=>{if(r==="ok"){teacherOK=true;teacher()}else $("#er").innerHTML=`<span class="err">${(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||"That code is not right."}</span>`}).catch(()=>{})};
+  bindNav(()=>go(me?"home":"start"));return;
+ }
+ const cols=[...TENSES.map(t=>({id:t.id,label:t.name,tot:20,items:t.items})),{id:"QUIZ",label:"Final quiz",tot:10,items:QUIZ}];
+ const dist=cols.map(c=>{const n={Mastery:0,"Near Mastery":0,Remediation:0,none:0};STUDENTS.forEach(st=>{const r=db[st]&&db[st][c.id];if(r&&r.runs.length)n[lvl(best(r),c.tot)[0]]++;else n.none++});return[c,n]});
+ const grades=`<div class="box"><h3>Student mastery distribution</h3><p class="sm">Mastery = 80% and up · Near Mastery = 60–79% · Remediation = below 60% (best score)</p>${dist.map(([c,n])=>`<p><b>${c.label}:</b> Mastery ${n.Mastery} · Near Mastery ${n["Near Mastery"]} · Remediation ${n.Remediation}${n.none?` · Not started ${n.none}`:""}</p>`).join("")}</div>
+ <div class="scroll"><table><thead><tr><th>Student</th>${cols.map(c=>`<th>${c.label}</th>`).join("")}<th></th></tr></thead><tbody>
+ ${STUDENTS.map(n=>`<tr><td><b>${n}</b></td>${cols.map(c=>{const r=db[n]&&db[n][c.id];if(!r||!r.runs.length)return`<td>—</td>`;const l=last(r),b=best(r),v=lvl(b,c.tot);const fx=Object.entries(l.fixes||{});return`<td><span class="tag ${v[1]}">${v[0]}</span><br><span class="sm">Best ${b}/${c.tot} · Last ${l.score}/${c.tot} · ${r.runs.length} tr${r.runs.length>1?"ies":"y"}${l.missed.length?`<br>Missed #${l.missed.join(", #")}`:""}${fx.length?`<br><details><summary>Their rewrites</summary>${fx.map(([k,t])=>`#${k}: “${esc(t)}”${fixOk(c.items[k-1],t)?" ✓":""}`).join("<br>")}</details>`:""}<br>${l.when}</span></td>`}).join("")}<td><button class="say" data-r="${n}">${armed===n?"Tap again to clear":"Clear"}</button></td></tr>`).join("")}
+ </tbody></table></div><p class="note">Scores are saved on this device. Final quiz grades are also sent to Control Center → Grades.</p>`;
+ const li=it=>`<li>${mark(it)} — <b>${it.p?"Passive":"Active"}</b>${it.p?`<br>Active: <b>${esc(it.a[0])}</b>`:""}</li>`;
+ const key=`<div class="row"><button class="btn ghost" id="pr">Print this answer key</button><a class="say" href="active-passive-answer-key.pdf" target="_blank" rel="noopener">Answer key (PDF)</a><a class="say" href="active-passive-worksheet.pdf" target="_blank" rel="noopener">Student worksheet (PDF)</a></div>
+ ${TENSES.map(t=>`<div class="box key"><h3>${t.name} (${t.items.filter(x=>x.p).length} passive, ${t.items.filter(x=>!x.p).length} active)</h3><ol>${t.items.map(li).join("")}</ol></div>`).join("")}
+ <div class="box key"><h3>Final quiz</h3><ol>${QUIZ.map(it=>`<li><span class="code">${it.tense}</span> ${mark(it)} — <b>${it.p?"Passive":"Active"}</b>${it.p?`<br>Active: <b>${esc(it.a[0])}</b>`:""}</li>`).join("")}</ol></div>
+ <p class="sm">Highlight = the doer. Underline = the verb.</p>`;
+ main.innerHTML=`<h1>Teacher view</h1><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button></div>${ttab==="grades"?grades:key}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
+ $("#tg").onclick=()=>{ttab="grades";teacher()};$("#tk").onclick=()=>{ttab="key";teacher()};
+ const pr=$("#pr");if(pr)pr.onclick=()=>{try{window.print()}catch(e){}};
+ main.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const n=b.dataset.r;if(armed===n){delete db[n];save();armed=null}else armed=n;teacher()});
+ bindNav(()=>{teacherOK=false;armed=null;go(me?"home":"start")});
+}
+document.addEventListener("classgate:signin",()=>{if(view==="start")render()});
+render();
+}
+</script>
+</body>
+</html>
