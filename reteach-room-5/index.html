@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reteach Room Grade 5</title>
+<meta name="claude:search" content="A reading reteach app for struggling readers, written at an easy reading level. Students sign in by first name, read a short reteach lesson with the standard and an I can statement, answer ten passage-based questions per skill with hints and a second try, then take a graded final quiz. Looks like a lined notebook page with highlighter marks; a code-locked teacher view shows mastery levels, quiz grades and an answer key.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:opsz,wght@7..72,400;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, patient reteach for struggling readers; short sentences, big type, no cartoon characters
+   IDEA: a reteach notebook page — ruled lines, red margin, yellow highlighter
+   PICTURE: the passage itself on ruled paper, large and easy to read
+   COLOUR+TYPE: notebook blue, margin red, highlighter yellow; Literata for reading, Atkinson Hyperlegible for everything else
+   LAYOUT: one calm column, Previous bottom-left and Next bottom-right of every page */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13161b);--paper:light-dark(#fdfdf8,#1b1f26);--ink:light-dark(#1a2230,#e9edf3);--soft:light-dark(#566173,#a7b1c0);--blue:light-dark(#2453b3,#8fb0ff);--onblue:light-dark(#fff,#0f1420);--blueBg:light-dark(#e9effc,#1e2a44);--red:light-dark(#c93a4e,#ff8d9c);--redBg:light-dark(#fdecef,#3a1d24);--hi:light-dark(#ffe45c,#7a6600);--ok:light-dark(#17794a,#6fdca4);--okBg:light-dark(#e6f6ec,#173326);--mid:light-dark(#8a5a00,#ffc861);--midBg:light-dark(#fff3d6,#3a2c10);--rule:light-dark(#d9e3f3,#2a3343);--line:light-dark(#e3e6ec,#2c323d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(24px,3.6vw,30px)}h3{font-size:20px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+mark{background:linear-gradient(transparent 35%,var(--hi) 35%);color:inherit;padding:0 2px}
+.wrap{max-width:840px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 90px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lead{font-size:20px;color:var(--soft);max-width:62ch}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin:22px 0}
+.btn{min-height:52px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--onblue);padding:10px 20px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--blue)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.linkbtn{background:none;border:0;color:var(--blue);text-decoration:underline;min-height:44px;padding:0;margin-top:8px}
+.name{min-height:64px;font-size:21px;font-weight:700;border-radius:12px;border:2px solid var(--line);background:var(--paper);text-align:left;padding:12px 18px}
+.name:hover{border-color:var(--blue)}
+.cards{display:grid;gap:12px;margin-top:18px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--paper);padding:16px 18px;width:100%}
+.card:hover:not(:disabled){border-color:var(--blue)}.card:disabled{opacity:.6;cursor:not-allowed}
+.quizcard{border-style:dashed;border-color:var(--blue)}
+@media(max-width:560px){.card{grid-template-columns:minmax(0,1fr)}}
+.code{font-weight:700;color:var(--blue);font-size:15px}
+.card b{font-family:Literata,serif;font-size:21px;display:block}
+.card p{margin:2px 0 0;color:var(--soft);font-size:16px}
+.tag{display:inline-block;font-size:15px;font-weight:700;border-radius:999px;padding:4px 12px;white-space:nowrap;background:var(--line)}
+.tag.ok{background:var(--okBg);color:var(--ok)}.tag.mid{background:var(--midBg);color:var(--mid)}.tag.no{background:var(--redBg);color:var(--red)}
+.note,.sm{font-size:15px;color:var(--soft)}.note{margin-top:18px}
+.std{border:2px solid var(--blue);border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.stdtext{margin:4px 0;font-size:16px;color:var(--soft)}.ican{margin:6px 0 0;font-size:20px}
+.paper{position:relative;background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px);border:1px solid var(--line);border-radius:6px;padding:18px 20px 18px 58px;margin:16px 0;font-family:Literata,Georgia,serif;font-size:19px;line-height:34px}
+.paper::before{content:"";position:absolute;left:40px;top:0;bottom:0;border-left:2px solid var(--red);opacity:.55}
+.paper h3{line-height:34px;margin:0}.paper p{margin:0 0 34px}.paper p:last-child{margin:0}
+@media(max-width:600px){.paper{padding-left:30px;font-size:18px}.paper::before{left:16px}}
+.box{border-radius:12px;padding:14px 18px;margin:14px 0;background:var(--blueBg)}
+.box ol,.box ul{margin:6px 0;padding-left:1.3em}.box li{margin:6px 0}
+.think{border-left:4px solid var(--blue);padding:4px 0 4px 14px;margin:10px 0}.think p{margin:6px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.say{min-height:44px;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px;font-size:16px;font-weight:700}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;border:2px solid var(--line)}
+.dot.now{border-color:var(--blue);color:var(--blue)}.dot.y{background:var(--okBg);border-color:var(--ok);color:var(--ok)}.dot.n{background:var(--redBg);border-color:var(--red);color:var(--red)}
+.q{font-size:21px;font-weight:700;margin:18px 0 10px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;text-align:left;min-height:56px;border:2px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .l{width:32px;height:32px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700}
+.opt.right{border-color:var(--ok);background:var(--okBg)}.opt.wrong{border-color:var(--red);background:var(--redBg);text-decoration:line-through}
+.opt.picked{border-color:var(--blue);background:var(--blueBg)}.opt.picked .l{background:var(--blue);color:var(--onblue)}
+.opt:disabled{cursor:default}
+.fb{border-radius:12px;padding:14px 18px;margin:16px 0}.fb.ok{background:var(--okBg)}.fb.re{background:var(--redBg)}.fb p{margin:6px 0}
+.score{font-family:Literata,serif;font-size:clamp(56px,12vw,96px);font-weight:700;line-height:1}
+.navrow{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:16px;border-top:2px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{font-size:14px}
+.scroll{overflow-x:auto}
+input{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);color:var(--ink);width:12em}
+.err{color:var(--red);font-weight:700}
+</style>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Reteach Room Grade 5" data-subject="ela" data-tags="Grade 5|Reteach|RI.5.2|RL.5.3|RI.5.3"></script>
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  /* Kick out (Control Center → Kick out): classgate.json "kick" = {"firstname": until-time, "*": until-time for everyone}.
+     A kicked student is signed out of every app and can't sign back in until that time. Mr. Echols (teacher preview) is never kicked. */
+  var KICK={}, KICKED_KEY="echols-classgate-kicked";
+  function kickUntil(n){var f=first(n),now=Date.now(),u=0;if(!f)return 0;[KICK["*"],KICK[f]].forEach(function(t){t=+t||0;if(t>now&&t>u)u=t});return u}
+  function kickCheck(){if(teacher()||demoOn())return false;
+    var names=[ssGet(NAME_KEY),current,ssGet(KICKED_KEY)].concat(saved(),watched()),u=0,who="";
+    for(var i=0;i<names.length;i++){var t=kickUntil(names[i]);if(t>u){u=t;who=names[i]}}
+    if(!u){if(shown==="kicked"){ssSet(KICKED_KEY,null);location.reload()}return false}
+    if(shown!=="kicked"){shown="kicked";ssSet(KICKED_KEY,who);ssSet(NAME_KEY,null);try{clearSaved()}catch(e){}current="";
+      var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
+      var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
+    return true}
+  function sweep(){if(locked)return;if(kickCheck())return;
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+<main id="main" class="wrap" aria-live="polite"></main>
+<script>
+{
+const GRADE=5, APPNAME="Reteach Room Grade 5", STORE="reteachRoom5.v1";
+const S=[
+{id:"RI.5.2",name:"Main Ideas and Key Details",
+std:"Determine two or more main ideas of a text and explain how they are supported by key details; summarize the text.",
+ican:"I can find two or more main ideas, prove them with key details, and write a short summary.",
+lesson:{
+what:"The <mark>main idea</mark> is what a part of the text is MOSTLY about. A longer text can have <b>two or more main ideas</b>. Often each paragraph has its own.<br><br><mark>Key details</mark> are facts that prove the main idea. A number or one small fact is usually a <b>detail</b>, not a main idea.<br><br>A <mark>summary</mark> puts the main ideas together in a few short sentences.",
+steps:["Name the topic in 1 or 2 words.","Read paragraph 1. Ask: What is it MOSTLY about?","Do the same for each paragraph.","Check: Do the facts in that paragraph prove it?","Summary: put the main ideas together. Keep it short. No “I think.”"],
+words:"<b>Main idea test:</b> Does it cover the WHOLE paragraph? Can facts prove it? If it only matches one sentence, it is a detail.",
+model:{t:"Let's Practice: Sleep",b:"Sleep helps your brain. While you sleep, your brain saves what you learned that day.\nSleep also helps your body. Your muscles fix themselves, and your body grows."},
+think:["Topic: sleep.","Paragraph 1 is mostly about: <mark>sleep helps your brain</mark>. Key detail: it saves what you learned.","Paragraph 2 is mostly about: <mark>sleep helps your body</mark>. Key details: muscles fix themselves, your body grows.","Two main ideas: sleep helps your brain AND your body."]},
+tip:"Ask what each paragraph is MOSTLY about. A main idea covers a whole paragraph. One small fact or number is a detail.",
+P:{
+A:{t:"Honeybees",b:"Honeybees help us get food. They fly from flower to flower. They carry pollen. Pollen helps plants make fruit. Apples and blueberries need bees. About one out of every three bites of food we eat comes from plants that bees and other animals help.\nIn a hive, every bee has a job. The queen lays eggs. Worker bees clean, feed babies, and get food. Drones are male bees.\nToday, many bees are sick. But people can help. Families can plant flowers. Farmers can use fewer sprays that hurt bees."},
+B:{t:"The Underground Railroad",b:"The Underground Railroad was not under the ground. It was not a real train. It was a secret group of people and hiding places. They helped enslaved people escape to freedom before the Civil War. Helping was against the law, so it had to stay secret.\nPeople used train words as a secret code. Guides were called “conductors.” Safe houses were called “stations.”\nHelping took a lot of courage. Harriet Tubman escaped slavery. Then she went back about 13 times to lead others to freedom. Levi Coffin was born in Guilford County, North Carolina. He hid people in his home and helped more than a thousand of them."},
+C:{t:"Why Leaves Change Color",b:"In summer, leaves are green. They are full of chlorophyll. Chlorophyll helps the tree make food from sunlight. The green covers up other colors in the leaf.\nIn fall, days get shorter. Trees stop making chlorophyll. The green fades away. Then the yellow and orange that were hiding can show.\nWeather changes how bright the colors are. Sunny days and cool nights make bright red leaves. A warm, cloudy fall makes duller colors."}},
+qs:[
+{p:"A",q:"Which TWO are main ideas of “Honeybees”?",o:["The queen lays eggs, and drones are male.","Bees help us get food, and people can help bees that are sick.","Apples need bees, and blueberries need bees.","Bees fly, and bees have jobs."],a:1,h:"A main idea covers a whole paragraph. One small fact is a detail.",e:"Paragraph 1 is mostly about bees helping us get food. Paragraph 3 is mostly about bees being sick and people helping."},
+{p:"A",q:"Which key detail BEST proves that bees help us get food?",o:["The queen lays eggs.","Drones are male bees.","About one out of every three bites of food we eat comes from plants that bees and other animals help.","Worker bees clean."],a:2,h:"Which detail is about FOOD?",e:"“One out of every three bites” proves bees help us get food. The others are about hive jobs."},
+{p:"A",q:"What is the main idea of paragraph 2?",o:["In a hive, every bee has a job.","Bees are sick.","The queen is big.","Bees get food."],a:0,h:"Read only paragraph 2. What are ALL the sentences about?",e:"Every sentence in paragraph 2 tells about a bee's job. So the main idea is that every bee has a job."},
+{p:"A",q:"Which is the BEST summary?",o:["Bees are cool. I like honey.","Bees help plants make much of our food. Each bee in a hive has a job. Many bees are sick, but people can help by planting flowers and using fewer sprays.","The queen lays eggs. Drones are male.","Apples and blueberries are fruit."],a:1,h:"A good summary has ALL the main ideas, and no “I like.”",e:"This summary has the main idea of each paragraph, in order, and no opinion."},
+{p:"B",q:"Which TWO are main ideas of “The Underground Railroad”?",o:["Levi Coffin was born in North Carolina, and Tubman made 13 trips.","Trains are fast, and maps are helpful.","The Underground Railroad was a secret way to escape slavery, and the people who helped were very brave.","Code words are fun, and stations have trains."],a:2,h:"Names and numbers are often details. Which choice covers whole paragraphs?",e:"Paragraph 1 explains the secret network. Paragraph 3 says helping took courage. Tubman and Coffin are details that prove it."},
+{p:"B",q:"Which detail BEST proves that helping took courage?",o:["Guides were called “conductors.”","It was not a real train.","Harriet Tubman went back about 13 times to lead others to freedom.","Safe houses were called “stations.”"],a:2,h:"Which detail shows someone doing something dangerous?",e:"Going back into danger again and again shows courage."},
+{p:"B",q:"Why does the author tell about the code words?",o:["To show how people kept it secret","To teach how trains work","To tell about the Civil War","To tell where Levi Coffin lived"],a:0,h:"Paragraph 1 says it had to stay secret. How do code words help?",e:"Code words are key details that prove the main idea: the Underground Railroad was secret."},
+{p:"C",q:"Which TWO are main ideas of “Why Leaves Change Color”?",o:["Chlorophyll is green, and nights are cool.","When trees stop making chlorophyll in fall, other colors show, and weather changes how bright they are.","Red is pretty, and trees are tall.","Clouds are gray, and leaves fall."],a:1,h:"Find the choice that explains the big WHY, not one fact.",e:"The text explains that other colors show when green fades, and that weather changes how bright they are."},
+{p:"C",q:"Which detail proves that weather changes leaf colors?",o:["Chlorophyll helps the tree make food.","Leaves are green in summer.","Sunny days and cool nights make bright red leaves.","Yellow was hiding in the leaf."],a:2,h:"Which detail talks about the weather?",e:"Sunny days and cool nights are weather. This detail proves the main idea."},
+{p:"C",q:"Which is the BEST summary?",o:["Leaves change. The end.","Fall is my favorite season.","Leaves are green because of chlorophyll. In fall, trees stop making it, so yellow and orange show. Weather changes how bright the colors are.","Chlorophyll. Sunlight. Clouds. Red."],a:2,h:"The summary should put the main ideas together in sentences.",e:"This summary tells each main idea in order, in a few sentences."}]},
+
+{id:"RL.5.3",name:"Compare and Contrast in Stories",
+std:"Compare and contrast two or more characters, settings, or events in a story or drama, drawing on specific details in the text (e.g., how characters interact).",
+ican:"I can tell how characters, settings, or events are alike and different, and prove it with details.",
+lesson:{
+what:"<mark>Compare</mark> means tell how things are <b>alike</b>. <mark>Contrast</mark> means tell how things are <b>different</b>.<br><br>You can compare two <b>characters</b>, two <b>settings</b> (where and when), or two <b>events</b> (things that happen). You must use <b>details from the story</b> to prove it.",
+steps:["Pick the two things: two characters, two settings, or two events.","Characters: What does each one SAY, DO, and FEEL?","Look at how each one acts with the SAME problem.","Settings: What do you see and hear in each place?","Use a clue word and a detail: “Unlike Rosa, Marco…”"],
+words:"<b>Alike:</b> both, also, the same · <b>Different:</b> but, however, while, unlike",
+model:{t:"Let's Practice: Two Brothers",b:"The dog ran away. Andre ran after it and yelled. His brother Kofi got the dog treats. He shook the box calmly. The dog ran back to Kofi."},
+think:["Same problem: the dog ran away.","Andre <b>does</b>: runs and yells. Kofi <b>does</b>: stays calm and uses treats.","Contrast: <mark>Unlike Andre, who yelled, Kofi stayed calm.</mark>","Compare: <mark>Both brothers want the dog back.</mark>"]},
+tip:"Compare means alike. Contrast means different. Look at what each character says, does, and feels, and prove it with a detail.",
+P:{
+A:{t:"Ribbon Day",b:"Rosa and Marco are twins. They do things in different ways. Rosa started her science project three weeks early. She made a checklist. Marco started his project the night before. “I work better in a rush,” he said.\nAt the science fair, part of Marco's project fell off. Marco laughed. He grabbed tape and fixed it. He told the judges what went wrong. The judges smiled.\nRosa's project was perfect. But when a judge asked her a question, she froze. She looked at her shoes and whispered, “I'm not sure.”\nAt the end, both twins won ribbons. Rosa won first place for her project. Marco won Best Talk."},
+B:{t:"Two Kinds of Quiet",b:"Kayla lives in a tall building in Charlotte. At night, she hears sirens and car horns. Bright city lights shine through her window.\nKayla went to visit Grandpa's farm. The first night, she could not sleep. There were no sirens and no lights. It was dark and very quiet. “It's too quiet,” she said.\nGrandpa took her outside. He pointed up. The sky was full of stars! After that, Kayla fell asleep counting stars.\nWhen she got home, Kayla smiled at the city lights. Both places felt like home."},
+C:{t:"Team Thunder",b:"Team Thunder's first soccer game was a mess. Everyone ran after the ball at the same time. Nobody passed. Jordan yelled at Ava for missing a goal. They lost 5 to 0.\nThe last game was different. The players passed the ball. They called, “I'm open!” When Ava missed a goal, Jordan said, “You'll get the next one.” They lost 2 to 1. But they walked off the field together, laughing. The coach said she was very proud."}},
+qs:[
+{p:"A",q:"How are Rosa and Marco DIFFERENT in how they get ready?",o:["Rosa starts the night before, but Marco starts early.","Rosa starts three weeks early, but Marco starts the night before.","Both twins make checklists.","Neither twin gets ready."],a:1,h:"Look at WHEN each twin starts the project.",e:"Rosa started three weeks early. Marco started the night before. That is the difference."},
+{p:"A",q:"How do they act DIFFERENTLY with the judges?",o:["Marco talks easily, but Rosa freezes and whispers.","Rosa talks easily, but Marco freezes.","Both twins freeze.","Both twins leave."],a:0,h:"What does Marco do with the judges? What does Rosa do?",e:"Marco told the judges what went wrong. Rosa froze and whispered."},
+{p:"A",q:"How are the twins ALIKE?",o:["Both start early.","Both freeze.","Both win a ribbon.","Both use tape."],a:2,h:"Read the last paragraph.",e:"“Both twins won ribbons.” That is how they are alike."},
+{p:"A",q:"Which detail BEST shows Marco stays calm when something goes wrong?",o:["Marco started the night before.","Marco won Best Talk.","Marco laughed. He grabbed tape and fixed it.","“I work better in a rush.”"],a:2,h:"Find the part where something goes WRONG. What does Marco do?",e:"When his project broke, he laughed and fixed it. That shows he stays calm."},
+{p:"B",q:"How are the two settings DIFFERENT at night?",o:["The city is loud and bright, but the farm is quiet and dark.","The farm is loud, but the city is quiet.","Both are loud.","Both are dark."],a:0,h:"What does Kayla hear and see in each place?",e:"The city has sirens and bright lights. The farm is dark and quiet."},
+{p:"B",q:"How does the farm change how Kayla feels the FIRST night?",o:["She loves it right away.","It is so quiet she cannot sleep.","The sirens wake her up.","She gets lost."],a:1,h:"What does Kayla say to Grandpa?",e:"She could not sleep and said, “It's too quiet.” The setting changed how she felt."},
+{p:"B",q:"At the end, how are the two places ALIKE for Kayla?",o:["Both have tall buildings.","Both have sirens.","Both feel like home.","She doesn't like either one."],a:2,h:"Read the last sentence.",e:"“Both places felt like home.” They are very different places, but alike in how Kayla feels."},
+{p:"C",q:"How is the LAST game different from the FIRST game?",o:["In the last game, they win.","In the last game, the players work together and help each other.","In the last game, everyone chases the ball.","In the last game, Jordan yells."],a:1,h:"What do the players do and say in each game?",e:"In the last game they passed and cheered each other on. In the first game, nobody passed and they yelled."},
+{p:"C",q:"How are the two games ALIKE?",o:["Thunder loses both games.","Thunder passes in both games.","Jordan yells in both games.","The coach is proud of both."],a:0,h:"Look at the score of each game.",e:"They lost 5 to 0 and 2 to 1. They lost both games."},
+{p:"C",q:"Which sentence BEST compares the games with details?",o:["Both were soccer games.","The last game was better because I like soccer.","Unlike the first game, when Jordan yelled at Ava, in the last game he said, “You'll get the next one.”","They played on a field."],a:2,h:"A strong sentence has a clue word AND a detail from each game.",e:"This uses the clue word “Unlike” and a detail from each game."}]},
+
+{id:"RI.5.3",name:"How Ideas Connect",
+std:"Explain the relationships or interactions between two or more individuals, events, ideas, or concepts in a historical, scientific, or technical text based on specific information in the text.",
+ican:"I can explain how people, events, or ideas are connected, using facts from the text.",
+lesson:{
+what:"In history, science, and how-it-works texts, things are <mark>connected</mark>. One thing can <b>cause</b> another thing. One thing can <b>lead to</b> the next thing. People can <b>work together</b> or <b>change</b> each other.<br><br>Your job: explain HOW two things are connected, using a fact from the text.",
+steps:["Find the two things the question asks about.","Ask: Did one cause or change the other?","Ask: Did one happen first and lead to the other?","Find the sentence that proves it.","Say it: “Because ___, ___ happened.”"],
+words:"<b>Connection words:</b> because, so, led to, as a result, caused, changed, helped, then",
+model:{t:"Let's Practice: The Garden",b:"The class planted milkweed. Soon, monarch butterflies came to lay eggs on it. Then the class watched the caterpillars grow."},
+think:["Two things: milkweed and butterflies.","Connection: butterflies lay eggs on milkweed. So <mark>planting milkweed led to the butterflies coming</mark>.","Chain: milkweed planted → butterflies lay eggs → class watches caterpillars."]},
+tip:"Find the two things in the question. Ask how one caused, changed, or led to the other. Find the sentence that proves it.",
+P:{
+A:{t:"The Greensboro Sit-Ins",b:"On February 1, 1960, four students from North Carolina A&T sat at a lunch counter in Greensboro. Back then, the counter only served white people. The students were not served. But they stayed in their seats.\nThe next day, they came back with more students. Within days, hundreds of students joined them, including students from Bennett College. Soon, young people in other cities held sit-ins too.\nThe sit-ins went on for months. Many people stopped shopping at the store. The store lost money. On July 25, 1960, the lunch counter served Black customers for the first time."},
+B:{t:"Wolves Come Back",b:"Long ago, all the wolves in Yellowstone Park were killed. With no wolves, there were lots of elk. The elk ate the young willow trees by the rivers. Soon, few willows were left.\nIn 1995, scientists brought wolves back. Now the elk had to keep moving to stay safe. They ate less by the rivers. In some places, willows grew back. Beavers eat willows and use them to build dams. So, more beavers came back. Their dams made ponds for fish and frogs."},
+C:{t:"How a Bike Moves",b:"When you push the pedals, they turn a big gear in the front. The gear's teeth pull the chain. The chain goes around a small gear on the back wheel. When the chain pulls that gear, the back wheel spins. The bike moves forward.\nSome bikes have back gears of different sizes. A bigger back gear makes pedaling easier. That helps on hills, but you go slower."}},
+qs:[
+{p:"A",q:"How did the four students change what other young people did?",o:["Other students stopped going to school.","Hundreds of students joined them, and then people in other cities held sit-ins too.","Nobody heard about it.","It did not change anything."],a:1,h:"Read paragraph 2. What happened the next day and within days?",e:"The text says hundreds joined them, and people in other cities held sit-ins too. The four students led others to act."},
+{p:"A",q:"How are the months of sit-ins connected to July 25, 1960?",o:["They are not connected.","The store closed forever.","The sit-ins and lost money led the store to serve Black customers.","The students gave up."],a:2,h:"Read paragraph 3. What happened to the store's money? Then what changed?",e:"First came months of sit-ins and lost money. Then the store changed. One led to the other."},
+{p:"A",q:"Which detail BEST shows the four students were not alone?",o:["The counter only served white people.","They stayed in their seats.","Within days, hundreds of students joined them.","It was in Greensboro."],a:2,h:"Look for other people joining in.",e:"Hundreds of students joined them. That shows they were not alone."},
+{p:"B",q:"How did bringing wolves back change the elk?",o:["The elk kept moving and ate less by the rivers.","The elk all went away.","The elk ate more willows.","The elk did not change."],a:0,h:"Find the sentence after “In 1995.”",e:"The elk had to keep moving and ate less by the rivers. The wolves changed what the elk did."},
+{p:"B",q:"How are the elk and the willows connected?",o:["Willows eat elk.","When the elk ate fewer willows, the willows grew back.","More elk made more willows.","They are not connected."],a:1,h:"What did elk do to willows? What happened when they ate less?",e:"Elk ate the willows. When they ate less, the willows grew back."},
+{p:"B",q:"Which shows the right CHAIN of events?",o:["Beavers come → wolves come → willows grow","Willows grow → wolves leave → elk eat more","Wolves come back → elk keep moving → willows grow → more beavers come","Elk move → wolves leave → beavers go"],a:2,h:"Start with 1995. What happened first? What did it cause?",e:"Wolves came back first. That made elk move. That let willows grow. That brought beavers. Each step led to the next."},
+{p:"C",q:"How are the pedals connected to the chain?",o:["The chain pushes the pedals.","The pedals turn the front gear, and its teeth pull the chain.","They are not connected.","The pedals spin the back wheel by themselves."],a:1,h:"What is between the pedals and the chain?",e:"The pedals turn the front gear. The gear's teeth pull the chain."},
+{p:"C",q:"What happens when the chain pulls the back gear?",o:["The back wheel spins, and the bike moves.","The pedals stop.","The front wheel falls off.","The bike goes backward."],a:0,h:"Find “When the chain pulls that gear…”",e:"“When the chain pulls that gear, the back wheel spins.” The chain makes the wheel move."},
+{p:"C",q:"How is the size of the back gear connected to riding up a hill?",o:["A smaller gear makes hills easier.","Gear size does not matter.","A bigger back gear makes pedaling easier on hills, but you go slower.","A bigger gear makes you faster on hills."],a:2,h:"Read paragraph 2.",e:"The text says a bigger back gear makes pedaling easier, which helps on hills, but you go slower."},
+{p:null,q:"Which question helps you find how two ideas are CONNECTED?",o:["What color is the picture?","How many words are in the title?","How did one thing cause or change the other?","Who wrote it?"],a:2,h:"Which question is about a connection?",e:"Asking how one thing caused or changed the other helps you explain the connection."}]}
+];
+const QUIZ={
+P:{
+A:{t:"Sea Otters",b:"Sea otters have special ways to live in the cold ocean. They have the thickest fur of any animal. It keeps them warm. They also use rocks as tools. They float on their backs and crack open shells on their bellies.\nSea otters help kelp forests stay healthy. Kelp is a tall sea plant. Sea urchins eat kelp. Sea otters eat sea urchins. When there are otters, there are fewer urchins, so the kelp can grow. Many fish live in kelp forests."},
+B:{t:"Snow Day",b:"It snowed! Nia ran outside right away. She yelled and threw snowballs. She built a snowman with a carrot nose.\nHer sister Zoe stayed inside. She curled up by the window with a book. Then she made hot cocoa.\nWhen Nia came in, her cheeks were red and cold. Zoe handed her a cup of cocoa. The sisters sat by the window together and watched the snow fall."},
+C:{t:"How Rain Forms",b:"The sun heats water in oceans and lakes. The heat turns some water into a gas called water vapor. This is called evaporation. The water vapor rises into the sky. High up, the air is cold. The cold air turns the vapor into tiny drops. The drops form clouds. When the drops get big and heavy, they fall as rain."}},
+qs:[
+{s:"RI.5.2",p:"A",q:"Which TWO are main ideas of “Sea Otters”?",o:["Otters float on their backs, and kelp is tall.","Sea otters have special ways to live in the cold ocean, and they help kelp forests stay healthy.","Urchins eat kelp, and fish swim.","Otters have fur, and otters have bellies."],a:1,e:"Paragraph 1 is mostly about how otters live in the cold ocean. Paragraph 2 is mostly about how they help kelp forests."},
+{s:"RI.5.2",p:"A",q:"Which key detail BEST proves that otters help kelp forests?",o:["They have the thickest fur.","They use rocks as tools.","Sea otters eat sea urchins, so the kelp can grow.","They float on their backs."],a:2,e:"Otters eat the urchins that eat kelp, so kelp can grow. That proves the main idea."},
+{s:"RI.5.2",p:"A",q:"What is the main idea of paragraph 1?",o:["Otters have special ways to live in the cold ocean.","Otters like rocks.","Kelp is a sea plant.","Fish live in kelp."],a:0,e:"Paragraph 1 tells about the fur and the rock tools. Both are ways to live in the cold ocean."},
+{s:"RI.5.2",p:"A",q:"Which is the BEST summary?",o:["Otters are cute. I want one.","Sea otters stay warm with thick fur and use rocks as tools. They also keep kelp forests healthy by eating sea urchins.","Otters eat. Urchins eat. Fish swim.","Kelp is tall."],a:1,e:"This summary has both main ideas, in order, with no opinion."},
+{s:"RL.5.3",p:"B",q:"How do Nia and Zoe spend the snowy morning DIFFERENTLY?",o:["Nia plays outside in the snow, but Zoe stays inside and reads.","Zoe plays outside, but Nia reads.","Both build a snowman.","Both stay inside."],a:0,e:"Nia ran outside and threw snowballs. Zoe stayed inside with a book."},
+{s:"RL.5.3",p:"B",q:"How are the sisters ALIKE at the end?",o:["Both are outside.","Both are mad.","Both sit by the window and watch the snow.","Both build snowmen."],a:2,e:"At the end, “the sisters sat by the window together and watched the snow fall.”"},
+{s:"RL.5.3",p:"B",q:"Which sentence BEST contrasts the sisters with details?",o:["They are sisters.","I like snow days.","Unlike Nia, who yelled and threw snowballs, Zoe curled up with a book.","It snowed."],a:2,e:"This uses the clue word “Unlike” and a detail about each sister."},
+{s:"RI.5.3",p:"C",q:"How is the sun connected to evaporation?",o:["The sun cools the water.","The sun's heat turns some water into water vapor.","The sun makes clouds fall.","They are not connected."],a:1,e:"“The sun heats water… The heat turns some water into a gas called water vapor.”"},
+{s:"RI.5.3",p:"C",q:"What happens when the water vapor gets high in the cold air?",o:["It turns into tiny drops that form clouds.","It gets hotter.","It goes back to the ocean right away.","It turns into the sun."],a:0,e:"“The cold air turns the vapor into tiny drops. The drops form clouds.”"},
+{s:"RI.5.3",p:"C",q:"Which shows the right CHAIN of events?",o:["Rain → sun → clouds","Clouds → sun → evaporation","Sun heats water → vapor rises → cold air makes drops and clouds → rain falls","Rain → vapor → sun"],a:2,e:"The sun heats water first. That makes vapor rise. Cold air makes drops and clouds. Heavy drops fall as rain."}]};
+
+const STUDENTS=["Jose David","Jae","Katie","Aiyana","Mason","Paula","Erial","Ravi"];
+const CODE="8531", L="ABCD";
+const lvl=s=>s>=8?["Mastery","ok"]:s>=6?["Near Mastery","mid"]:["Remediation","no"];
+S.forEach(s=>s.qs.forEach(q=>{if(typeof q.p==="string")q.p=s.P[q.p]}));
+QUIZ.qs.forEach(q=>{if(typeof q.p==="string")q.p=QUIZ.P[q.p]});
+
+let db={};try{db=JSON.parse(localStorage.getItem(STORE))||{}}catch(e){db={}}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(db))}catch(e){}};
+const rec=(n,id)=>{db[n]=db[n]||{};db[n][id]=db[n][id]||{runs:[]};return db[n][id]};
+const $=s=>document.querySelector(s), main=$("#main");
+let me=null,cur=null,qi=0,sess=null,qz=null,view="start",teacherOK=false,armed=null,ttab="grades";
+
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g," "));u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+const paper=p=>`<div class="paper"><h3>${p.t}</h3>${p.b.split("\n").map(x=>`<p>${x}</p>`).join("")}</div>`;
+const last=r=>r.runs[r.runs.length-1];
+const best=r=>r.runs.reduce((m,x)=>Math.max(m,x.score),-1);
+const stdBox=s=>`<div class="std"><span class="code">NCDPI ${s.id}</span><p class="stdtext">${s.std}</p><p class="ican"><b>I can:</b> ${s.ican}</p></div>`;
+function tag(r){if(!r||!r.runs.length)return`<span class="tag">Not started</span>`;const b=best(r),v=lvl(b);return`<span class="tag ${v[1]}">${v[0]} · ${b}/10</span>`}
+function today(){const d=new Date();return d.toLocaleDateString()+" "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function navrow(p,n,pl,nl,on=true){return`<div class="navrow"><span>${p?`<button class="btn ghost" id="pv">← ${pl||"Previous"}</button>`:""}</span><span>${n?`<button class="btn" id="nx" ${on?"":"disabled"}>${nl||"Next"} →</button>`:""}</span></div>`}
+function bindNav(p,n){const a=$("#pv"),b=$("#nx");if(a)a.onclick=p;if(b)b.onclick=n}
+function go(v){view=v;try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
+function gateName(){try{return (window.ClassGate&&ClassGate.who&&ClassGate.who())||""}catch(e){return""}}
+function match(n){n=String(n||"").trim().toLowerCase();if(!n)return null;return STUDENTS.find(s=>s.toLowerCase()===n||s.split(" ")[0].toLowerCase()===n.split(" ")[0])||null}
+const allPracticed=()=>me&&S.every(s=>db[me]&&db[me][s.id]&&db[me][s.id].runs.length);
+
+function render(){({start,home,lesson,practice,done,quiz,quizdone,teacher})[view]()}
+
+function start(){
+ const g=match(gateName());if(g){me=g;view="home";return home()}
+ main.innerHTML=`<h1>${APPNAME}</h1><p class="lead">Tap your name to start.</p>
+ <div class="names">${STUDENTS.map(n=>`<button class="name" data-n="${n}">${n}</button>`).join("")}</div>
+ <button class="linkbtn" id="tch">Teacher view</button>`;
+ main.querySelectorAll(".name").forEach(b=>b.onclick=()=>{me=b.dataset.n;go("home")});
+ $("#tch").onclick=()=>go("teacher");
+}
+
+function home(){
+ const ok=allPracticed(),qr=db[me]&&db[me].QUIZ;
+ main.innerHTML=`<h1>Hi, ${me}!</h1><p class="lead">Pick a skill. First you read a short lesson. Then you answer 10 questions. If you miss one, you get a hint and one more try.</p>
+ <div class="cards">${S.map((s,i)=>`<button class="card" data-i="${i}"><span><span class="code">NCDPI ${s.id}</span><b>${s.name}</b><p>${s.ican}</p></span>${tag(db[me]&&db[me][s.id])}</button>`).join("")}
+ <button class="card quizcard" id="qz" ${ok?"":"disabled"}><span><span class="code">Final quiz · ${QUIZ.qs.length} questions</span><b>${ok?"Take the final quiz":"Final quiz (locked)"}</b><p>${ok?"No hints on the quiz. Do your best!":"Finish the practice for every skill to unlock the quiz."}</p></span>${qr&&qr.runs.length?tag(qr):`<span class="tag">${ok?"Ready":"Locked"}</span>`}</button></div>
+ <p class="note">Stories are written for this app. History and science facts are real.</p>
+ ${navrow(()=>{me=null;go("start")},null,"Change name")}
+ <button class="linkbtn" id="tch">Teacher view</button>`;
+ main.querySelectorAll(".card[data-i]").forEach(b=>b.onclick=()=>{cur=S[+b.dataset.i];go("lesson")});
+ $("#qz").onclick=()=>{if(!ok)return;qz={ans:Array(QUIZ.qs.length).fill(null)};qi=0;go("quiz")};
+ $("#tch").onclick=()=>go("teacher");
+ bindNav(()=>{me=null;go("start")});
+}
+
+function lesson(){
+ const l=cur.lesson;
+ const begin=()=>{sess={tries:Array(10).fill(0),done:Array(10).fill(false),first:Array(10).fill(null),out:Array(10).fill(null).map(()=>[])};qi=0;go("practice")};
+ main.innerHTML=`<span class="code">Step 1 of 2: Learn it again</span><h1>${cur.name}</h1>${stdBox(cur)}
+ <div class="row"><button class="say" id="sayL">🔊 Read it to me</button></div>
+ <div class="box"><h3>What it means</h3><p>${l.what}</p></div>
+ <div class="box"><h3>How to do it</h3><ol>${l.steps.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+ <div class="box"><h3>Clue words and checks</h3><p>${l.words}</p></div>
+ <h2>Watch me do one</h2>${paper(l.model)}
+ <div class="think">${l.think.map(x=>`<p>${x}</p>`).join("")}</div>
+ ${navrow(()=>go("home"),begin,"All skills","Start the 10 questions")}`;
+ $("#sayL").onclick=()=>say(cur.ican+". "+l.what+". "+l.steps.join(". ")+". "+l.model.b+". "+l.think.join(". "));
+ bindNav(()=>go("home"),begin);
+}
+
+function practice(){
+ const q=cur.qs[qi],d=sess.done[qi];
+ main.innerHTML=`<span class="code">${cur.id} · Step 2 of 2: Practice</span><h2>Question ${qi+1} of 10</h2>
+ <div class="dots">${cur.qs.map((_,i)=>`<span class="dot ${i===qi?"now":""} ${sess.first[i]===true?"y":sess.first[i]===false?"n":""}">${i+1}</span>`).join("")}</div>
+ ${q.p?paper(q.p):""}<p class="q">${q.q}</p>
+ <div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}"><span class="l">${L[k]}</span><span>${o}</span></button>`).join("")}</div>
+ <div class="row"><button class="say" id="sayQ">🔊 Read it to me</button><button class="say" id="rl">Show the lesson steps</button></div>
+ <div id="fb"></div>
+ ${navrow(1,1,qi===0?"Lesson":"Previous",qi===9?"See my score":"Next",d)}`;
+ $("#sayQ").onclick=()=>say((q.p?q.p.t+". "+q.p.b+". ":"")+q.q+" "+q.o.map((o,k)=>L[k]+". "+o).join(". "));
+ $("#rl").onclick=()=>{const m=document.createElement("div");m.className="box";m.innerHTML=`<h3>Lesson steps</h3><ol>${cur.lesson.steps.map(x=>`<li>${x}</li>`).join("")}</ol><p>${cur.lesson.words}</p>`;$("#rl").replaceWith(m)};
+ main.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+ bindNav(()=>{if(qi===0)go("lesson");else{qi--;go("practice")}},()=>{if(!sess.done[qi])return;if(qi===9)finish();else{qi++;go("practice")}});
+ paint();
+}
+function paint(){
+ const q=cur.qs[qi],d=sess.done[qi],fb=$("#fb"),out=sess.out[qi];
+ main.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.k;if(out.includes(k)){b.classList.add("wrong");b.disabled=true}if(d){b.disabled=true;if(k===q.a)b.classList.add("right")}});
+ if(d&&sess.first[qi])fb.innerHTML=`<div class="fb ok"><h3>Yes! You got it on the first try.</h3><p><b>Why:</b> ${q.e}</p></div>`;
+ else if(d){const fixed=out.length===1;fb.innerHTML=fixed?`<div class="fb ok"><h3>Good fixing! You got it on try 2.</h3><p><b>Why:</b> ${q.e}</p></div>`:`<div class="fb re"><h3>The answer is ${L[q.a]}. Let's learn it.</h3><p><b>Why:</b> ${q.e}</p><p><b>Next time:</b> ${cur.tip}</p></div>`}
+ else if(!d&&sess.tries[qi]===1)fb.innerHTML=`<div class="fb re"><h3>Not yet. Let's look again.</h3><p><b>Hint:</b> ${q.h}</p><p>Try one more time.</p></div>`;
+ const nx=$("#nx");if(nx)nx.disabled=!d;
+}
+function pick(k){
+ const q=cur.qs[qi];if(sess.done[qi])return;
+ sess.tries[qi]++;const ok=k===q.a;
+ if(sess.tries[qi]===1)sess.first[qi]=ok;
+ if(!ok)sess.out[qi].push(k);
+ if(ok||sess.tries[qi]>=2)sess.done[qi]=true;
+ paint();$("#fb").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function finish(){
+ const score=sess.first.filter(x=>x===true).length,missed=sess.first.map((x,i)=>x?null:i+1).filter(Boolean);
+ rec(me,cur.id).runs.push({score,missed,when:today()});save();go("done");
+}
+function done(){
+ const r=last(rec(me,cur.id)),v=lvl(r.score);
+ main.innerHTML=`<span class="code">${cur.id} · ${cur.name}</span><h1>${v[0]==="Mastery"?"You did it!":"Good work. Let's keep learning."}</h1>
+ <div class="score">${r.score}/10</div><p class="lead">right on the first try · <span class="tag ${v[1]}">${v[0]}</span></p>
+ ${r.missed.length?`<div class="box"><h3>Look at these again</h3><ul>${r.missed.map(n=>{const q=cur.qs[n-1];return`<li><b>#${n}:</b> ${q.q}<br>Answer: <b>${L[q.a]}. ${q.o[q.a]}</b></li>`}).join("")}</ul></div>`:""}
+ ${allPracticed()?`<div class="box"><h3>The final quiz is open!</h3><p>You finished practice for every skill. Go back to the skills page to take the quiz.</p></div>`:""}
+ ${navrow(()=>go("home"),()=>go("lesson"),"All skills","Learn it again")}`;
+ bindNav(()=>go("home"),()=>go("lesson"));
+}
+
+function quiz(){
+ const q=QUIZ.qs[qi],n=QUIZ.qs.length,a=qz.ans[qi],sk=S.find(s=>s.id===q.s);
+ main.innerHTML=`<span class="code">Final quiz · ${sk.name}</span><h2>Question ${qi+1} of ${n}</h2>
+ <div class="dots">${QUIZ.qs.map((_,i)=>`<span class="dot ${i===qi?"now":""} ${qz.ans[i]!=null?"y":""}">${i+1}</span>`).join("")}</div>
+ ${q.p?paper(q.p):""}<p class="q">${q.q}</p>
+ <div class="opts">${q.o.map((o,k)=>`<button class="opt ${a===k?"picked":""}" data-k="${k}"><span class="l">${L[k]}</span><span>${o}</span></button>`).join("")}</div>
+ <div class="row"><button class="say" id="sayQ">🔊 Read it to me</button></div>
+ <p class="note">${a==null?"Pick an answer. You can change it before you turn in the quiz.":"Answer saved."}</p>
+ ${navrow(1,1,qi===0?"Skills page":"Previous",qi===n-1?"Turn in my quiz":"Next",a!=null)}`;
+ $("#sayQ").onclick=()=>say((q.p?q.p.t+". "+q.p.b+". ":"")+q.q+" "+q.o.map((o,k)=>L[k]+". "+o).join(". "));
+ main.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{qz.ans[qi]=+b.dataset.k;quiz()});
+ bindNav(()=>{if(qi===0)go("home");else{qi--;go("quiz")}},()=>{if(qz.ans[qi]==null)return;if(qi===n-1)turnIn();else{qi++;go("quiz")}});
+}
+function turnIn(){
+ const n=QUIZ.qs.length,score=QUIZ.qs.filter((q,i)=>qz.ans[i]===q.a).length;
+ const missed=QUIZ.qs.map((q,i)=>qz.ans[i]===q.a?null:i+1).filter(Boolean);
+ const bySkill={};S.forEach(s=>{const qs=QUIZ.qs.map((q,i)=>[q,i]).filter(([q])=>q.s===s.id);bySkill[s.id]=[qs.filter(([q,i])=>qz.ans[i]===q.a).length,qs.length]});
+ const sc10=Math.round(score/n*10);
+ rec(me,"QUIZ").runs.push({score:sc10,raw:score,total:n,missed,ans:qz.ans.slice(),bySkill,when:today()});save();
+ try{window.ECGrades&&ECGrades.report({quiz:APPNAME+" final quiz",score,total:n,passed:score/n>=.8,kind:"app quiz",name:me})}catch(e){}
+ go("quizdone");
+}
+function quizdone(){
+ const r=last(rec(me,"QUIZ")),v=lvl(r.score);
+ main.innerHTML=`<span class="code">Final quiz</span><h1>${v[0]==="Mastery"?"Great job on the quiz!":"Quiz turned in. Let's keep growing."}</h1>
+ <div class="score">${r.raw}/${r.total}</div><p class="lead"><span class="tag ${v[1]}">${v[0]}</span> · Your grade was sent to Mr. Echols.</p>
+ <div class="box"><h3>By skill</h3><ul>${S.map(s=>`<li><b>${s.id} ${s.name}:</b> ${r.bySkill[s.id][0]} of ${r.bySkill[s.id][1]}</li>`).join("")}</ul></div>
+ ${r.missed.length?`<div class="box"><h3>Look at these again</h3><ul>${r.missed.map(n=>{const q=QUIZ.qs[n-1];return`<li><b>#${n}:</b> ${q.q}<br>Answer: <b>${L[q.a]}. ${q.o[q.a]}</b><br>${q.e}</li>`}).join("")}</ul></div>`:""}
+ ${navrow(()=>go("home"),null,"Skills page")}`;
+ bindNav(()=>go("home"));
+}
+
+function teacher(){
+ if(!teacherOK){
+  main.innerHTML=`<h1>Teacher view</h1><p class="lead">Type the teacher code to see grades and the answer key.</p><form id="f" class="row"><label for="c" class="code">Code</label><input id="c" type="password" inputmode="numeric" autocomplete="off"><button class="btn">Open</button></form><p id="er"></p>${navrow(()=>go(me?"home":"start"),null,"Back")}`;
+  $("#f").onsubmit=e=>{e.preventDefault();const v=$("#c").value.trim();
+   if(v===CODE){teacherOK=true;return teacher()}
+   Promise.resolve(window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(v):"wrong").then(r=>{if(r==="ok"){teacherOK=true;teacher()}else $("#er").innerHTML=`<span class="err">${(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||"That code is not right."}</span>`}).catch(()=>{$("#er").innerHTML='<span class="err">That code is not right.</span>'})};
+  bindNav(()=>go(me?"home":"start"));try{$("#c").focus()}catch(e){}return;
+ }
+ const cols=[...S.map(s=>({id:s.id,label:s.id+" practice"})),{id:"QUIZ",label:"Final quiz"}];
+ const dist=cols.map(c=>{const n={Mastery:0,"Near Mastery":0,Remediation:0,none:0};STUDENTS.forEach(st=>{const r=db[st]&&db[st][c.id];if(r&&r.runs.length)n[lvl(best(r))[0]]++;else n.none++});return[c,n]});
+ const grades=`<div class="box"><h3>Student mastery distribution</h3><p class="note" style="margin-top:0">Mastery = 8–10 of 10 · Near Mastery = 6–7 · Remediation = 0–5 (best first-try score)</p>${dist.map(([c,n])=>`<p><b>${c.label}:</b> Mastery ${n.Mastery} · Near Mastery ${n["Near Mastery"]} · Remediation ${n.Remediation}${n.none?` · Not started ${n.none}`:""}</p>`).join("")}</div>
+ <div class="scroll"><table><thead><tr><th>Student</th>${cols.map(c=>`<th>${c.label}</th>`).join("")}<th></th></tr></thead><tbody>
+ ${STUDENTS.map(n=>`<tr><td><b>${n}</b></td>${cols.map(c=>{const r=db[n]&&db[n][c.id];if(!r||!r.runs.length)return`<td>—</td>`;const l=last(r),b=best(r),v=lvl(b);const raw=c.id==="QUIZ"?`${l.raw}/${l.total}`:`${l.score}/10`;return`<td><span class="tag ${v[1]}">${v[0]}</span><br><span class="sm">Best ${c.id==="QUIZ"?Math.max(...r.runs.map(x=>x.raw))+"/"+l.total:b+"/10"} · Last ${raw} · ${r.runs.length} tr${r.runs.length>1?"ies":"y"}${l.missed.length?`<br>Missed #${l.missed.join(", #")}`:""}${c.id==="QUIZ"?"<br>"+S.map(s=>s.id+": "+l.bySkill[s.id][0]+"/"+l.bySkill[s.id][1]).join(" · "):""}<br>${l.when}</span></td>`}).join("")}<td><button class="say" data-r="${n}">${armed===n?"Tap again to clear":"Clear"}</button></td></tr>`).join("")}
+ </tbody></table></div>
+ <p class="note">These scores are saved on this device. Final quiz grades are also sent to Control Center → Grades.</p>`;
+ const key=`${S.map(s=>`<div class="box">${stdBox(s)}<h3>Practice answer key: ${s.name}</h3><ol>${s.qs.map(q=>`<li>${q.q}<br><b>${L[q.a]}. ${q.o[q.a]}</b></li>`).join("")}</ol></div>`).join("")}
+ <div class="box"><h3>Final quiz answer key</h3><ol>${QUIZ.qs.map(q=>`<li><span class="code">${q.s}</span> ${q.q}<br><b>${L[q.a]}. ${q.o[q.a]}</b><br><span class="sm">${q.e}</span></li>`).join("")}</ol></div>`;
+ main.innerHTML=`<h1>Teacher view</h1><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button></div>${ttab==="grades"?grades:key}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
+ $("#tg").onclick=()=>{ttab="grades";teacher()};$("#tk").onclick=()=>{ttab="key";teacher()};
+ main.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const n=b.dataset.r;if(armed===n){delete db[n];save();armed=null}else armed=n;teacher()});
+ bindNav(()=>{teacherOK=false;armed=null;go(me?"home":"start")});
+}
+
+document.addEventListener("classgate:signin",()=>{if(view==="start")render()});
+render();
+
+}
+</script>
+</body>
+</html>
