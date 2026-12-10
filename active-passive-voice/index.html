@@ -319,6 +319,7 @@ details.box summary{cursor:pointer;min-height:32px}
 </script>
 <!-- /Class sign-in gate -->
 
+<div id="demobar" hidden style="background:#fff3d6;color:#5a3d00;border-bottom:2px solid #e3c27a;padding:10px max(4vw,16px);font-size:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center"><b>Portfolio demo</b> · made-up students and sample work · nothing is saved to a real class<button class="say" id="dStu">🎒 Student view</button><button class="say" id="dTch">🍎 Teacher view</button></div>
 <div id="inbox" aria-live="polite"></div>
 <main id="main" class="wrap" aria-live="polite"></main>
 <script>
@@ -667,18 +668,30 @@ prompts:["¿Cuál fue el proyecto? ¿Quién trabajó contigo? ¿Por qué era imp
 heads:["Introducción","Cómo empezamos","Un problema","Cómo lo resolvimos","Conclusión"]};
 
 /* Everyone on the class list in /classgate.json (same list as Control Center); Guest and Demo are left out of the teacher view. */
-let STUDENTS=["Aiyana","Vivaan","Noah","Katie","Erial","Paula","Sabrina","Jose","Jae","Harrison","Aaron","Reading","Mason","Nzinga","Monifa","Lily","Jolen","Tate","Abey","Ellis","Michael","Dmitri"];
+/* Portfolio demo (?visitor): made-up students and sample work only. No real names, nothing sent, saved separately. */
+const DEMO=(()=>{try{return /[?&]visitor\b/.test(location.search)||sessionStorage.getItem("ec-visitor")==="1"}catch(e){return /[?&]visitor\b/.test(location.search)}})();
+const DEMO_KIDS=["Ava","Ben","Carlos","Dana","Eli","Fatima","Gabe","Hana"];
+let STUDENTS=DEMO?DEMO_KIDS.slice():["Aiyana","Vivaan","Noah","Katie","Erial","Paula","Sabrina","Jose","Jae","Harrison","Aaron","Reading","Mason","Nzinga","Monifa","Lily","Jolen","Tate","Abey","Ellis","Michael","Dmitri"];
 /* Class settings: roster, blocked names, and the teacher's video recorder switch ("videoOff"). Checked every 20 seconds. */
 let CFGJ=null,lastOff=null;
 function recOff(){const o=(CFGJ&&CFGJ.videoOff)||{},now=Date.now(),f=String(me||"").trim().split(/\s+/)[0].toLowerCase();return +o["*"]>now||(!!f&&+o[f]>now)}
 let lastEs=null;
 function recCheck(){const eo=esOn();if(lastEs!==null&&eo!==lastEs&&view!=="teacher"){lastEs=eo;const y=window.scrollY;render();window.scrollTo(0,y)}lastEs=eo;const off=recOff();if(off&&vid&&(vid.stream||vid.rec||vid.blob)){vid.discard=true;stopCam();if(vid.url)URL.revokeObjectURL(vid.url);vid.blob=null;vid.url=null;vid.state="idle"}
  if(off!==lastOff){lastOff=off;if(view==="video"||view==="home"||view==="practice"){const y=window.scrollY;render();window.scrollTo(0,y)}}}
-function pollCfg(){try{fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;if(j&&Array.isArray(j.roster)){const bl=(Array.isArray(j.blocked)?j.blocked:[]).map(x=>String(x).trim().toLowerCase());const r=j.roster.filter(n=>!/^(guest|demo)$/i.test(String(n).trim())&&!bl.includes(String(n).trim().toLowerCase()));if(r.length){STUDENTS=r;if(view==="start"||view==="teacher")render()}};recCheck();pollInbox()}).catch(()=>{})}catch(e){}}
+function pollCfg(){if(DEMO){CFGJ={};return}try{fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;if(j&&Array.isArray(j.roster)){const bl=(Array.isArray(j.blocked)?j.blocked:[]).map(x=>String(x).trim().toLowerCase());const r=j.roster.filter(n=>!/^(guest|demo)$/i.test(String(n).trim())&&!bl.includes(String(n).trim().toLowerCase()));if(r.length){STUDENTS=r;if(view==="start"||view==="teacher")render()}};recCheck();pollInbox()}).catch(()=>{})}catch(e){}}
 pollCfg();setInterval(()=>{if(!document.hidden)pollCfg()},20000);
-const STORE="activePassive.v1",CODE="8531";
+const STORE=DEMO?"activePassive.demo.v1":"activePassive.v1",CODE="8531";
 const lvl=(s,t)=>{const r=s/t;return r>=.8?["Mastery","ok"]:r>=.6?["Near Mastery","mid"]:["Remediation","no"]};
 let db={};try{db=JSON.parse(localStorage.getItem(STORE))||{}}catch(e){db={}}
+if(DEMO&&!db.__seeded){const d=(n,k,sc,tot,miss)=>{db[n]=db[n]||{};db[n][k]={runs:[{score:sc,total:tot,missed:miss||[],fixes:{},when:"Sample"}]}};
+ d("Ava","present",19,20);d("Ava","past",18,20);d("Ava","future",20,20);d("Ava","QUIZ",9,10);d("Ava","STORY",20,21);
+ d("Ben","present",14,20,["The cookies are baked by Grandma.","The song is sung by the choir."]);d("Ben","past",11,20);d("Ben","future",13,20);d("Ben","QUIZ",6,10);
+ d("Carlos","present",16,20);d("Carlos","past",17,20);d("Carlos","future",15,20);d("Carlos","QUIZ",8,10);d("Carlos","STORY",17,21);
+ d("Dana","present",9,20);d("Dana","past",10,20);
+ d("Eli","present",20,20);d("Eli","past",19,20);d("Eli","future",18,20);d("Eli","QUIZ",10,10);d("Eli","STORY",21,21);
+ db.Eli.ESSAY={runs:[{title:"Our Robot",paras:["Have you ever built a robot? Last year, my brother and I built a robot for the science fair. We wanted to win a ribbon. Our dad helped us too.","First, we made a plan. My brother drew the robot. I found the parts in our garage. Dad bought new batteries.","Then we had a problem. Our dog broke the robot. We felt sad and mad.","To fix it, we glued the arm back on. My brother tested the wires. I painted the robot blue. It worked again!","In the end, we won a blue ribbon. I learned that we can fix our mistakes. Next time, we will keep the dog away from the robot."],words:112,passive:0,when:"Sample",at:Date.now()-3600000}]};
+ db.Eli.ESSAYGRADE={score:"4",comment:"Great active sentences!",title:"Our Robot",when:"Sample"};
+ db.Ava.PAPER={present:"18",past:"17",future:"19",quiz:"9",story:"19"};db.__seeded=1;try{localStorage.setItem(STORE,JSON.stringify(db))}catch(e){}}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(db))}catch(e){}};
 const rec=(n,id)=>{db[n]=db[n]||{};db[n][id]=db[n][id]||{runs:[]};return db[n][id]};
 const $=s=>document.querySelector(s),main=$("#main");
@@ -699,7 +712,7 @@ function navrow(p,n,pl,nl,on=true){return`<div class="navrow"><span>${p?`<button
 function bindNav(p,n){const a=$("#pv"),b=$("#nx");if(a)a.onclick=p;if(b)b.onclick=n}
 function gateName(){try{return(window.ClassGate&&ClassGate.who&&ClassGate.who())||""}catch(e){return""}}
 function match(n){n=String(n||"").trim().toLowerCase();if(!n)return null;return STUDENTS.find(s=>s.toLowerCase()===n||s.split(" ")[0].toLowerCase()===n.split(" ")[0])||null}
-function isTeacherMode(){try{return sessionStorage.getItem("echols-classgate-teacher")==="1"||+(localStorage.getItem("echols-classgate-teacher-until")||0)>Date.now()}catch(e){return false}}
+function isTeacherMode(){if(DEMO)return true;try{return sessionStorage.getItem("echols-classgate-teacher")==="1"||+(localStorage.getItem("echols-classgate-teacher-until")||0)>Date.now()}catch(e){return false}}
 /* Videos stay on this Chromebook only (browser storage), newest 5 per student. Nothing is uploaded. */
 const VDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);if(!window.indexedDB)return rej(new Error("no storage"));const r=indexedDB.open("activePassiveVideos",1);r.onupgradeneeded=()=>r.result.createObjectStore("clips",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
  tx(mode,fn){return this.open().then(db=>new Promise((res,rej)=>{const t=db.transaction("clips",mode),q=fn(t.objectStore("clips"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}))},
@@ -732,7 +745,7 @@ const whyEs=it=>it.p?`Es <b>pasiva</b>: lo que recibe la acción va primero. <b>
 const MAXSEC=60;let vid=null;
 const APPID="active-passive-voice";
 /* The Teacher Watch Google Sheet (set in Control Center): videos go to Mr. Echols' Google Drive, messages come back. */
-function WURL(){const u=CFGJ&&CFGJ.watchUrl;return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||"")?u:""}
+function WURL(){if(DEMO)return"";const u=CFGJ&&CFGJ.watchUrl;return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||"")?u:""}
 function tcode(){try{return sessionStorage.getItem("ap-tcode")||""}catch(e){return""}}
 function setTcode(v){try{sessionStorage.setItem("ap-tcode",v)}catch(e){}}
 function sendVideo(blob,meta){const u=WURL();if(!u)return Promise.resolve("noconn");
@@ -768,7 +781,7 @@ const allDone=()=>me&&TENSES.every(t=>db[me]&&db[me][t.id]&&db[me][t.id].runs.le
 function render(){main.classList.toggle("wide",view==="teacher");drawInbox();if(view==="home"&&!INBOX.length)setTimeout(pollInbox,50);({start,home,learn,practice,done,quiz,quizdone,teacher,video,story,storydone,write,writedone})[view]()}
 
 function start(){
- const gn=gateName(),g=match(gn)||(gn?gn.trim().split(" ")[0]:null);if(g){me=g;view="home";return home()}
+ const gn=DEMO?"":gateName(),g=match(gn)||(gn?gn.trim().split(" ")[0]:null);if(g){me=g;view="home";return home()}
  main.innerHTML=`<h1>Active &amp; Passive Voice</h1><p class="lead">Tap your name to start.</p>
  <div class="names">${STUDENTS.map(n=>`<button class="name" data-n="${n}">${n}</button>`).join("")}</div>
  <button class="linkbtn" id="tch">Teacher view</button>`;
@@ -1218,6 +1231,7 @@ function teacher(){
  bindNav(()=>{teacherOK=false;armed=null;go(me?"home":"start")});
 }
 document.addEventListener("classgate:signin",()=>{if(view==="start")render()});
+if(DEMO){const bar=$("#demobar");bar.hidden=false;$("#dStu").onclick=()=>{me=me&&DEMO_KIDS.includes(me)?me:"Ava";go("home")};$("#dTch").onclick=()=>{teacherOK=true;go("teacher")}}
 render();
 }
 </script>

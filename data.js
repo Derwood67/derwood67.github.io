@@ -206,6 +206,7 @@ const GALLERY = [
   ["Literacy","Minute Reading Sprint","One-minute reading practice.","minute-reading-sprint/"],
   ["Literacy","Minute Word Sprint","One-minute word practice.","minute-word-sprint/"],
   ["Literacy","Word Parts Workshop","Word-part practice with a narrated bingo game and sentence writing.","word-parts/"],
+  ["Literacy","Active & Passive Voice","Grades 4–5 grammar: a narrated video lesson, 120 practice sentences in present, past and future tense (random sets), a two-page essay to correct, and a five-paragraph essay with prompts and examples. Spanish help, student video recording, teacher messages and a teacher dashboard with a grade recorder.","active-passive-voice/?visitor"],
   ["Literacy","Spelling Studio","Grades 3–12: students write a sentence with each word; made-up words are rejected.","spelling/"],
   ["Literacy","Crack the Code","Decoding practice.","crack-the-code/"],
   ["Literacy","Word Wise Bingo","Vocabulary bingo for the class.","word-wise-bingo/"],
