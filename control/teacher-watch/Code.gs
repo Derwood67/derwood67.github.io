@@ -4,6 +4,7 @@
  *   Tab "Grades":   every required quiz and app quiz a student finishes (student, app name, score).
  *   Tab "Videos":   videos students record in apps (Active & Passive Voice). The video files go in your Google Drive,
  *                   in a folder named "Room 2 Student Videos". Only you can open them.
+ *   Tab "Essays":   essays students write in apps (Active & Passive Voice "My Essay").
  *   Tab "Messages": messages you send to students from an app's teacher view, and when each student read it.
  *
  * NEW (videos + messages): after pasting this version, Google asks you to allow access to Google Drive
@@ -25,6 +26,7 @@
 var CODE_HASH = "cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285"; // scrambled teacher code
 var HEAD = ["When", "Student", "App", "What they tried", "Chromebook", "Page"];
 var VHEAD = ["When", "Student", "App", "Sentence", "Seconds", "File ID", "Open in Drive"];
+var EHEAD = ["When", "Student", "App", "Title", "Essay", "Words", "Possible passive"];
 var MHEAD = ["When", "To", "App", "Message", "ID", "Read by"];
 var VID_FOLDER = "Room 2 Student Videos", MAX_B64 = 14000000; // about 10 MB of video
 var GHEAD = ["When", "Student", "App", "App name", "Quiz", "Score", "Out of", "Percent", "Passed", "Kind", "Chromebook"];
@@ -88,6 +90,14 @@ function doPost(e) {
       tab_("Videos", VHEAD).appendRow([new Date(), who, clip_(d.app, 60), clip_(d.sentence, 120), num_(d.secs, 600), file.getId(), file.getUrl()]);
       return json_({ ok: true });
     }
+    if (d.type === "essay") { // a student's essay from "My Essay"
+      var ew = clip_(d.name, 40); if (!ew) return json_({ ok: false });
+      var ek = "e:" + first_(ew), en = Number(cache.get(ek) || 0); if (en >= 6) return json_({ ok: false });
+      cache.put(ek, String(en + 1), 600);
+      var body = String(d.essay || "").replace(/\r/g, "").slice(0, 12000);
+      tab_("Essays", EHEAD).appendRow([new Date(), ew, clip_(d.app, 60), clip_(d.title, 100), /^[=+\-@]/.test(body) ? "'" + body : body, num_(d.words, 5000), num_(d.passive, 200)]);
+      return json_({ ok: true });
+    }
     if (d.type === "read") { // a student opened a message
       var ms = tab_("Messages", MHEAD), mv = ms.getDataRange().getValues(), rn = first_(d.name);
       for (var i = 1; i < mv.length; i++) if (String(mv[i][4]) === String(d.id) && (String(mv[i][1]) === "*" || first_(mv[i][1]) === rn)) {
@@ -146,6 +156,10 @@ function doGet(e) {
     var id = String(Date.now()) + Math.floor(Math.random() * 1000);
     tab_("Messages", MHEAD).appendRow([new Date(), P.to === "*" ? "*" : clip_(P.to, 40), clip_(P.app, 60), text, id, ""]);
     return json_({ ok: true, id: id });
+  }
+  if (P.kind === "essays") {
+    var et = tab_("Essays", EHEAD), ev = et.getDataRange().getValues().slice(1).slice(-400);
+    return json_({ ok: true, rows: ev.map(function (r) { return { at: new Date(r[0]).getTime(), name: String(r[1]), app: String(r[2]), title: String(r[3]), essay: String(r[4]), words: Number(r[5]) || 0, passive: Number(r[6]) || 0 }; }) });
   }
   if (P.kind === "messages") {
     var mt = tab_("Messages", MHEAD), mr = mt.getDataRange().getValues().slice(1).slice(-300);

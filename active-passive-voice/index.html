@@ -68,6 +68,17 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px
 .pin{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);color:var(--ink);width:12em}
 .err{color:var(--red);font-weight:700}
 .key li{margin:6px 0}
+.wp{border:2px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0;background:var(--paper)}
+.wp h3{margin:0 0 4px}.wp .pr{font-size:19px;margin:4px 0 8px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:2px dashed var(--blue);border-radius:999px;padding:4px 12px;font-size:16px;background:transparent;color:var(--blue);min-height:36px}
+.wmeta{font-size:15px;color:var(--soft);margin-top:4px}.wflag{color:var(--red);font-size:16px;margin:4px 0}.wok{color:var(--ok);font-size:16px;margin:4px 0}
+.ttl{width:100%;font:inherit;font-size:20px;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--paper);color:var(--ink)}
+.essay p{font-family:Literata,Georgia,serif;font-size:18px;line-height:1.6}
+.story{position:relative;background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px);border:1px solid var(--line);border-radius:6px;padding:10px 20px 12px 58px;margin:14px 0;font-family:Literata,Georgia,serif;font-size:21px;line-height:36px}
+.story::before{content:"";position:absolute;left:40px;top:0;bottom:0;border-left:2px solid var(--red);opacity:.55}
+@media(max-width:600px){.story{padding-left:30px}.story::before{left:16px}}
+textarea.stx{width:100%;min-height:200px;font:inherit;font-size:19px;line-height:1.6;border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);color:var(--ink)}
+.chk{margin:6px 0;padding-left:30px;position:relative}.chk::before{position:absolute;left:0;font-weight:700}.chk.y::before{content:"✓";color:var(--ok)}.chk.n::before{content:"✗";color:var(--red)}
 .es{display:block;color:var(--es);font-style:italic;font-weight:400;font-size:.88em;margin-top:2px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
 .strip .es{font-size:20px;line-height:1.4;margin:0 0 6px}
 .vbtn small{display:block;font-size:16px;font-weight:400;font-style:italic;color:var(--es)}
@@ -97,6 +108,7 @@ details.box summary{cursor:pointer;min-height:32px}
 <script src="/shared/frame.js" data-app="Active & Passive Voice" data-subject="ela" data-tags="Grades 4–5|Grammar|Verb tense"></script>
 <script src="/shared/gate-admin.js"></script>
 <script src="/shared/video-switch.js"></script>
+<script src="/spelling/realwords.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
@@ -459,6 +471,20 @@ const QUIZ=[
 {"tense": "Future", "t": "The cookies will be sold by the club.", "p": 1, "s": "The cookies", "v": "will be sold", "a": ["The club will sell the cookies."]},
 {"tense": "Past", "t": "Nzinga read three books last week.", "p": 0, "s": "Nzinga", "v": "read"}
 ];
+/* Essay Fix-Up: a two-page, seven-paragraph essay. Students rewrite each paragraph, changing every passive sentence to active voice. */
+const STORY={title:"Our School Garden: A Year of Growing",heads:["Introduction", "Making a plan", "Building the beds", "Planting day", "Problems in the garden", "The harvest", "Next year"],paras:[{"tense": "Present", "s": [{"t": "Our school has a garden behind the gym.", "p": 0}, {"t": "The garden is cared for by Mr. Echols' class.", "p": 1, "v": "is cared for", "a": ["Mr. Echols' class cares for the garden.", "Mr Echols' class cares for the garden."]}, {"t": "Every week, the beds are checked by two students.", "p": 1, "v": "are checked", "a": ["Every week, two students check the beds.", "Two students check the beds every week."]}, {"t": "We grow tomatoes, beans, and sunflowers.", "p": 0}, {"t": "The garden is visited by many families.", "p": 1, "v": "is visited", "a": ["Many families visit the garden."]}, {"t": "I love to work there.", "p": 0}, {"t": "Students from every grade help out.", "p": 0}, {"t": "In this essay, I will tell how our garden grew.", "p": 0}]}, {"tense": "Past", "s": [{"t": "Last fall, our class had a big idea.", "p": 0}, {"t": "We wanted to grow our own food.", "p": 0}, {"t": "A plan for the garden was drawn by Lily and Tate.", "p": 1, "v": "was drawn", "a": ["Lily and Tate drew a plan for the garden."]}, {"t": "The plan was shown to the principal by our teacher.", "p": 1, "v": "was shown", "a": ["Our teacher showed the plan to the principal.", "Our teacher showed the principal the plan."]}, {"t": "She said yes right away.", "p": 0}, {"t": "Money for seeds was raised by the PTA.", "p": 1, "v": "was raised", "a": ["The PTA raised money for seeds."]}, {"t": "We made a list of everything we needed.", "p": 0}, {"t": "Everyone wanted to start right away.", "p": 0}]}, {"tense": "Past", "s": [{"t": "In March, we built the garden beds.", "p": 0}, {"t": "The wood was cut by Harrison's dad.", "p": 1, "v": "was cut", "a": ["Harrison's dad cut the wood."]}, {"t": "The boards were nailed together by the fifth graders.", "p": 1, "v": "were nailed together", "a": ["The fifth graders nailed the boards together.", "The fifth graders nailed together the boards."]}, {"t": "Then we filled the beds with soil.", "p": 0}, {"t": "The heavy bags of soil were carried by Aaron and Michael.", "p": 1, "v": "were carried", "a": ["Aaron and Michael carried the heavy bags of soil."]}, {"t": "Ellis painted a big sign for the garden.", "p": 0}, {"t": "The sun shone all afternoon.", "p": 0}, {"t": "At the end of the day, everyone washed their hands.", "p": 0}]}, {"tense": "Past", "s": [{"t": "Planting day was the best day of all.", "p": 0}, {"t": "Sabrina read the seed packets out loud.", "p": 0}, {"t": "The seeds were dropped into the holes by the younger students.", "p": 1, "v": "were dropped", "a": ["The younger students dropped the seeds into the holes."]}, {"t": "Katie showed them how deep to plant each seed.", "p": 0}, {"t": "The rows were marked by Nzinga with craft sticks.", "p": 1, "v": "were marked", "a": ["Nzinga marked the rows with craft sticks.", "With craft sticks, Nzinga marked the rows."]}, {"t": "The new seeds were watered by everyone.", "p": 1, "v": "were watered", "a": ["Everyone watered the new seeds."]}, {"t": "Each student planted at least one seed.", "p": 0}, {"t": "We could not wait to see them grow.", "p": 0}]}, {"tense": "Past", "s": [{"t": "Not everything went well.", "p": 0}, {"t": "Some of the leaves were eaten by hungry rabbits.", "p": 1, "v": "were eaten", "a": ["Hungry rabbits ate some of the leaves."]}, {"t": "A fence was built by Erial and her dad.", "p": 1, "v": "was built", "a": ["Erial and her dad built a fence."]}, {"t": "Then a big storm hit our town.", "p": 0}, {"t": "Two tomato plants were knocked over by the wind.", "p": 1, "v": "were knocked over", "a": ["The wind knocked over two tomato plants.", "The wind knocked two tomato plants over."]}, {"t": "We tied the plants to sticks so they could stand again.", "p": 0}, {"t": "Our teacher helped us make a new plan.", "p": 0}, {"t": "We learned that gardens need care every day.", "p": 0}]}, {"tense": "Past", "s": [{"t": "In June, our garden gave us lots of food.", "p": 0}, {"t": "The ripe tomatoes were picked by Monifa and Jolen.", "p": 1, "v": "were picked", "a": ["Monifa and Jolen picked the ripe tomatoes."]}, {"t": "The beans were washed by Dmitri.", "p": 1, "v": "were washed", "a": ["Dmitri washed the beans."]}, {"t": "The cafeteria cooks made a big salad.", "p": 0}, {"t": "The salad was eaten by the whole school at lunch.", "p": 1, "v": "was eaten", "a": ["The whole school ate the salad at lunch.", "At lunch, the whole school ate the salad."]}, {"t": "Abey made a poster about our harvest.", "p": 0}, {"t": "We gave some beans to the families who visited.", "p": 0}, {"t": "Everyone asked for more.", "p": 0}]}, {"tense": "Future", "s": [{"t": "Our garden will keep growing next year.", "p": 0}, {"t": "New beds will be built by the fourth graders.", "p": 1, "v": "will be built", "a": ["The fourth graders will build new beds."]}, {"t": "Strawberries will be planted by our class.", "p": 1, "v": "will be planted", "a": ["Our class will plant strawberries."]}, {"t": "We will also start a compost bin.", "p": 0}, {"t": "A garden club will be started by Mr. Echols.", "p": 1, "v": "will be started", "a": ["Mr. Echols will start a garden club.", "Mr Echols will start a garden club."]}, {"t": "Gardens teach us to work together.", "p": 0}, {"t": "Maybe your school can grow a garden too.", "p": 0}, {"t": "I can't wait to see what grows next!", "p": 0}]}]};
+/* My Essay: students write their own five-paragraph essay in active voice. A prompt, sentence starters and an example for each paragraph. */
+const WRITE={topic:"A Project I Worked On With Others",exTitle:"Our Class Bake Sale",paras:[
+{head:"Introduction",prompt:"What was the project? Who worked on it with you? Why did it matter? Start with a sentence that grabs the reader.",starters:["Have you ever…?","Last year, my class and I…","This is the story of how we…"],
+ ex:"Have you ever sold cookies to raise money? Last spring, my class held a bake sale. We wanted to buy new books for our classroom library. Everyone in Room 2 helped."},
+{head:"Getting started",prompt:"How did the project begin? What did you do first? Who did each job?",starters:["First, we…","My job was to…","Our teacher helped us…"],
+ ex:"First, we made a plan. Paula and I wrote a list of treats. Mason made posters for the hallway. Our families baked cookies, brownies, and muffins."},
+{head:"A problem",prompt:"What went wrong, or what was hard? How did you feel?",starters:["Then we had a problem.","Something went wrong when…","We felt…"],
+ ex:"On the day of the sale, we had a problem. It rained, and nobody came outside to our table. We felt worried. We thought our plan would fail."},
+{head:"Solving the problem",prompt:"How did you fix the problem? Who helped? What did each person do?",starters:["Then ___ had an idea.","To fix it, we…","___ helped by…"],
+ ex:"Then Mr. Echols had an idea. We moved the table into the front hall. Katie and Jae told every class about the sale. Soon, a long line of students waited for treats."},
+{head:"Conclusion",prompt:"How did it turn out? What did you learn? What will you do next time?",starters:["In the end,…","I learned that…","Next time, we will…"],
+ ex:"In the end, we sold every cookie and raised one hundred dollars. We bought twelve new books for our library. I learned that a team can solve a problem together. Next year, we will plan for rainy days!"}]};
 
 /* Spanish help lines for Spanish-speaking students learning English. The English stays on screen; Spanish appears under it. */
 const ES_SENT={
@@ -628,6 +654,17 @@ const ES_TRANSCRIPT=[
 "Recuerda: en la voz activa, el que hace la acción va primero. En la voz pasiva, va después de by. Para corregirla, pon al que hace la acción al principio y usa el mismo tiempo.",
 "Ahora practica en la app. Clasifica las oraciones, corrige las pasivas y grábate diciéndolas. ¡Tú puedes!"
 ];
+const ES_STORY=[
+"Nuestra escuela tiene un jardín detrás del gimnasio. El jardín es cuidado por la clase del Sr. Echols. Cada semana, los canteros son revisados por dos estudiantes. Cultivamos tomates, frijoles y girasoles. El jardín es visitado por muchas familias. Estudiantes de todos los grados ayudan. Me encanta trabajar allí. En este ensayo, voy a contar cómo creció nuestro jardín.",
+"El otoño pasado, nuestra clase tuvo una gran idea. Queríamos cultivar nuestra propia comida. Un plan para el jardín fue dibujado por Lily y Tate. El plan fue mostrado a la directora por nuestro maestro. Ella dijo que sí enseguida. El dinero para las semillas fue recaudado por la asociación de padres. Hicimos una lista de todo lo que necesitábamos. Todos querían empezar enseguida.",
+"En marzo, construimos los canteros del jardín. La madera fue cortada por el papá de Harrison. Las tablas fueron clavadas por los estudiantes de quinto grado. Después llenamos los canteros con tierra. Las bolsas pesadas de tierra fueron cargadas por Aaron y Michael. Ellis pintó un letrero grande para el jardín. El sol brilló toda la tarde. Al final del día, todos se lavaron las manos.",
+"El día de sembrar fue el mejor día de todos. Sabrina leyó en voz alta los paquetes de semillas. Las semillas fueron puestas en los hoyos por los estudiantes más pequeños. Katie les mostró qué tan profundo sembrar cada semilla. Las filas fueron marcadas por Nzinga con palitos de manualidades. Las semillas nuevas fueron regadas por todos. Cada estudiante sembró por lo menos una semilla. No podíamos esperar para verlas crecer.",
+"No todo salió bien. Algunas de las hojas fueron comidas por conejos hambrientos. Una cerca fue construida por Erial y su papá. Después, una tormenta fuerte llegó a nuestro pueblo. Dos plantas de tomate fueron tumbadas por el viento. Amarramos las plantas a unos palos para que se pudieran parar otra vez. Nuestro maestro nos ayudó a hacer un plan nuevo. Aprendimos que los jardines necesitan cuidado todos los días.",
+"En junio, nuestro jardín nos dio mucha comida. Los tomates maduros fueron recogidos por Monifa y Jolen. Los frijoles fueron lavados por Dmitri. Los cocineros de la cafetería prepararon una ensalada grande. La ensalada fue comida por toda la escuela en el almuerzo. Abey hizo un cartel sobre nuestra cosecha. Les dimos algunos frijoles a las familias que nos visitaron. Todos pidieron más.",
+"Nuestro jardín seguirá creciendo el próximo año. Canteros nuevos serán construidos por los estudiantes de cuarto grado. Fresas serán sembradas por nuestra clase. También vamos a empezar un compostero. Un club de jardinería será empezado por el Sr. Echols. Los jardines nos enseñan a trabajar juntos. Tal vez tu escuela también puede tener un jardín. ¡Quiero ver qué crece después!"];
+const ES_WRITE={topic:"Un proyecto que hice con otras personas",dir:"Escribe un ensayo de cinco párrafos, en inglés, sobre un proyecto que hiciste con otras personas (tu clase, tu familia, tu equipo o tus amigos). Sigue la pregunta de cada párrafo. Escribe por lo menos 3 oraciones en cada párrafo. Usa la voz activa: pon primero al que hace la acción.",
+prompts:["¿Cuál fue el proyecto? ¿Quién trabajó contigo? ¿Por qué era importante? Empieza con una oración interesante.","¿Cómo empezó el proyecto? ¿Qué hicieron primero? ¿Quién hizo cada trabajo?","¿Qué salió mal o qué fue difícil? ¿Cómo te sentiste?","¿Cómo resolvieron el problema? ¿Quién ayudó? ¿Qué hizo cada persona?","¿Cómo terminó? ¿Qué aprendiste? ¿Qué harán la próxima vez?"],
+heads:["Introducción","Cómo empezamos","Un problema","Cómo lo resolvimos","Conclusión"]};
 
 /* Everyone on the class list in /classgate.json (same list as Control Center); Guest and Demo are left out of the teacher view. */
 let STUDENTS=["Aiyana","Vivaan","Noah","Katie","Erial","Paula","Sabrina","Jose","Jae","Harrison","Aaron","Reading","Mason","Nzinga","Monifa","Lily","Jolen","Tate","Abey","Ellis","Michael","Dmitri"];
@@ -671,7 +708,14 @@ const VDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(t
    The quiz draws 10 (6 passive, 4 active) from a bank of 20. Results save the sentences themselves. */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function draw(bank,nP,nA){return shuffle([...shuffle(bank.filter(x=>x.p)).slice(0,nP),...shuffle(bank.filter(x=>!x.p)).slice(0,nA)])}
-const ALLS=()=>[...TENSES.flatMap(t=>t.items),...QUIZ];
+const STORY_P=()=>STORY.paras.flatMap(p=>p.s.filter(x=>x.p).map(x=>Object.assign({s:x.t.split(" was ")[0].split(" were ")[0].split(" will ")[0]},x)));
+const ALLS=()=>[...TENSES.flatMap(t=>t.items),...QUIZ,...STORY_P()];
+/* Story Fix-Up checking: split the student's paragraph into sentences and look for the active version of each passive sentence. */
+function splitS(t){return String(t).replace(/\b(Mr|Ms|Mrs|Dr)\./g,"$1").split(/(?<=[.!?])\s+|\n+/).map(norm).filter(Boolean)}
+function checkPara(pi,text){const S=new Set(splitS(text)),ps=STORY.paras[pi].s;
+ return{fixed:ps.map(x=>x.p?x.a.some(a=>S.has(norm(a))):null),still:ps.map(x=>x.p?S.has(norm(x.t)):null),missingActive:ps.filter(x=>!x.p&&!S.has(norm(x.t))).length}}
+let sty=null;
+function newStory(){sty={i:0,texts:STORY.paras.map(()=>""),checks:STORY.paras.map(()=>0),res:STORY.paras.map(()=>null),ever:STORY.paras.map(p=>p.s.map(()=>false)),done:STORY.paras.map(()=>false)}}
 function byText(t){return ALLS().find(x=>x.t===t)}
 function newRun(t){T=t;const items=draw(t.items,10,10);ss={i:0,items,st:items.map(()=>({vt:0,vd:false,vf:null,picked:[],rt:0,rd:false,ok:false,typed:[]}))}}
 /* Spanish help (Ayuda en español): Mr. Echols turns it on per student (classgate.json "spanish") or for one Chromebook.
@@ -721,7 +765,7 @@ const TRANSCRIPT=["Hi, friends! Today we are learning about active voice and pas
 let me=null,view="start",T=null,ss=null,qz=null,teacherOK=false,ttab="grades",armed=null;
 function go(v){if(v!=="video")stopCam();view=v;try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
 const allDone=()=>me&&TENSES.every(t=>db[me]&&db[me][t.id]&&db[me][t.id].runs.length);
-function render(){main.classList.toggle("wide",view==="teacher");drawInbox();if(view==="home"&&!INBOX.length)setTimeout(pollInbox,50);({start,home,learn,practice,done,quiz,quizdone,teacher,video})[view]()}
+function render(){main.classList.toggle("wide",view==="teacher");drawInbox();if(view==="home"&&!INBOX.length)setTimeout(pollInbox,50);({start,home,learn,practice,done,quiz,quizdone,teacher,video,story,storydone,write,writedone})[view]()}
 
 function start(){
  const gn=gateName(),g=match(gn)||(gn?gn.trim().split(" ")[0]:null);if(g){me=g;view="home";return home()}
@@ -738,12 +782,14 @@ function home(){
  <div class="cards">
  <button class="card" id="ln"><span><span class="code">Start here</span><b>Learn: Active vs. Passive</b><p>Watch the video, then read what they mean, examples, and how to fix a passive sentence.${X("Mira el video y lee qué significan, ejemplos y cómo corregir una oración pasiva.")}</p></span><span class="tag">${db[me]&&db[me].learned?"Done":"Read first"}</span></button>
  ${TENSES.map((t,i)=>`<button class="card" data-i="${i}"><span><span class="code">20 sentences</span><b>${t.name}</b><p>Things that ${t.when}. Passive looks like: <b>${t.pv}</b>.${X(`${ES_TENSE[t.id][0]}: ${ES_TENSE[t.id][1]}.`)}</p></span>${tag(db[me]&&db[me][t.id],20)}</button>`).join("")}
+ <button class="card" id="sty"><span><span class="code">📝 Essay Fix-Up · ${STORY.paras.length} paragraphs</span><b>${esc(STORY.title)}</b><p>Read a two-page essay. Some sentences are active and some are passive. Rewrite each paragraph so every sentence is active.${X("Lee un ensayo de dos páginas. Algunas oraciones son activas y otras pasivas. Vuelve a escribir cada párrafo para que todas sean activas, en inglés.")}</p></span>${tag(db[me]&&db[me].STORY,STORY_P().length)}</button>
+ <button class="card" id="wr" ${db[me]&&db[me].STORY&&db[me].STORY.runs.length?"":"disabled"}><span><span class="code">✍️ My Essay · 5 paragraphs</span><b>${db[me]&&db[me].STORY&&db[me].STORY.runs.length?"Write your own essay":"Write your own essay (locked)"}</b><p>${db[me]&&db[me].STORY&&db[me].STORY.runs.length?"Write about a project you did with other people. A prompt and an example for every paragraph. Use active voice!":"Finish the Essay Fix-Up first."}${X(db[me]&&db[me].STORY&&db[me].STORY.runs.length?"Escribe sobre un proyecto que hiciste con otras personas. Hay una pregunta y un ejemplo para cada párrafo.":"Primero termina el Essay Fix-Up.")}</p></span>${db[me]&&db[me].ESSAY&&db[me].ESSAY.runs.length?`<span class="tag ok">Turned in</span>`:`<span class="tag">${db[me]&&db[me].STORY&&db[me].STORY.runs.length?"Ready":"Locked"}</span>`}</button>
  <button class="card" id="vd" ${recOff()?"disabled":""}><span><span class="code">🎥 Video</span><b>Record &amp; Play</b><p>${recOff()?"Mr. Echols turned the recorder off for now.":"Record yourself reading a sentence and fixing it out loud. Then watch it back."}</p></span><span class="tag ${recOff()?"no":""}">${recOff()?"Off":"Camera"}</span></button>
  <button class="card quiz" id="qzb" ${ok?"":"disabled"}><span><span class="code">Final quiz · 10 sentences</span><b>${ok?"Take the final quiz":"Final quiz (locked)"}</b>${X(ok?"Examen final: sin pistas.":"Examen final: termina los tres tiempos para abrirlo.")}<p>${ok?"No hints on the quiz. Your grade goes to Mr. Echols.":"Finish all three tenses to unlock the quiz."}</p></span>${qr&&qr.runs.length?tag(qr,10):`<span class="tag">${ok?"Ready":"Locked"}</span>`}</button>
  </div>
  <div class="row"><a class="say" href="active-passive-worksheet.pdf" target="_blank" rel="noopener">🖨️ Printable worksheet (PDF)</a></div>
  ${navrow(()=>{me=null;go("start")},(isTeacherMode()||teacherOK)?()=>go("teacher"):null,"Change name","Teacher view")}${(isTeacherMode()||teacherOK)?"":`<button class="linkbtn" id="tch">Teacher view</button>`}`;
- $("#ln").onclick=()=>go("learn");$("#vd").onclick=()=>{if(!recOff())openVideo(null,"home")};
+ $("#ln").onclick=()=>go("learn");$("#sty").onclick=()=>{newStory();go("story")};$("#wr").onclick=()=>{if(db[me]&&db[me].STORY&&db[me].STORY.runs.length)openWrite()};$("#vd").onclick=()=>{if(!recOff())openVideo(null,"home")};
  main.querySelectorAll(".card[data-i]").forEach(b=>b.onclick=()=>{newRun(TENSES[+b.dataset.i]);go("practice")});
  $("#qzb").onclick=()=>{if(!ok)return;const items=draw(QUIZ,6,4);qz={i:0,items,a:items.map(()=>({v:null,txt:""}))};go("quiz")};
  const tc=$("#tch");if(tc)tc.onclick=()=>go("teacher");
@@ -837,6 +883,106 @@ function done(){
  bindNav(()=>go("home"),()=>{newRun(T);go("practice")});
 }
 
+function story(){
+ const pi=sty.i,P=STORY.paras[pi],r=sty.res[pi],n=STORY.paras.length,ptext=P.s.map(x=>x.t).join(" "),nP=P.s.filter(x=>x.p).length;
+ const fixedN=r?r.fixed.filter(Boolean).length:0,done=sty.done[pi];
+ let fb="";
+ if(r){const items=P.s.map((x,k)=>[x,k]).filter(([x])=>x.p);
+  fb=`<div class="fb ${fixedN===nP?"ok":"re"}"><h3>${fixedN===nP?"All fixed! Great rewriting.":`You fixed ${fixedN} of ${nP} passive sentences.`}${X(fixedN===nP?"¡Todo corregido! Muy bien.":`Corregiste ${fixedN} de ${nP} oraciones pasivas.`)}</h3>
+  ${items.map(([x,k])=>r.fixed[k]?`<p class="chk y">${esc(x.a[0])}</p>`:done?`<p class="chk n">${mark(Object.assign({s:""},x))}<br>Active: <b>${esc(x.a[0])}</b></p>`:`<p class="chk n">One passive sentence still needs fixing.${r.still[k]?" It is still in your paragraph the passive way.":""} Hint: who did it? <b>${esc(cap(doer(x)))}</b>. Put the doer first.${X(`Todavía falta corregir una oración pasiva. Pista: ¿quién lo hizo? <b>${esc(cap(doer(x)))}</b>. Ponlo primero.`)}</p>`).join("")}
+  ${r.missingActive?`<p class="sm">Remember to keep the sentences that were already active. ${r.missingActive} of them ${r.missingActive>1?"are":"is"} missing or changed.${X("Recuerda dejar igual las oraciones que ya eran activas.")}</p>`:""}
+  ${!done?`<p><b>Fix it and press Check again.</b>${X("Corrígelo y vuelve a presionar Revisar.")}</p>`:""}</div>`}
+ main.innerHTML=`<span class="code">📝 Essay Fix-Up · Paragraph ${pi+1} of ${n} · ${P.tense} tense</span><h1>${esc(STORY.title)}</h1><h2 style="font-size:24px">${pi+1}. ${esc(STORY.heads[pi]||"")}</h2>
+ <div class="dots">${STORY.paras.map((_,i)=>`<span class="dot ${i===pi?"now":""} ${sty.done[i]?(sty.ever[i].filter(Boolean).length===STORY.paras[i].s.filter(x=>x.p).length?"y":"n"):""}">${i+1}</span>`).join("")}</div>
+ <p><b>Directions:</b> Read the paragraph. Some sentences are <b>active</b> and some are <b>passive</b>. Find the passive ones. Then rewrite the whole paragraph in the box. Change every passive sentence to <b>active voice</b>. Keep the active sentences the same.${X("Instrucciones: Lee el párrafo. Busca las oraciones pasivas. Después escribe todo el párrafo en el cuadro, en inglés. Cambia cada oración pasiva a voz activa. Deja igual las oraciones activas.")}</p>
+ <div class="story">${esc(ptext)}${X(esc(ES_STORY[pi]||""))}</div>
+ <div class="row"><button class="say" id="sayP">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayPes">🔊 Español</button><button class="say" id="sayPb">🔊 English + Español</button>`:""}<button class="say" id="cp" ${done?"disabled":""}>📋 Copy the paragraph into the box</button></div>
+ <label for="stx"><b>Your paragraph</b> (${nP} passive sentences to fix)</label>
+ <textarea class="stx" id="stx" spellcheck="true" ${done?"readonly":""} placeholder="Type the paragraph here. Change the passive sentences to active voice.">${esc(sty.texts[pi])}</textarea>
+ <div class="row"><button class="btn" id="chk" ${done?"disabled":""}>Check my paragraph</button><span class="sm">${done?"":`Check ${sty.checks[pi]+1} of 2`}</span></div>
+ <div id="sfb">${fb}</div>
+ ${navrow(1,1,pi===0?"Skills page":"Previous paragraph",pi===n-1?"See my score":"Next paragraph",done)}`;
+ $("#sayP").onclick=()=>say(ptext);
+ {const a=$("#sayPes");if(a)a.onclick=()=>sayEs(ES_STORY[pi]||"");const b=$("#sayPb");if(b)b.onclick=()=>sayBoth(ptext,ES_STORY[pi]||"")}
+ const ta=$("#stx");ta.oninput=()=>{sty.texts[pi]=ta.value};
+ $("#cp").onclick=()=>{if(sty.texts[pi].trim()&&!$("#cp").dataset.armed){$("#cp").dataset.armed=1;$("#cp").textContent="Tap again to replace what you typed";return}sty.texts[pi]=ptext;story();const t=$("#stx");t.focus()};
+ $("#chk").onclick=()=>{const v=ta.value.trim();if(v.split(/\s+/).length<8){$("#sfb").innerHTML=`<div class="fb re"><p>Write the whole paragraph in the box first.${X("Primero escribe todo el párrafo en el cuadro.")}</p></div>`;return}
+  sty.texts[pi]=ta.value;sty.checks[pi]++;const res=checkPara(pi,v);sty.res[pi]=res;res.fixed.forEach((f,k)=>{if(f)sty.ever[pi][k]=true});
+  if(res.fixed.filter(Boolean).length===nP||sty.checks[pi]>=2)sty.done[pi]=true;story();$("#sfb").scrollIntoView({behavior:"smooth",block:"nearest"})};
+ bindNav(()=>{if(pi===0)go("home");else{sty.i--;go("story")}},()=>{if(!sty.done[pi])return;if(pi===n-1)finishStory();else{sty.i++;go("story")}});
+}
+function finishStory(){
+ let score=0;const missed=[];STORY.paras.forEach((P,pi)=>P.s.forEach((x,k)=>{if(!x.p)return;if(sty.ever[pi][k])score++;else missed.push(x.t)}));
+ const total=STORY_P().length;
+ rec(me,"STORY").runs.push({score,total,missed,fixes:{},paras:sty.texts.slice(),when:today()});save();
+ try{window.ECGrades&&ECGrades.report({quiz:"Active & Passive Voice essay fix-up",score,total,passed:score/total>=.8,kind:"app quiz",name:me})}catch(e){}
+ go("storydone");
+}
+function storydone(){
+ const r=last(rec(me,"STORY")),v=lvl(r.score,r.total);
+ main.innerHTML=`<span class="code">📝 Essay Fix-Up</span><h1>${v[0]==="Mastery"?"Great essay fixing!":"Essay Fix-Up turned in."}${X(v[0]==="Mastery"?"¡Muy bien corregido!":"Ensayo entregado.")}</h1>
+ <div class="score">${r.score}/${r.total}</div><p class="lead"><span class="tag ${v[1]}">${v[0]}</span> · passive sentences you changed to active · Your score was sent to Mr. Echols.</p>
+ <div class="box"><h3>The essay, all active</h3>${STORY.paras.map((P,i)=>`<p><b>${esc(STORY.heads[i]||"")}.</b> ${P.s.map(x=>x.p?`<b>${esc(x.a[0])}</b>`:esc(x.t)).join(" ")}</p>`).join("")}<p class="sm">Bold = the sentences that changed.</p></div>
+ <details class="box"><summary><b>What you wrote</b></summary>${r.paras.map((t,i)=>`<p><b>Paragraph ${i+1}:</b> ${esc(t)}</p>`).join("")}</details>
+ ${navrow(()=>go("home"),()=>{newStory();go("story")},"Skills page","Next: write my own essay")}`;
+ bindNav(()=>go("home"),()=>{openWrite()});
+}
+
+/* ---------- My Essay ---------- */
+const PASSIVE_RE=/\b(am|is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?(\w+(?:ed|en)|made|built|taken|given|seen|done|eaten|sold|told|found|bought|brought|caught|taught|held|kept|left|lost|paid|put|read|said|sent|set|shown|sung|swept|won|written|cut|hit|hurt|grown|thrown|drawn|known|chosen|stolen|worn|torn|ridden|driven|broken|spoken|frozen|hidden|bitten|beaten|forgotten)\b[^.!?]*\bby\b/i;
+let wr=null;
+function draftKey(){return "ap-essay-draft-"+first(me)}
+function openWrite(){let d=null;try{d=JSON.parse(localStorage.getItem(draftKey())||"null")}catch(e){}
+ wr=d&&Array.isArray(d.paras)?{title:d.title||"",paras:WRITE.paras.map((_,i)=>d.paras[i]||""),checked:false}:{title:"",paras:WRITE.paras.map(()=>""),checked:false};
+ try{if(window.RealWords&&!window.__rwAdded){RealWords.addWords(STUDENTS.join(" ")+" Echols Mebane PTA Chromebook Chromebooks");window.__rwAdded=1}}catch(e){}
+ go("write")}
+function saveDraft(){try{localStorage.setItem(draftKey(),JSON.stringify({title:wr.title,paras:wr.paras}))}catch(e){}}
+function sentencesOf(t){return String(t).replace(/\b(Mr|Ms|Mrs|Dr)\./g,"$1").split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>/[a-z]/i.test(x))}
+function checkWrite(t){const ss=sentencesOf(t),words=(String(t).match(/[A-Za-z']+/g)||[]).length;
+ const passive=ss.filter(x=>PASSIVE_RE.test(x));let bad=[];try{if(window.RealWords&&t.trim())bad=RealWords.nonWords(t).map(w=>w.word)}catch(e){}
+ return{n:ss.length,words,passive,bad:[...new Set(bad)].slice(0,6),ok:ss.length>=3&&words>=12&&!bad.length}}
+function write(){
+ const allOk=wr.paras.every(t=>checkWrite(t).ok)&&wr.title.trim().split(/\s+/).length>=2;
+ const pv=wr.paras.reduce((a,t)=>a+checkWrite(t).passive.length,0);
+ main.innerHTML=`<span class="code">✍️ My Essay</span><h1>${esc(WRITE.topic)}</h1>${X(esc(ES_WRITE.topic))}
+ <div class="box"><p><b>Directions:</b> Write a five-paragraph essay about a project you worked on with other people: your class, your family, a team, or friends. Use the prompt for each paragraph. Write at least <b>3 sentences</b> in each paragraph. Write in <b>active voice</b>: put the doer first.${X(ES_WRITE.dir)}</p>
+ <p class="ex" style="margin:4px 0">✅ <span class="doer">Mason</span> <span class="verb">made</span> posters. &nbsp; ✗ Posters were made by Mason.</p></div>
+ <details class="box"><summary><b>Read the whole example essay: “${esc(WRITE.exTitle)}”</b></summary><div class="essay">${WRITE.paras.map(p=>`<p>${esc(p.ex)}</p>`).join("")}</div><button class="say" id="sayEx">🔊 Read the example</button></details>
+ <label for="wt"><b>Title of your essay</b></label><input class="ttl" id="wt" maxlength="80" placeholder="Example: Our Class Bake Sale" value="${esc(wr.title)}">
+ ${WRITE.paras.map((P,i)=>{const c=checkWrite(wr.paras[i]);return`<div class="wp"><h3>Paragraph ${i+1}: ${esc(P.head)}${X(ES_WRITE.heads[i])}</h3>
+  <p class="pr">${esc(P.prompt)}${X(ES_WRITE.prompts[i])}</p>
+  <div class="chips"><span class="sm">Sentence starters:</span>${P.starters.map(t=>`<button type="button" class="chip" data-st="${i}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+  <details><summary>See an example paragraph</summary><p class="ex" style="font-size:18px">${esc(P.ex)}</p></details>
+  <textarea class="stx" id="w${i}" data-i="${i}" spellcheck="true" style="min-height:150px" placeholder="Write paragraph ${i+1} here.">${esc(wr.paras[i])}</textarea>
+  <div id="m${i}">${metaHTML(c,wr.checked)}</div></div>`}).join("")}
+ <div class="row"><button class="btn ghost" id="wchk">Check my essay</button><button class="btn" id="wsub" ${allOk?"":"disabled"}>Turn in my essay</button><span class="sm" id="wmsg">${allOk?(pv?`${pv} sentence${pv>1?"s":""} might be passive. Fix ${pv>1?"them":"it"} if you can, then turn it in.`:"Looks ready! Read it one more time, then turn it in."):"Write a title and at least 3 sentences in every paragraph to turn it in."}</span></div>
+ <p class="sm">Your writing is saved on this Chromebook as you type.</p>
+ ${navrow(()=>go("home"),null,"Skills page")}`;
+ $("#wt").oninput=e=>{wr.title=e.target.value;saveDraft();upd()};
+ main.querySelectorAll("textarea[data-i]").forEach(ta=>ta.oninput=()=>{wr.paras[+ta.dataset.i]=ta.value;saveDraft();const i=+ta.dataset.i;$("#m"+i).innerHTML=metaHTML(checkWrite(ta.value),wr.checked);upd()});
+ main.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const i=+b.dataset.st,ta=$("#w"+i),t=b.dataset.t.replace("…","").replace("___","");ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+t;ta.focus();ta.dispatchEvent(new Event("input"))});
+ const se=$("#sayEx");if(se)se.onclick=()=>say(WRITE.paras.map(p=>p.ex).join(" "));
+ $("#wchk").onclick=()=>{wr.checked=true;WRITE.paras.forEach((_,i)=>{$("#m"+i).innerHTML=metaHTML(checkWrite(wr.paras[i]),true)});upd();const f=main.querySelector(".wflag");if(f)f.scrollIntoView({behavior:"smooth",block:"center"})};
+ $("#wsub").onclick=turnInEssay;
+ bindNav(()=>go("home"));
+ function upd(){const ok=wr.paras.every(t=>checkWrite(t).ok)&&wr.title.trim().split(/\s+/).length>=2,pv=wr.paras.reduce((a,t)=>a+checkWrite(t).passive.length,0);$("#wsub").disabled=!ok;
+  $("#wmsg").textContent=ok?(pv?`${pv} sentence${pv>1?"s":""} might be passive. Fix ${pv>1?"them":"it"} if you can, then turn it in.`:"Looks ready! Read it one more time, then turn it in."):"Write a title and at least 3 sentences in every paragraph to turn it in."}
+}
+function metaHTML(c,show){let h=`<div class="wmeta">${c.n} sentence${c.n===1?"":"s"} · ${c.words} words${c.n>=3&&c.words>=12?" ✓":" (write at least 3 sentences)"}</div>`;
+ if(c.bad.length)h+=`<p class="wflag">These are not real words. Check the spelling: <b>${c.bad.map(esc).join(", ")}</b>${X("Estas no son palabras reales. Revisa cómo se escriben.")}</p>`;
+ if(show||c.passive.length)h+=c.passive.map(x=>`<p class="wflag">This sentence might be passive: “${esc(x)}” Who did it? Put the doer first.${X("Esta oración puede ser pasiva. ¿Quién lo hizo? Ponlo primero.")}</p>`).join("");
+ if(show&&!c.passive.length&&c.n>=3&&!c.bad.length)h+=`<p class="wok">✓ Active voice. Nice!</p>`;return h}
+function turnInEssay(){const pv=wr.paras.reduce((a,t)=>a+checkWrite(t).passive.length,0),words=wr.paras.reduce((a,t)=>a+checkWrite(t).words,0);
+ const run={title:wr.title.trim(),paras:wr.paras.map(t=>t.trim()),words,passive:pv,when:today(),at:Date.now()};
+ rec(me,"ESSAY").runs.push(run);save();
+ const u=WURL();if(u){const body=JSON.stringify({type:"essay",name:me,app:APPID,title:run.title,essay:run.paras.join("\n\n"),words,passive:pv});fetch(u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body}).catch(()=>{})}
+ try{localStorage.removeItem(draftKey())}catch(e){}go("writedone")}
+function writedone(){const r=last(rec(me,"ESSAY"));
+ main.innerHTML=`<span class="code">✍️ My Essay</span><h1>Essay turned in!${X("¡Ensayo entregado!")}</h1><p class="lead">${r.words} words · Mr. Echols will read it and give it a grade.</p>
+ <div class="box essay"><h2>${esc(r.title)}</h2>${r.paras.map(t=>`<p>${esc(t)}</p>`).join("")}</div>
+ ${navrow(()=>go("home"),()=>openWrite(),"Skills page","Write another essay")}`;
+ bindNav(()=>go("home"),()=>openWrite())}
+
 function quiz(){
  const it=qz.items[qz.i],a=qz.a[qz.i],n=qz.items.length,ready=a.v===0||(a.v===1&&a.txt.trim().split(/\s+/).length>=3);
  main.innerHTML=`<span class="code">Final quiz · ${it.tense} tense</span><h2>Sentence ${qz.i+1} of ${n}</h2>
@@ -908,9 +1054,9 @@ function video(){
 }
 
 /* Grade Recorder: paper scores the teacher types in (saved on this computer), next to the app scores. */
-const PCOLS=[["present","Present",20],["past","Past",20],["future","Future",20],["quiz","Quiz",10]];
+const PCOLS=[["present","Present",20],["past","Past",20],["future","Future",20],["quiz","Quiz",10],["story","Essay Fix-Up",21],["essay","My Essay",4]];
 function paperOf(n){db[n]=db[n]||{};db[n].PAPER=db[n].PAPER||{};return db[n].PAPER}
-function appBest(n,k){const r=db[n]&&db[n][k==="quiz"?"QUIZ":k];return r&&r.runs.length?best(r):null}
+function appBest(n,k){if(k==="essay"){const g=db[n]&&db[n].ESSAYGRADE;return g&&has(g.score)?+g.score:null}const r=db[n]&&db[n][k==="quiz"?"QUIZ":k==="story"?"STORY":k];return r&&r.runs.length?best(r):null}
 const has=v=>v!==""&&v!=null&&!isNaN(v);
 function calc(n){const p=paperOf(n);let ps=0,pt=0,as=0,at=0;PCOLS.forEach(([k,,m])=>{if(has(p[k])){ps+=+p[k];pt+=m}const a=appBest(n,k);if(a!=null){as+=a;at+=m}});
  const pp=pt?Math.round(ps/pt*100):null,ap=at?Math.round(as/at*100):null,b=[pp,ap].filter(x=>x!=null);return{ps,pt,pp,as,at,ap,ov:b.length?Math.round(b.reduce((x,y)=>x+y,0)/b.length):null}}
@@ -921,6 +1067,8 @@ function sendPaper(n){const p=paperOf(n);let sent=0;
  const ws=["present","past","future"].filter(k=>has(p[k]));
  if(ws.length&&window.ECGrades){ECGrades.report({name:n,quiz:"Active & Passive Voice paper worksheet",score:ws.reduce((a,k)=>a+ +p[k],0),total:ws.length*20,kind:"paper"});sent++}
  if(has(p.quiz)&&window.ECGrades){ECGrades.report({name:n,quiz:"Active & Passive Voice paper quiz",score:+p.quiz,total:10,kind:"paper"});sent++}
+ if(has(p.story)&&window.ECGrades){ECGrades.report({name:n,quiz:"Active & Passive Voice paper essay fix-up",score:+p.story,total:21,kind:"paper"});sent++}
+ if(has(p.essay)&&window.ECGrades){ECGrades.report({name:n,quiz:"Active & Passive Voice my essay (rubric 1-4)",score:+p.essay,total:4,kind:"paper"});sent++}
  if(sent){p.sent=sendSig(n);p.sentAt=today();save()}return sent}
 function recRow(n){const p=paperOf(n),c=calc(n),dirty=p.sent!==sendSig(n),any=PCOLS.some(([k])=>has(p[k]));
  return`<td><b>${esc(n)}</b></td>${PCOLS.map(([k,,m])=>`<td class="num"><input class="gi" type="number" inputmode="numeric" min="0" max="${m}" data-n="${esc(n)}" data-k="${k}" value="${has(p[k])?p[k]:""}" aria-label="${esc(n)} paper ${k} out of ${m}"><br><span class="sm">app ${appBest(n,k)??"—"}/${m}</span></td>`).join("")}
@@ -931,8 +1079,8 @@ function bindRec(){
  main.querySelectorAll(".gi,.gn").forEach(i=>{i.oninput=()=>{const n=i.dataset.n,k=i.dataset.k,p=paperOf(n);
   if(k==="note"){p.note=i.value.slice(0,120);save();return}
   const m=PCOLS.find(x=>x[0]===k)[2];let v=i.value.trim();if(v!==""){v=Math.max(0,Math.min(m,Math.round(+v)));if(isNaN(v))v=""}p[k]=v;save();
-  const tr=i.closest("tr"),c=calc(n),tds=tr.children;tds[5].textContent=pct(c.pp);tds[6].textContent=pct(c.ap);tds[7].innerHTML=`<b>${pct(c.ov)}</b>`;tds[8].innerHTML=lvTag(c.ov);
-  const any=PCOLS.some(([kk])=>has(p[kk]));tds[10].innerHTML=!any?`<span class="sm">—</span>`:p.sent!==sendSig(n)?`<button class="say" data-send="${esc(n)}">Send</button>`:`<span class="tag ok">Sent ✓</span>`;bindSend()};
+  const tr=i.closest("tr"),c=calc(n),tds=tr.children,B=PCOLS.length+1;tds[B].textContent=pct(c.pp);tds[B+1].textContent=pct(c.ap);tds[B+2].innerHTML=`<b>${pct(c.ov)}</b>`;tds[B+3].innerHTML=lvTag(c.ov);
+  const any=PCOLS.some(([kk])=>has(p[kk]));tds[B+5].innerHTML=!any?`<span class="sm">—</span>`:p.sent!==sendSig(n)?`<button class="say" data-send="${esc(n)}">Send</button>`:`<span class="tag ok">Sent ✓</span>`;bindSend()};
   i.onblur=()=>{if(i.classList.contains("gi")){const p=paperOf(i.dataset.n);i.value=has(p[i.dataset.k])?p[i.dataset.k]:""}}});
  bindSend();
  const sa=$("#sendall");if(sa)sa.onclick=()=>{let k=0;STUDENTS.forEach(n=>{if(PCOLS.some(([x])=>has(paperOf(n)[x]))&&paperOf(n).sent!==sendSig(n))k+=sendPaper(n)?1:0});$("#sendmsg").textContent=k?`Sent grades for ${k} student${k>1?"s":""} to Control Center → Grades.`:"Nothing new to send.";teacherKeep()};
@@ -1000,6 +1148,34 @@ function esPanel(){const el=$("#esp");if(!el)return;
    .catch(e=>{m.textContent=e&&e.message==="conflict"?"The settings changed somewhere else. Try again.":"Could not save. Check your GitHub key, then try again."})};
 }
 
+/* Teacher: read and grade student essays (from the Teacher Watch sheet, plus any saved on this Chromebook). */
+let TE={rows:null,busy:false,err:""};
+const RUBRIC=[["4","All 5 paragraphs follow the prompts, 3+ sentences each, all active voice, clear and complete."],["3","Most paragraphs follow the prompts; one or two passive sentences or short paragraphs."],["2","Some paragraphs are missing or short; several passive sentences."],["1","Beginning: little of the essay is complete or in active voice."]];
+function essaysPanel(){const box=$("#tess");if(!box)return;
+ const local=STUDENTS.flatMap(n=>((db[n]&&db[n].ESSAY&&db[n].ESSAY.runs)||[]).map(r=>({name:n,title:r.title,paras:r.paras,words:r.words,passive:r.passive,at:r.at||0,src:"This Chromebook"})));
+ const sheet=(TE.rows||[]).filter(r=>!r.app||r.app===APPID).map(r=>({name:r.name,title:r.title,paras:String(r.essay).split(/\n\n+/),words:r.words,passive:r.passive,at:r.at,src:"Sheet"}));
+ const seen=new Set(),all=[...sheet,...local].filter(e=>{const k=first(e.name)+"|"+e.title+"|"+e.paras.join(" ").slice(0,60);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.at-a.at);
+ const g=n=>(db[n]&&db[n].ESSAYGRADE)||{};
+ box.innerHTML=`<div class="box"><h3>Rubric (1–4)</h3><ul>${RUBRIC.map(([s,d])=>`<li><b>${s}</b>: ${d}</li>`).join("")}</ul>
+ <p class="sm">${WURL()?(tcode()?`Essays from all Chromebooks come from your Teacher Watch sheet. <button class="say" id="eref">${TE.busy?"Loading…":"🔄 Refresh"}</button>`:`<form class="row" id="ecf" style="margin:0"><label class="code" for="eci">Teacher code to load essays from every Chromebook</label><input class="pin" id="eci" type="password" inputmode="numeric" autocomplete="off"><button class="btn">Load</button></form>`):"Connect your Teacher Watch sheet in Control Center to get essays from every Chromebook. Until then, you see essays saved on this Chromebook."}${TE.err?` <span class="err">${esc(TE.err)}</span>`:""}</p></div>
+ ${all.length?all.map((e,k)=>{const gr=g(e.name);return`<div class="wp"><div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">${esc(e.name)} · “${esc(e.title)}”</h3><span class="sm">${e.at?new Date(e.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · ${e.words} words · ${e.passive?`<span class="err">${e.passive} possible passive</span>`:"all active"}</span></div>
+  <details><summary>Read the essay</summary><div class="essay">${e.paras.map((t,i)=>`<p><b>${i+1}. ${esc(WRITE.paras[i]?WRITE.paras[i].head:"")}</b><br>${esc(t).replace(/([^.!?]*\b(?:am|is|are|was|were|be|been|being)\s+\w+[^.!?]*\bby\b[^.!?]*[.!?])/gi,m=>PASSIVE_RE.test(m)?`<mark>${m}</mark>`:m)}</p>`).join("")}</div><p class="sm">Highlighted = might be passive.</p></details>
+  <div class="row"><label><b>Score</b> <select class="gsel" data-n="${esc(e.name)}" data-t="${esc(e.title)}" style="font:inherit;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:4px 8px">${["","4","3","2","1"].map(v=>`<option value="${v}" ${String(gr.score||"")===v&&gr.title===e.title?"selected":""}>${v?v+" / 4":"—"}</option>`).join("")}</select></label>
+  <input class="gn" style="flex:1 1 260px" data-c="${esc(e.name)}" placeholder="Comment for the student" value="${esc(gr.title===e.title?gr.comment||"":"")}">
+  <button class="say" data-gs="${esc(e.name)}" data-t="${esc(e.title)}">Save grade</button>${WURL()&&tcode()?`<button class="say" data-gm="${esc(e.name)}">💬 Send comment</button>`:""}<span class="sm" id="gm${k}"></span></div></div>`}).join(""):`<p class="sm">No essays turned in yet.</p>`}`;
+ const r=$("#eref");if(r)r.onclick=loadEssays;
+ const cf=$("#ecf");if(cf)cf.onsubmit=e=>{e.preventDefault();const v=$("#eci").value.trim();if(!v)return;setTcode(v);loadEssays()};
+ box.querySelectorAll("[data-gs]").forEach(b=>b.onclick=()=>{const n=b.dataset.gs,row=b.closest(".row"),sc=row.querySelector(".gsel").value,cm=row.querySelector("[data-c]").value.trim();
+  db[n]=db[n]||{};db[n].ESSAYGRADE={score:sc,comment:cm,title:b.dataset.t,when:today()};save();
+  if(sc&&window.ECGrades)ECGrades.report({name:n,quiz:"Active & Passive Voice my essay (rubric 1-4)",score:+sc,total:4,kind:"paper"});
+  b.textContent=sc?"Saved ✓ (sent to Grades)":"Saved ✓"});
+ box.querySelectorAll("[data-gm]").forEach(b=>b.onclick=()=>{const n=b.dataset.gm,cm=b.closest(".row").querySelector("[data-c]").value.trim();if(!cm){b.textContent="Type a comment first";return}
+  b.textContent="Sending…";tget({kind:"send",to:n,text:"About your essay: "+cm,app:APPID}).then(()=>{b.textContent="Sent ✓"}).catch(()=>{b.textContent="Could not send"})});
+ if(TE.rows==null&&WURL()&&tcode()&&!TE.busy)loadEssays();
+}
+function loadEssays(){if(!WURL()||!tcode())return essaysPanel();TE.busy=true;TE.err="";essaysPanel();
+ tget({kind:"essays"}).then(j=>{TE.rows=j.rows||[];TE.busy=false;essaysPanel()}).catch(er=>{TE.busy=false;TE.rows=TE.rows||[];if(er.message==="code"){try{sessionStorage.removeItem("ap-tcode")}catch(e){}TE.err="The sheet did not accept that code, or it needs the newest script."}else TE.err="Could not reach your Teacher Watch sheet.";essaysPanel()})}
+
 function teacher(){
  if(!teacherOK&&isTeacherMode())teacherOK=true;
  if(!teacherOK){
@@ -1008,7 +1184,7 @@ function teacher(){
    Promise.resolve(window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(v):"wrong").then(r=>{if(r==="ok"){setTcode(v);teacherOK=true;teacher()}else $("#er").innerHTML=`<span class="err">${(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||"That code is not right."}</span>`}).catch(()=>{})};
   bindNav(()=>go(me?"home":"start"));return;
  }
- const cols=[...TENSES.map(t=>({id:t.id,label:t.name,tot:20,items:t.items})),{id:"QUIZ",label:"Final quiz",tot:10,items:QUIZ}];
+ const cols=[...TENSES.map(t=>({id:t.id,label:t.name,tot:20,items:t.items})),{id:"QUIZ",label:"Final quiz",tot:10,items:QUIZ},{id:"STORY",label:"Essay Fix-Up",tot:STORY_P().length,items:STORY_P()}];
  const dist=cols.map(c=>{const n={Mastery:0,"Near Mastery":0,Remediation:0,none:0};STUDENTS.forEach(st=>{const r=db[st]&&db[st][c.id];if(r&&r.runs.length)n[lvl(best(r),c.tot)[0]]++;else n.none++});return[c,n]});
  const started=STUDENTS.filter(n=>cols.some(c=>db[n]&&db[n][c.id]&&db[n][c.id].runs.length));
  const qb=STUDENTS.map(n=>appBest(n,"quiz")).filter(x=>x!=null);
@@ -1018,7 +1194,7 @@ function teacher(){
  <div class="box"><h3>Needs reteaching</h3><p>${help.length?help.map(esc).join(", "):"No one yet."}</p><p class="sm">Quiz below 6/10 or a tense below 12/20.</p><h3>Not started</h3><p>${notyet.length?notyet.map(esc).join(", "):"Everyone has started."}</p></div>`;
  const grades=`<div class="box" id="esp"></div>`+overview+`<div class="box"><h3>Student mastery distribution</h3><p class="sm">Mastery = 80% and up · Near Mastery = 60–79% · Remediation = below 60% (best score)</p>${dist.map(([c,n])=>`<p><b>${c.label}:</b> Mastery ${n.Mastery} · Near Mastery ${n["Near Mastery"]} · Remediation ${n.Remediation}${n.none?` · Not started ${n.none}`:""}</p>`).join("")}</div>
  <div class="scroll"><table><thead><tr><th>Student</th>${cols.map(c=>`<th>${c.label}</th>`).join("")}<th></th></tr></thead><tbody>
- ${STUDENTS.map(n=>`<tr><td><b>${n}</b></td>${cols.map(c=>{const r=db[n]&&db[n][c.id];if(!r||!r.runs.length)return`<td>—</td>`;const l=last(r),b=best(r),v=lvl(b,c.tot);const fx=Object.entries(l.fixes||{});return`<td><span class="tag ${v[1]}">${v[0]}</span><br><span class="sm">Best ${b}/${c.tot} · Last ${l.score}/${c.tot} · ${r.runs.length} tr${r.runs.length>1?"ies":"y"}${l.missed.length?`<br><details><summary>Missed ${l.missed.length}</summary>${l.missed.map(k=>typeof k==="number"?`#${k}`:esc(k)).join("<br>")}</details>`:""}${fx.length?`<details><summary>Their rewrites</summary>${fx.map(([k,t])=>`${/^\d+$/.test(k)?"#"+k:esc(k)}<br>→ “${esc(t)}”${fixOk(byText(k),t)?" ✓":""}`).join("<br>")}</details>`:""}<br>${l.when}</span></td>`}).join("")}<td><button class="say" data-r="${n}">${armed===n?"Tap again to clear":"Clear"}</button></td></tr>`).join("")}
+ ${STUDENTS.map(n=>`<tr><td><b>${n}</b></td>${cols.map(c=>{const r=db[n]&&db[n][c.id];if(!r||!r.runs.length)return`<td>—</td>`;const l=last(r),b=best(r),v=lvl(b,c.tot);const fx=Object.entries(l.fixes||{});return`<td><span class="tag ${v[1]}">${v[0]}</span><br><span class="sm">Best ${b}/${c.tot} · Last ${l.score}/${c.tot} · ${r.runs.length} tr${r.runs.length>1?"ies":"y"}${l.missed.length?`<br><details><summary>Missed ${l.missed.length}</summary>${l.missed.map(k=>typeof k==="number"?`#${k}`:esc(k)).join("<br>")}</details>`:""}${fx.length?`<details><summary>Their rewrites</summary>${fx.map(([k,t])=>`${/^\d+$/.test(k)?"#"+k:esc(k)}<br>→ “${esc(t)}”${fixOk(byText(k),t)?" ✓":""}`).join("<br>")}</details>`:""}${c.id==="STORY"&&l.paras?`<details><summary>Their paragraphs</summary>${l.paras.map((t,i)=>`<p><b>¶${i+1}</b> ${esc(t)}</p>`).join("")}</details>`:""}<br>${l.when}</span></td>`}).join("")}<td><button class="say" data-r="${n}">${armed===n?"Tap again to clear":"Clear"}</button></td></tr>`).join("")}
  </tbody></table></div><p class="note">Scores are saved on this device. Final quiz grades are also sent to Control Center → Grades.</p>`;
  const recorder=`<p class="lead">After you grade the <b>paper worksheets and quizzes</b>, type each score here. The app scores fill in on their own. Overall = the average of paper % and app %.</p>
  <div class="row noprint"><button class="btn" id="sendall">Send new grades to Control Center</button><button class="btn ghost" id="copy">Copy for my gradebook</button><button class="btn ghost" id="prrec">Print</button></div><p id="sendmsg" class="sm" role="status"></p>
@@ -1029,10 +1205,11 @@ function teacher(){
  const key=`<div class="row"><button class="btn ghost" id="pr">Print this answer key</button><a class="say" href="active-passive-answer-key.pdf" target="_blank" rel="noopener">Answer key (PDF)</a><a class="say" href="active-passive-worksheet.pdf" target="_blank" rel="noopener">Student worksheet (PDF)</a></div>
  ${TENSES.map(t=>`<div class="box key"><h3>${t.name}: bank of ${t.items.length} (${t.items.filter(x=>x.p).length} passive, ${t.items.filter(x=>!x.p).length} active)</h3><p class="sm">Each time a student starts this tense, the app picks 20 of these at random: 10 active and 10 passive.</p><ol>${t.items.map(li).join("")}</ol></div>`).join("")}
  <div class="box key"><h3>Final quiz: bank of ${QUIZ.length}</h3><p class="sm">Each quiz picks 10 of these at random: 6 passive and 4 active.</p><ol>${QUIZ.map(it=>`<li><span class="code">${it.tense}</span> ${mark(it)} — <b>${it.p?"Passive":"Active"}</b>${it.p?`<br>Active: <b>${esc(it.a[0])}</b>`:""}</li>`).join("")}</ol></div>
+ <div class="box key"><h3>Essay Fix-Up: ${esc(STORY.title)} (${STORY_P().length} passive, ${STORY.paras.flatMap(p=>p.s).filter(x=>!x.p).length} active)</h3>${STORY.paras.map((P,i)=>`<p><b>Paragraph ${i+1}: ${esc(STORY.heads[i]||"")} (${P.tense}):</b><br>${P.s.map(x=>esc(x.t)).join(" ")}<br>→ ${P.s.map(x=>x.p?`<b>${esc(x.a[0])}</b>`:esc(x.t)).join(" ")}</p>`).join("")}<p class="sm">Bold = the passive sentences rewritten in active voice.</p></div>
  <p class="sm">Highlight = the doer. Underline = the verb.</p>`;
- main.innerHTML=`<div class="row" style="justify-content:space-between;margin-top:0"><h1 style="margin:0">Teacher view</h1><button class="btn" id="goapp">▶ Go to the app</button></div><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button><button class="btn ${ttab==="rec"?"":"ghost"}" id="tr">Grade Recorder</button><button class="btn ${ttab==="vid"?"":"ghost"}" id="tv">Videos</button></div>${ttab==="grades"?grades:ttab==="key"?key:ttab==="rec"?recorder:`<div id="tsent"></div><div class="box" id="vsw"></div><h2>On this Chromebook</h2><p class="lead">Videos students saved on <b>this Chromebook</b>. Videos are not uploaded anywhere, so open this view on a student’s Chromebook to watch theirs.</p><div class="clips" id="allv"><p class="sm">Loading</p></div>`}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
+ main.innerHTML=`<div class="row" style="justify-content:space-between;margin-top:0"><h1 style="margin:0">Teacher view</h1><button class="btn" id="goapp">▶ Go to the app</button></div><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button><button class="btn ${ttab==="rec"?"":"ghost"}" id="tr">Grade Recorder</button><button class="btn ${ttab==="ess"?"":"ghost"}" id="te">Essays</button><button class="btn ${ttab==="vid"?"":"ghost"}" id="tv">Videos</button></div>${ttab==="grades"?grades:ttab==="key"?key:ttab==="rec"?recorder:ttab==="ess"?`<div id="tess"></div>`:`<div id="tsent"></div><div class="box" id="vsw"></div><h2>On this Chromebook</h2><p class="lead">Videos students saved on <b>this Chromebook</b>. Videos are not uploaded anywhere, so open this view on a student’s Chromebook to watch theirs.</p><div class="clips" id="allv"><p class="sm">Loading</p></div>`}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
  $("#goapp").onclick=()=>{if(!me)me="Mr. Echols";go("home")};
- $("#tg").onclick=()=>{ttab="grades";teacher()};$("#tk").onclick=()=>{ttab="key";teacher()};$("#tv").onclick=()=>{ttab="vid";teacher()};$("#tr").onclick=()=>{ttab="rec";teacher()};if(ttab==="rec")bindRec();if(ttab==="grades")esPanel();
+ $("#tg").onclick=()=>{ttab="grades";teacher()};$("#tk").onclick=()=>{ttab="key";teacher()};$("#tv").onclick=()=>{ttab="vid";teacher()};$("#te").onclick=()=>{ttab="ess";teacher()};if(ttab==="ess")essaysPanel();$("#tr").onclick=()=>{ttab="rec";teacher()};if(ttab==="rec")bindRec();if(ttab==="grades")esPanel();
  if(ttab==="vid"){if(TV.vids==null&&!TV.busy)loadSent();else teacherSent()}
  if(ttab==="vid"){try{window.ECVideoSwitch?ECVideoSwitch.mount($("#vsw")):($("#vsw").innerHTML=`<p class="sm">The recorder on/off switch works on the live site and in Control Center.</p>`)}catch(e){}}
  if(ttab==="vid")VDB.all().then(all=>{const box=$("#allv");if(!box)return;all.sort((a,b)=>b.id-a.id);box.innerHTML=all.length?all.map(c=>clipHTML(c,true)).join(""):`<p class="sm">No videos saved on this Chromebook yet.</p>`;bindClips(box,all)}).catch(()=>{const box=$("#allv");if(box)box.innerHTML=`<p class="sm">This browser can’t store videos.</p>`});
