@@ -13,7 +13,7 @@
    PICTURE: the sentence itself on a ruled strip, with Active and Passive as two big buttons under it
    COLOUR+TYPE: notebook blue (active), plum (passive), highlighter yellow; Literata for sentences, Atkinson Hyperlegible for the rest
    LAYOUT: one calm column; Previous bottom-left, Next bottom-right of every page */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#13161b);--paper:light-dark(#fdfdf8,#1b1f26);--ink:light-dark(#1a2230,#e9edf3);--soft:light-dark(#566173,#a7b1c0);--blue:light-dark(#2453b3,#8fb0ff);--onblue:light-dark(#fff,#0f1420);--blueBg:light-dark(#e9effc,#1e2a44);--plum:light-dark(#7a2f86,#e2a6ec);--plumBg:light-dark(#f6eaf8,#33213a);--red:light-dark(#c93a4e,#ff8d9c);--redBg:light-dark(#fdecef,#3a1d24);--hi:light-dark(#ffe45c,#7a6600);--ok:light-dark(#17794a,#6fdca4);--okBg:light-dark(#e6f6ec,#173326);--mid:light-dark(#8a5a00,#ffc861);--midBg:light-dark(#fff3d6,#3a2c10);--rule:light-dark(#d9e3f3,#2a3343);--line:light-dark(#e3e6ec,#2c323d)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13161b);--paper:light-dark(#fdfdf8,#1b1f26);--ink:light-dark(#1a2230,#e9edf3);--soft:light-dark(#566173,#a7b1c0);--blue:light-dark(#2453b3,#8fb0ff);--onblue:light-dark(#fff,#0f1420);--blueBg:light-dark(#e9effc,#1e2a44);--plum:light-dark(#7a2f86,#e2a6ec);--plumBg:light-dark(#f6eaf8,#33213a);--red:light-dark(#c93a4e,#ff8d9c);--redBg:light-dark(#fdecef,#3a1d24);--hi:light-dark(#ffe45c,#7a6600);--ok:light-dark(#17794a,#6fdca4);--okBg:light-dark(#e6f6ec,#173326);--mid:light-dark(#8a5a00,#ffc861);--midBg:light-dark(#fff3d6,#3a2c10);--rule:light-dark(#d9e3f3,#2a3343);--es:light-dark(#0b6e69,#6fe0d6);--line:light-dark(#e3e6ec,#2c323d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
@@ -68,6 +68,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px
 .pin{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);color:var(--ink);width:12em}
 .err{color:var(--red);font-weight:700}
 .key li{margin:6px 0}
+.es{display:block;color:var(--es);font-style:italic;font-weight:400;font-size:.88em;margin-top:2px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.strip .es{font-size:20px;line-height:1.4;margin:0 0 6px}
+.vbtn small{display:block;font-size:16px;font-weight:400;font-style:italic;color:var(--es)}
+.say.on{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
 #inbox{max-width:840px;margin:0 auto;padding:0 max(4vw,16px)}
 .msgc{margin-top:16px;border:3px solid var(--blue);background:var(--blueBg);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
 .msgc p{margin:2px 0;font-size:20px}.msgc .from{font-weight:700;color:var(--blue);font-size:15px}
@@ -630,7 +634,8 @@ let STUDENTS=["Aiyana","Vivaan","Noah","Katie","Erial","Paula","Sabrina","Jose",
 /* Class settings: roster, blocked names, and the teacher's video recorder switch ("videoOff"). Checked every 20 seconds. */
 let CFGJ=null,lastOff=null;
 function recOff(){const o=(CFGJ&&CFGJ.videoOff)||{},now=Date.now(),f=String(me||"").trim().split(/\s+/)[0].toLowerCase();return +o["*"]>now||(!!f&&+o[f]>now)}
-function recCheck(){const off=recOff();if(off&&vid&&(vid.stream||vid.rec||vid.blob)){vid.discard=true;stopCam();if(vid.url)URL.revokeObjectURL(vid.url);vid.blob=null;vid.url=null;vid.state="idle"}
+let lastEs=null;
+function recCheck(){const eo=esOn();if(lastEs!==null&&eo!==lastEs&&view!=="teacher"){lastEs=eo;const y=window.scrollY;render();window.scrollTo(0,y)}lastEs=eo;const off=recOff();if(off&&vid&&(vid.stream||vid.rec||vid.blob)){vid.discard=true;stopCam();if(vid.url)URL.revokeObjectURL(vid.url);vid.blob=null;vid.url=null;vid.state="idle"}
  if(off!==lastOff){lastOff=off;if(view==="video"||view==="home"||view==="practice"){const y=window.scrollY;render();window.scrollTo(0,y)}}}
 function pollCfg(){try{fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;if(j&&Array.isArray(j.roster)){const bl=(Array.isArray(j.blocked)?j.blocked:[]).map(x=>String(x).trim().toLowerCase());const r=j.roster.filter(n=>!/^(guest|demo)$/i.test(String(n).trim())&&!bl.includes(String(n).trim().toLowerCase()));if(r.length){STUDENTS=r;if(view==="start"||view==="teacher")render()}};recCheck();pollInbox()}).catch(()=>{})}catch(e){}}
 pollCfg();setInterval(()=>{if(!document.hidden)pollCfg()},20000);
@@ -669,6 +674,15 @@ function draw(bank,nP,nA){return shuffle([...shuffle(bank.filter(x=>x.p)).slice(
 const ALLS=()=>[...TENSES.flatMap(t=>t.items),...QUIZ];
 function byText(t){return ALLS().find(x=>x.t===t)}
 function newRun(t){T=t;const items=draw(t.items,10,10);ss={i:0,items,st:items.map(()=>({vt:0,vd:false,vf:null,picked:[],rt:0,rd:false,ok:false,typed:[]}))}}
+/* Spanish help (Ayuda en español): Mr. Echols turns it on per student (classgate.json "spanish") or for one Chromebook.
+   English stays on screen; Spanish helper lines appear under it. Students cannot change it. */
+const first=n=>String(n||"").trim().split(/\s+/)[0].toLowerCase();
+function esOn(){if(!me)return false;let dev=false;try{dev=localStorage.getItem("ap-es-device")==="1"}catch(e){}
+ const L=((CFGJ&&CFGJ.spanish&&CFGJ.spanish[APPID])||[]).map(first);return dev||L.includes("*")||L.includes(first(me))}
+const X=t=>esOn()&&t?`<span class="es" lang="es">${t}</span>`:"";
+const XS=t=>X(esc(ES_SENT[t]||""));
+function sayEs(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g," "));u.lang="es-US";u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const whyEs=it=>it.p?`Es <b>pasiva</b>: lo que recibe la acción va primero. <b>${esc(it.v)}</b> + <b>by</b> (por) muestra la voz pasiva. El que hace la acción, <b>${esc(doer(it))}</b>, está al final.`:`Es <b>activa</b>: el que hace la acción, <b>${esc(it.s)}</b>, va primero y hace la acción (<b>${esc(it.v)}</b>).`;
 const MAXSEC=60;let vid=null;
 const APPID="active-passive-voice";
 /* The Teacher Watch Google Sheet (set in Control Center): videos go to Mr. Echols' Google Drive, messages come back. */
@@ -689,7 +703,7 @@ function pollInbox(){const u=WURL();if(!u||!me||me==="Mr. Echols"||view==="teach
  fetch(u+"?kind=inbox&app="+APPID+"&name="+encodeURIComponent(me)+"&t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.ok){INBOX=j.rows||[];drawInbox()}}).catch(()=>{})}
 function drawInbox(){const box=$("#inbox");if(!box)return;
  const show=(view==="teacher"||!me)?[]:INBOX.filter(m=>!m.read&&!readLocal.includes(me+":"+m.id)).sort((a,b)=>a.at-b.at);
- box.innerHTML=show.map(m=>`<div class="msgc" role="alert"><div><div class="from">📩 Message from Mr. Echols${m.all?" (to the class)":""}</div><p>${esc(m.text)}</p></div><div class="row" style="margin:0"><button class="say" data-say="${esc(m.id)}">🔊</button><button class="btn" data-got="${esc(m.id)}">Got it</button></div></div>`).join("");
+ box.innerHTML=show.map(m=>`<div class="msgc" role="alert"><div><div class="from">📩 Message from Mr. Echols${m.all?" (to the class)":""}${X("Mensaje del Sr. Echols")}</div><p>${esc(m.text)}</p></div><div class="row" style="margin:0"><button class="say" data-say="${esc(m.id)}">🔊</button><button class="btn" data-got="${esc(m.id)}">Got it</button></div></div>`).join("");
  box.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{const m=INBOX.find(x=>x.id===b.dataset.say);if(m)say("Message from Mr. Echols. "+m.text)});
  box.querySelectorAll("[data-got]").forEach(b=>b.onclick=()=>{const id=b.dataset.got;readLocal.push(me+":"+id);try{localStorage.setItem("ap-read",JSON.stringify(readLocal.slice(-200)))}catch(e){}
   const u=WURL();if(u)fetch(u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({type:"read",id,name:me})}).catch(()=>{});drawInbox()})}
@@ -718,12 +732,12 @@ function start(){
 
 function home(){
  const ok=allDone(),qr=db[me]&&db[me].QUIZ;
- main.innerHTML=`<h1>Hi, ${esc(me)}!</h1><p class="lead">Start with the lesson. Then sort 20 sentences in each tense. If a sentence is passive, you will fix it by rewriting it in active voice.</p>
+ main.innerHTML=`<h1>Hi, ${esc(me)}!</h1><p class="lead">Start with the lesson. Then sort 20 sentences in each tense. If a sentence is passive, you will fix it by rewriting it in active voice.${X("Primero mira la lección. Después clasifica 20 oraciones en cada tiempo verbal. Si una oración es pasiva, corrígela escribiéndola en voz activa, en inglés.")}</p>${esOn()?`<p class="sm">🌎 Ayuda en español activada por el Sr. Echols.</p>`:""}
  <div class="cards">
- <button class="card" id="ln"><span><span class="code">Start here</span><b>Learn: Active vs. Passive</b><p>Watch the video, then read what they mean, examples, and how to fix a passive sentence.</p></span><span class="tag">${db[me]&&db[me].learned?"Done":"Read first"}</span></button>
- ${TENSES.map((t,i)=>`<button class="card" data-i="${i}"><span><span class="code">20 sentences</span><b>${t.name}</b><p>Things that ${t.when}. Passive looks like: <b>${t.pv}</b>.</p></span>${tag(db[me]&&db[me][t.id],20)}</button>`).join("")}
+ <button class="card" id="ln"><span><span class="code">Start here</span><b>Learn: Active vs. Passive</b><p>Watch the video, then read what they mean, examples, and how to fix a passive sentence.${X("Mira el video y lee qué significan, ejemplos y cómo corregir una oración pasiva.")}</p></span><span class="tag">${db[me]&&db[me].learned?"Done":"Read first"}</span></button>
+ ${TENSES.map((t,i)=>`<button class="card" data-i="${i}"><span><span class="code">20 sentences</span><b>${t.name}</b><p>Things that ${t.when}. Passive looks like: <b>${t.pv}</b>.${X(`${ES_TENSE[t.id][0]}: ${ES_TENSE[t.id][1]}.`)}</p></span>${tag(db[me]&&db[me][t.id],20)}</button>`).join("")}
  <button class="card" id="vd" ${recOff()?"disabled":""}><span><span class="code">🎥 Video</span><b>Record &amp; Play</b><p>${recOff()?"Mr. Echols turned the recorder off for now.":"Record yourself reading a sentence and fixing it out loud. Then watch it back."}</p></span><span class="tag ${recOff()?"no":""}">${recOff()?"Off":"Camera"}</span></button>
- <button class="card quiz" id="qzb" ${ok?"":"disabled"}><span><span class="code">Final quiz · 10 sentences</span><b>${ok?"Take the final quiz":"Final quiz (locked)"}</b><p>${ok?"No hints on the quiz. Your grade goes to Mr. Echols.":"Finish all three tenses to unlock the quiz."}</p></span>${qr&&qr.runs.length?tag(qr,10):`<span class="tag">${ok?"Ready":"Locked"}</span>`}</button>
+ <button class="card quiz" id="qzb" ${ok?"":"disabled"}><span><span class="code">Final quiz · 10 sentences</span><b>${ok?"Take the final quiz":"Final quiz (locked)"}</b>${X(ok?"Examen final: sin pistas.":"Examen final: termina los tres tiempos para abrirlo.")}<p>${ok?"No hints on the quiz. Your grade goes to Mr. Echols.":"Finish all three tenses to unlock the quiz."}</p></span>${qr&&qr.runs.length?tag(qr,10):`<span class="tag">${ok?"Ready":"Locked"}</span>`}</button>
  </div>
  <div class="row"><a class="say" href="active-passive-worksheet.pdf" target="_blank" rel="noopener">🖨️ Printable worksheet (PDF)</a></div>
  ${navrow(()=>{me=null;go("start")},(isTeacherMode()||teacherOK)?()=>go("teacher"):null,"Change name","Teacher view")}${(isTeacherMode()||teacherOK)?"":`<button class="linkbtn" id="tch">Teacher view</button>`}`;
@@ -737,19 +751,19 @@ function home(){
 function learn(){
  const L1={t:"The dog chased the ball.",p:0,s:"The dog",v:"chased"},L2={t:"The ball was chased by the dog.",p:1,s:"The ball",v:"was chased"};
  main.innerHTML=`<span class="code">Lesson</span><h1>Active vs. Passive Voice</h1>
- <h2 style="font-size:24px">▶ Watch the video first</h2>
- <div class="vidbox"><video controls preload="metadata" playsinline poster="lesson-poster.jpg" src="active-passive-voice-lesson.mp4" aria-label="Video lesson: active and passive voice, with captions"></video></div>
- <details class="box"><summary><b>Read the video</b> (all the words the teacher says)</summary>${TRANSCRIPT.map(t=>`<p>${esc(t)}</p>`).join("")}</details>
+ <h2 style="font-size:24px">▶ Watch the video first${X("Primero mira el video (subtítulos en español).")}</h2>
+ <div class="vidbox"><video controls preload="metadata" playsinline poster="lesson-poster.jpg" src="${esOn()?"active-passive-voice-lesson-es.mp4":"active-passive-voice-lesson.mp4"}" aria-label="Video lesson: active and passive voice, with captions"></video></div>
+ <details class="box"><summary><b>Read the video</b> (all the words the teacher says)</summary>${TRANSCRIPT.map((t,i)=>`<p>${esc(t)}${X(esc(ES_TRANSCRIPT[i]||""))}</p>`).join("")}</details>
  <h2 style="font-size:24px;margin-top:22px">Then read the lesson</h2>
  <div class="row"><button class="say" id="sayL">🔊 Read it to me</button></div>
- <div class="two"><div class="box"><h3>Active voice</h3><p>The <mark>doer</mark> comes <b>first</b> and DOES the action.</p><p class="ex">${mark(L1)}</p><p class="sm">The dog did the chasing. The dog is first.</p></div>
- <div class="box p"><h3>Passive voice</h3><p>The thing that GETS the action comes first. The <mark>doer</mark> comes <b>after the word “by.”</b></p><p class="ex">${mark(L2)}</p><p class="sm">The dog still did the chasing, but it is at the end.</p></div></div>
- <div class="box"><h3>How to spot passive voice</h3><ol><li>Find the action word.</li><li>Look for a helping verb in front of it: <b>is, are, was, were, will be</b>.</li><li>Look for the word <b>by</b> and a doer after it.</li><li>If you see all three, it is <b>passive</b>. If the doer is first, it is <b>active</b>.</li></ol></div>
- <div class="box"><h3>Passive in each tense</h3><ul>
+ <div class="two"><div class="box"><h3>Active voice</h3><p>The <mark>doer</mark> comes <b>first</b> and DOES the action.${X("Voz activa: el que hace la acción va <b>primero</b>.")}</p><p class="ex">${mark(L1)}${XS(L1.t)}</p><p class="sm">The dog did the chasing. The dog is first.</p></div>
+ <div class="box p"><h3>Passive voice</h3><p>The thing that GETS the action comes first. The <mark>doer</mark> comes <b>after the word “by.”</b>${X("Voz pasiva: lo que RECIBE la acción va primero. El que hace la acción va después de <b>by</b> (por).")}</p><p class="ex">${mark(L2)}${XS(L2.t)}</p><p class="sm">The dog still did the chasing, but it is at the end.</p></div></div>
+ <div class="box"><h3>How to spot passive voice${X("Cómo reconocer la voz pasiva: un verbo auxiliar (is, are, was, were, will be) + un verbo de acción + <b>by</b> y el que hace la acción.")}</h3><ol><li>Find the action word.</li><li>Look for a helping verb in front of it: <b>is, are, was, were, will be</b>.</li><li>Look for the word <b>by</b> and a doer after it.</li><li>If you see all three, it is <b>passive</b>. If the doer is first, it is <b>active</b>.</li></ol></div>
+ <div class="box"><h3>Passive in each tense${X("La voz pasiva en presente (is/are), pasado (was/were) y futuro (will be).")}</h3><ul>
  <li><b>Present:</b> ${mark({t:"The cookies are baked by Grandma.",p:1,s:"The cookies",v:"are baked"})} → Active: <span class="doer">Grandma</span> <span class="verb">bakes</span> the cookies.</li>
  <li><b>Past:</b> ${mark({t:"The cake was eaten by the children.",p:1,s:"The cake",v:"was eaten"})} → Active: <span class="doer">The children</span> <span class="verb">ate</span> the cake.</li>
  <li><b>Future:</b> ${mark({t:"The pizza will be delivered by the driver.",p:1,s:"The pizza",v:"will be delivered"})} → Active: <span class="doer">The driver</span> <span class="verb">will deliver</span> the pizza.</li></ul></div>
- <div class="box p"><h3>How to fix a passive sentence</h3><ol><li>Find the doer after <b>by</b>. Move it to the <b>front</b>.</li><li>Write the action word. Take out <b>is/are/was/were/be</b> and <b>by</b>.</li><li>Keep the <b>same tense</b> (past stays past).</li><li>Put the thing that got the action at the end.</li></ol>
+ <div class="box p"><h3>How to fix a passive sentence${X("Para corregirla: pon primero al que hace la acción, quita is/are/was/were/be y by, y usa el mismo tiempo.")}</h3><ol><li>Find the doer after <b>by</b>. Move it to the <b>front</b>.</li><li>Write the action word. Take out <b>is/are/was/were/be</b> and <b>by</b>.</li><li>Keep the <b>same tense</b> (past stays past).</li><li>Put the thing that got the action at the end.</li></ol>
  <p class="ex">The song is sung by the choir. → <span class="doer">The choir</span> <span class="verb">sings</span> the song.</p></div>
  <p class="sm">Writers use active voice most of the time because it is clear and strong.</p>
  ${navrow(()=>go("home"),()=>{rec(me,"x");db[me].learned=1;save();go("home")},"Skills","I'm ready")}`;
@@ -761,13 +775,13 @@ function practice(){
  const it=ss.items[ss.i],s=ss.st[ss.i],n=ss.items.length,fin=s.vd&&(!it.p||s.rd);
  main.innerHTML=`<span class="code">${T.name} · Sentence ${ss.i+1} of ${n}</span>
  <div class="dots">${ss.st.map((x,i)=>{const it2=ss.items[i],d=x.vd&&(!it2.p||x.rd),g=d&&x.vf&&(!it2.p||x.ok);return`<span class="dot ${i===ss.i?"now":""} ${d?(g?"y":"n"):""}">${i+1}</span>`}).join("")}</div>
- <div class="strip">${s.vd?mark(it):esc(it.t)}</div>
- <p><b>Step 1:</b> Is this sentence active or passive?</p>
- <div class="vb"><button class="vbtn" data-v="0">Active</button><button class="vbtn pas" data-v="1">Passive</button></div>
+ <div class="strip">${s.vd?mark(it):esc(it.t)}${XS(it.t)}</div>
+ <p><b>Step 1:</b> Is this sentence active or passive?${X("Paso 1: ¿Esta oración es activa o pasiva?")}</p>
+ <div class="vb"><button class="vbtn" data-v="0">Active${esOn()?"<small lang=\"es\">Activa</small>":""}</button><button class="vbtn pas" data-v="1">Passive${esOn()?"<small lang=\"es\">Pasiva</small>":""}</button></div>
  <div id="fb"></div><div id="fx"></div>
- <div class="row"><button class="say" id="sayS">🔊 Read it to me</button></div>
+ <div class="row"><button class="say" id="sayS">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayEs">🔊 Español</button>`:""}</div>
  ${navrow(1,1,ss.i===0?"Skills page":"Previous",ss.i===n-1?"See my score":"Next",fin)}`;
- $("#sayS").onclick=()=>say(it.t);
+ $("#sayS").onclick=()=>say(it.t);{const se=$("#sayEs");if(se)se.onclick=()=>sayEs(ES_SENT[it.t]||"")}
  main.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>pickV(+b.dataset.v));
  bindNav(()=>{if(ss.i===0)go("home");else{ss.i--;go("practice")}},()=>{const s2=ss.st[ss.i];if(!(s2.vd&&(!it.p||s2.rd)))return;if(ss.i===n-1)finish();else{ss.i++;go("practice")}});
  paintP();
@@ -776,16 +790,16 @@ function paintP(){
  const it=ss.items[ss.i],s=ss.st[ss.i];
  main.querySelectorAll(".vbtn").forEach(b=>{const v=+b.dataset.v;b.classList.toggle("x",s.picked.includes(v)&&v!==it.p);b.classList.toggle("on",s.vd&&v===it.p);b.disabled=s.vd||s.picked.includes(v)});
  let f="";
- if(s.vd)f=`<div class="fb ${s.vf?"ok":"re"}"><h3>${s.vf?"Yes! ":"Now you've got it. "}It is ${it.p?"passive":"active"}.</h3><p>${why(it)}</p>${it.p?"":"<p>It is already active, so it does not need fixing.</p>"}</div>`;
- else if(s.vt===1)f=`<div class="fb re"><h3>Not yet. Look again.</h3><p>Ask: <b>Who is doing the action?</b> Is the doer at the <b>beginning</b> (active)? Or is the doer after the word <b>by</b>, with <b>is/are/was/were/will be</b> before the action word (passive)?</p></div>`;
+ if(s.vd)f=`<div class="fb ${s.vf?"ok":"re"}"><h3>${s.vf?"Yes! ":"Now you've got it. "}It is ${it.p?"passive":"active"}.</h3><p>${why(it)}${X(whyEs(it))}</p>${it.p?"":`<p>It is already active, so it does not need fixing.${X("Ya es activa; no hay que corregirla.")}</p>`}</div>`;
+ else if(s.vt===1)f=`<div class="fb re"><h3>Not yet. Look again.${X("Todavía no. Mira otra vez. ¿Quién hace la acción? ¿Está al principio (activa) o después de <b>by</b> (pasiva)? Busca is/are/was/were/will be + verbo + by.")}</h3><p>Ask: <b>Who is doing the action?</b> Is the doer at the <b>beginning</b> (active)? Or is the doer after the word <b>by</b>, with <b>is/are/was/were/will be</b> before the action word (passive)?</p></div>`;
  $("#fb").innerHTML=f;
  let x="";
  if(s.vd&&it.p){
-  x=`<p><b>Step 2:</b> Fix it. Rewrite the sentence in <b>active voice</b>.</p>
+  x=`<p><b>Step 2:</b> Fix it. Rewrite the sentence in <b>active voice</b>.${X("Paso 2: Corrígela. Escríbela en voz activa, en inglés.")}</p>
   ${recOff()?"":`<p><button type="button" class="say" id="vbtn">🎥 Say it on video</button></p>`}<form class="fix" id="ff"><input id="fi" autocomplete="off" spellcheck="true" placeholder="Start with the doer…" ${s.rd?"disabled":""} value="${esc(s.typed[s.typed.length-1]||"")}" aria-label="Your active voice sentence"><button class="btn" ${s.rd?"disabled":""}>Check</button></form>`;
-  if(s.rd&&s.ok)x+=`<div class="fb ok"><h3>${s.rt===1?"Perfect fix!":"Good fixing!"}</h3><p class="ex">${esc(it.a[0])}</p></div>`;
-  else if(s.rd)x+=`<div class="fb re"><h3>Here is the active sentence.</h3><p class="ex">${esc(it.a[0])}</p><p>Doer first (<b>${esc(doer(it))}</b>), then the action, then <b>${esc(low(it.s))}</b>. Keep the same tense.</p></div>`;
-  else if(s.rt===1)x+=`<div class="fb re"><h3>Almost. Try one more time.</h3><p>${s.still?"That sentence is still passive. Take out <b>by</b> and the helping verb.":""}</p><p>Who did it? <b>${esc(cap(doer(it)))}</b>. Put the doer first, then the action, then <b>${esc(low(it.s))}</b>. Keep it in the ${T.name.split(" ")[0].toLowerCase()} tense. Check your spelling.</p></div>`;
+  if(s.rd&&s.ok)x+=`<div class="fb ok"><h3>${s.rt===1?"Perfect fix!":"Good fixing!"}${X("¡Muy bien!")}</h3><p class="ex">${esc(it.a[0])}</p></div>`;
+  else if(s.rd)x+=`<div class="fb re"><h3>Here is the active sentence.${X(`Esta es la oración en voz activa. Primero va <b>${esc(doer(it))}</b>, después la acción, y al final <b>${esc(low(it.s))}</b>.`)}</h3><p class="ex">${esc(it.a[0])}</p><p>Doer first (<b>${esc(doer(it))}</b>), then the action, then <b>${esc(low(it.s))}</b>. Keep the same tense.</p></div>`;
+  else if(s.rt===1)x+=`<div class="fb re"><h3>Almost. Try one more time.${X(`Casi. Inténtalo otra vez. ${s.still?"Todavía es pasiva: quita <b>by</b> y el verbo auxiliar. ":""}¿Quién lo hizo? <b>${esc(cap(doer(it)))}</b>. Escríbelo primero, después la acción, y al final <b>${esc(low(it.s))}</b>. Usa el mismo tiempo (${ES_TENSE[T.id][0].toLowerCase()}). Escribe en inglés.`)}</h3><p>${s.still?"That sentence is still passive. Take out <b>by</b> and the helping verb.":""}</p><p>Who did it? <b>${esc(cap(doer(it)))}</b>. Put the doer first, then the action, then <b>${esc(low(it.s))}</b>. Keep it in the ${T.name.split(" ")[0].toLowerCase()} tense. Check your spelling.</p></div>`;
  }
  $("#fx").innerHTML=x;
  const vb=$("#vbtn");if(vb)vb.onclick=()=>openVideo(it,"practice");
@@ -812,7 +826,7 @@ function finish(){
 }
 function done(){
  const r=last(rec(me,T.id)),v=lvl(r.score,r.total);
- main.innerHTML=`<span class="code">${T.name}</span><h1>${v[0]==="Mastery"?"Great work!":"Good effort. Keep practicing!"}</h1>
+ main.innerHTML=`<span class="code">${T.name}</span><h1>${v[0]==="Mastery"?"Great work!":"Good effort. Keep practicing!"}${X(v[0]==="Mastery"?"¡Excelente trabajo!":"Buen esfuerzo. ¡Sigue practicando!")}</h1>
  <div class="score">${r.score}/${r.total}</div><p class="lead"><span class="tag ${v[1]}">${v[0]}</span> · A point means you picked the right voice on the first try, and fixed it if it was passive.</p>
  ${r.missed.length?`<div class="box"><h3>Look at these again</h3><ul>${r.missed.map(k=>{const it=byText(k);if(!it)return"";return`<li>${mark(it)} <b>(${it.p?"passive":"active"})</b>${it.p?`<br>Active: ${esc(it.a[0])}`:""}</li>`}).join("")}</ul></div>`:""}
  ${allDone()?`<div class="box"><h3>The final quiz is open!</h3><p>Go back to the skills page to take it.</p></div>`:""}
@@ -824,14 +838,14 @@ function quiz(){
  const it=qz.items[qz.i],a=qz.a[qz.i],n=qz.items.length,ready=a.v===0||(a.v===1&&a.txt.trim().split(/\s+/).length>=3);
  main.innerHTML=`<span class="code">Final quiz · ${it.tense} tense</span><h2>Sentence ${qz.i+1} of ${n}</h2>
  <div class="dots">${qz.items.map((_,i)=>{const b=qz.a[i];return`<span class="dot ${i===qz.i?"now":""} ${b.v!=null?"y":""}">${i+1}</span>`}).join("")}</div>
- <div class="strip">${esc(it.t)}</div>
- <p><b>Step 1:</b> Active or passive?</p>
- <div class="vb"><button class="vbtn ${a.v===0?"on":""}" data-v="0">Active</button><button class="vbtn pas ${a.v===1?"on":""}" data-v="1">Passive</button></div>
- ${a.v===1?`<p><b>Step 2:</b> Fix it. Rewrite it in active voice.</p><div class="fix"><input id="qi" autocomplete="off" spellcheck="true" placeholder="Start with the doer…" value="${esc(a.txt)}" aria-label="Your active voice sentence"></div>`:a.v===0?`<p class="sm">You said it is already active. No fix needed.</p>`:""}
- <div class="row"><button class="say" id="sayS">🔊 Read it to me</button></div>
+ <div class="strip">${esc(it.t)}${XS(it.t)}</div>
+ <p><b>Step 1:</b> Active or passive?${X("Paso 1: ¿Activa o pasiva?")}</p>
+ <div class="vb"><button class="vbtn ${a.v===0?"on":""}" data-v="0">Active${esOn()?"<small lang=\"es\">Activa</small>":""}</button><button class="vbtn pas ${a.v===1?"on":""}" data-v="1">Passive${esOn()?"<small lang=\"es\">Pasiva</small>":""}</button></div>
+ ${a.v===1?`<p><b>Step 2:</b> Fix it. Rewrite it in active voice.${X("Paso 2: Corrígela en voz activa, en inglés.")}</p><div class="fix"><input id="qi" autocomplete="off" spellcheck="true" placeholder="Start with the doer…" value="${esc(a.txt)}" aria-label="Your active voice sentence"></div>`:a.v===0?`<p class="sm">You said it is already active. No fix needed.</p>`:""}
+ <div class="row"><button class="say" id="sayS">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayEs">🔊 Español</button>`:""}</div>
  <p class="note">You can change your answers before you turn in the quiz.</p>
  ${navrow(1,1,qz.i===0?"Skills page":"Previous",qz.i===n-1?"Turn in my quiz":"Next",ready)}`;
- $("#sayS").onclick=()=>say(it.t);
+ $("#sayS").onclick=()=>say(it.t);{const se=$("#sayEs");if(se)se.onclick=()=>sayEs(ES_SENT[it.t]||"")}
  main.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{a.v=+b.dataset.v;quiz();const q=$("#qi");if(q)q.focus()});
  const qi=$("#qi");if(qi)qi.oninput=()=>{a.txt=qi.value;$("#nx").disabled=qi.value.trim().split(/\s+/).length<3};
  bindNav(()=>{if(qz.i===0)go("home");else{qz.i--;go("quiz")}},()=>{const b=qz.a[qz.i];if(b.v==null||(b.v===1&&b.txt.trim().split(/\s+/).length<3))return;if(qz.i===n-1)turnIn();else{qz.i++;go("quiz")}});
@@ -845,7 +859,7 @@ function turnIn(){
 }
 function quizdone(){
  const r=last(rec(me,"QUIZ")),v=lvl(r.score,10);
- main.innerHTML=`<span class="code">Final quiz</span><h1>${v[0]==="Mastery"?"Great job on the quiz!":"Quiz turned in."}</h1>
+ main.innerHTML=`<span class="code">Final quiz</span><h1>${v[0]==="Mastery"?"Great job on the quiz!":"Quiz turned in."}${X(v[0]==="Mastery"?"¡Muy bien en el examen!":"Examen entregado.")}</h1>
  <div class="score">${r.score}/10</div><p class="lead"><span class="tag ${v[1]}">${v[0]}</span> · Your grade was sent to Mr. Echols.</p>
  ${r.missed.length?`<div class="box"><h3>Look at these again</h3><ul>${r.missed.map(k=>{const it=byText(k);if(!it)return"";return`<li>${mark(it)} <b>(${it.p?"passive":"active"})</b>${it.p?`<br>Active: ${esc(it.a[0])}${r.fixes[k]?`<br><span class="sm">You wrote: ${esc(r.fixes[k])}</span>`:""}`:""}</li>`}).join("")}</ul></div>`:""}
  ${navrow(()=>go("home"),null,"Skills page")}`;
@@ -861,8 +875,8 @@ function video(){
  const v=vid,it=v.it,off=recOff(),can=!off&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
  const back=()=>go(v.from==="practice"?"practice":"home");
  main.innerHTML=`<span class="code">🎥 Record &amp; Play</span><h1>Say it on video</h1>
- <div class="box p"><h3>Your sentence</h3><p class="ex">${esc(it.t)}</p><ol><li>Read the sentence out loud.</li><li>Say if it is <b>active</b> or <b>passive</b>, and how you know.</li><li>Say it in <b>active voice</b>.</li></ol></div>
- <div class="row"><button class="say" id="newS">🔀 New sentence</button><button class="say" id="sayS">🔊 Read it to me</button></div>
+ <div class="box p"><h3>Your sentence</h3><p class="ex">${esc(it.t)}${XS(it.t)}</p><ol><li>Read the sentence out loud.</li><li>Say if it is <b>active</b> or <b>passive</b>, and how you know.</li><li>Say it in <b>active voice</b>.</li></ol>${X("Lee la oración en voz alta. Di si es activa o pasiva y cómo lo sabes. Después dila en voz activa, en inglés.")}</div>
+ <div class="row"><button class="say" id="newS">🔀 New sentence</button><button class="say" id="sayS">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayEs">🔊 Español</button>`:""}</div>
  <div class="cam">${v.blob?`<video id="pb" controls playsinline src="${v.url}"></video>`:`<video id="lv" class="live" autoplay muted playsinline></video>`}${v.state==="rec"?`<span class="rd" id="tm">● REC 0:00</span>`:""}${!v.blob&&!v.stream?`<div class="msg">${off?"🔒 Mr. Echols turned the recorder off.":esc(v.err||(can?"Tap “Turn on camera” to start.":"This Chromebook can’t record video here. Ask Mr. Echols for help."))}</div>`:""}</div>
  <div class="row" id="ctl">${!can?"":v.blob?`<button class="btn" id="sv">💾 Save my video</button><button class="btn ghost" id="again">🔁 Record again</button>`:!v.stream?`<button class="btn" id="on">📷 Turn on camera</button>`:v.state==="rec"?`<button class="btn rec" id="stop">■ Stop</button>`:`<button class="btn rec" id="go">● Record</button><button class="btn ghost" id="off">Turn off camera</button>`}</div>
  ${v.saved?`<div class="fb ${v.sendState==="failed"||v.sendState==="toobig"||v.sendState==="toomany"?"re":"ok"}"><b>Saved!</b> Watch it under “My videos.” ${({sending:"Sending it to Mr. Echols…",sent:"✓ Sent to Mr. Echols.",failed:"It could not be sent to Mr. Echols right now, but it is saved here.",toobig:"It was too long to send, but it is saved here.",toomany:"You sent a lot of videos. This one is saved here.",noconn:""})[v.sendState]||""}</div>`:""}
@@ -872,7 +886,7 @@ function video(){
  if(v.stream&&!v.blob){const lv=$("#lv");if(lv)lv.srcObject=v.stream}
  fixDur($("#pb"));
  $("#newS").onclick=()=>{if(v.state==="rec")return;v.it=pickPassive();if(v.url)URL.revokeObjectURL(v.url);v.blob=null;v.url=null;v.saved=false;v.state="idle";video()};
- $("#sayS").onclick=()=>say(v.it.t);
+ $("#sayS").onclick=()=>say(v.it.t);{const se=$("#sayEs");if(se)se.onclick=()=>sayEs(ES_SENT[v.it.t]||"")}
  const on=$("#on");if(on)on.onclick=()=>{if(!recOff())camOn(v)};
  const offB=$("#off");if(offB)offB.onclick=()=>{stopCam();video()};
  const g=$("#go");if(g)g.onclick=()=>{const types=["video/webm;codecs=vp8,opus","video/webm","video/mp4"],mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
@@ -964,6 +978,25 @@ function loadSent(okMsg){if(!WURL()||!tcode())return teacherSent();TV.busy=true;
   .catch(er=>{TV.busy=false;if(er.message==="code"||er.message==="wait"){try{sessionStorage.removeItem("ap-tcode")}catch(e){}teacherSent();const te=$("#tce");if(te)te.textContent=er.message==="wait"?"Too many wrong codes. Wait 10 minutes.":"The sheet did not accept that code, or it still has the old script. In Control Center, copy the new sheet script, paste it into your sheet's Apps Script, and deploy a new version."}
    else{TV.err="Could not reach your Teacher Watch sheet.";TV.vids=TV.vids||[];teacherSent()}})}
 
+let ES_PICK=null;
+function esPanel(){const el=$("#esp");if(!el)return;
+ const list=((CFGJ&&CFGJ.spanish&&CFGJ.spanish[APPID])||[]).map(first);if(!ES_PICK)ES_PICK=new Set(list);
+ let dev=false;try{dev=localStorage.getItem("ap-es-device")==="1"}catch(e){}
+ const opts=[["*","Everyone"],...STUDENTS.map(n=>[first(n),n])];
+ el.innerHTML=`<h3>🌎 Spanish help (Ayuda en español)</h3><p class="sm">For Spanish speakers learning English. Students you pick see Spanish help lines under the English: directions, hints, feedback, what each sentence means, and the video with Spanish captions. The sentences and answers stay in English. Students cannot turn this on or off.</p>
+ <div class="row" style="margin:6px 0">${opts.map(([k,l])=>`<button class="say ${ES_PICK.has(k)?"on":""}" data-es="${esc(k)}" aria-pressed="${ES_PICK.has(k)}">${ES_PICK.has(k)?"✓ ":""}${esc(l)}</button>`).join("")}</div>
+ <div class="row"><button class="btn" id="essave">Save for all Chromebooks</button><label class="sm" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="esdev" ${dev?"checked":""} style="width:22px;height:22px"> Spanish help on <b>this Chromebook only</b></label></div><p class="sm" id="esmsg" role="status">${list.length?`On now for: ${list.map(x=>x==="*"?"everyone":esc(cap(x))).join(", ")}`:"Off for everyone right now."}</p>`;
+ el.querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>{const k=b.dataset.es;ES_PICK.has(k)?ES_PICK.delete(k):ES_PICK.add(k);esPanel()});
+ $("#esdev").onchange=e=>{try{e.target.checked?localStorage.setItem("ap-es-device","1"):localStorage.removeItem("ap-es-device")}catch(x){}$("#esmsg").textContent=e.target.checked?"Spanish help is on for this Chromebook.":"Spanish help is off for this Chromebook."};
+ $("#essave").onclick=()=>{const GA=window.GateAdmin,m=$("#esmsg");
+  if(!GA){m.textContent="Saving for all Chromebooks works on the live site.";return}
+  if(!GA.hasKey()){m.innerHTML='This computer needs your GitHub key once (same as Kick out). <a href="/control/assign/#key" target="_blank" rel="noopener">Add it</a>, then try again.';return}
+  m.textContent="Saving…";const pick=[...ES_PICK];
+  GA.load().then(j=>{j=j||{};j.spanish=(j.spanish&&typeof j.spanish==="object")?j.spanish:{};if(pick.length)j.spanish[APPID]=pick;else delete j.spanish[APPID];return GA.save(j).then(()=>j)})
+   .then(j=>{CFGJ=CFGJ||{};CFGJ.spanish=j.spanish;m.textContent=pick.length?`Saved. Spanish help is on for ${pick.map(x=>x==="*"?"everyone":cap(x)).join(", ")}. Chromebooks update within about 20 seconds.`:"Saved. Spanish help is off for everyone."})
+   .catch(e=>{m.textContent=e&&e.message==="conflict"?"The settings changed somewhere else. Try again.":"Could not save. Check your GitHub key, then try again."})};
+}
+
 function teacher(){
  if(!teacherOK&&isTeacherMode())teacherOK=true;
  if(!teacherOK){
@@ -980,7 +1013,7 @@ function teacher(){
  const notyet=STUDENTS.filter(n=>!started.includes(n));
  const overview=`<div class="tiles"><div class="tile"><b>${started.length}/${STUDENTS.length}</b><span>students started</span></div><div class="tile"><b>${qb.length}</b><span>took the final quiz</span></div><div class="tile"><b>${qb.length?Math.round(qb.reduce((a,b)=>a+b,0)/qb.length*10)+"%":"—"}</b><span>quiz average (best)</span></div><div class="tile"><b>${qb.filter(x=>x>=8).length}</b><span>quiz Mastery (8+)</span></div></div>
  <div class="box"><h3>Needs reteaching</h3><p>${help.length?help.map(esc).join(", "):"No one yet."}</p><p class="sm">Quiz below 6/10 or a tense below 12/20.</p><h3>Not started</h3><p>${notyet.length?notyet.map(esc).join(", "):"Everyone has started."}</p></div>`;
- const grades=overview+`<div class="box"><h3>Student mastery distribution</h3><p class="sm">Mastery = 80% and up · Near Mastery = 60–79% · Remediation = below 60% (best score)</p>${dist.map(([c,n])=>`<p><b>${c.label}:</b> Mastery ${n.Mastery} · Near Mastery ${n["Near Mastery"]} · Remediation ${n.Remediation}${n.none?` · Not started ${n.none}`:""}</p>`).join("")}</div>
+ const grades=`<div class="box" id="esp"></div>`+overview+`<div class="box"><h3>Student mastery distribution</h3><p class="sm">Mastery = 80% and up · Near Mastery = 60–79% · Remediation = below 60% (best score)</p>${dist.map(([c,n])=>`<p><b>${c.label}:</b> Mastery ${n.Mastery} · Near Mastery ${n["Near Mastery"]} · Remediation ${n.Remediation}${n.none?` · Not started ${n.none}`:""}</p>`).join("")}</div>
  <div class="scroll"><table><thead><tr><th>Student</th>${cols.map(c=>`<th>${c.label}</th>`).join("")}<th></th></tr></thead><tbody>
  ${STUDENTS.map(n=>`<tr><td><b>${n}</b></td>${cols.map(c=>{const r=db[n]&&db[n][c.id];if(!r||!r.runs.length)return`<td>—</td>`;const l=last(r),b=best(r),v=lvl(b,c.tot);const fx=Object.entries(l.fixes||{});return`<td><span class="tag ${v[1]}">${v[0]}</span><br><span class="sm">Best ${b}/${c.tot} · Last ${l.score}/${c.tot} · ${r.runs.length} tr${r.runs.length>1?"ies":"y"}${l.missed.length?`<br><details><summary>Missed ${l.missed.length}</summary>${l.missed.map(k=>typeof k==="number"?`#${k}`:esc(k)).join("<br>")}</details>`:""}${fx.length?`<details><summary>Their rewrites</summary>${fx.map(([k,t])=>`${/^\d+$/.test(k)?"#"+k:esc(k)}<br>→ “${esc(t)}”${fixOk(byText(k),t)?" ✓":""}`).join("<br>")}</details>`:""}<br>${l.when}</span></td>`}).join("")}<td><button class="say" data-r="${n}">${armed===n?"Tap again to clear":"Clear"}</button></td></tr>`).join("")}
  </tbody></table></div><p class="note">Scores are saved on this device. Final quiz grades are also sent to Control Center → Grades.</p>`;
@@ -996,7 +1029,7 @@ function teacher(){
  <p class="sm">Highlight = the doer. Underline = the verb.</p>`;
  main.innerHTML=`<div class="row" style="justify-content:space-between;margin-top:0"><h1 style="margin:0">Teacher view</h1><button class="btn" id="goapp">▶ Go to the app</button></div><div class="row"><button class="btn ${ttab==="grades"?"":"ghost"}" id="tg">Grades</button><button class="btn ${ttab==="key"?"":"ghost"}" id="tk">Answer key</button><button class="btn ${ttab==="rec"?"":"ghost"}" id="tr">Grade Recorder</button><button class="btn ${ttab==="vid"?"":"ghost"}" id="tv">Videos</button></div>${ttab==="grades"?grades:ttab==="key"?key:ttab==="rec"?recorder:`<div id="tsent"></div><div class="box" id="vsw"></div><h2>On this Chromebook</h2><p class="lead">Videos students saved on <b>this Chromebook</b>. Videos are not uploaded anywhere, so open this view on a student’s Chromebook to watch theirs.</p><div class="clips" id="allv"><p class="sm">Loading</p></div>`}${navrow(()=>{teacherOK=false;armed=null;go(me?"home":"start")},null,"Lock and exit")}`;
  $("#goapp").onclick=()=>{if(!me)me="Mr. Echols";go("home")};
- $("#tg").onclick=()=>{ttab="grades";teacher()};$("#tk").onclick=()=>{ttab="key";teacher()};$("#tv").onclick=()=>{ttab="vid";teacher()};$("#tr").onclick=()=>{ttab="rec";teacher()};if(ttab==="rec")bindRec();
+ $("#tg").onclick=()=>{ttab="grades";teacher()};$("#tk").onclick=()=>{ttab="key";teacher()};$("#tv").onclick=()=>{ttab="vid";teacher()};$("#tr").onclick=()=>{ttab="rec";teacher()};if(ttab==="rec")bindRec();if(ttab==="grades")esPanel();
  if(ttab==="vid"){if(TV.vids==null&&!TV.busy)loadSent();else teacherSent()}
  if(ttab==="vid"){try{window.ECVideoSwitch?ECVideoSwitch.mount($("#vsw")):($("#vsw").innerHTML=`<p class="sm">The recorder on/off switch works on the live site and in Control Center.</p>`)}catch(e){}}
  if(ttab==="vid")VDB.all().then(all=>{const box=$("#allv");if(!box)return;all.sort((a,b)=>b.id-a.id);box.innerHTML=all.length?all.map(c=>clipHTML(c,true)).join(""):`<p class="sm">No videos saved on this Chromebook yet.</p>`;bindClips(box,all)}).catch(()=>{const box=$("#allv");if(box)box.innerHTML=`<p class="sm">This browser can’t store videos.</p>`});
