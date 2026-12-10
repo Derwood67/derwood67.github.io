@@ -681,6 +681,8 @@ function esOn(){if(!me)return false;let dev=false;try{dev=localStorage.getItem("
  const L=((CFGJ&&CFGJ.spanish&&CFGJ.spanish[APPID])||[]).map(first);return dev||L.includes("*")||L.includes(first(me))}
 const X=t=>esOn()&&t?`<span class="es" lang="es">${t}</span>`:"";
 const XS=t=>X(esc(ES_SENT[t]||""));
+function speakQueue(parts){try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices();parts.forEach(([t,lang])=>{if(!t)return;const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g," "));u.lang=lang;u.rate=.88;const v=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)})}catch(e){}}
+function sayBoth(en,es){speakQueue([[en,"en-US"],[es,"es-US"]])}
 function sayEs(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g," "));u.lang="es-US";u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 const whyEs=it=>it.p?`Es <b>pasiva</b>: lo que recibe la acción va primero. <b>${esc(it.v)}</b> + <b>by</b> (por) muestra la voz pasiva. El que hace la acción, <b>${esc(doer(it))}</b>, está al final.`:`Es <b>activa</b>: el que hace la acción, <b>${esc(it.s)}</b>, va primero y hace la acción (<b>${esc(it.v)}</b>).`;
 const MAXSEC=60;let vid=null;
@@ -755,7 +757,7 @@ function learn(){
  <div class="vidbox"><video controls preload="metadata" playsinline poster="lesson-poster.jpg" src="${esOn()?"active-passive-voice-lesson-es.mp4":"active-passive-voice-lesson.mp4"}" aria-label="Video lesson: active and passive voice, with captions"></video></div>
  <details class="box"><summary><b>Read the video</b> (all the words the teacher says)</summary>${TRANSCRIPT.map((t,i)=>`<p>${esc(t)}${X(esc(ES_TRANSCRIPT[i]||""))}</p>`).join("")}</details>
  <h2 style="font-size:24px;margin-top:22px">Then read the lesson</h2>
- <div class="row"><button class="say" id="sayL">🔊 Read it to me</button></div>
+ <div class="row"><button class="say" id="sayL">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayLes">🔊 Español</button>`:""}</div>
  <div class="two"><div class="box"><h3>Active voice</h3><p>The <mark>doer</mark> comes <b>first</b> and DOES the action.${X("Voz activa: el que hace la acción va <b>primero</b>.")}</p><p class="ex">${mark(L1)}${XS(L1.t)}</p><p class="sm">The dog did the chasing. The dog is first.</p></div>
  <div class="box p"><h3>Passive voice</h3><p>The thing that GETS the action comes first. The <mark>doer</mark> comes <b>after the word “by.”</b>${X("Voz pasiva: lo que RECIBE la acción va primero. El que hace la acción va después de <b>by</b> (por).")}</p><p class="ex">${mark(L2)}${XS(L2.t)}</p><p class="sm">The dog still did the chasing, but it is at the end.</p></div></div>
  <div class="box"><h3>How to spot passive voice${X("Cómo reconocer la voz pasiva: un verbo auxiliar (is, are, was, were, will be) + un verbo de acción + <b>by</b> y el que hace la acción.")}</h3><ol><li>Find the action word.</li><li>Look for a helping verb in front of it: <b>is, are, was, were, will be</b>.</li><li>Look for the word <b>by</b> and a doer after it.</li><li>If you see all three, it is <b>passive</b>. If the doer is first, it is <b>active</b>.</li></ol></div>
@@ -767,7 +769,8 @@ function learn(){
  <p class="ex">The song is sung by the choir. → <span class="doer">The choir</span> <span class="verb">sings</span> the song.</p></div>
  <p class="sm">Writers use active voice most of the time because it is clear and strong.</p>
  ${navrow(()=>go("home"),()=>{rec(me,"x");db[me].learned=1;save();go("home")},"Skills","I'm ready")}`;
- $("#sayL").onclick=()=>{const c=main.cloneNode(true);c.querySelectorAll("details,.vidbox,h2").forEach(x=>x.remove());say(c.innerText)};
+ $("#sayL").onclick=()=>{const c=main.cloneNode(true);c.querySelectorAll("details,.vidbox,h2,.es,.row").forEach(x=>x.remove());say(c.innerText)};
+ {const b=$("#sayLes");if(b)b.onclick=()=>{const t=[...main.querySelectorAll(".box .es")].filter(x=>!x.closest("details")).map(x=>x.innerText.trim()).filter(Boolean).join(". ");sayEs(t)}}
  bindNav(()=>go("home"),()=>{db[me]=db[me]||{};db[me].learned=1;save();go("home")});
 }
 
@@ -779,9 +782,9 @@ function practice(){
  <p><b>Step 1:</b> Is this sentence active or passive?${X("Paso 1: ¿Esta oración es activa o pasiva?")}</p>
  <div class="vb"><button class="vbtn" data-v="0">Active${esOn()?"<small lang=\"es\">Activa</small>":""}</button><button class="vbtn pas" data-v="1">Passive${esOn()?"<small lang=\"es\">Pasiva</small>":""}</button></div>
  <div id="fb"></div><div id="fx"></div>
- <div class="row"><button class="say" id="sayS">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayEs">🔊 Español</button>`:""}</div>
+ <div class="row"><button class="say" id="sayS">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayEs">🔊 Español</button><button class="say" id="sayBoth">🔊 English + Español</button>`:""}</div>
  ${navrow(1,1,ss.i===0?"Skills page":"Previous",ss.i===n-1?"See my score":"Next",fin)}`;
- $("#sayS").onclick=()=>say(it.t);{const se=$("#sayEs");if(se)se.onclick=()=>sayEs(ES_SENT[it.t]||"")}
+ $("#sayS").onclick=()=>say(it.t);{const se=$("#sayEs");if(se)se.onclick=()=>sayEs(ES_SENT[it.t]||"");const sb=$("#sayBoth");if(sb)sb.onclick=()=>sayBoth(it.t,ES_SENT[it.t]||"")}
  main.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>pickV(+b.dataset.v));
  bindNav(()=>{if(ss.i===0)go("home");else{ss.i--;go("practice")}},()=>{const s2=ss.st[ss.i];if(!(s2.vd&&(!it.p||s2.rd)))return;if(ss.i===n-1)finish();else{ss.i++;go("practice")}});
  paintP();
@@ -842,10 +845,10 @@ function quiz(){
  <p><b>Step 1:</b> Active or passive?${X("Paso 1: ¿Activa o pasiva?")}</p>
  <div class="vb"><button class="vbtn ${a.v===0?"on":""}" data-v="0">Active${esOn()?"<small lang=\"es\">Activa</small>":""}</button><button class="vbtn pas ${a.v===1?"on":""}" data-v="1">Passive${esOn()?"<small lang=\"es\">Pasiva</small>":""}</button></div>
  ${a.v===1?`<p><b>Step 2:</b> Fix it. Rewrite it in active voice.${X("Paso 2: Corrígela en voz activa, en inglés.")}</p><div class="fix"><input id="qi" autocomplete="off" spellcheck="true" placeholder="Start with the doer…" value="${esc(a.txt)}" aria-label="Your active voice sentence"></div>`:a.v===0?`<p class="sm">You said it is already active. No fix needed.</p>`:""}
- <div class="row"><button class="say" id="sayS">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayEs">🔊 Español</button>`:""}</div>
+ <div class="row"><button class="say" id="sayS">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayEs">🔊 Español</button><button class="say" id="sayBoth">🔊 English + Español</button>`:""}</div>
  <p class="note">You can change your answers before you turn in the quiz.</p>
  ${navrow(1,1,qz.i===0?"Skills page":"Previous",qz.i===n-1?"Turn in my quiz":"Next",ready)}`;
- $("#sayS").onclick=()=>say(it.t);{const se=$("#sayEs");if(se)se.onclick=()=>sayEs(ES_SENT[it.t]||"")}
+ $("#sayS").onclick=()=>say(it.t);{const se=$("#sayEs");if(se)se.onclick=()=>sayEs(ES_SENT[it.t]||"");const sb=$("#sayBoth");if(sb)sb.onclick=()=>sayBoth(it.t,ES_SENT[it.t]||"")}
  main.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{a.v=+b.dataset.v;quiz();const q=$("#qi");if(q)q.focus()});
  const qi=$("#qi");if(qi)qi.oninput=()=>{a.txt=qi.value;$("#nx").disabled=qi.value.trim().split(/\s+/).length<3};
  bindNav(()=>{if(qz.i===0)go("home");else{qz.i--;go("quiz")}},()=>{const b=qz.a[qz.i];if(b.v==null||(b.v===1&&b.txt.trim().split(/\s+/).length<3))return;if(qz.i===n-1)turnIn();else{qz.i++;go("quiz")}});
@@ -876,7 +879,7 @@ function video(){
  const back=()=>go(v.from==="practice"?"practice":"home");
  main.innerHTML=`<span class="code">🎥 Record &amp; Play</span><h1>Say it on video</h1>
  <div class="box p"><h3>Your sentence</h3><p class="ex">${esc(it.t)}${XS(it.t)}</p><ol><li>Read the sentence out loud.</li><li>Say if it is <b>active</b> or <b>passive</b>, and how you know.</li><li>Say it in <b>active voice</b>.</li></ol>${X("Lee la oración en voz alta. Di si es activa o pasiva y cómo lo sabes. Después dila en voz activa, en inglés.")}</div>
- <div class="row"><button class="say" id="newS">🔀 New sentence</button><button class="say" id="sayS">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayEs">🔊 Español</button>`:""}</div>
+ <div class="row"><button class="say" id="newS">🔀 New sentence</button><button class="say" id="sayS">🔊 Read it to me</button>${esOn()?`<button class="say" id="sayEs">🔊 Español</button><button class="say" id="sayBoth">🔊 English + Español</button>`:""}</div>
  <div class="cam">${v.blob?`<video id="pb" controls playsinline src="${v.url}"></video>`:`<video id="lv" class="live" autoplay muted playsinline></video>`}${v.state==="rec"?`<span class="rd" id="tm">● REC 0:00</span>`:""}${!v.blob&&!v.stream?`<div class="msg">${off?"🔒 Mr. Echols turned the recorder off.":esc(v.err||(can?"Tap “Turn on camera” to start.":"This Chromebook can’t record video here. Ask Mr. Echols for help."))}</div>`:""}</div>
  <div class="row" id="ctl">${!can?"":v.blob?`<button class="btn" id="sv">💾 Save my video</button><button class="btn ghost" id="again">🔁 Record again</button>`:!v.stream?`<button class="btn" id="on">📷 Turn on camera</button>`:v.state==="rec"?`<button class="btn rec" id="stop">■ Stop</button>`:`<button class="btn rec" id="go">● Record</button><button class="btn ghost" id="off">Turn off camera</button>`}</div>
  ${v.saved?`<div class="fb ${v.sendState==="failed"||v.sendState==="toobig"||v.sendState==="toomany"?"re":"ok"}"><b>Saved!</b> Watch it under “My videos.” ${({sending:"Sending it to Mr. Echols…",sent:"✓ Sent to Mr. Echols.",failed:"It could not be sent to Mr. Echols right now, but it is saved here.",toobig:"It was too long to send, but it is saved here.",toomany:"You sent a lot of videos. This one is saved here.",noconn:""})[v.sendState]||""}</div>`:""}
@@ -886,7 +889,7 @@ function video(){
  if(v.stream&&!v.blob){const lv=$("#lv");if(lv)lv.srcObject=v.stream}
  fixDur($("#pb"));
  $("#newS").onclick=()=>{if(v.state==="rec")return;v.it=pickPassive();if(v.url)URL.revokeObjectURL(v.url);v.blob=null;v.url=null;v.saved=false;v.state="idle";video()};
- $("#sayS").onclick=()=>say(v.it.t);{const se=$("#sayEs");if(se)se.onclick=()=>sayEs(ES_SENT[v.it.t]||"")}
+ $("#sayS").onclick=()=>say(v.it.t);{const se=$("#sayEs");if(se)se.onclick=()=>sayEs(ES_SENT[v.it.t]||"");const sb=$("#sayBoth");if(sb)sb.onclick=()=>sayBoth(v.it.t,ES_SENT[v.it.t]||"")}
  const on=$("#on");if(on)on.onclick=()=>{if(!recOff())camOn(v)};
  const offB=$("#off");if(offB)offB.onclick=()=>{stopCam();video()};
  const g=$("#go");if(g)g.onclick=()=>{const types=["video/webm;codecs=vp8,opus","video/webm","video/mp4"],mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
