@@ -99,7 +99,7 @@ input{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);b
 #cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
 </style>
-<script data-login>
+<script data-login data-unblock="ravi">
 (function(){
   var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
   var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
@@ -134,7 +134,10 @@ input{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);b
   var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
   var current="", locked=false, shown="", denied="";
   function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
-  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  /* data-unblock / classgate.json apps[APP].unblock: names blocked site-wide that THIS app still lets in */
+  var UNB=attr("data-unblock").split(",").map(first).filter(Boolean);
+  function unblocked(n){var s=(CFG&&CFG.apps&&CFG.apps[APP])||{},u=UNB.concat((s.unblock||[]).map(first));return u.indexOf(first(n))>-1}
+  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1&&!unblocked(n)}
   function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
   function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
   function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
@@ -213,7 +216,7 @@ input{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);b
   }
   window.ClassGate={
     /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
-    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length&&!UNB.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
     name:function(){return ssGet(NAME_KEY)||""},
     app:function(){return APP},
     /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
@@ -236,7 +239,7 @@ input{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);b
       var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
     return true}
   function sweep(){if(locked)return;if(kickCheck())return;
-    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(lsGet(LOCK_KEY)&&BLOCKED.length&&!UNB.length){locked=true;showBlocked();return}
     if(appLocked()){showAppLocked();return}
     var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
     for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
@@ -265,7 +268,7 @@ input{font:inherit;font-size:16px;min-height:52px;border:2px solid var(--line);b
     if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
     if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
   function start(){
-    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(lsGet(LOCK_KEY)&&BLOCKED.length&&!UNB.length){locked=true;showBlocked();return}
     var n=ssGet(NAME_KEY);
     if(n&&isBlocked(n)){lock();return}
     if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
