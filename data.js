@@ -207,6 +207,7 @@ const GALLERY = [
   ["Literacy","Minute Word Sprint","One-minute word practice.","minute-word-sprint/"],
   ["Literacy","Word Parts Workshop","Word-part practice with a narrated bingo game and sentence writing.","word-parts/"],
   ["Literacy","Active & Passive Voice","Grades 4–5 grammar: a narrated video lesson, 120 practice sentences in present, past and future tense (random sets), a two-page essay to correct, and a five-paragraph essay with prompts and examples. Spanish help, student video recording, teacher messages and a teacher dashboard with a grade recorder.","active-passive-voice/?visitor"],
+  ["Literacy","Voice Detectives (e-learning course)","An Articulate Storyline-style course for Grades 4–5: help Maya find the doer in every sentence and turn passive sentences into active ones. Narrated slides, captions, tap-and-sort activities and scored checks.","active-passive-voice/course/"],
   ["Literacy","Spelling Studio","Grades 3–12: students write a sentence with each word; made-up words are rejected.","spelling/"],
   ["Literacy","Crack the Code","Decoding practice.","crack-the-code/"],
   ["Literacy","Word Wise Bingo","Vocabulary bingo for the class.","word-wise-bingo/"],
