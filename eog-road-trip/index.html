@@ -168,7 +168,7 @@ td.code{font-family:var(--display);font-weight:800;white-space:nowrap}
   var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
   var current="", locked=false, shown="", denied="";
   function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
-  function isBlocked(n){return BLOCKED.indexOf(first(n))>-1}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1}
   function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
   function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
   function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
@@ -176,7 +176,9 @@ td.code{font-family:var(--display);font-weight:800;white-space:nowrap}
   function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
   function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
   /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
-  function teacher(){return ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* Teacher mode: the teacher code opens EVERY app on this browser for 10 hours (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
+  var TEACH_UNTIL="echols-classgate-teacher-until";function teachLs(){return +(lsGet(TEACH_UNTIL)||0)>Date.now()}
+  function teacher(){return ssGet(TEACH_KEY)==="1"||teachLs()||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
   /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
   function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
   /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
@@ -192,7 +194,7 @@ td.code{font-family:var(--display);font-weight:800;white-space:nowrap}
   function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
   function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
   function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
-  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();if(teachLs()){b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>Teacher mode · all apps</span><button type="button">Turn off</button>';b.querySelector("button").onclick=function(){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);location.reload()};document.body.appendChild(b);return}var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
   function showBlocked(){shown="blocked";
     var o=overlay('<h2>You have been locked out until further notice.</h2>'+
       '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
@@ -202,7 +204,7 @@ td.code{font-family:var(--display);font-weight:800;white-space:nowrap}
   }
   /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
   function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
-    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+10*36e5));location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
   var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
   var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
   function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
@@ -247,7 +249,7 @@ td.code{font-family:var(--display);font-weight:800;white-space:nowrap}
   }
   window.ClassGate={
     /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
-    check:function(n){if(lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
     name:function(){return ssGet(NAME_KEY)||""},
     app:function(){return APP},
     /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
@@ -270,7 +272,7 @@ td.code{font-family:var(--display);font-weight:800;white-space:nowrap}
       var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
     return true}
   function sweep(){if(locked)return;if(kickCheck())return;
-    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
     if(appLocked()){showAppLocked();return}
     var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
     for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
@@ -299,7 +301,7 @@ td.code{font-family:var(--display);font-weight:800;white-space:nowrap}
     if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
     if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
   function start(){
-    if(lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
     var n=ssGet(NAME_KEY);
     if(n&&isBlocked(n)){lock();return}
     if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
