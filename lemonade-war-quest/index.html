@@ -89,6 +89,9 @@ dialog input{font:20px var(--body);padding:10px;width:100%;margin:8px 0;border:2
 <style>
 #cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 #cg-ov *{box-sizing:border-box}
+#cg-pz{position:fixed;inset:0;z-index:2147483600;background:rgba(20,28,36,.97);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-pz .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:440px;width:100%;padding:28px 24px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:19px;line-height:1.45}
+#cg-pz h2{margin:0;font-size:1.7rem}#cg-pz p{margin:0}#cg-pz .cg-saved{background:#eaf6ef;border-radius:10px;padding:10px 12px;font-size:.95rem}
 #cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
 #cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
 #cg-ov p{margin:0}
@@ -247,7 +250,19 @@ dialog input{font:20px var(--body);padding:10px;width:100%;margin:8px 0;border:2
       var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
       var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
     return true}
-  function sweep(){if(locked)return;if(kickCheck())return;
+  /* Pause (Control Center → Pause everyone): {"*" or app folder: time paused} in /classgate.json; a pause older than 12 hours is ignored.
+     The Paused screen sits on top of the app and lifts by itself, so nothing the student was doing is lost. */
+  var PAUSE={},OWN_PAUSE=["math-module-review","tomb-of-world-treasures"];
+  function pzLive(t){t=+t||0;return t>0&&Date.now()-t<43200000}
+  function pausedNow(){if(teacher()||demoOn()||OWN_PAUSE.indexOf(APP)>-1)return false;return pzLive(PAUSE["*"])||pzLive(PAUSE[APP])||(!!BOOK&&pzLive(PAUSE[APP+":"+BOOK]))}
+  function pzBlock(e){if(document.getElementById("cg-pz")){e.preventDefault();e.stopImmediatePropagation()}}
+  function pauseCheck(){var p=document.getElementById("cg-pz"),on=pausedNow();
+    if(on&&!p){p=document.createElement("div");p.id="cg-pz";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-live","assertive");
+      p.innerHTML='<div class="cg-card"><div style="font-size:3rem;line-height:1" aria-hidden="true">⏸️</div><h2>Paused</h2><p><b>Mr. Echols paused the apps.</b> Eyes up front, please!</p><p class="cg-saved">✅ Your work is saved. This screen goes away by itself when Mr. Echols starts the apps again.</p></div>';
+      document.body.appendChild(p);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}
+      Array.prototype.forEach.call(document.querySelectorAll("audio,video"),function(m){try{m.pause()}catch(x){}});try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(x){}}
+    else if(!on&&p)p.remove()}
+  function sweep(){pauseCheck();if(locked)return;if(kickCheck())return;
     if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
     if(appLocked()){showAppLocked();return}
     var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
@@ -266,7 +281,7 @@ dialog input{font:20px var(--body);padding:10px;width:100%;margin:8px 0;border:2
     return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
       if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
       if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
-      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};sweep()}).catch(function(){})}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};PAUSE=(j.pause&&typeof j.pause==="object")?j.pause:{};sweep()}).catch(function(){})}
   var ready=Promise.resolve();
   function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
     var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
@@ -282,9 +297,10 @@ dialog input{font:20px var(--body);padding:10px;width:100%;margin:8px 0;border:2
     if(n&&isBlocked(n)){lock();return}
     if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
     if(needLogin&&!n&&!teacher())showLogin();else badge();
+    ["keydown","keypress","click","submit","input","pointerdown","mousedown","touchstart"].forEach(function(t){document.addEventListener(t,pzBlock,true)});
     if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
       document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
-    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,15000);
     document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
   }
   if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
