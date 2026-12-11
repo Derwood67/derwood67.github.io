@@ -131,15 +131,15 @@ const views = {
     </div></section>`;
   },
   gallery(){
-    const cats = ["All", ...Object.keys(CAT)];
+    const cats = ["Featured", `All apps (${GALLERY.length})`, ...Object.keys(CAT).filter(c=>GALLERY.some(g=>g.cat===c))];
     return `<section class="cs-hero"><div class="wrap">
       <p class="eyebrow">Gallery</p><h1>Classroom apps</h1>
-      <p class="lede">Games, practice tools and review activities I designed and used with students. Filter by subject and open any app to try it.</p>
+      <p class="lede">Games, lessons and review activities I designed and used with students. Start with the featured apps, or filter by subject to see them all.</p>
     </div></section>
     <section style="padding-top:0"><div class="wrap">
       <div class="filters" role="group" aria-label="Filter by subject">${cats.map((c,i)=>`<button type="button" data-cat="${esc(c)}" aria-pressed="${i===0}">${esc(c)}</button>`).join("")}</div>
       <div class="gallery" id="gal">${GALLERY.map(g=>{const [bg,fg,glyph]=CAT[g.cat];return `
-        <a class="tile" data-cat="${esc(g.cat)}" href="${g.url}" ${ext}>
+        <a class="tile" data-cat="${esc(g.cat)}" data-f="${g.featured?1:0}" href="${g.url}" ${ext}${g.featured?"":" hidden"}>
           <div class="tile-art" style="background:${bg};color:${fg}" aria-hidden="true">${glyph}</div>
           <div class="tile-body"><span class="tag" style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${fg}">${esc(g.cat)}</span><h4>${esc(g.title)}</h4><p>${esc(g.desc)}</p></div>
         </a>`}).join("")}</div>
@@ -231,7 +231,7 @@ function wireFilters(){
   btns.forEach(b => b.addEventListener("click", () => {
     btns.forEach(x => x.setAttribute("aria-pressed", x===b));
     const cat = b.dataset.cat;
-    document.querySelectorAll("#gal .tile").forEach(t => t.hidden = !(cat==="All" || t.dataset.cat===cat));
+    document.querySelectorAll("#gal .tile").forEach(t => t.hidden = !(cat==="Featured" ? t.dataset.f==="1" : cat.startsWith("All") || t.dataset.cat===cat));
   }));
 }
 

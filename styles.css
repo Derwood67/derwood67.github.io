@@ -163,3 +163,25 @@ section{padding:88px 0}
 .item .links a{color:var(--teal);text-decoration:none}
 .item .links a:hover{text-decoration:underline}
 .payoff{margin:14px 0 0;font-weight:600;color:var(--teal);display:flex;gap:8px;align-items:baseline}
+
+.tile-body p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile[hidden]{display:none}
+
+/* Sleeker gallery and sample cards */
+.gallery{gap:16px}
+.tile{position:relative;border-color:rgba(28,34,48,.08);box-shadow:0 1px 2px rgba(28,34,48,.04);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);box-shadow:0 2px 4px rgba(28,34,48,.05),0 14px 32px rgba(28,34,48,.10);border-color:rgba(28,34,48,.16)}
+.tile-art{width:44px;height:44px;margin:20px 20px 0;border-radius:12px;font:600 18px/1 var(--serif)}
+.tile-body{padding:14px 20px 22px}
+.tile-body .tag{display:block;margin-bottom:6px;font-size:11px!important}
+.tile-body h4{font-size:17px;margin-bottom:6px}
+.tile::after{content:"↗";position:absolute;top:18px;right:20px;font-size:16px;color:var(--ink-2);opacity:0;transform:translate(-4px,4px);transition:opacity .2s,transform .2s}
+.tile:hover::after,.tile:focus-visible::after{opacity:1;transform:none}
+.filters{gap:6px}
+.filters button{transition:background .15s,color .15s,border-color .15s}
+.filters button:hover{border-color:var(--ink-2);color:var(--ink)}
+.item{border-color:rgba(28,34,48,.08);box-shadow:0 1px 2px rgba(28,34,48,.04);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.item:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(28,34,48,.05),0 14px 32px rgba(28,34,48,.10);border-color:rgba(28,34,48,.16)}
+@media(max-width:600px){.gallery{grid-template-columns:minmax(0,1fr)}.tile{flex-direction:row;align-items:flex-start}.tile-art{flex:none;margin:18px 0 0 16px}.tile-body{padding:16px 16px 18px 14px}.tile::after{display:none}}
+@media(prefers-reduced-motion:reduce){.tile,.item,.tile::after{transition:none}.tile:hover,.item:hover{transform:none}}
+@media(max-width:600px){.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-24px;padding:0 24px 2px}.filters::-webkit-scrollbar{display:none}.filters button{flex:none}}
