@@ -31,6 +31,8 @@ window.GateAdmin=(function(){
     if(c.meetOn)o.meetOn=true;
     /* Kick out: {"firstname" or "*": until-time}; times already past are dropped */
     if(c.kick&&typeof c.kick==="object"){var now=Date.now(),k={};Object.keys(c.kick).forEach(function(n){var f=n==="*"?"*":first(n),t=+c.kick[n]||0;if(f&&t>now)k[f]=Math.max(t,k[f]||0)});if(Object.keys(k).length)o.kick=k}
+    /* Pause (teacher dashboards): {"app-folder" or "*": time it was paused}; a pause older than 12 hours is dropped */
+    if(c.pause&&typeof c.pause==="object"){var pnow=Date.now(),pz={};Object.keys(c.pause).forEach(function(a){var t=+c.pause[a]||0;if(/^[\w:*-]+$/.test(a)&&t>0&&pnow-t<43200000)pz[a]=t});if(Object.keys(pz).length)o.pause=pz}
     if(Array.isArray(c.confBooked))o.confBooked=c.confBooked.filter(function(k){return typeof k==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(k)}).filter(function(k,i,a){return a.indexOf(k)===i}).sort();  /* taken parent-conference times (/conferences/) */
     Object.keys(c.apps||{}).forEach(function(k){var s=c.apps[k]||{};o.apps[k]=s.mode==="assigned"?{mode:"assigned",students:(s.students||[]).map(first).filter(Boolean)}:{mode:s.mode==="locked"?"locked":"open"}});
     /* Reading tool box: each student's assigned tools ({"firstname":["read","font",...]}) */
