@@ -252,3 +252,40 @@ const WRITING = [
 // Grade 4 and 5 results. Add real numbers here and they appear on case study 01.
 // Example: ["Students meeting reading goals", "from 40% to 65%", "Fall to winter MOY, intervention groups"]
 const RESULTS = [];
+
+// Two portfolios. Each grade band picks its own case studies, apps and samples.
+const SIXTWELVE_APPS = ["fluency-studio/","comprehension-studio/","english-learner-studio/","active-passive-voice/","active-passive-voice/course/","spelling/"];
+const BANDS = {
+  "3-5": {
+    label: "Grades 3–5",
+    cases: ["reading45","novel","tools"],
+    gallery: GALLERY.filter(g => g.url === B + "spelling/" || !SIXTWELVE_APPS.some(p => g.url === B + p)),
+    writing: WRITING,
+    writingLede: "Original passages, assessments and differentiated classwork written for Grades 3–5.",
+    eyebrow: "Grades 3–5 portfolio · ELA, math and science",
+    h1: "I design learning that <em>teachers trust</em> and students enjoy.",
+    lede: "I’m Darren D. Echols, a Grade 4 and 5 teacher. I write standards-aligned reading passages and questions, build the apps my class uses every day, and track what students learn.",
+    stats: [["4 and 5","the grades I teach, write for and track data in"],["30+","learning apps students use through Google Classroom"],["3","complete novel studies from one reusable builder"],["6","original writing samples, free to read"]],
+  },
+  "6-12": {
+    label: "Grades 6–12",
+    cases: ["ela","tools"],
+    gallery: [
+      ...GALLERY.filter(g => SIXTWELVE_APPS.some(p => g.url === B + p)).map(g => ({...g, featured:true})),
+      {cat:"Literacy",title:"Theme Detectives",desc:"Grade 7 course: finding a story’s message beyond its topic.",url:C+"theme-detectives/",featured:true},
+      {cat:"Writing",title:"Build the Case",desc:"Grade 9 course: claim, evidence and reasoning in argument writing.",url:C+"build-the-case/",featured:true},
+      {cat:"Literacy",title:"The Power of the Podium",desc:"Grade 11 course: rhetoric in Douglass’s Fourth of July speech.",url:C+"power-of-the-podium/",featured:true},
+    ],
+    writing: [
+      ["Course catalog","Grades 6–12 ELA Course Library","All 36 courses across six strands, from Grade 6 to Grade 12.",C],
+      ["Storyboards","36 Course Storyboards","Slide-by-slide storyboards: on-screen text, narration, interactions and feedback.",C+"storyboards/"],
+      ["Argument writing","Build the Case: Claim, Evidence, Reasoning","A Grade 9 course with an original scenario and scored practice.",C+"build-the-case/"],
+      ["Primary sources","The Power of the Podium","A Grade 11 course on rhetoric in Frederick Douglass’s Fourth of July speech.",C+"power-of-the-podium/"],
+    ],
+    writingLede: "Course writing for Grades 6–12: storyboards, scenarios, practice items and feedback.",
+    eyebrow: "Grades 6–12 portfolio · ELA courses and e-learning",
+    h1: "I design ELA courses that take students from <em>reading closely</em> to writing with purpose.",
+    lede: "I’m Darren D. Echols. I’ve taught Grade 9 English in Florida, Grades 7–12 reading as a coach, and Years 6–11 in England. I designed a 36-course ELA library for Grades 6–12 and video-led studios for fluency, comprehension and English learners.",
+    stats: [["36","ELA e-learning courses for Grades 6–12"],["6","literacy strands, each climbing a grade at a time"],["3","video-led studios for fluency, comprehension and English learners"],["7–12","grades I’ve taught in Florida and England"]],
+  },
+};
