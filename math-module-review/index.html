@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Module Review</title>
+<meta name="description" content="An interactive math review app for grade 4 and grade 5 students, organized by the six Eureka Math squared modules and tagged with NC math standards. Students sign in with a first name, pick a module or a mixed end-of-grade review, and answer randomized multiple-choice questions with fraction bars, angles, grids and boxes, hints, read-aloud and simple explanations. A teacher dashboard shows class scores and standards to reteach.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging classroom coach — clear, never babyish.
+   IDEA: a graph-paper math notebook; each module is a page you work through.
+   PICTURE: the live question card, with drawn fraction bars, angles, grids and boxes.
+   COLOUR and TYPE: paper white + cobalt ink, sunflower for shading, tomato for the one call to action; Fredoka titles, Lexend body (easy to read).
+   LAYOUT: one centered column up to 920px; cards in a 3-up grid that stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f0,#11141d);--paper:light-dark(#fff,#1a1f2c);--ink:light-dark(#18203a,#eef1f8);--mut:light-dark(#596179,#a6afc5);--blue:light-dark(#1f4fd8,#86a6ff);--sun:light-dark(#ffc93c,#d9a52a);--tom:light-dark(#df472d,#ff7c5f);--line:light-dark(#e1e5ef,#283043);--ok:light-dark(#12804a,#4fd18b);--bad:light-dark(#bf3529,#ff8a7a);--okbg:light-dark(#e6f6ec,#14301f);--badbg:light-dark(#fdecea,#3a1b18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+body.dys{font-size:19px;letter-spacing:.04em;word-spacing:.12em;line-height:1.8}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);padding:8px 16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 48px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.12;margin:0 .14em}.f i{font-style:normal;padding:0 .22em}.f i:first-child{border-bottom:2px solid currentColor}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Math Module Review" data-subject="math" data-tags="Grade 4|Grade 5|Modules 1–6|NC math|Printable worksheets"></script>
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  /* Teacher mode: the teacher code opens EVERY app on this browser for 10 hours (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
+  var TEACH_UNTIL="echols-classgate-teacher-until";function teachLs(){return +(lsGet(TEACH_UNTIL)||0)>Date.now()}
+  function teacher(){return ssGet(TEACH_KEY)==="1"||teachLs()||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();if(teachLs()){b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>Teacher mode · all apps</span><button type="button">Turn off</button>';b.querySelector("button").onclick=function(){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);location.reload()};document.body.appendChild(b);return}var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+10*36e5));location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><span class="cg-small">Mr. Echols: type your teacher code here to open every app.</span><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      /* the teacher code typed in the name box turns on teacher mode for every app (same as Teacher preview) */
+      if(/^\d{3,8}$/.test(raw)){busy=true;checkCode(raw).then(function(r){busy=false;if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+10*36e5));location.reload();return}o.querySelector("#cg-name").value="";msg.textContent=CODE_MSG[r]||"That code is not right."});return}
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  /* Kick out (Control Center → Kick out): classgate.json "kick" = {"firstname": until-time, "*": until-time for everyone}.
+     A kicked student is signed out of every app and can't sign back in until that time. Mr. Echols (teacher preview) is never kicked. */
+  var KICK={}, KICKED_KEY="echols-classgate-kicked";
+  function kickUntil(n){var f=first(n),now=Date.now(),u=0;if(!f)return 0;[KICK["*"],KICK[f]].forEach(function(t){t=+t||0;if(t>now&&t>u)u=t});return u}
+  function kickCheck(){if(teacher()||demoOn())return false;
+    var names=[ssGet(NAME_KEY),current,ssGet(KICKED_KEY)].concat(saved(),watched()),u=0,who="";
+    for(var i=0;i<names.length;i++){var t=kickUntil(names[i]);if(t>u){u=t;who=names[i]}}
+    if(!u){if(shown==="kicked"){ssSet(KICKED_KEY,null);location.reload()}return false}
+    if(shown!=="kicked"){shown="kicked";ssSet(KICKED_KEY,who);ssSet(NAME_KEY,null);try{clearSaved()}catch(e){}current="";
+      var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
+      var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
+    return true}
+  function sweep(){if(locked)return;if(kickCheck())return;
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+<style>
+.top{background:var(--paper);border-bottom:2px solid var(--line)}
+.top .in{max-width:920px;margin:0 auto;padding:8px max(4vw,14px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{font-family:Fredoka,sans-serif;font-weight:600;font-size:20px;color:var(--blue);margin-right:auto;display:flex;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.coin{width:16px;height:16px;border-radius:50%;background:var(--sun);border:2px solid #b8860b}
+.tg[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.small{font-size:14px;padding:6px 12px}
+</style>
+<header class="top"><div class="in">
+  <div class="brand" style="font-size:17px"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="var(--blue)"/><path d="M7 13h12M13 7v12" stroke="var(--sun)" stroke-width="3.5" stroke-linecap="round"/></svg>Math Module Review</div>
+  <span class="chip" id="who" hidden></span>
+  <span class="chip" id="coins" hidden><span class="coin"></span><b id="cn">0</b></span>
+  <button class="tg small" id="dysBtn" aria-pressed="false" title="Larger, more spaced-out text">Easy-read text</button>
+  <button class="small" id="prBtn">🖨 Print a worksheet</button>
+</div></header>
+
+<style>
+.card{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:0 6px 0 var(--line)}
+.signin{max-width:520px;margin:6vh auto 0;text-align:center}
+.signin h1{font-size:clamp(32px,6vw,46px);margin:10px 0 8px}
+.signin p{color:var(--mut);margin:0 0 18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.signin input{flex:1 1 200px;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-size:18px;background:var(--bg)}
+.go{background:var(--tom);border-color:var(--tom);color:#fff;font-weight:600}
+.msg{min-height:26px;margin-top:10px;color:var(--bad);font-weight:500}
+.note{font-size:14px;color:var(--mut)}
+</style>
+<main class="wrap" id="app" aria-live="polite">
+  <div class="card signin">
+    <h1>Math Module Review</h1>
+    <p>Loading…</p>
+  </div>
+</main>
+
+<style>
+.hero{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.hero h1{font-size:clamp(30px,5vw,44px)}
+.hero p{margin:6px 0 0;color:var(--mut)}
+.seg{display:flex;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;font-weight:600;min-width:110px}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.mod{text-align:left;display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:18px;border:2px solid var(--line);background:var(--paper);box-shadow:0 5px 0 var(--line);transition:transform .15s}
+.mod:hover{transform:translateY(-3px)}
+.mod .n{font-family:Fredoka,sans-serif;font-size:15px;font-weight:600;color:var(--blue)}
+.mod h3{font-size:20px}
+.stds{display:flex;flex-wrap:wrap;gap:4px}.stds span{font-size:13px;padding:2px 7px;border-radius:6px;background:var(--bg);color:var(--mut);white-space:nowrap}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.mod .best{font-size:14px;color:var(--mut)}
+.mod.mix{background:var(--blue);color:#fff;border-color:var(--blue)}.mod.mix .n,.mod.mix .best{color:#fff}.mod.mix .stds span{background:rgba(255,255,255,.18);color:#fff}
+</style>
+
+<style>
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}.dots i.on{outline:3px solid var(--blue);outline-offset:1px}.dots i.r{background:var(--ok)}.dots i.w{background:var(--bad)}
+.std{font-size:14px;font-weight:600;color:var(--blue)}
+.qtext{font-size:clamp(20px,2.6vw,25px);font-weight:500;line-height:1.45;margin:4px 0 14px}
+.pics{display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin:4px 0 16px;color:var(--ink)}
+.pics svg{max-width:100%;height:auto}
+.pics svg text{font:600 14px Lexend,sans-serif;fill:currentColor}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;font-size:19px;padding:12px 14px;min-height:60px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+.opt b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:2px solid var(--line);font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.r{border-color:var(--ok);background:var(--okbg)}.opt.r b{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.w{border-color:var(--bad);background:var(--badbg);text-decoration:line-through;text-decoration-color:var(--bad)}
+.opt:disabled{cursor:default;color:inherit}
+.opt.key{box-shadow:inset 0 0 0 3px var(--sun)}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;font-size:17px}
+.fb.ok{background:var(--okbg);border:2px solid var(--ok)}.fb.no{background:var(--badbg);border:2px solid var(--bad)}.fb.hint{background:light-dark(#fff7dc,#2e2812);border:2px solid var(--sun)}
+.fb h3{font-size:19px;margin-bottom:4px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.nav .nx{background:var(--tom);border-color:var(--tom);color:#fff;font-weight:600}
+.nav button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+
+<style>
+.big{font-family:Fredoka,sans-serif;font-size:clamp(52px,10vw,84px);font-weight:600;line-height:1;color:var(--blue)}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:600;color:#fff}
+.srow{display:grid;grid-template-columns:120px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.srow span:last-child{text-align:right;white-space:nowrap}
+.missed{border-top:2px solid var(--line);padding:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+textarea{width:100%;min-height:90px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:16px}
+.sec{margin-top:22px}.sec h2{font-size:24px;margin-bottom:10px}
+select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg);color:var(--ink)}
+.wsheet{background:#fff;color:#111;border-radius:6px;padding:.5in .55in;margin-top:18px;box-shadow:0 2px 10px rgba(0,0,0,.15);font:14px/1.45 Lexend,Arial,sans-serif;--sun:#ffd766;--paper:#fff;--ink:#111;--line:#c9ced9}
+.wsheet .wpage{break-after:page}.wsheet .wpage:last-child{break-after:auto}
+.wsheet .whd{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #1f4fd8;padding-bottom:8px;margin-bottom:10px}
+.wsheet h2{font-size:22px;color:#1f4fd8}.wsheet .wsub{font-size:12px;color:#444}
+.wsheet .wnm{font-size:13px;white-space:nowrap;text-align:right;line-height:2.1}.wsheet .wnm span{display:inline-block;border-bottom:1.5px solid #111;width:1.6in}
+.wsheet .wdir{font-size:12px;background:#f1f4fb;border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.wsheet .wq{break-inside:avoid;padding:9px 0;border-bottom:1px solid #dde1ea;display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px}
+.wsheet .wn{font-family:Fredoka,Arial;font-weight:600;font-size:17px;color:#1f4fd8}.wsheet .ws{font-size:11px;color:#666}
+.wsheet .wp svg{max-height:1.8in;width:auto;margin:4px 0}.wsheet .wp svg text{font:600 13px Arial;fill:#111}
+.wsheet .wo{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin-top:4px}
+.wsheet .wo div{display:flex;gap:8px;align-items:center}.wsheet .wo b{flex:none;width:22px;height:22px;border:1.5px solid #111;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.wsheet table{font-size:12px}.wsheet td,.wsheet th{white-space:normal;text-align:left;vertical-align:top}.wsheet .wk{font-weight:700;color:#1f4fd8;white-space:nowrap}
+@media print{@page{size:letter;margin:.5in}body{background:#fff!important}body *{visibility:hidden!important}.wsheet,.wsheet *{visibility:visible!important}.wsheet{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;box-shadow:none}}
+</style>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=n=>Number(n).toLocaleString('en-US');
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fr=(n,d,s=true)=>{if(s){const k=gcd(Math.abs(n),d)||1;n/=k;d/=k}return d===1?String(n):`<span class="f"><i>${n}</i><i>${d}</i></span>`};
+const rd=x=>Math.round(x*1000)/1000;
+const dc=x=>String(rd(x));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function Q(std,q,ans,pool,hint,why,pic=''){ans=String(ans);const o=[ans];for(const p of pool){const s=String(p);if(s&&s!=='NaN'&&!o.includes(s)&&o.length<4)o.push(s)}return{std,q,ans,opts:shuf(o),hint,why,pic}}
+const noCarry=(a,b)=>{let r=0,m=1;while(a||b){r+=((a%10+b%10)%10)*m;a=Math.floor(a/10);b=Math.floor(b/10);m*=10}return r};
+const smallLarge=(a,b)=>{let r=0,m=1;while(a||b){r+=Math.abs(a%10-b%10)*m;a=Math.floor(a/10);b=Math.floor(b/10);m*=10}return r};
+const smallF=n=>{for(let f=2;f<=n;f++)if(n%f===0)return f};
+
+/* ---------- pictures ---------- */
+const bar=(n,d,lab='')=>{const W=300/d;let s='';for(let i=0;i<d;i++)s+=`<rect x="${2+i*W}" y="2" width="${W}" height="38" fill="${i<n?'var(--sun)':'var(--paper)'}" stroke="currentColor" stroke-width="2"/>`;return `<svg viewBox="0 0 ${lab?360:304} 42" width="${lab?360:304}" role="img" aria-label="${n} of ${d} equal parts shaded">${s}${lab?`<text x="314" y="27">${lab}</text>`:''}</svg>`};
+const hund=n=>{let s='';for(let i=0;i<100;i++)s+=`<rect x="${2+(i%10)*20}" y="${2+Math.floor(i/10)*20}" width="20" height="20" fill="${i<n?'var(--sun)':'var(--paper)'}" stroke="currentColor" stroke-width="1"/>`;return `<svg viewBox="0 0 204 204" width="204" role="img" aria-label="hundred grid with ${n} squares shaded">${s}</svg>`};
+const rectP=(l,w,u,showW,inside='')=>{const s=Math.min(230/l,120/w),W=l*s,H=w*s;return `<svg viewBox="0 0 ${W+110} ${H+60}" width="${W+110}" role="img" aria-label="rectangle"><rect x="80" y="30" width="${W}" height="${H}" fill="light-dark(#dbe5ff,#1e2b55)" stroke="currentColor" stroke-width="2.5"/><text x="${80+W/2}" y="22" text-anchor="middle">${l} ${u}</text><text x="72" y="${30+H/2+5}" text-anchor="end">${showW?w+' '+u:'?'}</text>${inside?`<text x="${80+W/2}" y="${30+H/2+5}" text-anchor="middle">${inside}</text>`:''}</svg>`};
+const ang=(deg,split)=>{const cx=150,cy=150,L=125,rad=d=>d*Math.PI/180,P=d=>[cx+L*Math.cos(rad(d)),cy-L*Math.sin(rad(d))];const [x2,y2]=P(deg);const arc=(r,a,b)=>`M${cx+r*Math.cos(rad(a))} ${cy-r*Math.sin(rad(a))} A${r} ${r} 0 0 0 ${cx+r*Math.cos(rad(b))} ${cy-r*Math.sin(rad(b))}`;let s=`<svg viewBox="0 0 300 165" width="300" role="img" aria-label="angle"><path d="${arc(34,0,deg)}" fill="none" stroke="var(--tom)" stroke-width="3"/><line x1="${cx}" y1="${cy}" x2="${cx+L}" y2="${cy}" stroke="currentColor" stroke-width="3"/><line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="4" fill="currentColor"/>`;if(split){const [x3,y3]=P(split.a);s+=`<line x1="${cx}" y1="${cy}" x2="${x3}" y2="${y3}" stroke="var(--blue)" stroke-width="3" stroke-dasharray="7 5"/>`;const m1=P(split.a/2),m2=P((split.a+deg)/2);const t=(p,txt)=>`<text x="${cx+(p[0]-cx)*.55}" y="${cy+(p[1]-cy)*.55+5}" text-anchor="middle">${txt}</text>`;s+=t(m1,split.a+'°')+t(m2,'?')}return s+'</svg>'};
+const gridP=(x,y)=>{const c=22,o=[34,250];let s='';for(let i=0;i<=10;i++){s+=`<line x1="${o[0]+i*c}" y1="${o[1]}" x2="${o[0]+i*c}" y2="${o[1]-220}" stroke="var(--line)" stroke-width="1.5"/><line x1="${o[0]}" y1="${o[1]-i*c}" x2="${o[0]+220}" y2="${o[1]-i*c}" stroke="var(--line)" stroke-width="1.5"/>`;if(i%2===0)s+=`<text x="${o[0]+i*c}" y="${o[1]+20}" text-anchor="middle">${i}</text><text x="${o[0]-10}" y="${o[1]-i*c+5}" text-anchor="end">${i}</text>`}s+=`<line x1="${o[0]}" y1="${o[1]}" x2="${o[0]+228}" y2="${o[1]}" stroke="currentColor" stroke-width="2.5"/><line x1="${o[0]}" y1="${o[1]}" x2="${o[0]}" y2="${o[1]-228}" stroke="currentColor" stroke-width="2.5"/><circle cx="${o[0]+x*c}" cy="${o[1]-y*c}" r="7" fill="var(--tom)"/><text x="${o[0]+x*c+10}" y="${o[1]-y*c-10}">P</text><text x="${o[0]+225}" y="${o[1]-8}" text-anchor="end">x</text><text x="${o[0]+8}" y="${o[1]-224}">y</text>`;return `<svg viewBox="0 0 270 278" width="270" role="img" aria-label="coordinate grid with point P">${s}</svg>`};
+const prism=(l,w,h,u)=>{const k=Math.min(150/(l+w*.5),100/(h+w*.5)),L=l*k,H=h*k,D=w*k*.5,x=40,y=20+D;return `<svg viewBox="0 0 ${L+D+130} ${H+D+60}" width="${L+D+130}" role="img" aria-label="rectangular prism"><path d="M${x} ${y}h${L}v${H}h${-L}z" fill="light-dark(#dbe5ff,#1e2b55)" stroke="currentColor" stroke-width="2.5"/><path d="M${x} ${y}l${D} ${-D}h${L}l${-D} ${D}z" fill="light-dark(#fff1c4,#3b3216)" stroke="currentColor" stroke-width="2.5"/><path d="M${x+L} ${y}l${D} ${-D}v${H}l${-D} ${D}z" fill="light-dark(#c3d2fb,#16224a)" stroke="currentColor" stroke-width="2.5"/><text x="${x+L/2}" y="${y+H+22}" text-anchor="middle">${l} ${u}</text><text x="${x-8}" y="${y+H/2+5}" text-anchor="end">${h} ${u}</text><text x="${x+L+D/2+10}" y="${y+H-D/2+18}">${w} ${u}</text></svg>`};
+
+/* ---------- question makers ---------- */
+const places=['ones','tens','hundreds','thousands','ten thousands','hundred thousands'];
+const tenTimes=std=>()=>{const d=R(2,9),p=R(1,4);const ds=Array.from({length:6},()=>{let x;do x=R(1,9);while(x===d);return x});ds[5-p]=d;ds[6-p]=d;const n=Number(ds.join(''));return Q(std,`In ${N(n)}, how does the value of the ${d} in the <b>${places[p]}</b> place compare to the value of the ${d} in the ${places[p-1]} place?`,'It is 10 times as much.',['It is 100 times as much.','It is the same.',`It is ${fr(1,10)} as much.`],'Each place is worth 10 times the place to its right.',`The ${places[p]} place is one place to the left of the ${places[p-1]} place. Moving one place left makes a digit worth 10 times as much.`)};
+const conv=[['feet','foot','inches',12],['yards','yard','feet',3],['meters','meter','centimeters',100],['kilometers','kilometer','meters',1000],['kilograms','kilogram','grams',1000],['liters','liter','milliliters',1000],['pounds','pound','ounces',16],['hours','hour','minutes',60],['minutes','minute','seconds',60]];
+const dens=[2,3,4,5,6,8,10,12];
+function twoFr(){let b,d;do{b=pick(dens);d=pick(dens)}while(b===d);return[R(1,b-1),b,R(1,d-1),d]}
+const facts=(std,list)=>()=>{const [q,a,w,why]=pick(list);return Q(std,q,a,w,'Think about the sides and the angles.',why)};
+
+const G4=[
+{t:'Place Value Concepts for Addition and Subtraction',s:['NC.4.OA.1','NC.4.NBT.1','NC.4.NBT.2','NC.4.NBT.4','NC.4.OA.3'],g:[
+()=>{const k=R(3,9),s=R(4,12),nm=pick([['Lena','Sam','books'],['Marcus','Ana','laps'],['Priya','Leo','stickers'],['Dev','Kim','points']]);return Q('NC.4.OA.1',`${nm[0]} has ${k} times as many ${nm[2]} as ${nm[1]}. ${nm[1]} has ${s} ${nm[2]}. How many ${nm[2]} does ${nm[0]} have?`,k*s,[k+s,k*s+s,k*s-k],'"Times as many" means multiply.',`${nm[1]} has ${s}. ${nm[0]} has ${k} groups of that: ${k} × ${s} = ${k*s}.`)},
+()=>{const a=R(3,9),b=R(3,9);return Q('NC.4.OA.1',`Which equation means “${a*b} is ${a} times as many as ${b}”?`,`${a*b} = ${a} × ${b}`,[`${a*b} = ${a} + ${b}`,`${b} = ${a} × ${a*b}`,`${a*b} + ${a} = ${b}`],'Look for the times sign.',`“${a} times as many as ${b}” is ${a} × ${b}, and that equals ${a*b}.`)},
+tenTimes('NC.4.NBT.1'),
+()=>{const n=R(12,980);return Q('NC.4.NBT.1',`What is 10 times ${N(n)}?`,N(n*10),[N(n*100),N(n+10),N(n)],'Ten times as much moves each digit one place to the left.',`Each digit moves one place left, so ${N(n)} becomes ${N(n*10)}.`)},
+()=>{const n=R(1001,99999),[p,nm]=pick([[100,'hundred'],[1000,'thousand']]),lo=Math.floor(n/p)*p,a=Math.round(n/p)*p;return Q('NC.4.NBT.2',`Round ${N(n)} to the nearest ${nm}.`,N(a),[N(a===lo?lo+p:lo),N(Math.round(n/(p*10))*p*10),N(Math.round(n/(p/10))*(p/10)),N(a+p),N(a-p>0?a-p:a+2*p),N(n)],`Look at the digit just right of the ${nm}s place. 5 or more rounds up.`,`${N(n)} is between ${N(lo)} and ${N(lo+p)}. It is closer to ${N(a)}.`)},
+()=>{const ds=shuf([1,2,3,4,5,6,7,8,9]).slice(0,5),set=new Set;while(set.size<4)set.add(Number(shuf(ds).join('')));const arr=[...set],m=Math.max(...arr);return Q('NC.4.NBT.2','Which number is the greatest?',N(m),arr.filter(x=>x!==m).map(N),'Compare the digits from left to right.',`Start at the ten thousands place. ${N(m)} has the bigger digit in the first place where the numbers are different.`)},
+()=>{const s=String(R(1,9))+R(1,9)+R(1,9)+R(1,9);return Q('NC.4.NBT.2',`Which shows ${N(+s)} in expanded form?`,`${s[0]},000 + ${s[1]}00 + ${s[2]}0 + ${s[3]}`,[`${s[0]} + ${s[1]} + ${s[2]} + ${s[3]}`,`${s[1]},000 + ${s[0]}00 + ${s[2]}0 + ${s[3]}`,`${s[0]},000 + ${s[1]}0 + ${s[2]}00 + ${s[3]}`],'Write each digit with its place value.',`${s[0]} is in the thousands (${s[0]},000), ${s[1]} in the hundreds (${s[1]}00), ${s[2]} in the tens (${s[2]}0), and ${s[3]} in the ones.`)},
+()=>{if(R(0,1)){const a=R(1200,8999),b=R(1200,8999),s=a+b;return Q('NC.4.NBT.4',`${N(a)} + ${N(b)} = ?`,N(s),[N(noCarry(a,b)),N(s+100),N(s-10),N(s+1000)],'Add one place at a time, starting with the ones. Regroup when a place makes 10 or more.',`Line up the places and add from the right. ${N(a)} + ${N(b)} = ${N(s)}.`)}const a=R(4000,9999),b=R(1000,a-500),d=a-b;return Q('NC.4.NBT.4',`${N(a)} − ${N(b)} = ?`,N(d),[N(smallLarge(a,b)),N(d+100),N(d-10),N(d+1000)],'If the top digit is smaller, regroup (borrow) from the next place.',`${N(a)} − ${N(b)} = ${N(d)}. Check: ${N(d)} + ${N(b)} = ${N(a)}.`)},
+()=>{const a=R(800,2500),b=R(100,500),c=R(3,6),e=R(12,40),ans=a-b+c*e;return Q('NC.4.OA.3',`A library has ${N(a)} books. It gives away ${N(b)} books. Then it buys ${c} boxes with ${e} books in each box. How many books does it have now?`,N(ans),[N(a-b+c+e),N(a+b+c*e),N(a-b),N(a-b-c*e)],'Do it in steps: take away first, then add the new boxes.',`${N(a)} − ${N(b)} = ${N(a-b)}. New books: ${c} × ${e} = ${c*e}. ${N(a-b)} + ${c*e} = ${N(ans)}.`)}]},
+{t:'Place Value Concepts for Multiplication and Division',s:['NC.4.MD.1','NC.4.MD.2','NC.4.MD.3','NC.4.OA.4','NC.4.NBT.5'],g:[
+()=>{const [p,sg,sm,f]=pick(conv),n=R(2,9),a=n*f;return Q('NC.4.MD.1',`${n} ${p} = ___ ${sm}`,N(a),[N(n+f),N(a*10),N(a+f),N(a-f)],`1 ${sg} = ${f} ${sm}. Big unit to small unit means multiply.`,`Each ${sg} is ${f} ${sm}. ${n} × ${f} = ${N(a)} ${sm}.`)},
+()=>{const n=R(3,9),c=R(150,450);return Q('NC.4.MD.2',`A jug holds ${n} liters of water. Ana pours out ${c} milliliters. How many milliliters are left?`,N(n*1000-c),[N(n*1000+c),N(n*100-c),N(n*1000-c*10)],'1 liter = 1,000 milliliters. Change liters to milliliters first.',`${n} liters = ${N(n*1000)} mL. ${N(n*1000)} − ${c} = ${N(n*1000-c)} mL.`)},
+()=>{const l=R(5,14),w=R(2,9),u=pick(['cm','ft','m']),t=R(0,2);if(t===0)return Q('NC.4.MD.3',`What is the <b>area</b> of this rectangle?`,`${l*w} sq ${u}`,[`${2*(l+w)} sq ${u}`,`${l+w} sq ${u}`,`${l*w+l} sq ${u}`],'Area = length × width.',`${l} × ${w} = ${l*w} square ${u}.`,rectP(l,w,u,true));if(t===1)return Q('NC.4.MD.3',`What is the <b>perimeter</b> of this rectangle?`,`${2*(l+w)} ${u}`,[`${l*w} ${u}`,`${l+w} ${u}`,`${2*l+w} ${u}`],'Perimeter is the distance all the way around. Add all 4 sides.',`${l} + ${w} + ${l} + ${w} = ${2*(l+w)} ${u}.`,rectP(l,w,u,true));return Q('NC.4.MD.3',`This rectangle has an area of ${l*w} square ${u}. What is the missing side length?`,`${w} ${u}`,[`${l*w-l} ${u}`,`${w+2} ${u}`,`${l} ${u}`],'Area = length × width. What times the length gives the area?',`${l} × ? = ${l*w}. ${l*w} ÷ ${l} = ${w}, so the side is ${w} ${u}.`,rectP(l,w,u,false,`Area = ${l*w}`))},
+()=>{const pr=[11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97],co=[15,21,25,27,33,35,39,45,49,51,55,57,63,65,69,77,81,85,87,91],p=pick(pr),w=shuf(co).slice(0,3),c=w[0],f=smallF(c);return Q('NC.4.OA.4','Which number is <b>prime</b>?',p,w,'A prime number has exactly two factors: 1 and itself.',`${p} can only be made as 1 × ${p}. The others have more factors. For example, ${c} = ${f} × ${c/f}.`)},
+()=>{const n=pick([12,16,18,20,24,28,30,32,36,40,42,45,48]),fs=[];for(let f=2;f*f<=n;f++)if(n%f===0)fs.push(f);const f=pick(fs);return Q('NC.4.OA.4',`Which is a factor pair of ${n}?`,`${f} and ${n/f}`,[`${f} and ${n/f+1}`,`${f+1} and ${n/f}`,`${n/2} and ${n/2}`],'A factor pair multiplies to make the number.',`${f} × ${n/f} = ${n}, so ${f} and ${n/f} are a factor pair.`)},
+()=>{const k=R(3,9),m=k*R(3,11),w=[];while(w.length<3){const x=R(10,99);if(x%k&&!w.includes(x))w.push(x)}return Q('NC.4.OA.4',`Which number is a multiple of ${k}?`,m,w,`Count by ${k}s, or check: does ${k} divide it with no remainder?`,`${m} = ${k} × ${m/k}, so it is a multiple of ${k}.`)},
+()=>{const a=R(2,9)*10,b=R(0,1)?R(2,9):R(2,9)*10;return Q('NC.4.NBT.5',`${a} × ${b} = ?`,N(a*b),[N(a*b/10),N(a*b*10),N(a+b)],'Multiply the basic fact, then count the zeros.',`${a/10} × ${b%10?b:b/10} = ${a/10*(b%10?b:b/10)}. Add ${b%10?'1 zero':'2 zeros'}: ${N(a*b)}.`)}]},
+{t:'Multiplication and Division of Multi-Digit Numbers',s:['NC.4.NBT.5','NC.4.NBT.6','NC.4.OA.3'],g:[
+()=>{const a=R(1100,4999),b=R(3,9),p=a*b;return Q('NC.4.NBT.5',`${N(a)} × ${b} = ?`,N(p),[N(p+1000),N(p-10*b),N(a*(b-1))],'Break the big number apart by place value and multiply each part.',`${b} × ${N(Math.floor(a/1000)*1000)} + ${b} × ${a%1000} = ${N(b*Math.floor(a/1000)*1000)} + ${N(b*(a%1000))} = ${N(p)}.`)},
+()=>{const a=R(12,49);let b;do b=R(12,49);while(b%10===0);const t=Math.floor(b/10),o=b%10;return Q('NC.4.NBT.5',`${a} × ${b} = ?`,N(a*b),[N(a*o+a*t),N(a*b+10),N(a*(b+1))],'Use an area model: multiply by the ones, then by the tens.',`${a} × ${o} = ${a*o}. ${a} × ${t*10} = ${a*t*10}. ${a*o} + ${a*t*10} = ${N(a*b)}.`)},
+()=>{const d=R(3,9),q=R(21,Math.floor(990/d)),r=R(0,d-1),n=d*q+r,a=r?`${q} R ${r}`:String(q);return Q('NC.4.NBT.6',`${n} ÷ ${d} = ?`,a,r?[`${q+1} R ${r}`,`${q-1} R ${r+d}`,`${q} R ${(r+1)%d}`]:[`${q} R 1`,`${q+1}`,`${q-1} R ${d}`],'Divide, multiply, subtract, bring down. The remainder must be smaller than the divisor.',`${d} × ${q} = ${d*q}. ${n} − ${d*q} = ${r}. So ${n} ÷ ${d} = ${a}.`)},
+()=>{const c=R(6,9);let n;do n=R(100,300);while(n%c===0);const q=Math.floor(n/c),r=n%c;return Q('NC.4.NBT.6',`${n} students are going on a trip. Each van holds ${c} students. How many vans are needed so every student can go?`,q+1,[q,r,`${q} R ${r}`],'Think about the students left over. They still need a ride!',`${n} ÷ ${c} = ${q} R ${r}. ${q} vans are full, and ${r} students still need a van, so we need ${q+1} vans.`)},
+()=>{const c=R(4,8),s=R(18,29),g=R(10,60),a=c*s-g;return Q('NC.4.OA.3',`There are ${c} classes with ${s} students in each class. ${g} students go home early. How many students are still at school?`,a,[c*s,c+s-g,c*s+g],'First find all the students, then take away.',`${c} × ${s} = ${c*s} students. ${c*s} − ${g} = ${a}.`)}]},
+{t:'Foundations for Fraction Operations',s:['NC.4.NF.1','NC.4.NF.2','NC.4.NF.3','NC.4.NF.4'],g:[
+()=>{const b=pick([2,3,4,5,6]),a=R(1,b-1),k=R(2,4);return Q('NC.4.NF.1',`Which fraction is equivalent to ${fr(a,b)}?`,fr(a*k,b*k,false),[fr(a+k,b+k,false),fr(a*k,b,false),fr(a,b*k,false)],'Multiply the top and the bottom by the same number.',`${fr(a,b)} = ${fr(a*k,b*k,false)} because ${a} × ${k} = ${a*k} and ${b} × ${k} = ${b*k}. The pieces are smaller, but there are more of them.`,bar(a,b))},
+()=>{const [a,b,c,d]=twoFr(),L=b*d/gcd(b,d),x=a*L/b,y=c*L/d,A=fr(a,b,false),C=fr(c,d,false),sym=x>y?'&gt;':x<y?'&lt;':'=';return Q('NC.4.NF.2',`Which comparison is true?`,`${A} ${sym} ${C}`,['&gt;','&lt;','='].filter(s=>s!==sym).map(s=>`${A} ${s} ${C}`),'Make the denominators the same, or compare each fraction to one half.',`Use ${L} as the denominator: ${A} = ${fr(x,L,false)} and ${C} = ${fr(y,L,false)}. So ${A} ${sym} ${C}.`,bar(a,b)+bar(c,d))},
+()=>{const b=R(4,12),a=R(1,b-1),c=R(1,b-1);if(R(0,1)||a===c)return Q('NC.4.NF.3',`${fr(a,b,false)} + ${fr(c,b,false)} = ?`,fr(a+c,b,false),[fr(a+c,2*b,false),fr(a*c,b,false),fr(a+c+1,b,false)],'The denominator tells the size of the pieces. It does not change when you add.',`Add the pieces: ${a} + ${c} = ${a+c}. The pieces are still ${b}ths, so the answer is ${fr(a+c,b,false)}.${a+c>b?` That is the same as 1 and ${fr(a+c-b,b,false)}.`:''}`);const hi=Math.max(a,c),lo=Math.min(a,c);return Q('NC.4.NF.3',`${fr(hi,b,false)} − ${fr(lo,b,false)} = ?`,fr(hi-lo,b,false),[fr(hi-lo,2*b,false),fr(hi+lo,b,false),fr(hi-lo+1,b,false)],'Subtract the tops. Keep the denominator the same.',`${hi} − ${lo} = ${hi-lo} pieces of size ${fr(1,b)}. The answer is ${fr(hi-lo,b,false)}.`)},
+()=>{const w=R(1,4),b=R(2,8),a=R(1,b-1);return Q('NC.4.NF.3',`Which fraction is equal to ${w} ${fr(a,b,false)}?`,fr(w*b+a,b,false),[fr(w+a,b,false),fr(w*a+b,b,false),fr(w*b-a,b,false),fr(w*b+a,b*w+b,false),fr(w+a,w*b,false)],`Each whole has ${b} pieces.`,`${w} wholes = ${w} × ${b} = ${w*b} pieces. Add ${a} more: ${w*b+a}. So ${w} ${fr(a,b,false)} = ${fr(w*b+a,b,false)}.`)},
+()=>{const n=R(2,6),b=pick([3,4,5,6,8,10,12]),a=R(1,b-1);return Q('NC.4.NF.4',`${n} × ${fr(a,b,false)} = ?`,fr(n*a,b,false),[fr(n*a,n*b,false),fr(a,n*b,false),fr(n+a,b,false)],'Think of it as groups: how many pieces in all?',`${n} groups of ${a} pieces is ${n} × ${a} = ${n*a} pieces. Each piece is ${fr(1,b)}, so the answer is ${fr(n*a,b,false)}.`)}]},
+{t:'Place Value Concepts for Decimal Fractions',s:['NC.4.NF.5','NC.4.NF.6','NC.4.NF.7'],g:[
+()=>{const n=R(1,99);return Q('NC.4.NF.6','What decimal names the shaded part of the grid?',(n/100).toFixed(2),[(n/10).toFixed(1),`${n}.0`,(n/1000).toFixed(3)],'The whole grid has 100 squares. Each square is one hundredth.',`${n} out of 100 squares are shaded. That is ${fr(n,100,false)} = ${(n/100).toFixed(2)}.`,hund(n))},
+()=>{const a=R(1,9),b=R(1,9);return Q('NC.4.NF.5',`${fr(a,10,false)} + ${fr(b,100,false)} = ?`,fr(10*a+b,100,false),[fr(a+b,110,false),fr(a+b,100,false),fr(a+b,10,false)],'Change tenths to hundredths first.',`${fr(a,10,false)} = ${fr(10*a,100,false)}. ${fr(10*a,100,false)} + ${fr(b,100,false)} = ${fr(10*a+b,100,false)}.`)},
+()=>{const t=R(3,9),y=R(1,9),z=R(1,9),it=[[`0.${t}`,t*10],[`0.${t-1}${y}`,(t-1)*10+y],[`0.${t-2}${z}`,(t-2)*10+z],[`0.${t-1}`,(t-1)*10]],g=R(0,1),a=g?it[0]:it[2];return Q('NC.4.NF.7',`Which decimal is the <b>${g?'greatest':'least'}</b>?`,a[0],it.filter(x=>x!==a).map(x=>x[0]),'Compare the tenths first. More digits does not mean bigger!',`Think in hundredths: ${it.map(x=>`${x[0]} = ${x[1]} hundredths`).join(', ')}. So ${a[0]} is the ${g?'greatest':'least'}.`)},
+()=>{const n=R(11,99);return Q('NC.4.NF.6',`Which decimal is equal to ${fr(n,100,false)}?`,(n/100).toFixed(2),[(n/10).toFixed(1),`${n}.100`,(n/1000).toFixed(3)],'Hundredths use two places after the decimal point.',`${fr(n,100,false)} is ${n} hundredths, written ${(n/100).toFixed(2)}.`)}]},
+{t:'Angle Measurements and Plane Figures',s:['NC.4.MD.5','NC.4.MD.6','NC.4.MD.7','NC.4.G.1','NC.4.G.2','NC.4.G.3'],g:[
+()=>{const L=[['a quarter turn',90],['a half turn',180],['a three-quarter turn',270],['a full turn',360]],[nm,d]=pick(L);return Q('NC.4.MD.5',`How many degrees is ${nm} around a circle?`,`${d}°`,L.filter(x=>x[1]!==d).map(x=>`${x[1]}°`),'A full circle is 360°.',`A full turn is 360°. ${nm[0].toUpperCase()+nm.slice(1)} is ${d}°.`)},
+()=>{const k=pick(['acute','right','obtuse']),deg=k==='right'?90:k==='acute'?R(3,8)*10:R(10,16)*10;return Q('NC.4.MD.6','What kind of angle is shown?',`${k} angle`,['acute angle','right angle','obtuse angle','straight angle'].filter(x=>x!==k+' angle'),'Compare it to a square corner (90°).',`Acute is less than 90°. Right is exactly 90°. Obtuse is more than 90° but less than 180°. This angle is ${deg}°, so it is ${k}.`,ang(deg))},
+()=>{const T=pick([90,120,150,180]),a=5*R(3,T/5-3),x=T-a;return Q('NC.4.MD.7',`The whole angle measures ${T}°. The dashed ray splits it into two parts. One part is ${a}°. What is the other part?`,`${x}°`,[`${T+a}°`,`${a}°`,`${180-a===x?360-a:180-a}°`,`${x+10}°`,`${x-5}°`],'The two parts add up to the whole angle.',`${a}° + ? = ${T}°. ${T} − ${a} = ${x}, so the other part is ${x}°.`,ang(T,{a}))},
+facts('NC.4.G.1',[['Lines that cross and make square corners (90° angles) are called…','perpendicular lines',['parallel lines','rays','line segments'],'Perpendicular lines meet at right angles.'],['Lines that never cross, no matter how far they go, are called…','parallel lines',['perpendicular lines','intersecting lines','angles'],'Parallel lines stay the same distance apart and never meet.'],['A part of a line with two endpoints is a…','line segment',['ray','line','angle'],'A line segment stops at both ends.'],['A part of a line with one endpoint that goes on forever in one direction is a…','ray',['line segment','line','point'],'A ray has one endpoint and an arrow on the other end.']]),
+facts('NC.4.G.2',[['A triangle with one 90° angle is called a…','right triangle',['acute triangle','obtuse triangle','equilateral triangle'],'A right triangle has exactly one right angle.'],['A triangle with one angle greater than 90° is called a…','obtuse triangle',['acute triangle','right triangle','equilateral triangle'],'An obtuse triangle has one angle bigger than a right angle.'],['Which shape always has 4 right angles?','rectangle',['rhombus','parallelogram','kite'],'A rectangle always has 4 right angles. A square is a special rectangle.'],['A triangle with all three angles less than 90° is called a…','acute triangle',['right triangle','obtuse triangle','straight triangle'],'Acute means every angle is smaller than a right angle.']]),
+()=>{const L=[['a square',4],['a rectangle that is not a square',2],['an equilateral triangle',3],['a regular hexagon',6],['an isosceles triangle that is not equilateral',1],['a regular pentagon',5]],[nm,n]=pick(L);return Q('NC.4.G.3',`How many lines of symmetry does ${nm} have?`,n,shuf([0,1,2,3,4,5,6,8].filter(x=>x!==n)).slice(0,3),'A line of symmetry folds the shape so both halves match exactly.',`${nm[0].toUpperCase()+nm.slice(1)} has ${n} line${n===1?'':'s'} of symmetry.${nm.includes('regular')||nm.includes('equilateral')||nm==='a square'?' A regular shape has as many lines of symmetry as sides.':''}`)}]}
+];
+
+const G5=[
+{t:'Place Value Concepts for Multiplication and Division with Whole Numbers',s:['NC.5.NBT.1','NC.5.NBT.2','NC.5.NBT.5','NC.5.NBT.6','NC.5.OA.1','NC.5.OA.2'],g:[
+tenTimes('NC.5.NBT.1'),
+()=>{const n=R(2,99)*1000;return Q('NC.5.NBT.1',`What is ${fr(1,10)} of ${N(n)}?`,N(n/10),[N(n/100),N(n*10),N(n-10)],`${fr(1,10)} of a number moves each digit one place to the right.`,`Each digit moves one place right, so ${N(n)} becomes ${N(n/10)}.`)},
+()=>{const a=R(2,9),e=R(2,5),v=a*10**e;return Q('NC.5.NBT.2',`${a} × 10<sup>${e}</sup> = ?`,N(v),[N(a*e),N(v/10),N(v*10)],`10<sup>${e}</sup> means ${e} tens multiplied together. That is 1 with ${e} zeros.`,`10<sup>${e}</sup> = ${N(10**e)}. ${a} × ${N(10**e)} = ${N(v)}.`)},
+()=>{const a=R(112,899);let b;do b=R(12,79);while(b%10===0);const t=Math.floor(b/10),o=b%10;return Q('NC.5.NBT.5',`${a} × ${b} = ?`,N(a*b),[N(a*o+a*t),N(a*b+100),N(a*(b-1))],'Multiply by the ones, then by the tens. Remember the zero for the tens row!',`${a} × ${o} = ${N(a*o)}. ${a} × ${t*10} = ${N(a*t*10)}. ${N(a*o)} + ${N(a*t*10)} = ${N(a*b)}.`)},
+()=>{const d=R(11,39),q=R(21,199),r=R(0,d-1),n=d*q+r,a=r?`${q} R ${r}`:String(q);return Q('NC.5.NBT.6',`${N(n)} ÷ ${d} = ?`,a,r?[`${q+1} R ${r}`,`${q-1} R ${r+d}`,`${q*10} R ${r}`]:[`${q} R 1`,String(q+1),String(q*10)],`Estimate first: about how many ${d}s fit in ${N(n)}?`,`${d} × ${q} = ${N(d*q)}. ${N(n)} − ${N(d*q)} = ${r}. So ${N(n)} ÷ ${d} = ${a}.`)},
+()=>{const a=R(2,6),b=R(3,12),c=R(2,9),e=R(1,9);return Q('NC.5.OA.1',`${a} × (${b} + ${c}) − ${e} = ?`,a*(b+c)-e,[a*b+c-e,a*(b+c-e),a*(b+c)+e],'Do what is inside the parentheses first.',`(${b} + ${c}) = ${b+c}. ${a} × ${b+c} = ${a*(b+c)}. ${a*(b+c)} − ${e} = ${a*(b+c)-e}.`)},
+()=>{const a=R(3,9),b=R(2,9),k=R(2,6),L=[[`Add ${a} and ${b}, then multiply by ${k}.`,`(${a} + ${b}) × ${k}`,[`${a} + ${b} × ${k}`,`${a} × ${k} + ${b}`,`${k} + ${a} × ${b}`]],[`Multiply ${a} by ${k}, then subtract ${b}.`,`(${a} × ${k}) − ${b}`,[`${a} × (${k} − ${b})`,`${b} − ${a} × ${k}`,`${a} + ${k} − ${b}`]],[`${k} times as large as the sum of ${a} and ${b}`,`${k} × (${a} + ${b})`,[`${k} × ${a} + ${b}`,`${k} + ${a} + ${b}`,`(${k} + ${a}) × ${b}`]]],[w,ans,wr]=pick(L);return Q('NC.5.OA.2',`Which expression matches: “${w}”`,ans,wr,'Put parentheses around the part that happens first.',`The words tell us the order. ${ans} does that part first.`)}]},
+{t:'Addition and Subtraction with Fractions',s:['NC.5.NF.1'],g:[
+()=>{const [a,b,c,d]=twoFr();return Q('NC.5.NF.1',`${fr(a,b,false)} + ${fr(c,d,false)} = ?`,fr(a*d+c*b,b*d),[fr(a+c,b+d),fr(a+c,b*d),fr(a*d+c*b+1,b*d)],'Find a common denominator before you add.',`Common denominator ${b*d}: ${fr(a*d,b*d,false)} + ${fr(c*b,b*d,false)} = ${fr(a*d+c*b,b*d,false)}${gcd(a*d+c*b,b*d)>1?` = ${fr(a*d+c*b,b*d)}`:''}.`)},
+()=>{let a,b,c,d;do[a,b,c,d]=twoFr();while(a*d<=c*b);return Q('NC.5.NF.1',`${fr(a,b,false)} − ${fr(c,d,false)} = ?`,fr(a*d-c*b,b*d),[fr(Math.abs(a-c)||1,Math.abs(b-d)),fr(Math.abs(a-c)||1,b*d),fr(a*d-c*b+1,b*d)],'Find a common denominator before you subtract.',`Common denominator ${b*d}: ${fr(a*d,b*d,false)} − ${fr(c*b,b*d,false)} = ${fr(a*d-c*b,b*d,false)}${gcd(a*d-c*b,b*d)>1?` = ${fr(a*d-c*b,b*d)}`:''}.`)},
+()=>{const [a,b,c,d]=twoFr(),nm=pick(['Jada','Omar','Mia','Luis']);return Q('NC.5.NF.1',`${nm} walked ${fr(a,b,false)} mile to the park and then ${fr(c,d,false)} mile to the store. How far did ${nm} walk in all?`,fr(a*d+c*b,b*d)+' mile',[fr(a+c,b+d)+' mile',fr(a+c,b*d)+' mile',fr(Math.abs(a*d-c*b)||1,b*d)+' mile'],'"In all" means add. Use a common denominator.',`${fr(a,b,false)} = ${fr(a*d,b*d,false)} and ${fr(c,d,false)} = ${fr(c*b,b*d,false)}. Together: ${fr(a*d+c*b,b*d,false)}${gcd(a*d+c*b,b*d)>1?` = ${fr(a*d+c*b,b*d)}`:''} mile.`)},
+()=>{const [a,b,c,d]=twoFr(),L=b*d/gcd(b,d);return Q('NC.5.NF.1',`What is the <b>least</b> common denominator you can use to add ${fr(a,b,false)} and ${fr(c,d,false)}?`,L,[b+d,Math.max(b,d),L*2],'Find the smallest number that both denominators divide into.',`Multiples of ${b}: ${[1,2,3,4,5,6].map(i=>i*b).join(', ')}… Multiples of ${d}: ${[1,2,3,4,5,6].map(i=>i*d).join(', ')}… The first one they share is ${L}.`)}]},
+{t:'Multiplication and Division with Fractions',s:['NC.5.NF.3','NC.5.NF.4','NC.5.NF.5','NC.5.NF.7'],g:[
+()=>{let a,b;do{a=R(2,7);b=R(3,8)}while(a%b===0);return Q('NC.5.NF.3',`${a} pans of brownies are shared equally by ${b} friends. How many pans does each friend get?`,fr(a,b),[fr(b,a),String(a*b),fr(1,a*b)],'Sharing equally is dividing. A fraction is a division problem!',`${a} ÷ ${b} = ${fr(a,b,false)}${gcd(a,b)>1?` = ${fr(a,b)}`:''}. Each friend gets ${fr(a,b)} of a pan.`)},
+()=>{const [a,b,c,d]=twoFr();return Q('NC.5.NF.4',`${fr(a,b,false)} × ${fr(c,d,false)} = ?`,fr(a*c,b*d),[fr(a+c,b+d),fr(a*c,b+d),fr(a*d,b*c)],'Multiply the tops. Multiply the bottoms.',`${a} × ${c} = ${a*c} and ${b} × ${d} = ${b*d}. ${fr(a*c,b*d,false)}${gcd(a*c,b*d)>1?` = ${fr(a*c,b*d)}`:''}.`)},
+()=>{const b=pick([2,3,4,5,6]),a=R(1,b-1),m=b*R(2,9);return Q('NC.5.NF.4',`What is ${fr(a,b)} of ${m}?`,m/b*a,[m/b,m*a,m-a],`Find ${fr(1,b)} of ${m} first.`,`${fr(1,b)} of ${m} is ${m} ÷ ${b} = ${m/b}. ${fr(a,b)} is ${a} of those: ${a} × ${m/b} = ${m/b*a}.`)},
+()=>{const n=R(6,40),less=R(0,1),f=less?fr(R(1,4),5):fr(R(6,9),5),ans=less?`less than ${n}`:`greater than ${n}`;return Q('NC.5.NF.5',`Without multiplying, what is true about ${f} × ${n}?`,`The product is ${ans}.`,[`The product is ${less?'greater':'less'} than ${n}.`,`The product is equal to ${n}.`],`Is ${f} less than 1 or greater than 1?`,`${f} is ${less?'less':'greater'} than 1. Multiplying by a number ${less?'less':'greater'} than 1 makes the product ${less?'smaller':'bigger'} than ${n}.`)},
+()=>{const b=R(2,8),n=R(2,9);if(R(0,1))return Q('NC.5.NF.7',`${fr(1,b)} ÷ ${n} = ?`,fr(1,b*n),[fr(n,b),fr(b,n),fr(1,b+n),String(b*n)],`Split ${fr(1,b)} into ${n} equal parts. Each part gets smaller.`,`Cutting ${fr(1,b)} into ${n} parts makes pieces that are ${fr(1,b*n)}, because ${b} × ${n} = ${b*n}.`);return Q('NC.5.NF.7',`${n} ÷ ${fr(1,b)} = ?`,b*n,[fr(n,b),b+n,fr(1,b*n)],`How many ${fr(1,b)}s fit in ${n} wholes?`,`Each whole has ${b} pieces of size ${fr(1,b)}. ${n} wholes have ${n} × ${b} = ${b*n} pieces.`)}]},
+{t:'Place Value Concepts for Decimal Operations',s:['NC.5.NBT.3','NC.5.NBT.7','NC.5.MD.1'],g:[
+()=>{const ds=shuf([1,2,3,4,5,6,7,8,9]).slice(0,4),s=`${ds[0]}.${ds[1]}${ds[2]}${ds[3]}`,i=R(0,3),nm=['ones','tenths','hundredths','thousandths'];return Q('NC.5.NBT.3',`What is the value of the digit ${ds[i]} in ${s}?`,`${ds[i]} ${nm[i]}`,nm.filter((_,j)=>j!==i).map(x=>`${ds[i]} ${x}`),'After the decimal point: tenths, hundredths, thousandths.',`In ${s}, the ${ds[i]} is in the ${nm[i]} place, so it is worth ${ds[i]} ${nm[i]}.`)},
+()=>{const t=R(3,9),y=R(1,9),z=R(1,9),w=R(1,9),it=[[`0.${t}`,t*100],[`0.${t-1}${y}${z}`,(t-1)*100+y*10+z],[`0.${t-1}${y}`,(t-1)*100+y*10],[`0.${t-2}${w}${z}`,(t-2)*100+w*10+z]],g=R(0,1),a=g?it[0]:it[3];return Q('NC.5.NBT.3',`Which decimal is the <b>${g?'greatest':'least'}</b>?`,a[0],it.filter(x=>x!==a).map(x=>x[0]),'Line up the decimal points. Compare tenths, then hundredths, then thousandths.',`In thousandths: ${it.map(x=>`${x[0]} = ${x[1]}`).join(', ')}. So ${a[0]} is the ${g?'greatest':'least'}.`)},
+()=>{const a=R(11,99)/10,b=R(101,999)/100;if(R(0,1))return Q('NC.5.NBT.7',`${a.toFixed(1)} + ${b.toFixed(2)} = ?`,dc(a+b),[dc(a/10+b),dc(a+b+1),dc(a+b+0.1)],'Line up the decimal points. You can add a zero: '+a.toFixed(2)+'.',`${a.toFixed(2)} + ${b.toFixed(2)} = ${(a+b).toFixed(2)}.`);const big=Math.max(a,b),sm=Math.min(a,b);return Q('NC.5.NBT.7',`${big===a?a.toFixed(1):b.toFixed(2)} − ${sm===a?a.toFixed(1):b.toFixed(2)} = ?`,dc(big-sm),[dc(big-sm+0.1),dc(big-sm-1>0?big-sm-1:big-sm+1),dc(big+sm)],'Line up the decimal points. Fill empty places with zeros.',`${big.toFixed(2)} − ${sm.toFixed(2)} = ${(big-sm).toFixed(2)}.`)},
+()=>{const a=R(11,99)/10,n=R(3,9);return Q('NC.5.NBT.7',`${a.toFixed(1)} × ${n} = ?`,dc(a*n),[dc(a*n*10),dc(a*n/10),dc(a+n)],'Multiply like whole numbers, then place the decimal point. Estimate to check!',`${Math.round(a*10)} × ${n} = ${Math.round(a*10)*n} tenths = ${dc(a*n)}. Estimate: about ${Math.round(a)} × ${n} = ${Math.round(a)*n}.`)},
+()=>{const ans=R(11,99)/10,n=R(2,9),d=rd(ans*n);return Q('NC.5.NBT.7',`${dc(d)} ÷ ${n} = ?`,dc(ans),[dc(ans*10),dc(ans/10),dc(ans+0.1)],`Think: what times ${n} makes ${dc(d)}?`,`${n} × ${dc(ans)} = ${dc(d)}, so ${dc(d)} ÷ ${n} = ${dc(ans)}.`)},
+()=>{const [b,s,f]=pick([['m','cm',100],['m','mm',1000],['km','m',1000],['L','mL',1000],['kg','g',1000]]),n=R(11,99)/10;return Q('NC.5.MD.1',`${n.toFixed(1)} ${b} = ___ ${s}`,N(rd(n*f)),[N(rd(n*f/10)),N(rd(n*f*10)),dc(n/f)],`1 ${b} = ${N(f)} ${s}. Big unit to small unit: multiply.`,`${n.toFixed(1)} × ${N(f)} = ${N(rd(n*f))}. Move the decimal point ${String(f).length-1} places to the right.`)}]},
+{t:'Addition and Multiplication with Area and Volume',s:['NC.5.MD.4','NC.5.MD.5','NC.5.NF.4','NC.5.G.3'],g:[
+()=>{const l=R(2,9),w=R(2,6),h=R(2,8),u=pick(['cm','in','ft']);return Q('NC.5.MD.5',`What is the <b>volume</b> of this box?`,`${l*w*h} cubic ${u}`,[`${l+w+h} cubic ${u}`,`${l*w} cubic ${u}`,`${2*(l*w+l*h+w*h)} cubic ${u}`],'Volume = length × width × height.',`${l} × ${w} × ${h} = ${l*w*h} cubic ${u}.`,prism(l,w,h,u))},
+()=>{const a=[R(2,6),R(2,5),R(2,5)],b=[R(2,6),R(2,5),R(2,5)],va=a[0]*a[1]*a[2],vb=b[0]*b[1]*b[2];return Q('NC.5.MD.5',`A shape is made of two boxes. Box A is ${a.join(' × ')} units. Box B is ${b.join(' × ')} units. What is the total volume?`,`${va+vb} cubic units`,[`${va*vb} cubic units`,`${a[0]+a[1]+a[2]+b[0]+b[1]+b[2]} cubic units`,`${va} cubic units`],'Find the volume of each box, then add.',`Box A: ${a.join(' × ')} = ${va}. Box B: ${b.join(' × ')} = ${vb}. ${va} + ${vb} = ${va+vb} cubic units.`)},
+()=>{const l=R(3,9),w=R(2,6),h=R(2,8);return Q('NC.5.MD.5',`A box has a volume of ${l*w*h} cubic cm. It is ${l} cm long and ${w} cm wide. How tall is it?`,`${h} cm`,[`${l*w*h-l-w} cm`,`${l*w} cm`,`${h+2} cm`],'Find the area of the base first.',`Base = ${l} × ${w} = ${l*w}. ${l*w} × ? = ${l*w*h}. ${l*w*h} ÷ ${l*w} = ${h} cm.`)},
+()=>{const l=R(2,6),w=R(2,5),h=R(2,4);return Q('NC.5.MD.4',`A box is filled with unit cubes. The bottom layer is ${l} cubes long and ${w} cubes wide. There are ${h} layers. How many cubes fill the box?`,l*w*h,[l*w,l+w+h,l*w+h],'Count the cubes in one layer, then count the layers.',`One layer: ${l} × ${w} = ${l*w} cubes. ${h} layers: ${l*w} × ${h} = ${l*w*h} cubes.`)},
+()=>{const [a,b,c,d]=twoFr();return Q('NC.5.NF.4',`A garden is ${fr(a,b,false)} yard long and ${fr(c,d,false)} yard wide. What is its area?`,fr(a*c,b*d)+' sq yd',[fr(a+c,b+d)+' sq yd',fr(a*c,b+d)+' sq yd',fr(2*(a*d+c*b),b*d)+' sq yd'],'Area = length × width, even with fractions.',`${fr(a,b,false)} × ${fr(c,d,false)} = ${fr(a*c,b*d,false)}${gcd(a*c,b*d)>1?` = ${fr(a*c,b*d)}`:''} square yard.`)},
+facts('NC.5.G.3',[['Which statement is <b>always</b> true?','All squares are rectangles.',['All rectangles are squares.','All parallelograms are rectangles.','All rhombuses are squares.'],'A square has 4 right angles, so it is always a rectangle. But a rectangle does not always have 4 equal sides.'],['Which statement is <b>always</b> true?','All rectangles are parallelograms.',['All parallelograms are rectangles.','All quadrilaterals are parallelograms.','All rhombuses are rectangles.'],'A rectangle has 2 pairs of parallel sides, so it is a parallelogram.'],['Which statement is <b>always</b> true?','A square is a rhombus.',['A rhombus is a square.','A rectangle is a rhombus.','A kite is a square.'],'A rhombus has 4 equal sides. A square has 4 equal sides too, so it is a rhombus.'],['A quadrilateral has 4 right angles and 4 equal sides. What is the most specific name?','square',['rectangle','rhombus','parallelogram'],'It is a rectangle and a rhombus at the same time. That is a square!']])]},
+{t:'Foundations to Geometry in the Coordinate Plane',s:['NC.5.G.1','NC.5.G.2','NC.5.OA.3'],g:[
+()=>{let x,y;do{x=R(1,9);y=R(1,9)}while(x===y);return Q('NC.5.G.1','What are the coordinates of point P?',`(${x}, ${y})`,[`(${y}, ${x})`,`(${x+1}, ${y})`,`(${x}, ${y-1})`],'Go across (x) first, then up (y).',`Start at 0. Go ${x} across, then ${y} up. The ordered pair is (${x}, ${y}).`,gridP(x,y))},
+()=>{const x=R(0,5),y=R(0,5),r=R(1,4),u=R(1,4);return Q('NC.5.G.2',`A robot starts at (${x}, ${y}). It moves ${r} units right and ${u} units up. Where is it now?`,`(${x+r}, ${y+u})`,[`(${y+u}, ${x+r})`,`(${x+u}, ${y+r})`,`(${x+r+u}, ${y})`,`(${x+r}, ${y})`,`(${x}, ${y+u})`],'Right changes x. Up changes y.',`x: ${x} + ${r} = ${x+r}. y: ${y} + ${u} = ${y+u}. New point: (${x+r}, ${y+u}).`)},
+()=>{const a=R(2,5),k=R(2,4),b=a*k,i=R(3,6);return Q('NC.5.OA.3',`Pattern A starts at 0 and adds ${a}. Pattern B starts at 0 and adds ${b}. When Pattern A is ${a*i}, what is the matching term in Pattern B?`,b*i,[a*i+b,b*i+b,a*i*2===b*i?a*i+a:a*i*2],'Find which step you are on, then use the same step in Pattern B.',`A: ${Array.from({length:i+1},(_,j)=>a*j).join(', ')}. B: ${Array.from({length:i+1},(_,j)=>b*j).join(', ')}. The matching term is ${b*i}.`)},
+()=>{const a=R(2,5),k=R(2,4),b=a*k;return Q('NC.5.OA.3',`Pattern A adds ${a}: 0, ${a}, ${2*a}, ${3*a}… Pattern B adds ${b}: 0, ${b}, ${2*b}, ${3*b}… Which is true?`,`Each term in B is ${k} times the term in A.`,[`Each term in B is ${k} more than the term in A.`,`Each term in A is ${k} times the term in B.`,`Each term in B is ${b} times the term in A.`],'Compare matching terms: what do you multiply by?',`${a} × ${k} = ${b}, ${2*a} × ${k} = ${2*b}. Every B term is ${k} times its A term.`)}]}
+];
+const MODS={4:G4,5:G5};
+
+/* ---------- storage ---------- */
+const KEY='mathModuleReview.v1';
+let st=null;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st)st={res:{},coins:{}};st.res=st.res||{};st.coins=st.coins||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let dys=false;try{dys=localStorage.getItem(KEY+'.dys')==='1'}catch(e){}
+
+/* ---------- state + speech ---------- */
+const S={name:null,teacher:false,grade:4,view:'signin',set:[],i:0,mod:null,msg:'',arm:false};
+const say=h=>h.replace(/<span class="f"><i>(\d+)<\/i><i>(\d+)<\/i><\/span>/g,' $1 over $2 ').replace(/<sup>(\d+)<\/sup>/g,' to the power of $1').replace(/<[^>]+>/g,' ').replace(/&gt;/g,' is greater than ').replace(/&lt;/g,' is less than ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus ').replace(/°/g,' degrees').replace(/___/g,' blank ');
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+
+const app=document.getElementById('app');
+const cap=n=>{n=String(n||'').trim().split(/\s+/)[0]||'';return n?n[0].toUpperCase()+n.slice(1).toLowerCase():''};
+function gateName(){try{return (window.ClassGate&&ClassGate.who&&ClassGate.who())||''}catch(e){return''}}
+function isTeacherMode(){try{return sessionStorage.getItem('echols-classgate-teacher')==='1'||+(localStorage.getItem('echols-classgate-teacher-until')||0)>Date.now()}catch(e){return false}}
+function header(){const w=document.getElementById('who'),c=document.getElementById('coins');w.hidden=!S.name;c.hidden=!S.name||S.teacher;document.getElementById('prBtn').hidden=!S.name;w.textContent=S.teacher?'Teacher':S.name||'';document.getElementById('cn').textContent=st.coins[S.name]||0;const d=document.getElementById('dysBtn');d.setAttribute('aria-pressed',dys);document.body.classList.toggle('dys',dys)}
+
+function makeSet(grade,mod){const mods=mod==='mix'?MODS[grade].map((m,i)=>({m,i})):[{m:MODS[grade][mod],i:mod}];const n=mod==='mix'?15:10,out=[],seen=new Set;let gens=[];mods.forEach(({m,i})=>m.g.forEach(g=>gens.push({g,i})));let pool=[],tries=0;while(out.length<n&&tries<400){tries++;if(!pool.length)pool=shuf(gens);const {g,i}=pool.pop();const q=g();if(seen.has(q.q))continue;seen.add(q.q);q.mod=i;q.picked=[];q.tries=0;q.done=false;q.right=false;out.push(q)}return out}
+
+const lvl=p=>p>=80?['Mastery','var(--ok)']:p>=60?['Almost','#c98400']:['Not yet','var(--bad)'];
+const mkey=(g,m)=>`${g}-${m}`;
+
+/* ---------- views ---------- */
+function vSignin(){return `<div class="card signin"><svg width="120" height="84" viewBox="0 0 120 84" aria-hidden="true"><rect x="6" y="10" width="108" height="68" rx="12" fill="var(--blue)"/><g font-family="Fredoka" font-weight="600" font-size="24" fill="#fff"><text x="18" y="52">3</text><text x="44" y="40" font-size="16">×</text><text x="60" y="58">½</text><text x="86" y="46" fill="var(--sun)">=</text></g></svg><h1>Math Module Review</h1><p>Grade 4 and Grade 5 · Modules 1–6 · NC math standards</p><p>Sign in with your first name to start.</p><form id="signF" class="row" style="margin-top:18px"><input id="nm" type="password" autocomplete="off" placeholder="Teacher code" aria-label="Teacher code"><button type="submit">Teacher</button></form><div class="msg">${esc(S.msg)}</div></div>`}
+
+function vHome(){const r=st.res[S.name]||{};const card=(m,i)=>{const b=r[mkey(S.grade,i)];const p=b?b.best:0;return `<button class="mod" data-act="start" data-m="${i}"><span class="n">Module ${i+1}</span><h3>${m.t}</h3><span class="stds">${m.s.map(s=>`<span>${s}</span>`).join('')}</span><span class="meter"><i style="width:${p}%"></i></span><span class="best">${b?`Best: ${p}% · ${lvl(p)[0]}`:'Not started · 10 questions'}</span></button>`};const mx=r[mkey(S.grade,'mix')];return `<div class="hero"><div><h1>Hi${S.teacher?'':', '+esc(S.name)}! Pick a module.</h1><p>Each set has 10 new questions. Get 8 right to show mastery.</p></div><div class="seg" role="group" aria-label="Grade">${[4,5].map(g=>`<button data-act="grade" data-g="${g}" aria-pressed="${S.grade===g}">Grade ${g}</button>`).join('')}</div></div><div class="grid">${MODS[S.grade].map(card).join('')}<button class="mod mix" data-act="start" data-m="mix"><span class="n">All modules</span><h3>Mixed EOG review</h3><span class="stds"><span>15 questions</span><span>CDA · MOY · EOG practice</span></span><span class="meter"><i style="width:${mx?mx.best:0}%"></i></span><span class="best">${mx?`Best: ${mx.best}%`:'Questions from every module'}</span></button></div><p class="sec row"><button data-act="printv">🖨 Print a worksheet</button>${S.teacher?`<button data-act="teacher" class="go">Open teacher dashboard</button>`:''}</p>`}
+
+function vQuiz(){const q=S.set[S.i],last=S.i===S.set.length-1;const title=S.mod==='mix'?`Grade ${S.grade} · Mixed review`:`Grade ${S.grade} · Module ${S.mod+1}`;let fb='';if(q.done&&q.right)fb=`<div class="fb ok"><h3>Correct! ${q.tries===1?'+1 coin':''}</h3>${q.why}</div>`;else if(q.done)fb=`<div class="fb no"><h3>The answer is ${q.ans}</h3>${q.why}</div>`;else if(q.tries===1)fb=`<div class="fb hint"><h3>Not quite. Try again!</h3>Hint: ${q.hint}</div>`;return `<div class="card"><div class="qhead"><div><div class="std">${title} · ${q.std}</div><div class="dots" aria-label="Question ${S.i+1} of ${S.set.length}">${S.set.map((x,j)=>`<i class="${j===S.i?'on ':''}${x.done?(x.right?'r':'w'):''}"></i>`).join('')}</div></div><div class="row"><button class="small" data-act="read">🔊 Read aloud</button><button class="small" data-act="home">Modules</button></div></div><p class="std" style="color:var(--mut)">Question ${S.i+1} of ${S.set.length}</p><div class="qtext">${q.q}</div>${q.pic?`<div class="pics">${q.pic}</div>`:''}<div class="opts">${q.opts.map((o,k)=>{let c='';if(q.picked.includes(k))c=o===q.ans?'r':'w';if(q.done&&o===q.ans)c='r';if(S.teacher&&o===q.ans)c+=' key';return `<button class="opt ${c}" data-act="pick" data-k="${k}" ${q.done||q.picked.includes(k)?'disabled':''}><b>${'ABCD'[k]}</b><span>${o}</span></button>`}).join('')}</div>${fb}<div class="nav"><button data-act="prev" ${S.i===0?'disabled':''}>← Previous</button><button class="nx" data-act="next" ${q.done?'':'disabled'}>${last?'See my results':'Next →'}</button></div></div>`}
+
+function vResults(){const s=S.set,right=s.filter(q=>q.right).length,p=Math.round(right/s.length*100),[lab,col]=lvl(p),by={};s.forEach(q=>{by[q.std]=by[q.std]||[0,0];by[q.std][1]++;if(q.right)by[q.std][0]++});const miss=s.filter(q=>!q.right);return `<div class="card"><div class="row" style="align-items:center;gap:24px"><div class="big">${right}/${s.length}</div><div><span class="badge" style="background:${col}">${lab}</span><p style="margin:8px 0 0">${p>=80?'Great work! You showed mastery.':p>=60?'So close! Look at the explanations below, then try a new set.':'Keep going. Read each explanation, then try a new set.'}</p></div></div><div class="sec"><h2>By standard</h2>${Object.entries(by).map(([k,[a,b]])=>`<div class="srow"><span>${k}</span><span class="meter"><i style="width:${a/b*100}%;background:${lvl(a/b*100)[1]}"></i></span><span>${a} of ${b}</span></div>`).join('')}</div>${miss.length?`<div class="sec"><h2>Look back at these</h2>${miss.map(q=>`<div class="missed"><div class="std">${q.std}</div><div>${q.q}</div><div style="margin-top:6px"><b>Answer:</b> ${q.ans}</div><div style="color:var(--mut)">${q.why}</div></div>`).join('')}</div>`:''}<div class="nav"><button data-act="home">← Back to modules</button><button class="nx" data-act="start" data-m="${S.mod}">Try a new set →</button></div></div>`}
+
+function vTeacher(){const cols=[];[4,5].forEach(g=>{for(let m=0;m<6;m++)cols.push([g,m]);cols.push([g,'mix'])});const agg={};Object.values(st.res).forEach(r=>Object.values(r).forEach(x=>Object.entries(x.std||{}).forEach(([k,[a,b]])=>{agg[k]=agg[k]||[0,0];agg[k][0]+=a;agg[k][1]+=b})));const low=Object.entries(agg).map(([k,[a,b]])=>[k,Math.round(a/b*100),b]).sort((a,b)=>a[1]-b[1]).slice(0,8);return `<div class="card"><div class="hero"><div><h1>Teacher dashboard</h1><p>Best scores by module on this Chromebook. All grades also go to Control Center.</p></div><button data-act="home">← Modules</button></div><div class="scroll"><table><thead><tr><th>Student</th>${cols.map(([g,m])=>`<th>G${g} ${m==='mix'?'Mix':'M'+(m+1)}</th>`).join('')}<th>Coins</th></tr></thead><tbody>${Object.keys(st.res).sort().map(n=>{const r=st.res[n]||{};return `<tr><td>${esc(n)}</td>${cols.map(([g,m])=>{const x=r[mkey(g,m)];return `<td style="color:${x?lvl(x.best)[1]:'var(--mut)'};font-weight:600">${x?x.best+'%':'—'}</td>`}).join('')}<td>${st.coins[n]||0}</td></tr>`}).join('')}</tbody></table></div><div class="sec"><h2>Standards to reteach</h2>${low.length?low.map(([k,p,b])=>`<div class="srow"><span>${k}</span><span class="meter"><i style="width:${p}%;background:${lvl(p)[1]}"></i></span><span>${p}% (${b})</span></div>`).join(''):'<p class="note">No results yet.</p>'}</div><div class="sec"><h2>Scores and class list</h2><p class="note">Every finished set is sent to Control Center → Grades with the student's name. The class list, blocked names and locks are in Control Center → Lock &amp; Assign.</p><div class="row" style="margin-top:10px"><button data-act="reset">${S.arm?'Click again to erase scores on this device':'Erase scores on this device'}</button></div><p class="note">While you are in teacher mode, the correct answer has a yellow outline during practice.</p></div></div>`}
+
+function wsBuild(){const g=S.grade,m=S.pm,u=m==='mix'?{t:'Mixed EOG Review: Modules 1–6',s:'All Grade '+g+' modules',gens:MODS[g].flatMap(x=>x.g),n:15}:{t:`Module ${+m+1}: ${MODS[g][m].t}`,s:MODS[g][m].s.join(' · '),gens:MODS[g][m].g,n:10};const seen=new Set,qs=[];let pool=[],t=0;while(qs.length<u.n&&t<500){t++;if(!pool.length)pool=shuf(u.gens);const q=pool.pop()();if(seen.has(q.q))continue;seen.add(q.q);qs.push(q)}S.ws={u,qs,g}}
+function vPrint(){if(S.pm==null)S.pm='0';if(!S.ws)wsBuild();const {u,qs,g}=S.ws,key=S.teacher&&S.key;const opt=MODS[S.grade].map((m,i)=>`<option value="${i}" ${String(S.pm)===String(i)?'selected':''}>Module ${i+1}: ${m.t}</option>`).join('')+`<option value="mix" ${S.pm==='mix'?'selected':''}>Mixed EOG review (15 questions)</option>`;
+const sheet=`<div class="wpage"><div class="whd"><div><h2>Grade ${g} · ${u.t}</h2><div class="wsub">${u.s}</div></div><div class="wnm">Name <span></span><br>Date <span></span></div></div><div class="wdir">Read each question. Show your work. Fill in the bubble for the best answer.</div>${qs.map((q,i)=>`<div class="wq"><div class="wn">${i+1}</div><div><div class="ws">${q.std}</div><div>${q.q}</div>${q.pic?`<div class="wp">${q.pic}</div>`:''}<div class="wo">${q.opts.map((o,k)=>`<div><b>${'ABCD'[k]}</b><span>${o}</span></div>`).join('')}</div></div></div>`).join('')}</div>`;
+const ak=key?`<div class="wpage"><div class="whd"><div><h2>Answer Key · Grade ${g} · ${u.t}</h2><div class="wsub">${u.s}</div></div></div><table><tr><th>#</th><th>Answer</th><th>Standard</th><th>Explanation</th></tr>${qs.map((q,i)=>`<tr><td>${i+1}</td><td class="wk">${'ABCD'[q.opts.indexOf(q.ans)]}. ${q.ans}</td><td>${q.std}</td><td>${q.why}</td></tr>`).join('')}</table></div>`:'';
+return `<div class="card"><div class="hero" style="margin-bottom:8px"><div><h1>Print a worksheet</h1><p>Pick a module. Every click on New questions makes a different worksheet.</p></div><button data-act="home">← Modules</button></div><div class="row" style="align-items:center"><div class="seg" role="group" aria-label="Grade">${[4,5].map(x=>`<button data-act="pgrade" data-g="${x}" aria-pressed="${S.grade===x}">Grade ${x}</button>`).join('')}</div><select id="pm" aria-label="Module">${opt}</select></div><div class="row" style="margin-top:12px;align-items:center">${S.teacher?`<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="pkey" ${S.key?'checked':''} style="width:22px;height:22px"> Add the answer key</label>`:''}<button data-act="pnew">New questions</button><button class="go" data-act="pprint">🖨 Print</button></div><p class="msg" id="pmsg"></p><div class="wsheet">${sheet}${ak}</div></div>`}
+function render(){header();app.innerHTML=S.view==='signin'?vSignin():S.view==='home'?vHome():S.view==='quiz'?vQuiz():S.view==='results'?vResults():S.view==='print'?vPrint():vTeacher();if(S.view==='print'){document.getElementById('pm').addEventListener('change',e=>{S.pm=e.target.value;S.ws=null;render()});const k=document.getElementById('pkey');if(k)k.addEventListener('change',e=>{S.key=e.target.checked;render()})}if(S.view==='signin'){const f=document.getElementById('signF');f.addEventListener('submit',e=>{e.preventDefault();signIn(document.getElementById('nm').value)})}window.scrollTo({top:0})}
+
+function signIn(v){S.msg='';const g=window.ClassGate&&ClassGate.checkCode;if(!g){S.msg='Sign in with your first name first.';return render()}g(v).then(r=>{if(r==='ok'){try{sessionStorage.setItem('echols-classgate-teacher','1')}catch(e){}S.name='Teacher';S.teacher=true;S.view='home'}else S.msg=(ClassGate.codeMsg&&ClassGate.codeMsg(r))||'That code is not right.';render()})}
+function boot(){if(isTeacherMode()){S.name='Teacher';S.teacher=true;S.view='home'}else{const n=gateName();if(n){S.name=cap(n);S.teacher=false;S.view='home'}}render()}
+document.addEventListener('classgate:signin',e=>{if(S.teacher)return;S.name=cap(e.detail&&e.detail.name);if(S.view==='signin')S.view='home';render()});
+
+function finish(){const s=S.set,right=s.filter(q=>q.right).length,p=Math.round(right/s.length*100),std={};s.forEach(q=>{std[q.std]=std[q.std]||[0,0];std[q.std][1]++;if(q.right)std[q.std][0]++});if(!S.teacher){const r=st.res[S.name]=st.res[S.name]||{},k=mkey(S.grade,S.mod),o=r[k];r[k]={best:Math.max(p,o?o.best:0),last:p,att:(o?o.att:0)+1,std};save();try{window.ECGrades&&ECGrades.report({quiz:`Grade ${S.grade} ${S.mod==='mix'?'Mixed EOG review':'Module '+(S.mod+1)}`,score:right,total:s.length,passed:p>=80,kind:'app quiz',name:S.name})}catch(e){}}S.view='results';render()}
+
+function pickOpt(k){const q=S.set[S.i];if(!q||q.done||q.picked.includes(k)||k>=q.opts.length)return;q.picked.push(k);q.tries++;if(q.opts[k]===q.ans){q.done=true;q.right=q.tries===1;if(q.right&&!S.teacher){st.coins[S.name]=(st.coins[S.name]||0)+1;save()}}else if(q.tries>=2){q.done=true;q.right=false}render()}
+
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+if(a==='grade'){S.grade=+b.dataset.g;render()}
+else if(a==='start'){const m=b.dataset.m;S.mod=m==='mix'?'mix':+m;S.set=makeSet(S.grade,S.mod);S.i=0;S.view='quiz';render()}
+else if(a==='pick')pickOpt(+b.dataset.k);
+else if(a==='next'){if(S.i<S.set.length-1){S.i++;render()}else finish()}
+else if(a==='prev'){if(S.i>0){S.i--;render()}}
+else if(a==='home'){try{speechSynthesis.cancel()}catch(e){}S.view='home';render()}
+else if(a==='pgrade'){S.grade=+b.dataset.g;S.pm='0';S.ws=null;render()}
+else if(a==='printv'){S.view='print';S.ws=null;render()}
+else if(a==='pnew'){S.ws=null;render()}
+else if(a==='pprint'){try{window.print()}catch(err){const m=document.getElementById('pmsg');if(m)m.textContent='Printing is blocked here. Open the app in its own tab to print.'}}
+else if(a==='teacher'){S.view='teacher';S.arm=false;render()}
+else if(a==='read'){const q=S.set[S.i];speak(say(q.q)+'. '+q.opts.map((o,k)=>'ABCD'[k]+'. '+say(o)).join('. '))}
+else if(a==='reset'){if(S.arm){st.res={};st.coins={};save();S.arm=false}else S.arm=true;render()}
+});
+document.getElementById('prBtn').addEventListener('click',()=>{S.view='print';S.ws=null;render()});
+document.getElementById('dysBtn').addEventListener('click',()=>{dys=!dys;try{localStorage.setItem(KEY+'.dys',dys?'1':'0')}catch(e){}header()});
+document.addEventListener('keydown',e=>{if(S.view!=='quiz'||e.target.closest('input,textarea'))return;const k='abcd'.indexOf(e.key.toLowerCase()),n='1234'.indexOf(e.key);if(k>=0||n>=0)pickOpt(k>=0?k:n);else if(e.key==='ArrowRight'&&S.set[S.i].done){if(S.i<S.set.length-1){S.i++;render()}else finish()}else if(e.key==='ArrowLeft'&&S.i>0){S.i--;render()}});
+boot();
+}
+</script>
+</body>
+</html>
