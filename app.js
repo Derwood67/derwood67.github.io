@@ -53,6 +53,21 @@ function ctaBand(){
 }
 
 const views = {
+  choose(){
+    const card=(label,num,bg,fg,href,items)=>`<a class="case-card pick" href="${href}">
+      <div class="case-body"><p class="eyebrow">Portfolio</p><h3>${label}</h3>
+      <ul class="pick-list">${items.map(i=>`<li>${i}</li>`).join("")}</ul><span class="more">See the ${label} work →</span></div>
+      <div class="case-art pick-art" style="background:${bg}" aria-hidden="true"><b style="color:${fg}">${num}</b></div></a>`;
+    return `<section class="hero"><div class="wrap">
+      <p class="eyebrow">ELA educator · Curriculum development · Instructional design</p>
+      <h1>Darren D. Echols designs learning for <em>Grades 3–12</em>.</h1>
+      <p class="lede">Choose a portfolio to see the work for that grade band.</p>
+      <div class="cases picks">
+        ${card("Grades 3–5","3–5","var(--teal)","#fff","#/home",["Reading passages, questions and intervention data","30+ classroom apps for ELA, math and science","Novel studies built from one reusable template"])}
+        ${card("Grades 6–12","6–12","var(--ink)","var(--gold)","#/case/ela",["A 36-course ELA library across six strands","Video-led studios for fluency, comprehension and English learners","Slide-by-slide course storyboards"])}
+      </div>
+    </div></section>`;
+  },
   home(){
     return `
     <section class="hero"><div class="wrap">
@@ -212,15 +227,15 @@ const views = {
 
 function render(){
   const parts = (location.hash.replace(/^#\/?/, "") || "").split("/");
-  const page = parts[0] || "home";
+  const page = parts[0] || "choose";
   main.innerHTML = `<div class="fade">${page==="case" ? views.case(parts[1]) : (views[page]||views.home)()}</div>`;
   document.querySelectorAll(".nav nav a").forEach(a => {
     const p = a.getAttribute("href").slice(2);
     a.toggleAttribute("aria-current", p === page || (page==="case" && p==="work"));
     if(a.hasAttribute("aria-current")) a.setAttribute("aria-current","page");
   });
-  const titles = {home:"Darren D. Echols — Learning Design",work:"Case studies",gallery:"Gallery",writing:"Writing samples",about:"About",contact:"Contact"};
-  document.title = page==="case" ? (CASES.find(c=>c.id===parts[1])||{}).title + " — Darren D. Echols" : (page==="home"?titles.home:(titles[page]||"")+" — Darren D. Echols");
+  const titles = {choose:"Darren D. Echols — Learning Design",home:"Darren D. Echols — Learning Design",work:"Case studies",gallery:"Gallery",writing:"Writing samples",about:"About",contact:"Contact"};
+  document.title = page==="case" ? (CASES.find(c=>c.id===parts[1])||{}).title + " — Darren D. Echols" : (page==="choose"?titles.choose:(titles[page]||"")+" — Darren D. Echols");
   window.scrollTo(0,0);
   if(page==="gallery") wireFilters();
   if(location.hash) main.focus({preventScroll:true});
