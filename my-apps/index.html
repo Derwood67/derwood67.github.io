@@ -59,7 +59,7 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
   var ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
   function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
   function dev(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");return b&&b.day===today()&&b.n?b:null}catch(e){return null}}
-  function guest(){return ssGet("echols-classgate-teacher")==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  function guest(){return ssGet("echols-classgate-tmode")==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
   function onRoster(n){return guest()||!ROSTER.length||ROSTER.indexOf(first(n))>-1}
   function otherName(n){var b=dev();return !guest()&&!!(b&&b.n!==first(n))}
   function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}

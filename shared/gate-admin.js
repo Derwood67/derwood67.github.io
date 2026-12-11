@@ -2,7 +2,7 @@
    Used by Control Center. Lock & Assign keeps the same key names, so a GitHub key saved on either page works on both. */
 window.GateAdmin=(function(){
   var REPO="Derwood67/derwood67.github.io", PATH="classgate.json", BRANCH="main";
-  var HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285", KEY="ec-assign-ghkey", OK="ec-assign-ok", TRY="echols-classgate-tries";
+  var HASH="0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b", KEY="ec-assign-ghkey", OK="ec-assign-ok2", TRY="echols-classgate-tries";
   var API="https://api.github.com/repos/"+REPO+"/contents/"+PATH;
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}}
   function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}}

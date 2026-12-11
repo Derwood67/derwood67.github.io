@@ -13,7 +13,7 @@
 // "Missed" tab:     one row each time a student misses a word part in the Quiz or Find the Word Part.
 
 const TEACHER_CODE = '';
-const CODE_HASH = 'cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285';
+const CODE_HASH = '0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b';
 
 const HEADERS = ['Turned in', 'Student', 'Rating (4 Mastery, 3 Almost, 2 Not yet, 1 Sorry)', 'Time spent (sec)', 'Time spent (min)', 'Sentences',
                  'Root words', 'Root words used', 'Mistakes found', 'Feedback given', 'Times checked', 'Paragraph'];

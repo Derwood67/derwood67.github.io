@@ -16,7 +16,7 @@ ECDemo.define(function(h){return [
   {at:"#frame",say:"Floor 4, and the rider is now 10. Every floor is announced out loud and shown in captions for students who are hard of hearing."},
   {at:"#bRead",say:"Readable text adds letter and word spacing for students with dyslexia, and Read this floor aloud reads the whole floor."},
   {at:"#bFree",do:"click",say:"Teacher free ride lets Mr. Echols jump to any floor while presenting. It asks for the teacher code, so students still have to earn each ride.",wait:700},
-  {at:"#tcode",do:"type",value:"8531",early:true,wait:300},
+  {at:"#tcode",do:"type",value:"1514",early:true,wait:300},
   {at:'#tform button[type=submit]',do:"click",early:true,wait:600},
   {at:'button[data-f="12"]',do:"click",say:"Let's ride to the top. The elevator calls out each floor as it passes.",wait:11500},
   {at:"#frame",say:"Floor 12. The rider is 18, in a cap and gown, ready for college, career, and beyond. Now it's your turn to ride the Skill Elevator!"}

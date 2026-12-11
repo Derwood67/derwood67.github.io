@@ -13,7 +13,7 @@ const sen = h => { const t = strip(h); return /[.?!:]$/.test(t) ? t : t + '.'; }
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const norm = w => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const CODE = '8531';
+const CODE = '1514';
 const LANGS = [['en', 'English', 'en-US'], ['es', 'Español', 'es'], ['fr', 'Français', 'fr'], ['zh', '中文 (普通话)', 'zh-CN'], ['pt', 'Português', 'pt-BR']];
 const GT = { en: 'en', es: 'es', fr: 'fr', zh: 'zh-CN', pt: 'pt' };
 let APP, L, S, cur = 0, max = 0, t = 0, dur = 5, playing = true, last = 0, cc = true, snd = true, tab = 'menu', score = 0, maxScore = 0, done = {}, seen = new Set(), capText = '', lang = 'en', answers = {};

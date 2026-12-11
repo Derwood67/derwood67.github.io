@@ -33,7 +33,7 @@
   function skip(name) {
     if (/[?&]visitor\b/.test(location.search) || ss("ec-visitor") === "1" || ss("ec-guest") === "1") return true;
     if (window.ECDemoRunning) return true;
-    if (ss("ec-assign-ok") === "1" || ss("echols-classgate-teacher") === "1") return true; /* the teacher trying it out */
+    if (ss("ec-assign-ok2") === "1" || ss("echols-classgate-tmode") === "1") return true; /* the teacher trying it out */
     return /^(guest|demo)$/i.test(name || "");
   }
   function getUrl() {

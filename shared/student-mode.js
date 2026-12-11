@@ -17,7 +17,7 @@
   var root=document.documentElement, decided=null, isApp=null, waiting=[];
   function ss(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
   function visitor(){return /[?&]visitor\b/.test(location.search)||ss("ec-visitor")==="1"||ss("ec-guest")==="1"}
-  function teacher(){return ss("ec-assign-ok")==="1"||ss("echols-classgate-teacher")==="1"||ss("lw-teacher")==="1"}
+  function teacher(){return ss("ec-assign-ok2")==="1"||ss("echols-classgate-tmode")==="1"||ss("lw-teacher")==="1"}
   var css=document.createElement("style");css.id="ec-mode-css";
   css.textContent=
     "html.ec-mode-wait .ec-demo-btn,html.ec-mode-wait .eca-btn,html.ec-mode-wait .ec-back,html.ec-mode-wait .ec-nav,html.ec-mode-wait .ec-pick,"+

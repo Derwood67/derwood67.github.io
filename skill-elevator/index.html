@@ -61,7 +61,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
   /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
      Mr. Echols can switch it with the teacher code. */
   var DEV_KEY="echols-classgate-device";
-  var CODE_HASH="cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285";  /* scrambled teacher code; the code itself is not stored in this page */
+  var CODE_HASH="0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b";  /* scrambled teacher code; the code itself is not stored in this page */
   var TRY_KEY="echols-classgate-tries";
   function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
   /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
@@ -76,7 +76,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
   function watch(r){if(r==="ok")return;var go=function(){try{window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
     if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
   var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
-  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-teacher";
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-tmode";
   var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
   function attr(a){return (me&&me.getAttribute(a))||""}
   /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
@@ -95,7 +95,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
   function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
   /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
   /* Teacher mode: the teacher code opens EVERY app on this browser for 10 hours (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
-  var TEACH_UNTIL="echols-classgate-teacher-until";function teachLs(){return +(lsGet(TEACH_UNTIL)||0)>Date.now()}
+  var TEACH_UNTIL="echols-classgate-tmode-until";function teachLs(){return +(lsGet(TEACH_UNTIL)||0)>Date.now()}
   function teacher(){return ssGet(TEACH_KEY)==="1"||teachLs()||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
   /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
   function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
@@ -685,7 +685,7 @@ $("bVoice").onclick=()=>{S.voice=!S.voice;$("bVoice").setAttribute("aria-pressed
 $("bRead").onclick=()=>{const on=document.body.classList.toggle("readable");$("bRead").setAttribute("aria-pressed",on)};
 const setFree=v=>{S.free=v;$("bFree").setAttribute("aria-pressed",v);render()};
 $("bFree").onclick=()=>{if(S.free){setFree(false);return}$("tdlg").hidden=false;$("tcode").value="";$("terr").textContent="";$("tcode").focus()};
-$("tform").onsubmit=e=>{e.preventDefault();if($("tcode").value.trim()==="8531"){$("tdlg").hidden=true;setFree(true)}else $("terr").textContent="That code is not right. Only Mr. Echols can turn on free ride."};
+$("tform").onsubmit=e=>{e.preventDefault();if($("tcode").value.trim()==="1514"){$("tdlg").hidden=true;setFree(true)}else $("terr").textContent="That code is not right. Only Mr. Echols can turn on free ride."};
 $("tcancel").onclick=()=>{$("tdlg").hidden=true};
 try{const g=(sessionStorage.getItem("echols-classgate-name")||"").trim().split(/\s+/)[0];if(g&&!/^guest$/i.test(g)&&(!S.name))S.name=g}catch(e){}
 document.addEventListener("classgate:signin",e=>{const n=(e.detail&&e.detail.name||"").trim().split(/\s+/)[0];if(n&&!/^guest$/i.test(n)){S.name=n;save();kids();render()}});

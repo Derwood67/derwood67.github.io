@@ -101,7 +101,7 @@ function start(){
  function close(){menu.hidden=true;btn.setAttribute("aria-expanded","false")}
  LANGS.forEach(function(x){var b=document.createElement("button");b.type="button";b.setAttribute("role","menuitemradio");b.dataset.l=x[0];b.lang=x[0];b.textContent=x[1];b.onclick=function(){close();pick(x[0])};menu.appendChild(b)});
  /* Only Mr. Echols changes the language: any language other than English needs the teacher code (or this tab is in Teacher preview). */
- function isT(){try{return sessionStorage.getItem("echols-classgate-teacher")==="1"||sessionStorage.getItem("echols-lang-teacher")==="1"}catch(e){return false}}
+ function isT(){try{return sessionStorage.getItem("echols-classgate-tmode")==="1"||sessionStorage.getItem("echols-lang-teacher")==="1"}catch(e){return false}}
  function pick(l){if(l==="en"||l===lang||isT()){setLang(l);btn.focus();return}askCode(l)}
  function askCode(l){var f=document.getElementById("i18n-code");if(f)f.remove();f=document.createElement("form");f.id="i18n-code";
   f.innerHTML='<label for="i18n-pin">Teacher code to change the language</label><input id="i18n-pin" type="password" inputmode="numeric" autocomplete="off"><div><button type="submit">OK</button> <button type="button" id="i18n-x">Cancel</button></div><p id="i18n-msg" role="status"></p>';

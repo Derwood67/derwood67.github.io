@@ -211,7 +211,7 @@
      it stays open for this browser tab only. Teacher-only apps (no dashboard, worksheets or class codes) and
      apps with TK_CONFIG.teacherApp = true skip the lock. */
   var STUDENT_APP = !CFG.teacherApp && !!(FEATURES.dashboard || FEATURES.worksheets || FEATURES.classCode);
-  var T_HASH = "cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285", T_OK = "ec-assign-ok", T_TRY = "echols-classgate-tries";
+  var T_HASH = "0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b", T_OK = "ec-assign-ok2", T_TRY = "echols-classgate-tries";
   function tOK() { try { return sessionStorage.getItem(T_OK) === "1"; } catch (e) { return false; } }
   /* a wrong code here warns the student out loud and tells Mr. Echols (shared/teacher-watch.js) */
   function tWatch(r) {

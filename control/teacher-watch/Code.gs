@@ -23,7 +23,7 @@
  *
  * Students can only ADD a row. Reading the list needs the teacher code (Control Center sends it).
  */
-var CODE_HASH = "cf2d0fe7ea0a7780592080ef0bf415a6043a3d59aa5d72ace64d39c6e0837285"; // scrambled teacher code
+var CODE_HASH = "0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b"; // scrambled teacher code
 var HEAD = ["When", "Student", "App", "What they tried", "Chromebook", "Page"];
 var VHEAD = ["When", "Student", "App", "Sentence", "Seconds", "File ID", "Open in Drive"];
 var EHEAD = ["When", "Student", "App", "Title", "Essay", "Words", "Possible passive"];
