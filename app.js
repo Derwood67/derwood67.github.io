@@ -47,6 +47,28 @@ function sampleCard([tag,t,d,u]){
            : `<div class="item">${inner}<span class="go">Sample available on request</span></div>`;
 }
 
+function videoCard(v, link){
+  return `<figure class="video-card">
+    <video controls preload="metadata" playsinline poster="${esc(v.poster)}" aria-label="${esc(v.title)}">
+      <source src="${esc(v.src)}" type="video/mp4">
+      ${v.captions?`<track kind="captions" src="${esc(v.captions)}" srclang="en" label="English">`:""}
+      <a href="${esc(v.src)}">Download the video</a>
+    </video>
+    <figcaption><h4>${esc(v.title)}</h4><p>${esc(v.desc)}</p>
+      ${v.chips?`<div class="case-meta">${v.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}
+      ${link?`<a class="more" href="${link}">See the teacher tools case study →</a>`:""}</figcaption>
+  </figure>`;
+}
+
+function featuredVideo(){
+  const c = bandCases().find(x => x.videos); if(!c) return "";
+  return `<section style="padding-top:24px"><div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">Featured video</p><h2>Watch a 90-second job aid</h2></div>
+    <a href="#/${BAND}/case/${c.id}">See the case study →</a></div>
+    ${videoCard(c.videos[0], `#/${BAND}/case/${c.id}`)}
+  </div></section>`;
+}
+
 function ctaBand(){
   return `<section><div class="wrap"><div class="cta-band">
     <div><h2>Building learning that works for kids and teachers.</h2></div>
@@ -80,6 +102,7 @@ const views = {
       <div class="hero-ctas"><a class="btn" href="#/${BAND}/work">See the work</a><a class="btn btn-ghost" href="#/${BAND}/gallery">Browse the apps</a></div>
       <div class="stats">${b.stats.map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("")}</div>
     </div></section>
+    ${featuredVideo()}
     <section style="padding-top:24px"><div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>${["","One case study","Two case studies","Three case studies"][b.cases.length]}</h2></div>
       <a href="#/${BAND}/gallery">Browse all apps →</a></div>
@@ -124,16 +147,7 @@ const views = {
       pre += `<h2>What the data shows</h2><div class="results">${RESULTS.map(([m,v,n])=>`<div class="decision"><b>${esc(v)}</b><p><strong>${esc(m)}</strong><br>${esc(n)}</p></div>`).join("")}</div>`;
     }
     if(c.videos){
-      pre += c.videos.map(v=>`<h2>See it in action</h2>
-        <figure class="video-card">
-          <video controls preload="metadata" playsinline poster="${esc(v.poster)}" aria-label="${esc(v.title)}">
-            <source src="${esc(v.src)}" type="video/mp4">
-            ${v.captions?`<track kind="captions" src="${esc(v.captions)}" srclang="en" label="English">`:""}
-            <a href="${esc(v.src)}">Download the video</a>
-          </video>
-          <figcaption><h4>${esc(v.title)}</h4><p>${esc(v.desc)}</p>
-            ${v.chips?`<div class="case-meta">${v.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}</figcaption>
-        </figure>`).join("");
+      pre += c.videos.map(v=>`<h2>See it in action</h2>${videoCard(v)}`).join("");
     }
     if(c.samples){
       pre += `<h2>Passages and questions I’ve written</h2><div class="items">${c.samples.map(sampleCard).join("")}</div>`;
