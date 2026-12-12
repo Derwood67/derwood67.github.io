@@ -48,10 +48,12 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
   <div id="out"></div>
   <p class="note">Don't see an app you need? It may be locked right now. Check with Mr. Echols. This page updates by itself.</p>
 </main>
+<script src="/shared/demo-names.js"></script>
 <script>
 (function(){
   var APPS=window.EC_STUDENT_APPS||[];
   var NAME_KEY="echols-classgate-name", LOCK_KEY="echols-classgate-lock";
+  var DEMO=!!(window.ECDemoNames&&ECDemoNames.on());  /* made-up names for recordings: nothing is stored for the real class */
   var COL={ela:"var(--ela)",flu:"var(--flu)",math:"var(--math)",sci:"var(--sci)",rev:"var(--rev)",tool:"var(--tool)"};
   var CFG={blocked:[],lockAll:false,apps:{}}, loaded=false;
   /* same class list and one-name-per-Chromebook rule as the sign-in gate in every app */
@@ -61,7 +63,7 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
   function dev(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");return b&&b.day===today()&&b.n?b:null}catch(e){return null}}
   function guest(){return ssGet("echols-classgate-tmode")==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
   function onRoster(n){return guest()||!ROSTER.length||ROSTER.indexOf(first(n))>-1}
-  function otherName(n){var b=dev();return !guest()&&!!(b&&b.n!==first(n))}
+  function otherName(n){if(DEMO)return false;var b=dev();return !guest()&&!!(b&&b.n!==first(n))}
   function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
   function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -81,7 +83,7 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
       var go=function(){
         if(!onRoster(raw)){m.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";i.select();return}
         if(otherName(raw)){var b=dev();m.textContent="This Chromebook is signed in as "+(b.name||tidy(b.n))+" today. Only one name can use the apps on a Chromebook each day. Ask Mr. Echols if this is wrong.";i.value=b.name||tidy(b.n);return}
-        var n=tidy(raw.split(" ")[0]);if(!guest()){try{localStorage.setItem(DEV_KEY,JSON.stringify({n:first(n),day:today(),name:n}))}catch(e){}}
+        var n=tidy(raw.split(" ")[0]);if(!guest()&&!DEMO){try{localStorage.setItem(DEV_KEY,JSON.stringify({n:first(n),day:today(),name:n}))}catch(e){}}
         ssSet(NAME_KEY,n);render()};
       loaded?go():Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(go)};
     var b=dev();if(b)i.value=b.name||tidy(b.n);
@@ -114,7 +116,8 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
   var ready=Promise.resolve();
   function refresh(){if(!window.fetch){loaded=true;render();return Promise.resolve()}
     return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
-      if(j&&Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);try{localStorage.setItem(ROSTER_KEY,JSON.stringify(ROSTER))}catch(e){}}
+      if(j&&DEMO)j=ECDemoNames.view(j);
+      if(j&&Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);if(!DEMO){try{localStorage.setItem(ROSTER_KEY,JSON.stringify(ROSTER))}catch(e){}}}
       if(j){CFG={blocked:Array.isArray(j.blocked)?j.blocked:CFG.blocked,lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}}}
       loaded=true;if(ssGet(NAME_KEY))render()}).catch(function(){loaded=true;if(ssGet(NAME_KEY))render()})}
   render();ready=refresh();setInterval(refresh,30000);

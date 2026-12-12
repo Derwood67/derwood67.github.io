@@ -102,6 +102,8 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
 <script src="apps.js"></script>
 <script src="/shared/student-apps.js"></script>
 <script src="/shared/gate-admin.js"></script>
+<script src="/shared/demo-names.js"></script>
+<script>try{ECDemoNames.wrapAdmin(window.GateAdmin)}catch(e){}</script>
 </head>
 <body>
 <main>
@@ -112,6 +114,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
     <section class="panel" aria-label="Links">
       <h2>Students and setup</h2>
       <div class="links"><a class="btn pri" href="/my-apps/" target="_blank" rel="noopener">My Apps (students) ↗</a><button class="btn gh" id="copyMy">Copy My Apps link</button></div>
+      <div class="links"><button class="btn gh" type="button" id="demoNames" aria-pressed="false">Demo names: off</button><span class="note" style="align-self:center">Made-up students for screen recordings. Nothing real changes.</span></div>
       <div class="links"><a class="btn gh" href="/control/assign/">Class list, blocked names & GitHub key</a><a class="btn gh" href="/portfolio/" target="_blank" rel="noopener">Portfolio ↗</a></div>
       <p class="note" style="margin:0">Post <b>My Apps</b> in Google Classroom once. Students see only the apps you open or assign to them.</p>
     </section>
@@ -441,5 +444,18 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
 <script src="/conferences/config.js"></script>
 <script src="/control/conferences-panel.js"></script>
 <script src="/control/grades-panel.js"></script>
+<script>
+/* Demo names button: shows made-up students here and on My Apps (this computer only); real settings never change */
+(function(){var D=window.ECDemoNames,b=document.getElementById("demoNames");if(!D||!b)return;
+  var on=D.on();b.textContent="Demo names: "+(on?"on":"off");b.setAttribute("aria-pressed",String(on));if(on)b.className="btn pri";
+  b.onclick=function(){if(D.on())D.turnOff();else D.turnOn();location.replace(location.pathname+location.hash)};
+  if(!on)return;
+  ["grades","watch","conf"].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none"});
+  var pill=document.createElement("div");pill.setAttribute("role","status");
+  pill.style.cssText="position:fixed;left:12px;bottom:12px;z-index:50;background:#1f2a37;color:#fff;font:600 13px/1.2 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;display:flex;gap:10px;align-items:center";
+  pill.innerHTML='Demo names on · nothing is saved <button type="button" style="font:inherit;background:#fff;color:#1f2a37;border:0;border-radius:999px;padding:4px 10px;cursor:pointer">Turn off</button>';
+  pill.querySelector("button").onclick=function(){D.turnOff();location.replace(location.pathname+location.hash)};
+  document.body.appendChild(pill)})();
+</script>
 </body>
 </html>
