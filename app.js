@@ -123,6 +123,18 @@ const views = {
     if(c.id==="reading45" && RESULTS.length){
       pre += `<h2>What the data shows</h2><div class="results">${RESULTS.map(([m,v,n])=>`<div class="decision"><b>${esc(v)}</b><p><strong>${esc(m)}</strong><br>${esc(n)}</p></div>`).join("")}</div>`;
     }
+    if(c.videos){
+      pre += c.videos.map(v=>`<h2>See it in action</h2>
+        <figure class="video-card">
+          <video controls preload="metadata" playsinline poster="${esc(v.poster)}" aria-label="${esc(v.title)}">
+            <source src="${esc(v.src)}" type="video/mp4">
+            ${v.captions?`<track kind="captions" src="${esc(v.captions)}" srclang="en" label="English">`:""}
+            <a href="${esc(v.src)}">Download the video</a>
+          </video>
+          <figcaption><h4>${esc(v.title)}</h4><p>${esc(v.desc)}</p>
+            ${v.chips?`<div class="case-meta">${v.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}</figcaption>
+        </figure>`).join("");
+    }
     if(c.samples){
       pre += `<h2>Passages and questions I’ve written</h2><div class="items">${c.samples.map(sampleCard).join("")}</div>`;
     }

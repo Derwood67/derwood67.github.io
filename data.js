@@ -168,7 +168,7 @@ const CASES = [
     title: "Tools for data-informed teaching",
     summary: "A connected set of tools that follow a teacher’s week: plan to standards, prepare texts, assess, then group students for support.",
     chips: ["Teacher workflow", "Standards", "Assessment", "Intervention"],
-    facts: [["Role","Designer & builder"],["Scope","8 tools"],["Audience","Classroom teachers"],["Deliverables","Live demos with sample data"]],
+    facts: [["Role","Designer & builder"],["Scope","8 tools"],["Audience","Classroom teachers"],["Deliverables","Live demos with sample data, plus a job aid video"]],
     problem: "Teachers spend hours moving between standards documents, grade books and spreadsheets to decide who needs help with what. I built small, focused tools for each step of my own week, designed around the decisions teachers actually make.",
     learnHead: "How these tools help students",
     learn: [
@@ -192,6 +192,16 @@ const CASES = [
       ["Assess","Smart Grading (Demo)","Scores work 1–4 on every standard an assignment covers, then produces class graphs, student reports and leveled worksheets.", B + "smart-grading-demo/"],
       ["Respond","Intervention Groups (Demo)","Set reading goals, track progress and adjust groups from the data. Used with my own intervention groups.", B + "intervention-groups-demo/"],
       ["Respond","Weekly Behavior Log (Demo)","Track patterns across a week.", B + "behavior-log/?visitor"],
+    ],
+    videos: [
+      {
+        title: "Job aid video: assign an app to students in Control Center",
+        desc: "A 90-second narrated walkthrough I wrote, recorded and edited in Camtasia. It shows teachers how to give one app to only the students who need it, then how those students find it on their My Apps page.",
+        src: "portfolio/media/assign-an-app-demo.mp4",
+        poster: "portfolio/media/assign-an-app-demo.webp",
+        captions: "portfolio/media/assign-an-app-demo.vtt",
+        chips: ["Job aid", "Camtasia", "Voice-over", "90 seconds"],
+      },
     ],
   },
 ];
