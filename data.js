@@ -200,7 +200,6 @@ const CASES = [
         src: "portfolio/media/assign-an-app-demo.mp4",
         poster: "portfolio/media/assign-an-app-demo.webp",
         captions: "portfolio/media/assign-an-app-demo.vtt",
-        chips: ["Job aid", "Camtasia", "Voice-over", "90 seconds"],
       },
     ],
   },
