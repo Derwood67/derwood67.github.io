@@ -251,7 +251,13 @@
     signin:function(name){return [{need:true,at:"#cg-name",do:"type",value:name||"Sam",say:"First, type your first name, just like you do in class."},
       {need:true,at:"#cg-form button[type=submit], #cg-form button",do:"click",wait:900}]}};
 
+  /* one reader for the whole demo: anything the app itself reads aloud while the demo runs
+     (prompts, read-to-me, game hosts) uses the same voice, speed and pitch as the guide */
+  function oneReader(){if(!synth||synth.__ecdOne)return;var raw=synth.speak.bind(synth);
+    synth.speak=function(u){try{if(window.ECDemoRunning&&voice&&u){u.voice=voice;u.lang=voice.lang;u.rate=0.98;u.pitch=1.05}}catch(e){}return raw(u)};
+    synth.__ecdOne=true}
   async function play(){
+    oneReader();
     window.ECDemoRunning=true;document.documentElement.classList.add("ecd-on");buildUI();
     caption("Getting the demo ready…");
     if(!steps){await new Promise(function(r){loaded=r;var sc=document.createElement("script");sc.src="/shared/demos/"+SLUG+".js";sc.onerror=r;document.head.appendChild(sc)})}
