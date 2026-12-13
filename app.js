@@ -73,7 +73,7 @@ function tile(g, show=true){const [bg,fg,glyph]=CAT[g.cat];return `
 function ctaBand(){
   return `<section><div class="wrap"><div class="cta-band">
     <div><h2>Building learning that works for kids and teachers.</h2></div>
-    <div class="hero-ctas"><a class="btn" href="#/contact">Get in touch</a></div></div></div></section>`;
+    <div class="hero-ctas"><a class="btn" href="${esc(CONTACT.linkedin)}" ${ext}>Get in touch</a></div></div></div></section>`;
 }
 
 const views = {
@@ -260,6 +260,8 @@ const bandCases = () => BANDS[BAND].cases.map(id => CASES.find(c => c.id === id)
 function render(){
   let parts = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean);
   let chooser = false;
+  // Old "#/contact" links go straight to the LinkedIn profile.
+  if(parts[0]==="contact"){ location.replace(CONTACT.linkedin); return; }
   if(BANDS[parts[0]]){ BAND = parts.shift(); }
   else if(parts.length && parts[0]!=="about" && parts[0]!=="contact"){
     // Old links (#/gallery, #/case/ela) still work: send them to the right portfolio.
@@ -275,7 +277,7 @@ function render(){
   const nav = document.querySelector(".nav nav");
   const inBand = !chooser && page!=="about" && page!=="contact" || (page==="about"||page==="contact") && sessionStorageGet();
   nav.innerHTML = (chooser||!inBand ? "" : `<span class="band-pill">${BANDS[BAND].label}</span>${NO_WORK_TAB.includes(BAND)?"":`<a href="#/${BAND}/work">Work</a>`}<a href="#/${BAND}/gallery">Gallery</a>${BANDS[BAND].writing.length?`<a href="#/${BAND}/writing">Writing</a>`:""}`)
-    + `<a href="#/about">About</a><a href="#/contact" class="btn btn-sm">Contact</a>`;
+    + `<a href="#/about">About</a><a href="${esc(CONTACT.linkedin)}" ${ext} class="btn btn-sm">Contact</a>`;
   if(!chooser && page!=="about" && page!=="contact") sessionStorageSet();
   document.querySelector(".brand").setAttribute("href", "#/");
   nav.querySelectorAll("a").forEach(a => {
