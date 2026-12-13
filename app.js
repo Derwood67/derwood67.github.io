@@ -85,7 +85,7 @@ const views = {
     return `<section class="hero"><div class="wrap">
       <p class="eyebrow">ELA educator · Curriculum development · Instructional design</p>
       <h1>Darren D. Echols designs learning for <em>Grades 3–12</em> and tools for their teachers.</h1>
-      <p class="lede">Choose a portfolio to see the work for that grade band, or go straight to the teacher tools.</p>
+      <p class="lede" style="max-width:none">Choose a portfolio to see the work for that grade band, or go straight to the teacher tools.</p>
       <div class="cases picks">
         ${card("3-5","var(--teal)","#fff",["Reading passages, questions and intervention data","30+ classroom apps for ELA, math and science","Novel studies built from one reusable template"])}
         ${card("6-12","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency, comprehension and English learners","Slide-by-slide course storyboards"])}
