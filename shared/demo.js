@@ -65,7 +65,18 @@
 
   /* ---------- voice ---------- */
   var synth=window.speechSynthesis, voice=null, muted=lget("ec-demo-muted")==="1";
-  function pickVoice(){if(!synth)return;var vs=synth.getVoices()||[];if(!vs.length)return;
+  /* Spanish: the Español button switches captions and the guide's voice; lines live in /shared/demos/es.js */
+  var LANG=lget("ec-demo-lang")==="es"?"es":"en", esVoice=null;
+  var UI={en:{pause:"⏸ Pause",resume:"▶ Resume",on:"🔊 Voice on",off:"🔇 Voice off",next:"⏭ Next",end:"✕ End",part:"Part",of:"of",student:"Student view",teacher:"Teacher view",lang:"🌐 Español",back:"Putting everything back…"},
+          es:{pause:"⏸ Pausa",resume:"▶ Seguir",on:"🔊 Voz sí",off:"🔇 Voz no",next:"⏭ Siguiente",end:"✕ Salir",part:"Parte",of:"de",student:"Vista del estudiante",teacher:"Vista del maestro",lang:"🌐 English",back:"Dejando todo como estaba…"}};
+  function L(k){return UI[LANG][k]}
+  function tr(t){return LANG==="es"&&window.ECDemoES&&window.ECDemoES[t]||t}
+  function loadES(){return window.ECDemoES?Promise.resolve():new Promise(function(r){var sc=document.createElement("script");sc.src="/shared/demos/es.js";sc.onload=r;sc.onerror=r;document.head.appendChild(sc);setTimeout(r,3000)})}
+  function pickEs(vs){var want=["Google español de Estados Unidos","Paulina","Mónica","Monica","Microsoft Sabina","Microsoft Dalia","Microsoft Paloma","Google español"];
+    for(var i=0;i<want.length;i++)for(var j=0;j<vs.length;j++)if(vs[j].name.indexOf(want[i])===0){esVoice=vs[j];return}
+    for(j=0;j<vs.length;j++)if(/^es[-_](US|MX)/i.test(vs[j].lang)){esVoice=vs[j];return}
+    for(j=0;j<vs.length;j++)if(/^es/i.test(vs[j].lang)){esVoice=vs[j];return}}
+  function pickVoice(){if(!synth)return;var vs=synth.getVoices()||[];if(!vs.length)return;pickEs(vs);
     var want=["Google US English","Samantha","Microsoft Aria Online (Natural) - English (United States)","Microsoft Jenny Online (Natural) - English (United States)","Microsoft Aria","Microsoft Jenny","Microsoft Zira","Karen","Google UK English Female","Moira","Tessa"];
     for(var i=0;i<want.length;i++)for(var j=0;j<vs.length;j++)if(vs[j].name.indexOf(want[i])===0){voice=vs[j];return}
     for(j=0;j<vs.length;j++)if(/^en[-_]US/i.test(vs[j].lang)){voice=vs[j];return}
@@ -77,13 +88,14 @@
   function speak(text){
     var id=++speakId;
     var ms=window.ECDemoFast?150:Math.max(1400,words(text)*360+600);
-    if(muted||!synth||!voice||window.ECDemoFast)return sleep(ms);
+    text=tr(text);var v=LANG==="es"?esVoice:voice;
+    if(muted||!synth||!v||window.ECDemoFast)return sleep(ms);
     var parts=String(text).match(/[^.!?]+[.!?]*\s*/g)||[text];
     return parts.reduce(function(p,part){return p.then(function(){
       if(id!==speakId||!part.trim())return;
       return new Promise(function(res){var u=new SpeechSynthesisUtterance(part.trim()),done=false;
         function fin(){if(!done){done=true;res()}}
-        u.voice=voice;u.lang=voice.lang;u.rate=0.98;u.pitch=1.05;u.onend=fin;u.onerror=fin;
+        u.voice=v;u.lang=v.lang;u.rate=0.98;u.pitch=1.05;u.__ecdGuide=1;u.onend=fin;u.onerror=fin;
         setTimeout(fin,words(part)*700+4000);
         try{synth.speak(u)}catch(e){fin()}})})},Promise.resolve());
   }
@@ -139,11 +151,11 @@
     "#ecd-cursor.tap:after{content:'';position:absolute;left:-14px;top:-14px;width:30px;height:30px;border-radius:50%;border:3px solid #f5b301;animation:ecdtap .5s ease-out}"+
     "@keyframes ecdtap{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}"+
     "#ecd-panel{position:fixed;right:12px;bottom:12px;width:min(380px,calc(100vw - 24px));background:#14213a;color:#fff;border-radius:12px;padding:8px 11px 8px;box-shadow:0 12px 40px rgba(0,0,0,.35);pointer-events:auto;cursor:default;border:2px solid #f5b301}"+
-    "#ecd-panel .h{display:flex;align-items:center;gap:6px;white-space:nowrap;font:800 10px/1 inherit;letter-spacing:.07em;text-transform:uppercase;color:#f5b301;margin-bottom:5px}"+
+    "#ecd-panel .h{display:flex;align-items:center;gap:6px;white-space:nowrap;font:800 10px/1 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#f5b301;margin-bottom:5px}"+
     "#ecd-panel .h .n{margin-left:auto;color:#b9c3d6;letter-spacing:0;text-transform:none;font-weight:600}"+
     "#ecd-cap{font-size:14px;line-height:1.35;min-height:0}"+
-    "#ecd-panel .b{display:flex;gap:5px;margin-top:7px;flex-wrap:nowrap}#ecd-panel .b button{white-space:nowrap}"+
-    "#ecd-panel button{font:700 11.5px inherit;border-radius:7px;padding:4px 7px;border:1.5px solid #5b6b8a;background:#1f3052;color:#fff;cursor:pointer}"+
+    "#ecd-panel .b{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}#ecd-panel .b button{white-space:nowrap}"+
+    "#ecd-panel button{font:700 11.5px/1.2 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;border-radius:7px;padding:4px 7px;border:1.5px solid #5b6b8a;background:#1f3052;color:#fff;cursor:pointer}"+
     "#ecd-clock{color:#f5b301;font-variant-numeric:tabular-nums}"+
     "#ecd-panel button:hover{background:#2b4170}#ecd-panel button.end{margin-left:auto;border-color:#f5b301;color:#f5b301}"+
     ".ecd-wave{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.ecd-wave i{width:3px;background:#f5b301;border-radius:2px;animation:ecdw 1s infinite ease-in-out}"+
@@ -169,16 +181,22 @@
     ui.innerHTML='<div id="ecd-shield" title="Demo is playing"></div><div id="ecd-spot"></div>'+
       '<svg id="ecd-cursor" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.4L21 11z" fill="#fff" stroke="#14213a" stroke-width="1.6" stroke-linejoin="round"/></svg>'+
       '<div id="ecd-panel" role="dialog" aria-label="App demo"><div class="h"><span class="ecd-wave"><i></i><i></i><i></i></span> Demo <span id="ecd-mode"></span><span class="n"><span id="ecd-n"></span> <span id="ecd-clock"></span></span></div>'+
-      '<div id="ecd-cap"></div><div class="b"><button type="button" id="ecd-pause">⏸ Pause</button><button type="button" id="ecd-mute"></button><button type="button" id="ecd-next" title="Go to the next part now">⏭ Next</button><button type="button" class="end" id="ecd-end" title="End the demo">✕ End</button></div></div>';
+      '<div id="ecd-cap"></div><div class="b"><button type="button" id="ecd-pause"></button><button type="button" id="ecd-mute"></button><button type="button" id="ecd-next" title="Go to the next part now"></button><button type="button" id="ecd-lang" lang="es"></button><button type="button" class="end" id="ecd-end" title="End the demo"></button></div></div>';
     document.body.appendChild(ui);
     cap=ui.querySelector("#ecd-cap");count=ui.querySelector("#ecd-n");cursor=ui.querySelector("#ecd-cursor");spot=ui.querySelector("#ecd-spot");shield=ui.querySelector("#ecd-shield");
     pauseBtn=ui.querySelector("#ecd-pause");var mb=ui.querySelector("#ecd-mute");
-    function mlabel(){mb.textContent=muted?"🔇 Voice off":"🔊 Voice on";ui.classList.toggle("ecd-quiet",muted)}mlabel();
+    function mlabel(){mb.textContent=muted?L("off"):L("on");ui.classList.toggle("ecd-quiet",muted)}mlabel();
     mb.onclick=function(){muted=!muted;lset("ec-demo-muted",muted?"1":null);if(muted)hush();mlabel()};
-    pauseBtn.onclick=function(){paused=!paused;pauseBtn.textContent=paused?"▶ Resume":"⏸ Pause";if(paused)hush();else if(pauseWait){var w=pauseWait;pauseWait=null;w()}};
+    pauseBtn.onclick=function(){paused=!paused;pauseBtn.textContent=paused?L("resume"):L("pause");if(paused)hush();else if(pauseWait){var w=pauseWait;pauseWait=null;w()}};
     ui.querySelector("#ecd-end").onclick=function(){finish(true)};
+    function labels(){pauseBtn.textContent=paused?L("resume"):L("pause");mlabel();ui.querySelector("#ecd-next").textContent=L("next");ui.querySelector("#ecd-end").textContent=L("end");
+      var lb=ui.querySelector("#ecd-lang");lb.textContent=L("lang");lb.setAttribute("lang",LANG==="es"?"en":"es");
+      var mo=document.getElementById("ecd-mode");if(mo&&curMode)mo.textContent=L(curMode)}
+    labels();
+    ui.querySelector("#ecd-lang").onclick=function(){LANG=LANG==="es"?"en":"es";lset("ec-demo-lang",LANG==="es"?"es":null);hush();
+      loadES().then(function(){labels();if(lastCap)caption(lastCap[0],lastCap[1],lastCap[2]);if(lastCap&&lastCap[0]&&!muted&&!paused)speak(lastCap[0])})};
     clock=ui.querySelector("#ecd-clock");
-    ui.querySelector("#ecd-next").onclick=function(){skipPart=true;hush();if(paused){paused=false;pauseBtn.textContent="⏸ Pause"}if(pauseWait){var w=pauseWait;pauseWait=null;w()}};
+    ui.querySelector("#ecd-next").onclick=function(){skipPart=true;hush();if(paused){paused=false;pauseBtn.textContent=L("pause")}if(pauseWait){var w=pauseWait;pauseWait=null;w()}};
     /* students can't type into or click the app while the demo plays */
     ["keydown","keypress","keyup"].forEach(function(t){window.addEventListener(t,function(e){if(!e.isTrusted||!ui.isConnected)return;
       if(e.target&&e.target.closest&&e.target.closest("#ecd-panel"))return;
@@ -187,7 +205,7 @@
       if(!e.isTrusted||!ui.isConnected||(e.target.closest&&e.target.closest("#ecd-panel")))return;if(t==="wheel")return;
       e.preventDefault();e.stopImmediatePropagation()},{capture:true,passive:false})});
   }
-  function caption(t,i,n){cap.textContent=t;count.textContent=n?("Part "+i+" of "+n):""}
+  var lastCap=null,curMode="";function caption(t,i,n){lastCap=[t,i,n];cap.textContent=tr(t);cap.setAttribute("lang",LANG);count.textContent=n?(L("part")+" "+i+" "+L("of")+" "+n):""}
   async function hold(){while(paused&&!stopped){await new Promise(function(r){pauseWait=r})}}
   /* keep the current part on screen until it has had its 15 seconds (Pause stops the clock, Next skips) */
   async function restOfPart(){
@@ -254,10 +272,11 @@
   /* one reader for the whole demo: anything the app itself reads aloud while the demo runs
      (prompts, read-to-me, game hosts) uses the same voice, speed and pitch as the guide */
   function oneReader(){if(!synth||synth.__ecdOne)return;var raw=synth.speak.bind(synth);
-    synth.speak=function(u){try{if(window.ECDemoRunning&&voice&&u){u.voice=voice;u.lang=voice.lang;u.rate=0.98;u.pitch=1.05}}catch(e){}return raw(u)};
+    synth.speak=function(u){try{if(window.ECDemoRunning&&voice&&u&&!u.__ecdGuide){u.voice=voice;u.lang=voice.lang;u.rate=0.98;u.pitch=1.05}}catch(e){}return raw(u)};
     synth.__ecdOne=true}
   async function play(){
     oneReader();
+    if(LANG==="es")await loadES();
     window.ECDemoRunning=true;document.documentElement.classList.add("ecd-on");buildUI();
     caption("Getting the demo ready…");
     if(!steps){await new Promise(function(r){loaded=r;var sc=document.createElement("script");sc.src="/shared/demos/"+SLUG+".js";sc.onerror=r;document.head.appendChild(sc)})}
@@ -273,7 +292,7 @@
     var spoken=list.filter(function(s){return s.say}).length,k=0;
     for(var i=0;i<list.length&&!stopped;i++){var s=list[i];await hold();if(stopped)break;
       try{
-        if(s.mode){var mb=document.getElementById("ecd-mode");if(mb)mb.textContent=s.mode==="student"?"Student view":"Teacher view";
+        if(s.mode){var mb=document.getElementById("ecd-mode");curMode=s.mode==="student"?"student":"teacher";if(mb)mb.textContent=L(curMode);
           if(window.ECMode&&ECMode.show)ECMode.show(s.mode==="student"&&studentSide()?"student":"teacher")}
         if(s.run&&!s.at){await s.run(helpers,null);continue}
         if(s.run&&typeof s.at==="function"&&s.at.length===0&&!s.at()){await s.run(helpers,null);s=Object.assign({},s,{run:null})}
@@ -303,7 +322,7 @@
     await speak("That's the demo! Now it's your turn.");await sleep(600);finish(true);
   }
   function finish(reload){if(stopped&&!reload)return;stopped=true;hush();window.ECDemoRunning=false;
-    if(cap){cap.textContent="Putting everything back…"}restore(reload)}
+    if(cap){cap.textContent=L("back")}restore(reload)}
 
   /* ---------- the button, and what to do when a page opens ---------- */
   function addButton(){
