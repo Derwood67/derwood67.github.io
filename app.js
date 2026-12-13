@@ -10,7 +10,7 @@ const CAT = {
   "Review":["var(--gold-2)","#8a5a00","✓"],
   "Tools":["var(--plum-2)","var(--plum)","⚙"],
 };
-const STAGE = {Plan:"var(--sky)",Prepare:"var(--teal)",Assess:"var(--coral)",Respond:"var(--plum)"};
+const STAGE = {Plan:"var(--sky)",Prepare:"var(--teal)",Assess:"var(--coral)",Respond:"var(--plum)",Fractions:"var(--sky)",Operations:"var(--coral)",Fluency:"var(--plum)",Review:"#8a5a00",Lab:"var(--teal)",Lesson:"var(--sky)",Games:"var(--coral)",Practice:"var(--plum)",Vocabulary:"#8a5a00"};
 
 function art(id){
   if(id==="reading45") return `<div class="case-art" style="background:var(--coral-2)"><div class="bridge-art" aria-hidden="true">
@@ -21,6 +21,10 @@ function art(id){
   }
   if(id==="novel") return `<div class="case-art" style="background:var(--gold-2)"><div class="stack-art" aria-hidden="true">
     <div style="background:var(--ink);color:#fff">Novel Study Builder</div><div>The Egypt Game</div><div>Love, Amalia</div><div>The Lemonade War</div></div></div>`;
+  if(id==="math") return `<div class="case-art" style="background:var(--sky-2)"><div class="flow-art" aria-hidden="true">
+    <span>½</span><b>→</b><span>¾</span><b>→</b><span>1 ⅛</span></div></div>`;
+  if(id==="science") return `<div class="case-art" style="background:var(--teal-2)"><div class="flow-art" aria-hidden="true">
+    <span>Evaporate</span><b>→</b><span>Condense</span><b>→</b><span>Rain</span></div></div>`;
   return `<div class="case-art" style="background:var(--plum-2)"><div class="flow-art" aria-hidden="true">
     <span>Plan</span><b>→</b><span>Prepare</span><b>→</b><span>Assess</span><b>→</b><span>Respond</span></div></div>`;
 }
@@ -103,7 +107,7 @@ const views = {
       <div class="stats">${b.stats.map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("")}</div>
     </div></section>
 ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>${["","Case study","Two case studies","Three case studies"][b.cases.length]}</h2></div>
+      <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>${["","Case study","Two case studies","Three case studies","Four case studies"][b.cases.length]}</h2></div>
       <a href="#/${BAND}/gallery">Browse all apps →</a></div>
       ${caseCards()}
     </div></section>` : `<section id="selected-work" style="padding-top:24px"><div class="wrap">
