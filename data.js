@@ -274,8 +274,8 @@ const BANDS = {
     writing: [],
     eyebrow: "Grades K–2 portfolio · Early reading and math",
     h1: "I build practice that helps <em>beginning readers</em> find their footing.",
-    lede: "Phonics practice and one-minute sprints aligned to NCDPI, your state and district K–2 standards, plus a bilingual English and Spanish helper for letter sounds, words and math facts.",
-    stats: [["3","apps for beginning readers"],["K and 1","NCDPI phonics standards the apps practice (RF.3)"],["2","languages in Puente: English and Spanish"],["1 minute","timed phonics sprints"]],
+    lede: "Phonics practice and one-minute sprints aligned to your state and district K–2 standards, plus a bilingual English and Spanish helper for letter sounds, words and math facts.",
+    stats: [["3","apps for beginning readers"],["K and 1","phonics standards the apps practice (RF.3)"],["2","languages in Puente: English and Spanish"],["1 minute","timed phonics sprints"]],
   },
   "3-5": {
     label: "Grades 3–5",
