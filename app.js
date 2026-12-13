@@ -77,17 +77,19 @@ function ctaBand(){
 
 const views = {
   choose(){
-    const card=(k,bg,fg,items)=>`<a class="case-card pick" href="#/${k}/">
-      <div class="case-body"><p class="eyebrow">Portfolio</p><h3>${BANDS[k].label}</h3>
-      <ul class="pick-list">${items.map(i=>`<li>${i}</li>`).join("")}</ul><span class="more">See the ${BANDS[k].label} work →</span></div>
-      <div class="case-art pick-art" style="background:${bg}" aria-hidden="true"><b style="color:${fg}">${k.replace("-","–")}</b></div></a>`;
+    const face=(href,eyebrow,title,more,art,bg,fg,items)=>`<a class="case-card pick" href="${href}">
+      <div class="case-body"><p class="eyebrow">${eyebrow}</p><h3>${title}</h3>
+      <ul class="pick-list">${items.map(i=>`<li>${i}</li>`).join("")}</ul><span class="more">${more} →</span></div>
+      <div class="case-art pick-art" style="background:${bg}" aria-hidden="true"><b style="color:${fg}">${art}</b></div></a>`;
+    const card=(k,bg,fg,items)=>face(`#/${k}/`,"Portfolio",BANDS[k].label,`See the ${BANDS[k].label} work`,k.replace("-","–"),bg,fg,items);
     return `<section class="hero"><div class="wrap">
       <p class="eyebrow">ELA educator · Curriculum development · Instructional design</p>
       <h1>Darren D. Echols designs learning for <em>Grades 3–12</em>.</h1>
-      <p class="lede">Choose a portfolio to see the work for that grade band.</p>
+      <p class="lede">Choose a portfolio to see the work for that grade band, or go straight to the teacher tools.</p>
       <div class="cases picks">
         ${card("3-5","var(--teal)","#fff",["Reading passages, questions and intervention data","30+ classroom apps for ELA, math and science","Novel studies built from one reusable template"])}
         ${card("6-12","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency, comprehension and English learners","Slide-by-slide course storyboards"])}
+        ${face("#/3-5/case/tools","Teacher tools","Teacher tools","See the teacher tools","⚙","var(--plum)","#fff",["Eight tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
       </div>
     </div></section>`;
   },
