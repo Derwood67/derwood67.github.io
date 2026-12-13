@@ -96,7 +96,7 @@ const views = {
       <div class="stats">${b.stats.map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("")}</div>
     </div></section>
     <section id="selected-work" style="padding-top:24px"><div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>${["","One case study","Two case studies","Three case studies"][b.cases.length]}</h2></div>
+      <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>${["","Case study","Two case studies","Three case studies"][b.cases.length]}</h2></div>
       <a href="#/${BAND}/gallery">Browse all apps →</a></div>
       ${caseCards()}
     </div></section>
@@ -147,7 +147,7 @@ const views = {
     built = pre + built;
     return `
     <section class="cs-hero fade"><div class="wrap">
-      ${i<0 ? `<a class="back" href="#/">← Home</a>` : `<a class="back" href="#/${BAND}/work">← All ${BANDS[BAND].label} case studies</a>`}
+      ${i<0 ? `<a class="back" href="#/">← Home</a>` : `<a class="back" href="#/${BAND}/work">← Back to ${BANDS[BAND].label}</a>`}
       <p class="eyebrow">${esc(i<0 ? c.eyebrow.replace(/^Case study \d+ · /,"") : num(c,i))}</p>
       <h1 style="max-width:900px">${esc(c.title)}</h1>
       <p class="lede" style="margin-top:20px">${esc(c.summary)}</p>
@@ -243,7 +243,7 @@ const views = {
 };
 
 let BAND = "3-5";
-const NO_WORK_TAB = ["3-5"];
+const NO_WORK_TAB = ["3-5","6-12"];
 const bandCases = () => BANDS[BAND].cases.map(id => CASES.find(c => c.id === id));
 
 function render(){
