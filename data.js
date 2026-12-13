@@ -265,6 +265,16 @@ const RESULTS = [];
 // Two portfolios. Each grade band picks its own case studies, apps and samples.
 const SIXTWELVE_APPS = ["fluency-studio/","comprehension-studio/","english-learner-studio/","active-passive-voice/","active-passive-voice/course/","spelling/"];
 const BANDS = {
+  "K-2": {
+    label: "Grades K–2",
+    cases: [],
+    gallery: ["puente/","phonics-sprint/","phonics-voice/","minute-word-sprint/"].map(p => ({...GALLERY.find(g => g.url === B + p), featured:true})),
+    writing: [],
+    eyebrow: "Grades K–2 portfolio · Early reading and math",
+    h1: "I build practice that helps <em>beginning readers</em> find their footing.",
+    lede: "Phonics practice built to the Grade 1 standard, short timed reading sprints, and a bilingual English and Spanish helper for letter sounds, words and math facts.",
+    stats: [["4","apps for beginning readers"],["Grade 1","phonics standard the sprints practice (NC.1.RF.3)"],["2","languages in Puente: English and Spanish"],["1 minute","timed sprints for phonics and word reading"]],
+  },
   "3-5": {
     label: "Grades 3–5",
     cases: ["reading45","novel"],

@@ -60,6 +60,12 @@ function videoCard(v){
   </figure>`;
 }
 
+function tile(g, show=true){const [bg,fg,glyph]=CAT[g.cat];return `
+        <a class="tile" data-cat="${esc(g.cat)}" data-f="${g.featured?1:0}" href="${g.url}" ${ext}${show?"":" hidden"}>
+          <div class="tile-art" style="background:${bg};color:${fg}" aria-hidden="true">${glyph}</div>
+          <div class="tile-body"><span class="tag" style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${fg}">${esc(g.cat)}</span><h4>${esc(g.title)}</h4><p>${esc(g.desc)}</p></div>
+        </a>`}
+
 function ctaBand(){
   return `<section><div class="wrap"><div class="cta-band">
     <div><h2>Building learning that works for kids and teachers.</h2></div>
@@ -75,9 +81,10 @@ const views = {
     const card=(k,bg,fg,items)=>face(`#/${k}/`,"Portfolio",BANDS[k].label,`See the ${BANDS[k].label} work`,k.replace("-","–"),bg,fg,items);
     return `<section class="hero"><div class="wrap">
       <p class="eyebrow">ELA educator · Curriculum development · Instructional design</p>
-      <h1>Darren D. Echols designs learning for <em>Grades 3–12</em> and tools for their teachers.</h1>
+      <h1>Darren D. Echols designs learning for <em>Grades K–12</em> and tools for their teachers.</h1>
       <p class="lede" style="max-width:none">Choose a portfolio to see the work for that grade band, or go straight to the teacher tools.</p>
       <div class="cases picks">
+        ${card("K-2","var(--gold)","var(--ink)",["Phonics practice built to the Grade 1 standard","One-minute reading and word sprints","Puente, a bilingual English and Spanish helper"])}
         ${card("3-5","var(--teal)","#fff",["Reading passages, questions and intervention data","30+ classroom apps for ELA, math and science","Novel studies built from one reusable template"])}
         ${card("6-12","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency, comprehension and English learners","Slide-by-slide course storyboards"])}
         ${face("#/3-5/case/tools","Teacher tools","Teacher tools","See the teacher tools","⚙","var(--plum)","#fff",["Eight tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
@@ -95,11 +102,14 @@ const views = {
       <div class="hero-ctas"><a class="btn" href="#/${BAND}/work">See the work</a><a class="btn btn-ghost" href="#/${BAND}/gallery">Browse the apps</a></div>
       <div class="stats">${b.stats.map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("")}</div>
     </div></section>
-    <section id="selected-work" style="padding-top:24px"><div class="wrap">
+${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>${["","Case study","Two case studies","Three case studies"][b.cases.length]}</h2></div>
       <a href="#/${BAND}/gallery">Browse all apps →</a></div>
       ${caseCards()}
-    </div></section>
+    </div></section>` : `<section id="selected-work" style="padding-top:24px"><div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>Apps for beginning readers</h2></div></div>
+      <div class="gallery">${b.gallery.map(g=>tile(g)).join("")}</div>
+    </div></section>`}
     ${ctaBand()}`;
   },
   work(){
@@ -170,11 +180,7 @@ const views = {
     </div></section>
     <section style="padding-top:0"><div class="wrap">
       <div class="filters" role="group" aria-label="Filter by subject">${cats.map((c,i)=>`<button type="button" data-cat="${esc(c)}" aria-pressed="${i===0}">${esc(c)}</button>`).join("")}</div>
-      <div class="gallery" id="gal">${GALLERY.map(g=>{const [bg,fg,glyph]=CAT[g.cat];return `
-        <a class="tile" data-cat="${esc(g.cat)}" data-f="${g.featured?1:0}" href="${g.url}" ${ext}${g.featured||GALLERY.every(x=>x.featured)?"":" hidden"}>
-          <div class="tile-art" style="background:${bg};color:${fg}" aria-hidden="true">${glyph}</div>
-          <div class="tile-body"><span class="tag" style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${fg}">${esc(g.cat)}</span><h4>${esc(g.title)}</h4><p>${esc(g.desc)}</p></div>
-        </a>`}).join("")}</div>
+      <div class="gallery" id="gal">${GALLERY.map(g=>tile(g, g.featured||GALLERY.every(x=>x.featured))).join("")}</div>
     </div></section>`;
   },
   writing(){
@@ -243,7 +249,7 @@ const views = {
 };
 
 let BAND = "3-5";
-const NO_WORK_TAB = ["3-5","6-12"];
+const NO_WORK_TAB = ["K-2","3-5","6-12"];
 const bandCases = () => BANDS[BAND].cases.map(id => CASES.find(c => c.id === id));
 
 function render(){
@@ -263,7 +269,7 @@ function render(){
   main.innerHTML = `<div class="fade">${page==="case" ? views.case(parts[1]) : (views[page]||views.home)()}</div>`;
   const nav = document.querySelector(".nav nav");
   const inBand = !chooser && page!=="about" && page!=="contact" || (page==="about"||page==="contact") && sessionStorageGet();
-  nav.innerHTML = (chooser||!inBand ? "" : `<span class="band-pill">${BANDS[BAND].label}</span>${NO_WORK_TAB.includes(BAND)?"":`<a href="#/${BAND}/work">Work</a>`}<a href="#/${BAND}/gallery">Gallery</a><a href="#/${BAND}/writing">Writing</a>`)
+  nav.innerHTML = (chooser||!inBand ? "" : `<span class="band-pill">${BANDS[BAND].label}</span>${NO_WORK_TAB.includes(BAND)?"":`<a href="#/${BAND}/work">Work</a>`}<a href="#/${BAND}/gallery">Gallery</a>${BANDS[BAND].writing.length?`<a href="#/${BAND}/writing">Writing</a>`:""}`)
     + `<a href="#/about">About</a><a href="#/contact" class="btn btn-sm">Contact</a>`;
   if(!chooser && page!=="about" && page!=="contact") sessionStorageSet();
   document.querySelector(".brand").setAttribute("href", "#/");
