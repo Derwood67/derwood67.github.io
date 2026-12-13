@@ -1,4 +1,5 @@
 ECDemo.define([
+  ECDemo.signin("Sam"),
   {at:"h1",say:"Check-In Challenge is EOG-style practice. Every deck has thirty multiple-choice questions."},
   {at:"#sname",do:"type",value:"Sam Davis",say:"Type your first and last name."},
   {at:"button.deck",say:"Then pick a deck: science, fractions, or a mixed review."},

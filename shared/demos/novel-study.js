@@ -3,6 +3,7 @@ ECDemo.define(function(h){
   function right(){var want=(B.chapters[0].sk[0][1]||"").slice(0,40);
     return Array.prototype.find.call(document.querySelectorAll("[data-act=skpick]"),function(b,i){return i<4&&b.innerText.indexOf(want)>=0})}
   return [
+  ECDemo.signin("Sam"),
     {at:"#app h1",say:"Welcome to Read and Unlock! You read a chapter of the class novel, then show what you know in three steps."},
     {at:"#nm",do:"type",value:"Sam",say:"Start by typing your first name."},
     {at:"#app button[type=submit]",do:"click",wait:900},

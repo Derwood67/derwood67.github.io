@@ -1,6 +1,7 @@
 ECDemo.define(function(h){
   function k(){var m=/into (\d+) equal/.exec(document.body.innerText);return m?+m[1]:2}
   return [
+  ECDemo.signin("Sam"),
     {at:"h1",say:"This is Fraction Summit. You climb a mountain of fraction steps, one ridge at a time."},
     {at:"#nm",do:"type",value:"Sam D",say:"Type your first name and last initial. Use the same name every time, so your climb is saved."},
     {at:"#go",do:"click",wait:900},

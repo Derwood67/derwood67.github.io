@@ -2,6 +2,7 @@ ECDemo.define(function(h){
   function ans(){var t=(document.querySelector("#problem")||{}).textContent||"",m=/(\d+)\s*([+−×÷x\-*\/])\s*(\d+)/.exec(t);if(!m)return "1";
     var a=+m[1],b=+m[3],o=m[2];return String(o==="+"?a+b:(o==="−"||o==="-")?a-b:(o==="÷"||o==="/")?a/b:a*b)}
   return [
+  ECDemo.signin("Sam"),
   {at:"h1",say:"Minute Math Sprint: check where you start, practice, then sprint."},
   {at:"button.mode",say:"Baseline sets your starting score. Practice has no timer. Sprint is where you beat the clock."},
   {at:function(){return document.querySelectorAll("button.mode")[1]},do:"click",say:"Let's practice."},

@@ -1,4 +1,5 @@
 ECDemo.define([
+  ECDemo.signin("Sam"),
   {at:"h1",say:"Landform Word Match. Tap a word, then tap the clue that goes with it."},
   {at:"#w-canyon",do:"click",say:"Let's tap canyon."},
   {at:"#c-canyon",do:"click",say:"Then the clue that fits: a deep valley with steep sides. Matched pairs turn green.",wait:1000},

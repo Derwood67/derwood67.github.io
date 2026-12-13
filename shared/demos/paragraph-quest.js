@@ -1,4 +1,5 @@
 ECDemo.define([
+  ECDemo.signin("Sam"),
   {at:"h1",say:"Paragraph Quest! You write three paragraphs and get red-pen feedback."},
   {at:"#nm",do:"type",value:"Sam",say:"Type your name."},
   {at:{text:"4th grade"},do:"click",say:"Pick your grade."},

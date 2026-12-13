@@ -1,4 +1,5 @@
 ECDemo.define([
+  ECDemo.signin("Sam"),
   {need:true,at:"#voiceBtn",run:function(){var b=document.querySelector("#voiceBtn");if(b&&/On/.test(b.textContent))b.click()}},
   {at:"h1",say:"Brain Blast Live is a classroom review game show, played on the big screen."},
   {at:"#g4",say:"Pick fourth or fifth grade questions, and play in teams or as players."},

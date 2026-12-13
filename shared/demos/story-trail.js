@@ -1,4 +1,5 @@
 ECDemo.define([
+  ECDemo.signin("Sam"),
   {at:"h1",say:"Story Trail: read stories, poems, and articles, then answer questions about theme, main idea, and point of view."},
   {at:"#studentName",do:"type",value:"Sam Davis",say:"Type your first and last name."},
   {at:"button.level",do:"click",say:"Pick your trail. Trailhead has shorter passages, Ridge is on level, and Summit is the challenge."},

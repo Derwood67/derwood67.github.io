@@ -1,4 +1,5 @@
 ECDemo.define([
+  ECDemo.signin("Sam"),
   {at:"h1",say:"This is the Love, Amalia Story Explorer. You work through the story one part at a time."},
   {at:"#nameInput",do:"type",value:"Sam",say:"Type your first name to start."},
   {at:{text:"Start"},do:"click",wait:900},

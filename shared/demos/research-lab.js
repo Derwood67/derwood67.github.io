@@ -1,4 +1,5 @@
 ECDemo.define([
+  ECDemo.signin("Sam"),
   {at:"h1",say:"The Capital Research Lab helps you research Washington, D.C. and beyond, using safe, kid-friendly sites."},
   {at:"#firstname",do:"type",value:"Sam",say:"Log in with your first name."},
   {at:{text:"Start researching"},do:"click",wait:1000},

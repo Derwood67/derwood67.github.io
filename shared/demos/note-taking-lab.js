@@ -1,4 +1,5 @@
 ECDemo.define([
+  ECDemo.signin("Sam"),
   {at:"h1",say:"The Note-Taking Lab teaches you to take good notes. Good notes are not copying. They're the few important words."},
   {at:"#student",do:"type",value:"Sam Davis",say:"Type your name, then pick what you're taking notes for."},
   {at:"#ptitle",say:"Read the passage all the way through first."},

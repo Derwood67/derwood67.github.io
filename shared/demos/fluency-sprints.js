@@ -1,4 +1,5 @@
 ECDemo.define([
+  ECDemo.signin("Sam"),
   {at:"h1",say:"Fluency Sprints: a one-minute reading check with grade-level passages."},
   {at:"#student",do:"type",value:"Sam",say:"Type the student's name."},
   {at:"#pick",say:"Pick a passage, or get a new random one."},

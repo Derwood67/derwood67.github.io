@@ -1,4 +1,5 @@
 ECDemo.define([
+  ECDemo.signin("Sam"),
   {at:"h1",say:"Minute Reading Sprint is for reading aloud. The student reads, and the teacher scores."},
   {at:"#student",do:"type",value:"Sam",say:"Type the student's name."},
   {at:{text:"CVC words"},do:"click",say:"Pick a skill: letter sounds, short words, nonsense words, or sentences."},
