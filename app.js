@@ -95,7 +95,7 @@ const views = {
       <div class="hero-ctas"><a class="btn" href="#/${BAND}/work">See the work</a><a class="btn btn-ghost" href="#/${BAND}/gallery">Browse the apps</a></div>
       <div class="stats">${b.stats.map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("")}</div>
     </div></section>
-    <section style="padding-top:24px"><div class="wrap">
+    <section id="selected-work" style="padding-top:24px"><div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>${["","One case study","Two case studies","Three case studies"][b.cases.length]}</h2></div>
       <a href="#/${BAND}/gallery">Browse all apps →</a></div>
       ${caseCards()}
@@ -243,6 +243,7 @@ const views = {
 };
 
 let BAND = "3-5";
+const NO_WORK_TAB = ["3-5"];
 const bandCases = () => BANDS[BAND].cases.map(id => CASES.find(c => c.id === id));
 
 function render(){
@@ -254,12 +255,15 @@ function render(){
     BAND = (parts[0]==="case" && parts[1]==="ela") ? "6-12" : "3-5";
     location.replace("#/" + BAND + "/" + parts.join("/")); return;
   } else if(!parts.length){ chooser = true; }
-  const page = chooser ? "choose" : (parts[0] || "home");
+  let page = chooser ? "choose" : (parts[0] || "home");
+  // Portfolios without a Work tab: "work" shows the home page, scrolled to the case studies.
+  const toWork = page==="work" && NO_WORK_TAB.includes(BAND);
+  if(toWork) page = "home";
   if(page==="case" && parts[1]!=="tools" && !BANDS[BAND].cases.includes(parts[1])){ location.replace("#/" + BAND + "/work"); return; }
   main.innerHTML = `<div class="fade">${page==="case" ? views.case(parts[1]) : (views[page]||views.home)()}</div>`;
   const nav = document.querySelector(".nav nav");
   const inBand = !chooser && page!=="about" && page!=="contact" || (page==="about"||page==="contact") && sessionStorageGet();
-  nav.innerHTML = (chooser||!inBand ? "" : `<span class="band-pill">${BANDS[BAND].label}</span><a href="#/${BAND}/work">Work</a><a href="#/${BAND}/gallery">Gallery</a><a href="#/${BAND}/writing">Writing</a>`)
+  nav.innerHTML = (chooser||!inBand ? "" : `<span class="band-pill">${BANDS[BAND].label}</span>${NO_WORK_TAB.includes(BAND)?"":`<a href="#/${BAND}/work">Work</a>`}<a href="#/${BAND}/gallery">Gallery</a><a href="#/${BAND}/writing">Writing</a>`)
     + `<a href="#/about">About</a><a href="#/contact" class="btn btn-sm">Contact</a>`;
   if(!chooser && page!=="about" && page!=="contact") sessionStorageSet();
   document.querySelector(".brand").setAttribute("href", "#/");
@@ -269,7 +273,9 @@ function render(){
   });
   const titles = {choose:"Darren D. Echols — Learning Design",home:BANDS[BAND].label+" portfolio",work:BANDS[BAND].label+" case studies",gallery:BANDS[BAND].label+" gallery",writing:BANDS[BAND].label+" writing samples",about:"About",contact:"Contact"};
   document.title = page==="choose" ? titles.choose : (page==="case" ? (CASES.find(c=>c.id===parts[1])||{}).title : (titles[page]||"")) + " — Darren D. Echols";
+  const sw = toWork && document.getElementById("selected-work");
   window.scrollTo(0,0);
+  if(sw) requestAnimationFrame(() => sw.scrollIntoView());
   if(page==="gallery") wireFilters();
   if(location.hash) main.focus({preventScroll:true});
 }
