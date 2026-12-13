@@ -247,7 +247,7 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
       <p class="eyebrow">Contact</p><h1>Let’s talk.</h1>
       <p class="lede" style="margin:20px 0 32px">Have a question about any of this work? I’d love to hear from you.</p>
       <div class="hero-ctas">${btns}</div>
-      <p class="muted" style="margin-top:20px"><a href="${esc(CONTACT.linkedin)}" ${ext} style="color:inherit">linkedin.com/in/darrendechols</a></p>
+      <p class="muted" style="margin-top:20px"><a href="${esc(CONTACT.linkedin)}" ${ext} style="color:inherit">Connect with me on LinkedIn</a></p>
     </div></section>`;
   },
 };
