@@ -14,8 +14,8 @@
      need  true = skip this whole step (voice too) if "at" isn't on the screen
      wait  ms to pause after the step (default 600)
      run   function(h) for anything special; may return a promise
-   Timing: each spoken part stays on screen for 15 seconds (or until its voice and actions finish, if
-   that takes longer), then the tour moves on by itself. "Next" skips ahead; Pause stops the clock.
+   Timing: each part moves on about a second after its voice and actions finish (short parts stay
+   on screen at least 5 seconds), so the screen always matches what the guide is saying. "Next" skips ahead; Pause stops the clock.
 */
 (function(){
   if(window.ECDemo)return;
@@ -130,7 +130,7 @@
   /* ---------- the guide on screen ---------- */
   var ui,cap,count,cursor,spot,shield,pauseBtn,paused=false,stopped=false,pauseWait=null;
   /* every part of a tour lasts this long before it moves on by itself */
-  var PART_MS=window.ECDemoPartMs||15000,partStart=0,skipPart=false,clock=null;
+  var PART_MS=window.ECDemoPartMs||5000,GAP_MS=1000,partStart=0,skipPart=false,clock=null;
   function css(){var s=document.createElement("style");s.textContent=
     "#ecd-ui{position:fixed;inset:0;z-index:2147483600;pointer-events:none;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}"+
     "#ecd-shield{position:fixed;inset:0;pointer-events:auto;cursor:not-allowed;background:transparent}"+
@@ -192,7 +192,7 @@
   /* keep the current part on screen until it has had its 15 seconds (Pause stops the clock, Next skips) */
   async function restOfPart(){
     if(!partStart||window.ECDemoFast){partStart=0;return}
-    var left=PART_MS-(Date.now()-partStart),last=Date.now();
+    var left=Math.max(PART_MS-(Date.now()-partStart),GAP_MS),last=Date.now();
     while(left>0&&!skipPart&&!stopped){
       if(clock)clock.textContent="· "+Math.ceil(left/1000)+"s";
       await sleep(250);var now=Date.now();if(!paused)left-=now-last;last=now}
