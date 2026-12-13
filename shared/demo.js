@@ -67,8 +67,8 @@
   var synth=window.speechSynthesis, voice=null, muted=lget("ec-demo-muted")==="1";
   /* Spanish: the Español button switches captions and the guide's voice; lines live in /shared/demos/es.js */
   var LANG=lget("ec-demo-lang")==="es"?"es":"en", esVoice=null;
-  var UI={en:{pause:"⏸ Pause",resume:"▶ Resume",on:"🔊 Voice on",off:"🔇 Voice off",next:"⏭ Next",end:"✕ End",part:"Part",of:"of",student:"Student view",teacher:"Teacher view",lang:"🌐 Español",back:"Putting everything back…"},
-          es:{pause:"⏸ Pausa",resume:"▶ Seguir",on:"🔊 Voz sí",off:"🔇 Voz no",next:"⏭ Siguiente",end:"✕ Salir",part:"Parte",of:"de",student:"Vista del estudiante",teacher:"Vista del maestro",lang:"🌐 English",back:"Dejando todo como estaba…"}};
+  var UI={en:{pause:"⏸ Pause",resume:"▶ Resume",on:"🔊 Voice on",off:"🔇 Voice off",next:"⏭ Next",end:"✕ End",part:"Part",of:"of",student:"Student view",teacher:"Teacher view",lang:"🌐 Español",tap:"🔊 Tap to hear the voice",back:"Putting everything back…"},
+          es:{pause:"⏸ Pausa",resume:"▶ Seguir",on:"🔊 Voz sí",off:"🔇 Voz no",next:"⏭ Siguiente",end:"✕ Salir",part:"Parte",of:"de",student:"Vista del estudiante",teacher:"Vista del maestro",lang:"🌐 English",tap:"🔊 Toca para oír la voz",back:"Dejando todo como estaba…"}};
   function L(k){return UI[LANG][k]}
   function tr(t){return LANG==="es"&&window.ECDemoES&&window.ECDemoES[t]||t}
   function loadES(){return window.ECDemoES?Promise.resolve():new Promise(function(r){var sc=document.createElement("script");sc.src="/shared/demos/es.js";sc.onload=r;sc.onerror=r;document.head.appendChild(sc);setTimeout(r,3000)})}
@@ -88,17 +88,22 @@
   function speak(text){
     var id=++speakId;
     var ms=window.ECDemoFast?150:Math.max(1400,words(text)*360+600);
-    text=tr(text);var v=LANG==="es"?esVoice:voice;
+    /* Spanish lines need a Spanish voice; a computer without one reads the English line (captions stay Spanish) */
+    var v=voice;if(LANG==="es"&&esVoice){v=esVoice;text=tr(text)}
     if(muted||!synth||!v||window.ECDemoFast)return sleep(ms);
     var parts=String(text).match(/[^.!?]+[.!?]*\s*/g)||[text];
     return parts.reduce(function(p,part){return p.then(function(){
       if(id!==speakId||!part.trim())return;
       return new Promise(function(res){var u=new SpeechSynthesisUtterance(part.trim()),done=false;
         function fin(){if(!done){done=true;res()}}
-        u.voice=v;u.lang=v.lang;u.rate=0.98;u.pitch=1.05;u.__ecdGuide=1;u.onend=fin;u.onerror=fin;
+        u.voice=v;u.lang=v.lang;u.rate=0.98;u.pitch=1.05;u.__ecdGuide=1;u.onend=fin;u.onstart=function(){heard=true;tapVoice(false)};
+        u.onerror=function(e){if(e&&e.error==="not-allowed")tapVoice(true);fin()};
+        setTimeout(function(){if(!heard&&id===speakId&&!muted&&!paused)tapVoice(true)},2500);
         setTimeout(fin,words(part)*700+4000);
         try{synth.speak(u)}catch(e){fin()}})})},Promise.resolve());
   }
+  /* some browsers won't speak until the page is tapped (the demo reloads the page); offer a button to turn the voice on */
+  var heard=false;function tapVoice(on){var t=document.getElementById("ecd-tap");if(t)t.hidden=!on}
   function hush(){speakId++;try{synth&&synth.cancel()}catch(e){}}
 
   /* ---------- finding things on the page ---------- */
@@ -157,6 +162,7 @@
     "#ecd-panel .b{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}#ecd-panel .b button{white-space:nowrap}"+
     "#ecd-panel button{font:700 11.5px/1.2 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;border-radius:7px;padding:4px 7px;border:1.5px solid #5b6b8a;background:#1f3052;color:#fff;cursor:pointer}"+
     "#ecd-clock{color:#f5b301;font-variant-numeric:tabular-nums}"+
+    "#ecd-panel #ecd-tap{flex-basis:100%;background:#f5b301;color:#14213a;border-color:#f5b301;font-size:13px;padding:6px 8px}#ecd-panel #ecd-tap[hidden]{display:none}"+
     "#ecd-panel button:hover{background:#2b4170}#ecd-panel button.end{margin-left:auto;border-color:#f5b301;color:#f5b301}"+
     ".ecd-wave{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.ecd-wave i{width:3px;background:#f5b301;border-radius:2px;animation:ecdw 1s infinite ease-in-out}"+
     ".ecd-wave i:nth-child(2){animation-delay:.15s}.ecd-wave i:nth-child(3){animation-delay:.3s}@keyframes ecdw{0%,100%{height:3px}50%{height:12px}}"+
@@ -181,7 +187,7 @@
     ui.innerHTML='<div id="ecd-shield" title="Demo is playing"></div><div id="ecd-spot"></div>'+
       '<svg id="ecd-cursor" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.4L21 11z" fill="#fff" stroke="#14213a" stroke-width="1.6" stroke-linejoin="round"/></svg>'+
       '<div id="ecd-panel" role="dialog" aria-label="App demo"><div class="h"><span class="ecd-wave"><i></i><i></i><i></i></span> Demo <span id="ecd-mode"></span><span class="n"><span id="ecd-n"></span> <span id="ecd-clock"></span></span></div>'+
-      '<div id="ecd-cap"></div><div class="b"><button type="button" id="ecd-pause"></button><button type="button" id="ecd-mute"></button><button type="button" id="ecd-next" title="Go to the next part now"></button><button type="button" id="ecd-lang" lang="es"></button><button type="button" class="end" id="ecd-end" title="End the demo"></button></div></div>';
+      '<div id="ecd-cap"></div><div class="b"><button type="button" id="ecd-tap" hidden>🔊 Tap to hear the voice</button><button type="button" id="ecd-pause"></button><button type="button" id="ecd-mute"></button><button type="button" id="ecd-next" title="Go to the next part now"></button><button type="button" id="ecd-lang" lang="es"></button><button type="button" class="end" id="ecd-end" title="End the demo"></button></div></div>';
     document.body.appendChild(ui);
     cap=ui.querySelector("#ecd-cap");count=ui.querySelector("#ecd-n");cursor=ui.querySelector("#ecd-cursor");spot=ui.querySelector("#ecd-spot");shield=ui.querySelector("#ecd-shield");
     pauseBtn=ui.querySelector("#ecd-pause");var mb=ui.querySelector("#ecd-mute");
@@ -190,11 +196,13 @@
     pauseBtn.onclick=function(){paused=!paused;pauseBtn.textContent=paused?L("resume"):L("pause");if(paused)hush();else if(pauseWait){var w=pauseWait;pauseWait=null;w()}};
     ui.querySelector("#ecd-end").onclick=function(){finish(true)};
     function labels(){pauseBtn.textContent=paused?L("resume"):L("pause");mlabel();ui.querySelector("#ecd-next").textContent=L("next");ui.querySelector("#ecd-end").textContent=L("end");
-      var lb=ui.querySelector("#ecd-lang");lb.textContent=L("lang");lb.setAttribute("lang",LANG==="es"?"en":"es");
+      ui.querySelector("#ecd-tap").textContent=L("tap");var lb=ui.querySelector("#ecd-lang");lb.textContent=L("lang");lb.setAttribute("lang",LANG==="es"?"en":"es");
       var mo=document.getElementById("ecd-mode");if(mo&&curMode)mo.textContent=L(curMode)}
     labels();
     ui.querySelector("#ecd-lang").onclick=function(){LANG=LANG==="es"?"en":"es";lset("ec-demo-lang",LANG==="es"?"es":null);hush();
       loadES().then(function(){labels();if(lastCap)caption(lastCap[0],lastCap[1],lastCap[2]);if(lastCap&&lastCap[0]&&!muted&&!paused)speak(lastCap[0])})};
+    ui.querySelector("#ecd-tap").onclick=function(){tapVoice(false);heard=false;hush();if(muted){muted=false;lset("ec-demo-muted",null);mlabel()}
+      try{var u0=new SpeechSynthesisUtterance(" ");u0.volume=0;synth.speak(u0)}catch(e){}if(lastCap&&lastCap[0])speak(lastCap[0])};
     clock=ui.querySelector("#ecd-clock");
     ui.querySelector("#ecd-next").onclick=function(){skipPart=true;hush();if(paused){paused=false;pauseBtn.textContent=L("pause")}if(pauseWait){var w=pauseWait;pauseWait=null;w()}};
     /* students can't type into or click the app while the demo plays */
