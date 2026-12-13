@@ -225,6 +225,7 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
         <li>ELA curriculum development, assessment item writing and interactive item design, aligned to NCDPI and Common Core</li>
         <li>Writing and editing student-facing content: passages, questions and feedback</li>
         <li>E-learning storyboarding for Articulate Storyline</li>
+        <li>Video job aids and screen-recorded demos, edited in Camtasia and iMovie</li>
         <li>Original reading passages and question sets for CDAs, the MOY benchmark and the EOG</li>
         <li>Data-driven instruction and differentiation, including AIG strategies</li>
         <li>Accessible design: narration, captions, transcripts and dyslexia-friendly reading</li>
