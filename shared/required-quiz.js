@@ -60,8 +60,8 @@
   /* ---------- styles ---------- */
   var css = document.createElement("style");
   css.textContent =
-    ".rq-pill{position:fixed;left:12px;bottom:70px;z-index:2147483300;display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 14px;border-radius:999px;border:3px solid #14213a;background:#ffcc33;color:#14213a;font:800 15px/1.1 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}" +
-    ".rq-pill small{font-weight:700;background:#fff;border-radius:999px;padding:3px 8px;font-size:13px}.rq-pill.ok{background:#2f9e44;color:#fff;border-color:#1b5e29}.rq-pill.ok small{color:#1b5e29}" +
+    ".rq-pill{position:fixed;left:10px;bottom:10px;z-index:2147483300;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:999px;border:1.5px solid #14213a;background:#ffcc33;color:#14213a;font:700 12px/1 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer;opacity:.92;box-shadow:0 3px 10px rgba(0,0,0,.2)}.rq-pill:hover{opacity:1}" +
+    ".rq-pill small{font-weight:700;background:#fff;border-radius:999px;padding:2px 6px;font-size:11px}.rq-pill.ok{background:#2f9e44;color:#fff;border-color:#1b5e29}.rq-pill.ok small{color:#1b5e29}" +
     ".rq-pill:focus-visible,.rq-box button:focus-visible{outline:4px solid #4dabf7;outline-offset:2px}" +
     ".rq-ov{position:fixed;inset:0;z-index:2147483560;background:rgba(10,14,25,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(16px,4vh) 12px}" +
     ".rq-box{background:#fff;color:#14213a;width:min(720px,100%);border-radius:20px;padding:22px;font:18px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.35)}" +
@@ -76,7 +76,7 @@
     ".rq-big{font:900 56px/1 system-ui,sans-serif;margin:8px 0}.rq-box input{font:18px inherit;font-family:inherit;min-height:48px;border-radius:12px;border:2px solid #14213a;padding:8px 12px;width:min(320px,100%)}" +
     ".rq-list{display:grid;gap:8px;margin-top:10px}.rq-list div{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #d7dee8;border-radius:12px;padding:8px 12px;flex-wrap:wrap}" +
     ".rq-s{font-size:14px;font-weight:800;border-radius:999px;padding:3px 10px;background:#fff3bf}.rq-s.ok{background:#d3f9d8}.rq-s.in{background:#e7f5ff}" +
-    "@media(max-width:600px){.rq-pill{bottom:66px;font-size:14px}.rq-box{padding:16px}}";
+    "@media(max-width:600px){.rq-box{padding:16px}}";
   document.head.appendChild(css);
 
   /* ---------- the quiz ---------- */

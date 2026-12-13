@@ -276,6 +276,11 @@ function render(){
   const sw = toWork && document.getElementById("selected-work");
   window.scrollTo(0,0);
   if(sw) requestAnimationFrame(() => sw.scrollIntoView());
+  /* app links from the portfolio open in visitor mode: no class sign-in, and class locks don't apply */
+  main.querySelectorAll('a[href^="'+B+'"]').forEach(l => {
+    const h = l.getAttribute("href"); if(/\.pdf$|[?&]visitor\b/.test(h)) return;
+    const [u, hash=""] = h.split("#"); l.setAttribute("href", u + (u.includes("?") ? "&" : "?") + "visitor" + (hash ? "#" + hash : ""));
+  });
   if(page==="gallery") wireFilters();
   if(location.hash) main.focus({preventScroll:true});
 }
