@@ -63,7 +63,7 @@ function videoCard(v){
 function tile(g, show=true){const [bg,fg,glyph]=CAT[g.cat];return `
         <a class="tile" data-cat="${esc(g.cat)}" data-f="${g.featured?1:0}" href="${g.url}" ${ext}${show?"":" hidden"}>
           <div class="tile-art" style="background:${bg};color:${fg}" aria-hidden="true">${glyph}</div>
-          <div class="tile-body"><span class="tag" style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${fg}">${esc(g.cat)}</span><h4>${esc(g.title)}</h4><p>${esc(g.desc)}</p></div>
+          <div class="tile-body"><span class="tag" style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${fg}">${esc(g.cat)}</span><h4>${esc(g.title)}</h4><p>${esc(g.desc)}</p>${g.std?`<p class="tile-std">${esc(g.std)}</p>`:""}</div>
         </a>`}
 
 function ctaBand(){
@@ -84,7 +84,7 @@ const views = {
       <h1>Darren D. Echols designs learning for <em>Grades K–12</em> and tools for their teachers.</h1>
       <p class="lede" style="max-width:none">Choose a portfolio to see the work for that grade band, or go straight to the teacher tools.</p>
       <div class="cases picks">
-        ${card("K-2","var(--gold)","var(--ink)",["Phonics practice built to the Grade 1 standard","One-minute reading and word sprints","Puente, a bilingual English and Spanish helper"])}
+        ${card("K-2","var(--gold)","var(--ink)",["Phonics practice aligned to NCDPI K and Grade 1 standards","One-minute phonics sprints","Puente, a bilingual English and Spanish helper"])}
         ${card("3-5","var(--teal)","#fff",["Reading passages, questions and intervention data","30+ classroom apps for ELA, math and science","Novel studies built from one reusable template"])}
         ${card("6-12","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency, comprehension and English learners","Slide-by-slide course storyboards"])}
         ${face("#/3-5/case/tools","Teacher tools","Teacher tools","See the teacher tools","⚙","var(--plum)","#fff",["Eight tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}

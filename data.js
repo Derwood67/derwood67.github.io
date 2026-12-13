@@ -268,12 +268,14 @@ const BANDS = {
   "K-2": {
     label: "Grades K–2",
     cases: [],
-    gallery: ["puente/","phonics-sprint/","phonics-voice/","minute-word-sprint/"].map(p => ({...GALLERY.find(g => g.url === B + p), featured:true})),
+    // NC standards (NCDPI) each app practices at Grades K–2
+    gallery: [["puente/","NC.K.RF.3 · NC.1.RF.2 · NC.1.RF.3 · NC.2.OA.2"],["phonics-sprint/","NC.K.RF.3a · NC.1.RF.3"],["phonics-voice/","NC.K.RF.3a · NC.1.RF.3"]]
+      .map(([p,std]) => ({...GALLERY.find(g => g.url === B + p), featured:true, std})),
     writing: [],
     eyebrow: "Grades K–2 portfolio · Early reading and math",
     h1: "I build practice that helps <em>beginning readers</em> find their footing.",
-    lede: "Phonics practice built to the Grade 1 standard, short timed reading sprints, and a bilingual English and Spanish helper for letter sounds, words and math facts.",
-    stats: [["4","apps for beginning readers"],["Grade 1","phonics standard the sprints practice (NC.1.RF.3)"],["2","languages in Puente: English and Spanish"],["1 minute","timed sprints for phonics and word reading"]],
+    lede: "Phonics practice and one-minute sprints aligned to the NCDPI Kindergarten and Grade 1 foundational reading standards, plus a bilingual English and Spanish helper for letter sounds, words and math facts.",
+    stats: [["3","apps for beginning readers"],["K and 1","NCDPI phonics standards the apps practice (RF.3)"],["2","languages in Puente: English and Spanish"],["1 minute","timed phonics sprints"]],
   },
   "3-5": {
     label: "Grades 3–5",
