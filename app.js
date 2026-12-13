@@ -110,7 +110,7 @@ const views = {
   },
   case(id){
     const c = CASES.find(x => x.id === id); if(!c) return views.home();
-    const list = bandCases(), i = list.indexOf(c), next = list[(i+1)%list.length];
+    const list = bandCases(), i = list.indexOf(c), next = i<0 ? null : list[(i+1)%list.length];
     let built = "";
     if(id==="ela"){
       built = `<div class="matrix-wrap"><table class="matrix">
@@ -147,8 +147,8 @@ const views = {
     built = pre + built;
     return `
     <section class="cs-hero fade"><div class="wrap">
-      <a class="back" href="#/${BAND}/work">← All ${BANDS[BAND].label} case studies</a>
-      <p class="eyebrow">${esc(num(c,bandCases().indexOf(c)))}</p>
+      ${i<0 ? `<a class="back" href="#/">← Home</a>` : `<a class="back" href="#/${BAND}/work">← All ${BANDS[BAND].label} case studies</a>`}
+      <p class="eyebrow">${esc(i<0 ? c.eyebrow.replace(/^Case study \d+ · /,"") : num(c,i))}</p>
       <h1 style="max-width:900px">${esc(c.title)}</h1>
       <p class="lede" style="margin-top:20px">${esc(c.summary)}</p>
       <dl class="facts">${c.facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
@@ -158,7 +158,7 @@ const views = {
       <div class="prose"><h2>The problem</h2><p>${esc(c.problem)}</p>${c.learn?`<h2>${esc(c.learnHead||"What students learn")}</h2><ul>${c.learn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<h2>Design decisions</h2></div>
       <div class="decisions">${c.decisions.map(([h,p])=>`<div class="decision"><b>${esc(h)}</b><p>${esc(p)}</p></div>`).join("")}</div>
       <div class="prose" style="max-width:none">${built}</div>
-      <div class="prose" style="margin-top:56px"><a class="btn btn-ghost" href="#/${BAND}/case/${next.id}">Next: ${esc(next.title)} →</a></div>
+      ${next && next!==c ? `<div class="prose" style="margin-top:56px"><a class="btn btn-ghost" href="#/${BAND}/case/${next.id}">Next: ${esc(next.title)} →</a></div>` : ""}
     </div></section>`;
   },
   gallery(){
@@ -255,7 +255,7 @@ function render(){
     location.replace("#/" + BAND + "/" + parts.join("/")); return;
   } else if(!parts.length){ chooser = true; }
   const page = chooser ? "choose" : (parts[0] || "home");
-  if(page==="case" && !BANDS[BAND].cases.includes(parts[1])){ location.replace("#/" + BAND + "/work"); return; }
+  if(page==="case" && parts[1]!=="tools" && !BANDS[BAND].cases.includes(parts[1])){ location.replace("#/" + BAND + "/work"); return; }
   main.innerHTML = `<div class="fade">${page==="case" ? views.case(parts[1]) : (views[page]||views.home)()}</div>`;
   const nav = document.querySelector(".nav nav");
   const inBand = !chooser && page!=="about" && page!=="contact" || (page==="about"||page==="contact") && sessionStorageGet();

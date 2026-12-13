@@ -267,7 +267,7 @@ const SIXTWELVE_APPS = ["fluency-studio/","comprehension-studio/","english-learn
 const BANDS = {
   "3-5": {
     label: "Grades 3–5",
-    cases: ["reading45","novel","tools"],
+    cases: ["reading45","novel"],
     gallery: GALLERY.filter(g => g.url === B + "spelling/" || !SIXTWELVE_APPS.some(p => g.url === B + p)),
     writing: WRITING,
     writingLede: "Original passages, assessments and differentiated classwork written for Grades 3–5.",
@@ -278,7 +278,7 @@ const BANDS = {
   },
   "6-12": {
     label: "Grades 6–12",
-    cases: ["ela","tools"],
+    cases: ["ela"],
     gallery: [
       ...GALLERY.filter(g => SIXTWELVE_APPS.some(p => g.url === B + p)).map(g => ({...g, featured:true})),
       {cat:"Literacy",title:"Theme Detectives",desc:"Grade 7 course: finding a story’s message beyond its topic.",url:C+"theme-detectives/",featured:true},
