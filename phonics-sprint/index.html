@@ -71,8 +71,10 @@
   function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
   /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
   /* Teacher mode: the teacher code opens EVERY app on this browser for 10 hours (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
-  var TEACH_UNTIL="echols-classgate-tmode-until";function teachLs(){return +(lsGet(TEACH_UNTIL)||0)>Date.now()}
-  function teacher(){return ssGet(TEACH_KEY)==="1"||teachLs()||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  var TEACH_UNTIL="echols-classgate-tmode-until";function teachLs(){var u=+(lsGet(TEACH_UNTIL)||0);if(u&&TRESET&&u-36e6<TRESET){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);u=0}return u>Date.now()}
+  /* Sign out everywhere: teacher mode started before "teacherReset" in /classgate.json ends on every computer */
+  var TRESET=+(lsGet("echols-classgate-treset")||0);
+  function teacher(){return teachLs()||ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
   /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
   function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
   /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
@@ -198,6 +200,7 @@
     return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
       if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
       if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      var tr=+j.teacherReset||0;if(tr!==TRESET){var was=teachLs();TRESET=tr;lsSet("echols-classgate-treset",String(tr));if(was&&!teachLs()){location.reload();return}}
       CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};PAUSE=(j.pause&&typeof j.pause==="object")?j.pause:{};sweep()}).catch(function(){})}
   var ready=Promise.resolve();
   function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
