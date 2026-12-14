@@ -1345,7 +1345,7 @@ paint();
   function save(){put(sk(),notes());$("cs-saved").textContent="Saved ✓";gate()}
   function ready(){const n=notes();const det=n.details.split(/\n|;|•|¶/).map(s=>s.trim()).filter(s=>s.length>=4);
     return n.main.trim().split(/\s+/).length>=4&&(det.length>=2||n.details.trim().split(/\s+/).length>=10)}
-  function gate(){const ok=ready()||teacherOn();$("cs-qstart").disabled=!ok;$("cs-qlock").hidden=ok&&!!$("cs-q").children.length;
+  function gate(){if(cur&&!(cur.quiz&&cur.quiz.length)){$("cs-qstart").disabled=true;$("cs-qlock").hidden=false;$("cs-qlock").textContent="Mr. Echols is adding the quiz for this story soon. You can still read and take notes.";$("cs-key").hidden=true;return}const ok=ready()||teacherOn();$("cs-qstart").disabled=!ok;$("cs-qlock").hidden=ok&&!!$("cs-q").children.length;
     $("cs-qlock").textContent=ok?"Your notes are ready. You can start the quiz. You can look back at the story and your notes.":"Finish your notes first: write the main idea and at least two key details. Then the quiz opens.";
     const n=notes();step($("cs-q").children.length?3:((ok||n.main||n.details)?2:1));
     $("cs-key").hidden=!teacherOn()}
