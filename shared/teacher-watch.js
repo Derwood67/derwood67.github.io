@@ -67,6 +67,11 @@
       banner(text);
       if (Date.now() - lastSay > 8000) { lastSay = Date.now(); say(text); }
     },
+    /* note: record a use of the teacher code (time, app, Chromebook) with no warning on screen */
+    note: function (app, what) {
+      var rec = { name: who() || "(not signed in)", app: String(app || appId()), what: String(what || "teacher code used"), at: Date.now(), device: device(), page: location.pathname + location.search };
+      keep(rec); send(rec);
+    },
     log: function () { try { return JSON.parse(ls(LOG)) || []; } catch (e) { return []; } }
   };
 })();
