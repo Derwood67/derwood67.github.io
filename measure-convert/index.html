@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measure &amp; Convert</title>
+<meta name="claude:search" content="An interactive measurement and conversion app for 4th and 5th graders built on the NC math standards: metric unit sizes, a metric converter with two-column tables and length models, metric word problems, conversion charts for customary, metric and time units, and adding fractions of a length on a number line. Ends with a graded quiz for each grade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1b1a);--ink:light-dark(#122422,#e5f1ef);--mut:light-dark(#46605c,#a3bdb8);--sea:light-dark(#0d7466,#0d4d44);--card:light-dark(#ecf7f4,#16302c);--line:light-dark(#c8e2dc,#2a4a45);--acc:#ff6a3d;--sun:#ffc83d;--ok:light-dark(#1d8a4e,#4cd38a);--bad:light-dark(#c8371e,#ff7d66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0 0 .4em;font-weight:600}
+h2{font-size:clamp(30px,4.5vw,44px)}h3{font-size:22px;margin-top:1.2em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1200px;margin:auto}
+.band:nth-of-type(even){background:var(--card)}
+.band:nth-of-type(even) .box{background:var(--bg)}
+button,select,input{font:inherit;font-size:17px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px}
+button,select{cursor:pointer}
+input{width:8.5em;font-weight:800;text-align:center}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800}
+button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#122422;font-weight:800}
+.std{display:inline-block;font-size:14px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin:0 6px 6px 0}
+.band:nth-of-type(even) .std{background:var(--bg)}
+.gr{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;margin:0 6px 8px 0;color:#fff;background:var(--sea)}
+.gr.g5{background:#6a4bc4}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.box{background:var(--card);border-radius:18px;padding:18px}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--bad);font-weight:800}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.opts{display:grid;gap:8px}.opts button{text-align:left}
+.opts button.r,.choice.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.opts button.w,.choice.w{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.say,.mic{min-height:40px;padding:4px 12px;font-size:15px}
+[hidden],.mic[hidden]{display:none!important}
+.mic.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.prompt{font-size:20px;font-weight:800;margin:4px 0 12px}
+.fb{min-height:1.6em;margin:10px 0 0}
+.tally{font-weight:800;color:var(--mut);font-size:15px}
+.hint{color:var(--mut);font-size:15px}
+.big{font-family:Fredoka,sans-serif;font-size:56px;line-height:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-pz{position:fixed;inset:0;z-index:2147483600;background:rgba(20,28,36,.97);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-pz .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:440px;width:100%;padding:28px 24px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:19px;line-height:1.45}
+#cg-pz h2{margin:0;font-size:1.7rem}#cg-pz p{margin:0}#cg-pz .cg-saved{background:#eaf6ef;border-radius:10px;padding:10px 12px;font-size:.95rem}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){var go=function(){try{if(r==="ok"){if(window.ECWatch.note)window.ECWatch.note(APP,"teacher code used (teacher mode on)")}else window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-tmode";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  /* Teacher mode: the teacher code opens EVERY app on this browser for 1 hour (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
+  var TEACH_UNTIL="echols-classgate-tmode-until";function teachLs(){var u=+(lsGet(TEACH_UNTIL)||0);if(u-Date.now()>36e5){u=Date.now()+36e5;lsSet(TEACH_UNTIL,String(u))}if(u&&TRESET&&u-36e5<TRESET){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);u=0}return u>Date.now()}
+  /* Sign out everywhere: teacher mode started before "teacherReset" in /classgate.json ends on every computer */
+  var TRESET=+(lsGet("echols-classgate-treset")||0);
+  function teacher(){return teachLs()||ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();if(teachLs()){b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>Teacher mode · all apps</span><button type="button">Turn off</button>';b.querySelector("button").onclick=function(){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);location.reload()};document.body.appendChild(b);return}var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><span class="cg-small">Mr. Echols: type your teacher code here to open every app.</span><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      /* the teacher code typed in the name box turns on teacher mode for every app (same as Teacher preview) */
+      if(/^\d{3,8}$/.test(raw)){busy=true;checkCode(raw).then(function(r){busy=false;if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}o.querySelector("#cg-name").value="";msg.textContent=CODE_MSG[r]||"That code is not right."});return}
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  /* Kick out (Control Center → Kick out): classgate.json "kick" = {"firstname": until-time, "*": until-time for everyone}.
+     A kicked student is signed out of every app and can't sign back in until that time. Mr. Echols (teacher preview) is never kicked. */
+  var KICK={}, KICKED_KEY="echols-classgate-kicked";
+  function kickUntil(n){var f=first(n),now=Date.now(),u=0;if(!f)return 0;[KICK["*"],KICK[f]].forEach(function(t){t=+t||0;if(t>now&&t>u)u=t});return u}
+  function kickCheck(){if(teacher()||demoOn())return false;
+    var names=[ssGet(NAME_KEY),current,ssGet(KICKED_KEY)].concat(saved(),watched()),u=0,who="";
+    for(var i=0;i<names.length;i++){var t=kickUntil(names[i]);if(t>u){u=t;who=names[i]}}
+    if(!u){if(shown==="kicked"){ssSet(KICKED_KEY,null);location.reload()}return false}
+    if(shown!=="kicked"){shown="kicked";ssSet(KICKED_KEY,who);ssSet(NAME_KEY,null);try{clearSaved()}catch(e){}current="";
+      var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
+      var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
+    return true}
+  /* Pause (Control Center → Pause everyone): {"*" or app folder: time paused} in /classgate.json; a pause older than 12 hours is ignored.
+     The Paused screen sits on top of the app and lifts by itself, so nothing the student was doing is lost. */
+  var PAUSE={},OWN_PAUSE=["math-module-review","tomb-of-world-treasures"];
+  function pzLive(t){t=+t||0;return t>0&&Date.now()-t<43200000}
+  function pausedNow(){if(teacher()||demoOn()||OWN_PAUSE.indexOf(APP)>-1)return false;return pzLive(PAUSE["*"])||pzLive(PAUSE[APP])||(!!BOOK&&pzLive(PAUSE[APP+":"+BOOK]))}
+  function pzBlock(e){if(document.getElementById("cg-pz")){e.preventDefault();e.stopImmediatePropagation()}}
+  function pauseCheck(){var p=document.getElementById("cg-pz"),on=pausedNow();
+    if(on&&!p){p=document.createElement("div");p.id="cg-pz";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-live","assertive");
+      p.innerHTML='<div class="cg-card"><div style="font-size:3rem;line-height:1" aria-hidden="true">⏸️</div><h2>Paused</h2><p><b>Mr. Echols paused the apps.</b> Eyes up front, please!</p><p class="cg-saved">✅ Your work is saved. This screen goes away by itself when Mr. Echols starts the apps again.</p></div>';
+      document.body.appendChild(p);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}
+      Array.prototype.forEach.call(document.querySelectorAll("audio,video"),function(m){try{m.pause()}catch(x){}});try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(x){}}
+    else if(!on&&p)p.remove()}
+  function sweep(){pauseCheck();if(locked)return;if(kickCheck())return;
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      var tr=+j.teacherReset||0;if(tr!==TRESET){var was=teachLs();TRESET=tr;lsSet("echols-classgate-treset",String(tr));if(was&&!teachLs()){location.reload();return}}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};PAUSE=(j.pause&&typeof j.pause==="object")?j.pause:{};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    ["keydown","keypress","click","submit","input","pointerdown","mousedown","touchstart"].forEach(function(t){document.addEventListener(t,pzBlock,true)});
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,15000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Measure &amp; Convert" data-subject="math" data-tags="Grades 4–5|NC.4.MD.1|NC.4.MD.2|NC.5.MD.1|NC.4.NF.3|NC.5.NF.1"></script>
+</head>
+<body>
+
+<style>
+header{background:var(--sea);color:#fff}
+header .band{padding-bottom:22px}
+header h1{font-size:clamp(34px,5.5vw,52px)}
+header p{margin:0;max-width:66ch;color:#d4f0ea}
+nav{position:sticky;top:0;z-index:5;background:var(--sea);border-top:1px solid #ffffff33}
+nav .scroll{display:flex;gap:6px;padding:8px max(5vw,16px);overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:9px 14px;border-radius:999px;background:#ffffff1f;min-height:44px;display:flex;align-items:center}
+nav a small{margin-left:6px;font-size:12px;background:#ffffff33;border-radius:999px;padding:1px 7px}
+</style>
+<header><div class="band"><div class="wrap">
+<h1>Measure &amp; Convert</h1>
+<p>Mr. Echols' Room 2 · NC math standards for Grades 4 and 5. Learn how big each unit is, change units, and add fractions of a length on a number line. Then take your grade's quiz.</p>
+</div></div></header>
+<nav aria-label="Sections"><div class="scroll">
+<a href="#sizes">Unit sizes <small>4</small></a><a href="#convert">Metric converter <small>4</small></a><a href="#words">Metric word problems <small>4</small></a><a href="#charts">Conversion charts <small>5</small></a><a href="#line">Fractions on a number line <small>4 &amp; 5</small></a><a href="#quiz">Quiz</a>
+</div></nav>
+
+<!-- ============ UNIT SIZES ============ -->
+<style>
+.ladder{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.ladder div{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.ladder b{display:block;font-family:Fredoka,sans-serif;font-size:22px;font-weight:600}
+.ladder small{color:var(--mut);font-weight:700}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+.facts span{background:var(--bg);border-radius:10px;padding:6px 12px;font-weight:800}
+</style>
+<section id="sizes" class="band"><div class="wrap">
+<span class="gr">Grade 4</span>
+<h2>How big is each unit?</h2>
+<div><span class="std">NC.4.MD.1 know relative sizes of metric units</span></div>
+<p>Before you convert, picture the unit. Use these benchmarks (things you know) to help.</p>
+<div class="ladder" id="bench"></div>
+<h3>The big facts</h3>
+<div class="facts"><span>1 km = 1,000 m</span><span>1 m = 100 cm</span><span>1 m = 1,000 mm</span><span>1 cm = 10 mm</span><span>1 kg = 1,000 g</span><span>1 L = 1,000 mL</span></div>
+<div class="grid" style="margin-top:20px">
+<div class="box">
+<h3 style="margin-top:0">Pick the best unit</h3>
+<div class="row"><span class="tally" id="buTally"></span><button class="say" data-say="#buQ">Read aloud</button></div>
+<p class="prompt" id="buQ"></p>
+<div class="row" id="buOpts"></div>
+<p class="fb" id="buFb" aria-live="polite"></p>
+<button id="buNext">Next one</button>
+</div>
+<div class="box">
+<h3 style="margin-top:0">Which is more?</h3>
+<p class="hint" style="margin-top:0">Change both to the same unit first. Then compare.</p>
+<div class="row"><span class="tally" id="cmTally"></span><button class="say" data-say="#cmQ">Read aloud</button></div>
+<p class="prompt" id="cmQ">Which is more?</p>
+<div class="row" id="cmOpts"></div>
+<p class="fb" id="cmFb" aria-live="polite"></p>
+<button id="cmNext">Next one</button>
+</div>
+</div>
+</div></section>
+
+<!-- ============ METRIC CONVERTER ============ -->
+<style>
+.conv{display:grid;gap:20px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+@media(max-width:860px){.conv{grid-template-columns:minmax(0,1fr)}}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+table.tc{border-collapse:collapse;min-width:220px;background:var(--bg);border-radius:12px;overflow:hidden}
+table.tc th,table.tc td{border:2px solid var(--line);padding:6px 14px;text-align:center;font-weight:800}
+table.tc th{background:var(--sea);color:#fff}
+table.tc input{width:6.5em;min-height:38px;padding:2px 6px}
+table.tc td.r input{border-color:var(--ok)}table.tc td.w input{border-color:var(--bad)}
+.bar{display:flex;gap:3px;margin:14px 0 4px}
+.bar div{flex:1;background:var(--acc);color:#fff;border-radius:8px;text-align:center;font-weight:800;font-size:13px;padding:8px 2px;line-height:1.2}
+.bar div small{display:block;font-weight:700;opacity:.9}
+.eq{font-size:20px;font-weight:800;margin:10px 0 0}
+</style>
+<section id="convert" class="band"><div class="wrap">
+<span class="gr">Grade 4</span>
+<h2>Metric converter</h2>
+<div><span class="std">NC.4.MD.2 convert from a larger unit to a smaller unit using place value, two-column tables and length models</span></div>
+<div class="conv">
+<div class="box">
+<h3 style="margin-top:0">Build it</h3>
+<div class="pairs" id="pairs"></div>
+<label for="many"><b>How many <span id="bigName">kilometers</span>? <span id="manyLab">3</span></b></label>
+<input id="many" type="range" min="1" max="10" value="3" style="width:100%;accent-color:var(--acc)">
+<div class="bar" id="bar" aria-hidden="true"></div>
+<p class="eq" id="convEq" aria-live="polite"></p>
+<p class="hint" id="convWhy"></p>
+</div>
+<div class="box">
+<h3 style="margin-top:0">Two-column table</h3>
+<div id="convTable"></div>
+</div>
+</div>
+<div class="grid" style="margin-top:20px">
+<div class="box">
+<h3 style="margin-top:0">Your turn: convert</h3>
+<div class="row"><span class="tally" id="cvTally"></span><button class="say" data-say="#cvQ">Read aloud</button></div>
+<p class="prompt" id="cvQ"></p>
+<div class="row"><input id="cvIn" inputmode="numeric" autocomplete="off" aria-label="Your answer"><b id="cvUnit"></b><button class="mic" data-for="cvIn" hidden>🎤 Say it</button><button class="pri" id="cvChk">Check</button></div>
+<p class="fb" id="cvFb" aria-live="polite"></p>
+<button id="cvNext">Next problem</button>
+</div>
+<div class="box">
+<h3 style="margin-top:0">Finish the table</h3>
+<div class="row"><span class="tally" id="tbTally"></span></div>
+<div id="tbWrap"></div>
+<div class="row" style="margin-top:12px"><button class="pri" id="tbChk">Check my table</button><button id="tbNext">New table</button></div>
+<p class="fb" id="tbFb" aria-live="polite"></p>
+</div>
+</div>
+</div></section>
+
+<!-- ============ WORD PROBLEMS ============ -->
+<section id="words" class="band"><div class="wrap">
+<span class="gr">Grade 4</span>
+<h2>Metric word problems</h2>
+<div><span class="std">NC.4.MD.1 add, subtract, multiply and divide to solve one-step problems with length, mass and capacity in metric units</span></div>
+<div class="box" style="max-width:820px">
+<div class="row"><span class="tally" id="wpTally"></span><button class="say" data-say="#wpQ">Read aloud</button></div>
+<p class="prompt" id="wpQ"></p>
+<div class="row"><input id="wpIn" inputmode="numeric" autocomplete="off" aria-label="Your answer"><b id="wpUnit"></b><button class="mic" data-for="wpIn" hidden>🎤 Say it</button><button class="pri" id="wpChk">Check</button><button id="wpHint">Hint</button></div>
+<p class="fb" id="wpFb" aria-live="polite"></p>
+<div class="row"><button id="wpPrev">Back</button><button id="wpNext">Next problem</button></div>
+</div>
+</div></section>
+
+<!-- ============ CONVERSION CHARTS ============ -->
+<style>
+.chart{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.chart div{background:var(--bg);border-radius:14px;padding:12px 14px;border:2px solid var(--line)}
+.chart h4{margin:0 0 6px;font-family:Fredoka,sans-serif;font-weight:600;font-size:18px}
+.chart p{margin:2px 0;font-weight:800}
+.chart p.hi{background:var(--sun);color:#122422;border-radius:8px;padding:0 6px}
+.rule{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin:16px 0}
+.rule div{background:var(--bg);border-radius:14px;padding:12px 14px}
+.rule b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+</style>
+<section id="charts" class="band"><div class="wrap">
+<span class="gr g5">Grade 5</span>
+<h2>Conversion charts</h2>
+<div><span class="std">NC.5.MD.1 use a conversion chart and multiplication or division to convert within one measurement system</span></div>
+<div class="rule">
+<div><b>Big unit → small unit: multiply.</b><br>You need <i>more</i> of the small units. 3 ft = 3 × 12 = 36 in.</div>
+<div><b>Small unit → big unit: divide.</b><br>You need <i>fewer</i> of the big units. 36 in = 36 ÷ 12 = 3 ft.</div>
+</div>
+<div class="chart" id="chart"></div>
+<div class="grid" style="margin-top:20px">
+<div class="box">
+<h3 style="margin-top:0">Use the chart</h3>
+<div class="row"><span class="tally" id="chTally"></span><button class="say" data-say="#chQ">Read aloud</button></div>
+<p class="prompt" id="chQ"></p>
+<p class="hint" id="chAsk">First: do you multiply or divide?</p>
+<div class="row" id="chOp"><button data-op="x">Multiply ×</button><button data-op="d">Divide ÷</button></div>
+<div class="row" id="chAnsRow" hidden style="margin-top:10px"><input id="chIn" inputmode="decimal" autocomplete="off" aria-label="Your answer"><b id="chUnit"></b><button class="mic" data-for="chIn" hidden>🎤 Say it</button><button class="pri" id="chChk">Check</button></div>
+<p class="fb" id="chFb" aria-live="polite"></p>
+<button id="chNext">Next problem</button>
+</div>
+<div class="box">
+<h3 style="margin-top:0">Chart word problems</h3>
+<div class="row"><span class="tally" id="c5Tally"></span><button class="say" data-say="#c5Q">Read aloud</button></div>
+<p class="prompt" id="c5Q"></p>
+<div class="row"><input id="c5In" inputmode="decimal" autocomplete="off" aria-label="Your answer"><b id="c5Unit"></b><button class="mic" data-for="c5In" hidden>🎤 Say it</button><button class="pri" id="c5Chk">Check</button><button id="c5Hint">Hint</button></div>
+<p class="fb" id="c5Fb" aria-live="polite"></p>
+<div class="row"><button id="c5Prev">Back</button><button id="c5Next">Next problem</button></div>
+</div>
+</div>
+</div></section>
+
+<!-- ============ FRACTIONS ON A NUMBER LINE ============ -->
+<style>
+.nlwrap{background:var(--bg);border-radius:16px;padding:8px 6px;overflow-x:auto}
+.nlwrap svg{display:block;width:100%;min-width:620px;height:auto}
+.tk{cursor:pointer}
+.tk rect{fill:transparent}
+.tk:hover rect,.tk:focus rect{fill:color-mix(in srgb,var(--sun) 40%,transparent)}
+.tk.hit rect{fill:color-mix(in srgb,var(--ok) 30%,transparent)}
+.tk.miss rect{fill:color-mix(in srgb,var(--bad) 25%,transparent)}
+.tk.glow rect{fill:color-mix(in srgb,var(--sun) 55%,transparent)}
+.tk:focus{outline:none}
+.nl-line{stroke:var(--ink);stroke-width:3}
+.nl-tick{stroke:var(--ink);stroke-width:2}
+.nl-lab{fill:var(--ink);font:700 14px Nunito,sans-serif}
+.nl-whole{fill:var(--ink);font:800 20px Fredoka,Nunito,sans-serif}
+.hop{fill:none;stroke:var(--acc);stroke-width:4}
+.hop2{stroke:#6a4bc4}
+.hoplab{font:800 18px Nunito,sans-serif;fill:var(--acc)}
+.hoplab.h2{fill:#6a4bc4}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.steps span{font-size:14px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--card);color:var(--mut)}
+.steps span.on{background:var(--sun);color:#122422}
+.steps span.done{background:var(--ok);color:#fff}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;font-weight:800;margin:0 .1em}
+.fr i{font-style:normal;padding:0 .15em}.fr i:first-child{border-bottom:2px solid currentColor}
+</style>
+<section id="line" class="band"><div class="wrap">
+<span class="gr">Grade 4</span><span class="gr g5">Grade 5</span>
+<h2>Adding fractions on a number line</h2>
+<div><span class="std">NC.4.NF.3 add fractions and mixed numbers with like denominators using length models</span><span class="std">NC.5.NF.1 add fractions with unlike denominators using related fractions</span></div>
+<p style="max-width:70ch">A number line is like a ruler. Each little jump is the same size. The <b>denominator</b> tells how many jumps make 1 whole. The <b>numerator</b> tells how many jumps you take.</p>
+<div class="row" style="margin-bottom:12px"><b>Level:</b><button id="lv4" aria-pressed="true">Grade 4: same denominators</button><button id="lv5" aria-pressed="false">Grade 5: different denominators</button><label class="row" style="gap:6px;font-weight:700"><input type="checkbox" id="showLabs" checked style="width:22px;min-height:22px"> Show fraction labels</label></div>
+<div class="box">
+<div class="row"><span class="tally" id="nlTally"></span><button class="say" id="nlSay">Read aloud</button></div>
+<p class="prompt" id="nlQ"></p>
+<div class="steps" id="nlSteps"></div>
+<p id="nlAsk" style="font-weight:800;font-size:18px;margin:0 0 8px"></p>
+<div class="row" id="nlChoices" style="margin-bottom:10px"></div>
+<div class="nlwrap"><svg id="nl" viewBox="0 0 960 190" role="group" aria-label="Number line"></svg></div>
+<p class="fb" id="nlFb" aria-live="polite"></p>
+<button class="pri" id="nlNext">New problem</button>
+</div>
+</div></section>
+
+<!-- ============ QUIZ ============ -->
+<style>
+#quiz{background:var(--sea)!important;color:#fff}
+#quiz .qbox{background:var(--bg);color:var(--ink);border-radius:20px;padding:clamp(16px,3vw,28px);max-width:820px}
+.qtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-weight:800;font-size:15px}
+.prog{height:10px;background:var(--card);border-radius:9px;margin:8px 0 14px;overflow:hidden}.prog div{height:100%;background:var(--acc);width:0}
+#qq{font-size:20px;font-weight:800;margin:0 0 12px}
+.qpick button{background:#ffffff22;color:#fff;border-color:#ffffff55}
+.qpick button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#122422}
+#key{margin-top:28px;color:#fff}
+#key summary{cursor:pointer;font-weight:800}
+#key .kbox{background:var(--bg);color:var(--ink);border-radius:16px;padding:16px;margin-top:10px;max-width:820px}
+#key ol{padding-left:22px}#key li{margin-bottom:8px}
+</style>
+<section id="quiz" class="band"><div class="wrap">
+<h2>Quiz</h2>
+<p style="margin-top:0;color:#d4f0ea">12 EOG-style questions. Pick your grade. 10 of 12 or better is mastery. Your score goes to Mr. Echols.</p>
+<div class="row qpick" style="margin-bottom:16px"><button data-g="4" aria-pressed="true">Grade 4 quiz</button><button data-g="5" aria-pressed="false">Grade 5 quiz</button></div>
+<div class="qbox" id="qbox"></div>
+<details id="key"><summary>Teacher: answer key</summary>
+<div class="kbox" id="keyBox"><form id="keyForm" class="row"><label for="keyCode"><b>Teacher code</b></label><input id="keyCode" type="password" inputmode="numeric" autocomplete="off"><button class="pri" type="submit">Show answer key</button></form><p class="fb bad" id="keyMsg"></p></div>
+</details>
+</div></section>
+
+<style>
+.pn{position:fixed;bottom:12px;z-index:6;background:var(--acc);color:#fff;border:0;font-weight:800;box-shadow:0 4px 12px #0004}
+#pv{left:12px}#nx{right:12px}
+</style>
+<button class="pn" id="pv">Previous</button><button class="pn" id="nx">Next</button>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nf=n=>Number(n).toLocaleString('en-US');
+/* reads a typed or spoken answer: "1,500" → 1500, "2.5" → 2.5 */
+const num=s=>{s=String(s||'').replace(/,/g,'').replace(/\s+/g,'').trim();return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN};
+const tally=(el,o)=>{$(el).textContent=`Correct: ${o.right} of ${o.tried}`+(o.streak>2?` · ${o.streak} in a row!`:'')};
+
+/* ---------- Read aloud ---------- */
+const DEN={2:['half','halves'],3:['third','thirds'],4:['fourth','fourths'],5:['fifth','fifths'],6:['sixth','sixths'],8:['eighth','eighths'],10:['tenth','tenths'],12:['twelfth','twelfths'],16:['sixteenth','sixteenths'],24:['twenty-fourth','twenty-fourths']};
+const fw=(n,d)=>n+' '+(DEN[d]?DEN[d][n===1?0:1]:'over '+d);
+/* turn "3/8" in text into "3 eighths" so the voice reads it the way a teacher would */
+const speakable=t=>String(t).replace(/(\d+)\s(\d+)\/(\d+)/g,(m,w,n,d)=>w+' and '+fw(+n,+d)).replace(/(\d+)\/(\d+)/g,(m,n,d)=>fw(+n,+d)).replace(/\bkm\b/g,'kilometers').replace(/\bmL\b/g,'milliliters').replace(/\bcm\b/g,'centimeters').replace(/\bmm\b/g,'millimeters').replace(/\bkg\b/g,'kilograms').replace(/\bft\b/g,'feet').replace(/\bin\b\./g,'inches.').replace(/\byd\b/g,'yards').replace(/\boz\b/g,'ounces').replace(/\blb\b/g,'pounds').replace(/\bqt\b/g,'quarts').replace(/\bgal\b/g,'gallons').replace(/\bpt\b/g,'pints').replace(/\bmin\b/g,'minutes').replace(/\bhr\b/g,'hours').replace(/=/g,' equals ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/_{2,}/g,' blank ');
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(speakable(t));u.rate=.92;speechSynthesis.speak(u)}catch(e){}};
+/* text of an element with stacked fractions written as n/d, for the voice */
+const textOf=el=>{const c=el.cloneNode(true);c.querySelectorAll('.fr').forEach(f=>f.replaceWith(f.dataset.n+'/'+f.dataset.d));return c.textContent};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){const el=$(b.dataset.say);if(el)say(textOf(el))}});
+
+/* ---------- Speech to text: say the answer instead of typing ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const WORDN={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+if(SR)$$('.mic').forEach(b=>{b.hidden=false;b.addEventListener('click',()=>{
+ const inp=document.getElementById(b.dataset.for);let r;try{r=new SR()}catch(e){return}
+ r.lang='en-US';r.interimResults=false;r.maxAlternatives=1;b.classList.add('on');b.textContent='🎤 Listening…';
+ r.onresult=ev=>{let t=ev.results[0][0].transcript.toLowerCase().replace(/point/g,'.');t=t.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/g,w=>WORDN[w]);const m=t.replace(/,/g,'').match(/\d+(\.\d+)?/);if(m){inp.value=m[0];inp.focus()}};
+ r.onend=()=>{b.classList.remove('on');b.textContent='🎤 Say it'};r.onerror=r.onend;try{r.start()}catch(e){r.onend()}})});
+
+/* ================= UNIT SIZES ================= */
+const BENCH=[['1 mm','millimeter','about as thick as a dime'],['1 cm','centimeter','about as wide as your pinky fingernail'],['1 m','meter','about as long as a baseball bat'],['1 km','kilometer','about a 12-minute walk'],['1 g','gram','about the mass of a paper clip'],['1 kg','kilogram','about the mass of a math textbook'],['1 mL','milliliter','about 20 drops of water'],['1 L','liter','a big water bottle']];
+$('#bench').innerHTML=BENCH.map(([a,b,c])=>`<div><b>${a}</b><small>${b}</small><br>${c}</div>`).join('');
+const BU=[["the length of a pencil",["mm","cm","m","km"],1,"A pencil is about 18 cm. Millimeters would be a huge number, and meters are too big."],
+["the distance between two cities",["mm","cm","m","km"],3,"Cities are far apart. Kilometers are for long distances."],
+["the thickness of a coin",["mm","cm","m","km"],0,"A coin is very thin, about 1 or 2 millimeters."],
+["the height of a classroom door",["mm","cm","m","km"],2,"A door is about 2 meters tall."],
+["the length of a ladybug",["mm","cm","m","km"],0,"A ladybug is tiny, about 6 millimeters."],
+["the length of a soccer field",["mm","cm","m","km"],2,"A soccer field is about 100 meters long."],
+["the mass of a paper clip",["g","kg"],0,"A paper clip is about 1 gram. Light things use grams."],
+["the mass of a bicycle",["g","kg"],1,"A bike is heavy, about 12 kilograms."],
+["the mass of a strawberry",["g","kg"],0,"A strawberry is light, about 15 grams."],
+["the mass of a watermelon",["g","kg"],1,"A watermelon is heavy, about 5 kilograms."],
+["the water in a bathtub",["mL","L"],1,"A bathtub holds a lot, about 150 liters."],
+["the vanilla in a small spoon",["mL","L"],0,"A small spoon holds about 5 milliliters."],
+["the juice in a juice box",["mL","L"],0,"A juice box holds about 200 milliliters."],
+["the water in a fish tank",["mL","L"],1,"A fish tank holds many liters."]];
+let buOrder=shuffle(BU),buI=0,buDone=false;const buT={right:0,tried:0,streak:0};
+const showBU=()=>{const q=buOrder[buI%buOrder.length];buDone=false;$('#buQ').textContent=`Which unit is best to measure ${q[0]}?`;$('#buOpts').innerHTML=q[1].map((o,i)=>`<button class="choice" data-i="${i}">${o}</button>`).join('');$('#buFb').textContent='';tally('#buTally',buT)};
+$('#buOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||buDone)return;const q=buOrder[buI%buOrder.length],i=+b.dataset.i,ok=i===q[2];buDone=true;buT.tried++;if(ok){buT.right++;buT.streak++}else buT.streak=0;
+ $$('#buOpts button').forEach(x=>{const j=+x.dataset.i;x.classList.toggle('r',j===q[2]);x.classList.toggle('w',j===i&&!ok)});$('#buFb').innerHTML=(ok?'<span class="ok">Yes!</span> ':'<span class="bad">Not quite.</span> ')+q[3];tally('#buTally',buT)});
+$('#buNext').addEventListener('click',()=>{buI++;showBU()});showBU();
+
+/* which is more: compare two metric amounts */
+const CMU=[["km","m",1000],["m","cm",100],["cm","mm",10],["kg","g",1000],["L","mL",1000]];
+let cm=null,cmDone=false;const cmT={right:0,tried:0,streak:0};
+const newCM=()=>{const [B,S,f]=pick(CMU),n=rnd(2,9);let s=n*f+pick([-1,1])*pick([f/10,f/5,f/2,1].filter(v=>v>=1&&Number.isInteger(v)));if(Math.random()<.2)s=n*f;
+ cm={a:`${n} ${B}`,b:`${nf(s)} ${S}`,av:n*f,bv:s,S,f,n,B};cmDone=false;
+ const items=shuffle([['a',cm.a],['b',cm.b]]);$('#cmQ').textContent=`Which is more: ${items[0][1]} or ${items[1][1]}?`;
+ $('#cmOpts').innerHTML=items.map(([k,t])=>`<button class="choice" data-k="${k}">${t}</button>`).join('')+`<button class="choice" data-k="same">They are the same</button>`;$('#cmFb').textContent='';tally('#cmTally',cmT)};
+$('#cmOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cmDone)return;cmDone=true;const right=cm.av===cm.bv?'same':cm.av>cm.bv?'a':'b',ok=b.dataset.k===right;cmT.tried++;if(ok){cmT.right++;cmT.streak++}else cmT.streak=0;
+ $$('#cmOpts button').forEach(x=>{x.classList.toggle('r',x.dataset.k===right);x.classList.toggle('w',x===b&&!ok)});
+ $('#cmFb').innerHTML=(ok?'<span class="ok">Right!</span> ':'<span class="bad">Not quite.</span> ')+`Change ${cm.a} to ${cm.S}: ${cm.n} × ${nf(cm.f)} = ${nf(cm.av)} ${cm.S}. Now compare ${nf(cm.av)} ${cm.S} and ${nf(cm.bv)} ${cm.S}.`;tally('#cmTally',cmT)});
+$('#cmNext').addEventListener('click',newCM);newCM();
+
+/* ================= METRIC CONVERTER ================= */
+const PAIRS=[["km","m",1000,"kilometers","meters"],["m","cm",100,"meters","centimeters"],["cm","mm",10,"centimeters","millimeters"],["m","mm",1000,"meters","millimeters"],["kg","g",1000,"kilograms","grams"],["L","mL",1000,"liters","milliliters"]];
+let pi=0;
+$('#pairs').innerHTML=PAIRS.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${p[0]} → ${p[1]}</button>`).join('');
+const drawConv=()=>{const [B,S,f,BN,SN]=PAIRS[pi],n=+$('#many').value;
+ $('#manyLab').textContent=n;$('#bigName').textContent=BN;
+ $('#bar').innerHTML=Array.from({length:n},()=>`<div>1 ${B}<small>${nf(f)} ${S}</small></div>`).join('');
+ $('#convEq').textContent=`${n} ${B} = ${n} × ${nf(f)} = ${nf(n*f)} ${S}`;
+ $('#convWhy').textContent=`Each ${BN.replace(/s$/,'')} is ${nf(f)} ${SN}. ${n} ${n===1?BN.replace(/s$/,''):BN} is ${n} group${n===1?'':'s'} of ${nf(f)}. The small unit gives a bigger number.`;
+ $('#convTable').innerHTML=`<table class="tc"><tr><th>${BN}</th><th>${SN}</th></tr>${Array.from({length:n},(x,k)=>`<tr><td>${k+1}</td><td>${nf((k+1)*f)}</td></tr>`).join('')}</table><p class="hint">Each row adds ${nf(f)} more ${SN}.</p>`};
+$('#pairs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pi=+b.dataset.i;$$('#pairs button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawConv()});
+$('#many').addEventListener('input',drawConv);drawConv();
+
+/* convert practice */
+let cv=null,cvDone=false,cvMiss=0;const cvT={right:0,tried:0,streak:0};
+const newCV=()=>{const [B,S,f,BN,SN]=pick(PAIRS),n=rnd(2,12);cvDone=false;cvMiss=0;
+ if(Math.random()<.35&&f>=100){const extra=f===1000?rnd(1,39)*25:rnd(1,f-1);cv={q:`${n} ${B} ${nf(extra)} ${S} = ______ ${S}`,a:n*f+extra,u:S,why:`1 ${B} is ${nf(f)} ${S}. ${n} ${B} = ${n} × ${nf(f)} = ${nf(n*f)} ${S}. Then add the ${nf(extra)} ${S}: ${nf(n*f)} + ${nf(extra)} = ${nf(n*f+extra)} ${S}.`}}
+ else cv={q:`${n} ${B} = ______ ${S}`,a:n*f,u:S,why:`1 ${B} is ${nf(f)} ${S}. ${n} ${B} is ${n} groups of ${nf(f)}: ${n} × ${nf(f)} = ${nf(n*f)} ${S}.`};
+ $('#cvQ').textContent=cv.q;$('#cvUnit').textContent=cv.u;$('#cvIn').value='';$('#cvFb').textContent='';tally('#cvTally',cvT)};
+const chkCV=()=>{if(cvDone)return;const v=num($('#cvIn').value);if(isNaN(v)){$('#cvFb').innerHTML='Type a number first.';return}
+ if(v===cv.a){cvDone=true;cvT.tried++;if(!cvMiss){cvT.right++;cvT.streak++}$('#cvFb').innerHTML=`<span class="ok">Correct! ${nf(cv.a)} ${cv.u}.</span> ${cv.why}`}
+ else{cvMiss++;cvT.streak=0;if(cvMiss>=2){cvDone=true;cvT.tried++;$('#cvFb').innerHTML=`<span class="bad">The answer is ${nf(cv.a)} ${cv.u}.</span> ${cv.why}`}else $('#cvFb').innerHTML=`<span class="bad">Not yet. Try once more.</span> Hint: how many ${cv.u} are in 1 of the big unit? Look at the big facts above. Then multiply.`}
+ tally('#cvTally',cvT)};
+$('#cvChk').addEventListener('click',chkCV);$('#cvIn').addEventListener('keydown',e=>{if(e.key==='Enter')chkCV()});
+$('#cvNext').addEventListener('click',newCV);newCV();
+
+/* finish the table */
+let tb=null,tbDone=false;const tbT={right:0,tried:0,streak:0};
+const newTB=()=>{const [B,S,f,BN,SN]=pick(PAIRS);let rows=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,5).sort((a,b)=>a-b);
+ const blanks=shuffle([0,1,2,3,4]).slice(0,3);tb={rows,f,blanks,B,S};tbDone=false;
+ $('#tbWrap').innerHTML=`<p class="hint" style="margin-top:0">1 ${B} = ${nf(f)} ${S}</p><table class="tc"><tr><th>${BN}</th><th>${SN}</th></tr>${rows.map((r,k)=>{const bl=blanks.includes(k),left=bl&&k%2===1;
+  return `<tr><td${left?' data-k="'+k+'" data-side="L"':''}>${left?`<input aria-label="${BN} in row ${k+1}" inputmode="numeric">`:r}</td><td${bl&&!left?' data-k="'+k+'" data-side="R"':''}>${bl&&!left?`<input aria-label="${SN} in row ${k+1}" inputmode="numeric">`:nf(r*f)}</td></tr>`}).join('')}</table>`;
+ $('#tbFb').textContent='';tally('#tbTally',tbT)};
+$('#tbChk').addEventListener('click',()=>{let good=0,all=0,empty=false;$$('#tbWrap td[data-k]').forEach(td=>{const k=+td.dataset.k,v=num(td.querySelector('input').value),want=td.dataset.side==='L'?tb.rows[k]:tb.rows[k]*tb.f;all++;if(isNaN(v))empty=true;const ok=v===want;if(ok)good++;td.className=isNaN(v)?'':ok?'r':'w'});
+ if(empty&&good<all){$('#tbFb').textContent='Fill in every box first.';return}
+ if(!tbDone){tbDone=true;tbT.tried++;if(good===all){tbT.right++;tbT.streak++}else tbT.streak=0}
+ $('#tbFb').innerHTML=good===all?'<span class="ok">Your table is right!</span>':`<span class="bad">${good} of ${all} right.</span> Going right: multiply by ${nf(tb.f)}. Going left: divide by ${nf(tb.f)}. Fix the red boxes.`;tally('#tbTally',tbT)});
+$('#tbNext').addEventListener('click',newTB);newTB();
+
+/* ================= WORD PROBLEMS (Grade 4) ================= */
+const WP=[
+["A puppy has a mass of 6 kg. A kitten has a mass of 2 kg. How many more kilograms is the puppy than the kitten?",4,"kg","Compare means subtract.","6 − 2 = 4 kg."],
+["Maya pours 250 mL of juice into each of 4 cups. How many milliliters of juice did she pour in all?",1000,"mL","Equal groups means multiply.","4 × 250 = 1,000 mL. That is the same as 1 liter!"],
+["A jump rope is 3 m long. How long is it in centimeters?",300,"cm","1 m = 100 cm.","3 × 100 = 300 cm."],
+["Ben ran 2 km. Then he walked 750 m. How many meters did he go in all?",2750,"m","Change km to meters first. 1 km = 1,000 m.","2 km = 2,000 m. 2,000 + 750 = 2,750 m."],
+["Four friends share a 2-liter bottle of water equally. How many milliliters does each friend get?",500,"mL","Change liters to milliliters, then divide into 4 equal groups.","2 L = 2,000 mL. 2,000 ÷ 4 = 500 mL each."],
+["A cart holds 5 bags of rice. Each bag has a mass of 3 kg. What is the total mass of the rice?",15,"kg","5 equal groups of 3.","5 × 3 = 15 kg."],
+["A ribbon is 85 cm long. Lily cuts off 27 cm. How long is the ribbon now?",58,"cm","Cutting off means take away.","85 − 27 = 58 cm."],
+["A pitcher holds 1 L of lemonade. Kim drinks 350 mL. How many milliliters are left?",650,"mL","1 L = 1,000 mL. Then subtract.","1,000 − 350 = 650 mL."],
+["A pencil is 18 cm long. A crayon is 9 cm long. How many times as long as the crayon is the pencil?",2,"times","\"How many times as long\" means divide.","18 ÷ 9 = 2. The pencil is 2 times as long."],
+["A bag of apples is 1 kg 200 g. A bag of oranges is 900 g. What is the total mass in grams?",2100,"g","Change 1 kg 200 g to grams first.","1 kg 200 g = 1,200 g. 1,200 + 900 = 2,100 g."],
+["A path is 4 km long. Tate has walked 1,500 m. How many more meters does he need to walk?",2500,"m","4 km = 4,000 m. How much is left?","4,000 − 1,500 = 2,500 m."],
+["Each glass holds 300 mL. How many milliliters do 6 glasses hold?",1800,"mL","6 equal groups of 300.","6 × 300 = 1,800 mL."]];
+let wi=0,wMiss=0,wDone=[];const wpT={right:0,tried:0,streak:0};
+const showWP=()=>{const w=WP[wi];wMiss=0;$('#wpQ').textContent=`${wi+1}. ${w[0]}`;$('#wpUnit').textContent=w[2];$('#wpIn').value='';$('#wpFb').textContent='';tally('#wpTally',wpT)};
+const chkWP=()=>{const w=WP[wi],v=num($('#wpIn').value);if(isNaN(v)){$('#wpFb').textContent='Type a number first.';return}
+ if(wDone[wi]!==undefined){$('#wpFb').innerHTML=(v===w[1]?'<span class="ok">Correct.</span> ':'')+w[4];return}
+ if(v===w[1]){wDone[wi]=!wMiss;wpT.tried++;if(!wMiss){wpT.right++;wpT.streak++}$('#wpFb').innerHTML=`<span class="ok">Correct!</span> ${w[4]}`}
+ else{wMiss++;wpT.streak=0;if(wMiss>=2){wDone[wi]=false;wpT.tried++;$('#wpFb').innerHTML=`<span class="bad">The answer is ${nf(w[1])} ${w[2]}.</span> ${w[3]} ${w[4]}`}else $('#wpFb').innerHTML=`<span class="bad">Not yet. Try once more.</span> Hint: ${w[3]}`}
+ tally('#wpTally',wpT)};
+$('#wpChk').addEventListener('click',chkWP);$('#wpIn').addEventListener('keydown',e=>{if(e.key==='Enter')chkWP()});
+$('#wpHint').addEventListener('click',()=>{$('#wpFb').innerHTML='Hint: '+WP[wi][3]});
+$('#wpNext').addEventListener('click',()=>{wi=(wi+1)%WP.length;showWP()});$('#wpPrev').addEventListener('click',()=>{wi=(wi-1+WP.length)%WP.length;showWP()});showWP();
+
+/* ================= CONVERSION CHARTS (Grade 5) ================= */
+const CH=[["Customary length",[["ft","in",12,"foot","feet","inches"],["yd","ft",3,"yard","yards","feet"],["yd","in",36,"yard","yards","inches"],["mi","ft",5280,"mile","miles","feet"]]],
+["Customary weight",[["lb","oz",16,"pound","pounds","ounces"],["T","lb",2000,"ton","tons","pounds"]]],
+["Customary capacity",[["c","fl oz",8,"cup","cups","fluid ounces"],["pt","c",2,"pint","pints","cups"],["qt","pt",2,"quart","quarts","pints"],["gal","qt",4,"gallon","gallons","quarts"]]],
+["Time",[["min","s",60,"minute","minutes","seconds"],["hr","min",60,"hour","hours","minutes"],["day","hr",24,"day","days","hours"],["week","day",7,"week","weeks","days"],["yr","months",12,"year","years","months"]]],
+["Metric",[["km","m",1000,"kilometer","kilometers","meters"],["m","cm",100,"meter","meters","centimeters"],["cm","mm",10,"centimeter","centimeters","millimeters"],["kg","g",1000,"kilogram","kilograms","grams"],["L","mL",1000,"liter","liters","milliliters"]]]];
+const CF=[];CH.forEach(([g,fs])=>fs.forEach((f,k)=>CF.push({g,k,B:f[0],S:f[1],f:f[2],b1:f[3],bn:f[4],sn:f[5]})));
+const drawChart=hi=>{$('#chart').innerHTML=CH.map(([g,fs])=>`<div><h4>${g}</h4>${fs.map((f,k)=>`<p class="${hi&&hi.g===g&&hi.k===k?'hi':''}">1 ${f[3]} = ${nf(f[2])} ${f[5]}</p>`).join('')}</div>`).join('')};
+let ch=null,chStage=0,chMiss=0,chDone=false;const chT={right:0,tried:0,streak:0};
+const newCH=()=>{const c=pick(CF.filter(x=>x.B!=='mi'||Math.random()<.5));const n=c.f>=1000?rnd(2,6):c.f>=60?rnd(2,8):rnd(2,12);const down=Math.random()<.5;
+ ch=down?{q:`${n} ${n===1?c.b1:c.bn} = ______ ${c.sn}`,a:n*c.f,op:'x',u:c.sn,why:`Big unit to small unit: multiply. ${n} × ${nf(c.f)} = ${nf(n*c.f)} ${c.sn}.`,c}
+ :{q:`${nf(n*c.f)} ${c.sn} = ______ ${c.bn}`,a:n,op:'d',u:c.bn,why:`Small unit to big unit: divide. ${nf(n*c.f)} ÷ ${nf(c.f)} = ${n} ${c.bn}.`,c};
+ chStage=0;chMiss=0;chDone=false;drawChart(c);$('#chQ').textContent=ch.q;$('#chUnit').textContent=ch.u;$('#chIn').value='';$('#chFb').textContent='';
+ $('#chAsk').textContent=`The chart says 1 ${c.b1} = ${nf(c.f)} ${c.sn}. Do you multiply or divide?`;$('#chAnsRow').hidden=true;$$('#chOp button').forEach(b=>{b.className='choice';b.disabled=false});tally('#chTally',chT)};
+$('#chOp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||chStage)return;const ok=b.dataset.op===ch.op;
+ if(ok){chStage=1;b.classList.add('r');$$('#chOp button').forEach(x=>x.disabled=true);$('#chFb').innerHTML=`<span class="ok">Yes, ${ch.op==='x'?'multiply':'divide'}.</span> ${ch.op==='x'?'You are going from a big unit to a small unit, so you need more of them.':'You are going from a small unit to a big unit, so you need fewer of them.'} Now solve.`;$('#chAnsRow').hidden=false;$('#chIn').focus()}
+ else{chMiss++;b.classList.add('w');b.disabled=true;$('#chFb').innerHTML=`<span class="bad">Think again.</span> Is the answer unit bigger or smaller than the unit you start with? Big → small: multiply. Small → big: divide.`}});
+const chkCH=()=>{if(chDone||!chStage)return;const v=num($('#chIn').value);if(isNaN(v)){$('#chFb').textContent='Type a number first.';return}
+ if(v===ch.a){chDone=true;chT.tried++;if(!chMiss){chT.right++;chT.streak++}else chT.streak=0;$('#chFb').innerHTML=`<span class="ok">Correct!</span> ${ch.why}`}
+ else{chMiss++;chT.streak=0;if(chMiss>=3){chDone=true;chT.tried++;$('#chFb').innerHTML=`<span class="bad">The answer is ${nf(ch.a)} ${ch.u}.</span> ${ch.why}`}else $('#chFb').innerHTML=`<span class="bad">Not yet.</span> Use the yellow fact in the chart: 1 ${ch.c.b1} = ${nf(ch.c.f)} ${ch.c.sn}.`}
+ tally('#chTally',chT)};
+$('#chChk').addEventListener('click',chkCH);$('#chIn').addEventListener('keydown',e=>{if(e.key==='Enter')chkCH()});
+$('#chNext').addEventListener('click',newCH);newCH();
+
+const C5=[
+["Jada made 3 gallons of lemonade. How many quarts is that? (1 gal = 4 qt)",12,"qt","Gallons are bigger than quarts, so multiply.","3 × 4 = 12 quarts."],
+["A movie lasts 2 hours. How many minutes long is it?",120,"min","1 hour = 60 minutes. Big to small: multiply.","2 × 60 = 120 minutes."],
+["A baby has a mass of 128 ounces. How many pounds is that? (1 lb = 16 oz)",8,"lb","Ounces are smaller than pounds, so divide.","128 ÷ 16 = 8 pounds."],
+["Leo's rope is 4 yards long. Mia's rope is 10 feet long. How many feet longer is Leo's rope?",2,"ft","Change Leo's rope to feet first. 1 yd = 3 ft.","4 × 3 = 12 ft. 12 − 10 = 2 ft longer."],
+["A class drank 18 cups of milk. How many pints is that? (1 pt = 2 c)",9,"pt","Cups are smaller than pints, so divide.","18 ÷ 2 = 9 pints."],
+["Ellis runs 5 laps. Each lap is 400 meters. How many kilometers did he run?",2,"km","Find the meters, then change to km. 1 km = 1,000 m.","5 × 400 = 2,000 m. 2,000 ÷ 1,000 = 2 km."],
+["A truck carries 3 tons of sand. How many pounds is that? (1 T = 2,000 lb)",6000,"lb","Tons are bigger than pounds, so multiply.","3 × 2,000 = 6,000 pounds."],
+["Field day lasts 180 minutes. How many hours is that?",3,"hr","Minutes are smaller than hours, so divide by 60.","180 ÷ 60 = 3 hours."],
+["A board is 2.5 m long. How many centimeters is that?",250,"cm","1 m = 100 cm. Multiply by 100, which moves each digit 2 places to the left.","2.5 × 100 = 250 cm."],
+["Nzinga's water bottle holds 750 mL. How many liters is that?",0.75,"L","mL are smaller than L, so divide by 1,000.","750 ÷ 1,000 = 0.75 L."]];
+let c5i=0,c5Miss=0,c5Done=[];const c5T={right:0,tried:0,streak:0};
+const showC5=()=>{const w=C5[c5i];c5Miss=0;$('#c5Q').textContent=`${c5i+1}. ${w[0]}`;$('#c5Unit').textContent=w[2];$('#c5In').value='';$('#c5Fb').textContent='';tally('#c5Tally',c5T)};
+const chkC5=()=>{const w=C5[c5i],v=num($('#c5In').value);if(isNaN(v)){$('#c5Fb').textContent='Type a number first.';return}
+ if(c5Done[c5i]!==undefined){$('#c5Fb').innerHTML=(v===w[1]?'<span class="ok">Correct.</span> ':'')+w[4];return}
+ if(v===w[1]){c5Done[c5i]=1;c5T.tried++;if(!c5Miss){c5T.right++;c5T.streak++}$('#c5Fb').innerHTML=`<span class="ok">Correct!</span> ${w[4]}`}
+ else{c5Miss++;c5T.streak=0;if(c5Miss>=2){c5Done[c5i]=0;c5T.tried++;$('#c5Fb').innerHTML=`<span class="bad">The answer is ${nf(w[1])} ${w[2]}.</span> ${w[3]} ${w[4]}`}else $('#c5Fb').innerHTML=`<span class="bad">Not yet. Try once more.</span> Hint: ${w[3]}`}
+ tally('#c5Tally',c5T)};
+$('#c5Chk').addEventListener('click',chkC5);$('#c5In').addEventListener('keydown',e=>{if(e.key==='Enter')chkC5()});
+$('#c5Hint').addEventListener('click',()=>{$('#c5Fb').innerHTML='Hint: '+C5[c5i][3]});
+$('#c5Next').addEventListener('click',()=>{c5i=(c5i+1)%C5.length;showC5()});$('#c5Prev').addEventListener('click',()=>{c5i=(c5i-1+C5.length)%C5.length;showC5()});showC5();
+
+/* ================= FRACTIONS ON A NUMBER LINE ================= */
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const frH=(n,d)=>`<span class="fr" data-n="${n}" data-d="${d}" role="img" aria-label="${n==='?'?'how many '+(DEN[d]?DEN[d][1]:'')+'?':fw(+n,+d)}"><i>${n}</i><i>${d}</i></span>`;
+/* n/d as HTML, with a mixed number when it's 1 or more: 11/8 → 11/8 = 1 3/8 */
+const mixH=(n,d)=>{const w=Math.floor(n/d),r=n%d;if(n<d)return frH(n,d);return r?`${w} ${frH(r,d)}`:`${w}`};
+const mixT=(n,d)=>{const w=Math.floor(n/d),r=n%d;if(n<d)return `${n}/${d}`;return r?`${w} ${r}/${d}`:`${w}`};
+const CTX=[["A snail crawls {a} inch. Then it crawls {b} inch more. How far did it crawl in all?","inch"],
+["Ty walks {a} mile to the park. Then he walks {b} mile to the store. How far did he walk?","mile"],
+["A bean plant grew {a} foot in May and {b} foot in June. How much did it grow in all?","foot"],
+["Lily used {a} yard of ribbon for one bow and {b} yard for another bow. How much ribbon did she use?","yard"],
+["A frog hops {a} meter. Then it hops {b} meter more. How far did the frog go?","meter"]];
+let lv=4,nl=null;const nlT={right:0,tried:0,streak:0};
+const STEP_NAMES={rename:'Same denominator',hop1:'First hop',hop2:'Second hop',sum:'Write the sum'};
+const newNL=()=>{let a,b,da,db,D;
+ if(lv===4){D=pick([2,3,4,5,6,8,10,12]);da=db=D;a=Math.random()<.3&&D<=6?D+rnd(1,D-1):rnd(1,D-1);b=rnd(1,D-1)}
+ else{const [s,B]=pick([[2,4],[2,8],[4,8],[3,6],[3,12],[6,12],[5,10],[2,6],[2,10],[4,12]]);D=B;const sFirst=Math.random()<.5;
+  const ns=rnd(1,s-1);let nb=rnd(1,B-1);while(gcd(nb,B)>1&&B/gcd(nb,B)<=s&&Math.random()<.7)nb=rnd(1,B-1);
+  if(sFirst){a=ns;da=s;b=nb;db=B}else{a=nb;da=B;b=ns;db=s}}
+ const an=a*(D/da),bn=b*(D/db),sum=an+bn,max=Math.max(1,Math.ceil(sum/D));
+ const [t,unit]=pick(CTX);const aT=mixT(a,da),bT=mixT(b,db);
+ nl={a,b,da,db,D,an,bn,sum,max,unit,text:t.replace('{a}',aT).replace('{b}',bT),steps:(da!==db?['rename']:[]).concat(['hop1','hop2','sum']),si:0,miss:0,pos:0};
+ /* units: "3/4 foot" reads fine; a whole number answer gets plural units */
+ drawNL();ask()};
+const unitFor=(n,d,u)=>n>d?{inch:'inches',mile:'miles',foot:'feet',yard:'yards',meter:'meters'}[u]:u;
+const X=v=>40+v/nl.max*880;
+const drawNL=()=>{const {D,max}=nl,count=max*D,labs=$('#showLabs').checked,small=count>16;let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6a4bc4"/></marker></defs>`;
+ s+=`<line class="nl-line" x1="20" y1="120" x2="940" y2="120"/>`;
+ const w=880/count;
+ for(let k=0;k<=count;k++){const x=X(k/D),whole=k%D===0;
+  s+=`<g class="tk" data-k="${k}" tabindex="0" role="button" aria-label="${whole?k/D:fw(k,D)}"><rect x="${x-w/2}" y="88" width="${w}" height="92" rx="6"/><line class="nl-tick" x1="${x}" y1="${whole?104:110}" x2="${x}" y2="${whole?136:130}"/>`+
+   (whole?`<text class="nl-whole" x="${x}" y="164" text-anchor="middle">${k/D}</text>`:labs?`<text class="nl-lab" x="${x}" y="152" text-anchor="middle" style="font-size:${small?12:15}px">${k}/${D}</text>`:'')+`</g>`}
+ const arc=(p0,p1,cls,mk,lab,lc)=>{const x0=X(p0/D),x1=X(p1/D),h=Math.min(70,22+(x1-x0)*.25);return `<path class="hop ${cls}" d="M${x0} 116 Q${(x0+x1)/2} ${116-h*2} ${x1} 116" marker-end="url(#${mk})"/><text class="hoplab ${lc}" x="${(x0+x1)/2}" y="${116-h-6}" text-anchor="middle">+${lab}</text>`};
+ if(nl.pos>=1)s+=arc(0,nl.an,'','ah',`${nl.an}/${D}`,'');
+ if(nl.pos>=2)s+=arc(nl.an,nl.sum,'hop2','ah2',`${nl.bn}/${D}`,'h2');
+ $('#nl').innerHTML=s;$('#nl').setAttribute('viewBox','0 0 960 190')};
+const stepper=()=>{$('#nlSteps').innerHTML=nl.steps.map((k,i)=>`<span class="${i<nl.si?'done':i===nl.si?'on':''}">${i+1}. ${STEP_NAMES[k]}</span>`).join('')};
+const ask=()=>{const st=nl.steps[nl.si],{a,b,da,db,D,an,bn,sum}=nl;stepper();$('#nlQ').textContent=nl.text;$('#nlChoices').innerHTML='';$('#nlFb').innerHTML='';
+ if(st==='rename'){const big=da===D?{n:b,d:db,to:bn}:{n:a,d:da,to:an};
+  $('#nlAsk').innerHTML=`${frH(a,da)} and ${frH(b,db)} have different denominators. Hops must be the same size. Rename ${frH(big.n,big.d)} as ${DEN[D][1]}: ${frH(big.n,big.d)} = ${frH('?',D)}`;
+  const opts=shuffle([...new Set([big.to,big.n,big.to+1,Math.max(1,big.to-1),big.n+(D-big.d)])]).slice(0,4);if(!opts.includes(big.to))opts[0]=big.to;
+  $('#nlChoices').innerHTML=shuffle(opts).map(o=>`<button class="choice" data-v="${o}">${frH(o,D)}</button>`).join('')}
+ else if(st==='hop1')$('#nlAsk').innerHTML=`Start at 0. Hop ${an>=D?mixH(an,D)+' (that is '+frH(an,D)+')':frH(an,D)}. <b>Tap where you land</b> on the number line.`;
+ else if(st==='hop2')$('#nlAsk').innerHTML=`Now hop ${frH(bn,D)} more from ${mixH(an,D)}. <b>Tap where you land.</b>`;
+ else if(st==='sum'){$('#nlAsk').innerHTML=`You landed on ${mixH(sum,D)}. Which number sentence is right?`;
+  const right=`${an}/${D} + ${bn}/${D} = ${sum}/${D}`;const wrongs=[`${an}/${D} + ${bn}/${D} = ${sum}/${D*2}`,`${an}/${D} + ${bn}/${D} = ${Math.abs(an-bn)||1}/${D}`,`${an}/${D} + ${bn}/${D} = ${sum+1}/${D}`];
+  $('#nlChoices').innerHTML=shuffle([[right,1],...wrongs.map(w=>[w,0])]).map(([t,ok])=>`<button class="choice" data-ok="${ok}">${t.replace(/(\d+)\/(\d+)/g,(m,n,d)=>frH(n,d))}</button>`).join('')}};
+const nlMiss=msg=>{nl.miss++;nlT.streak=0;$('#nlFb').innerHTML=`<span class="bad">Not quite.</span> ${msg}`};
+const advance=()=>{nl.si++;if(nl.si>=nl.steps.length)finishNL();else ask()};
+const finishNL=()=>{const {a,b,da,db,D,an,bn,sum,unit}=nl;stepper();$('#nlSteps').lastElementChild&&($('#nlSteps').lastElementChild.className='done');nlT.tried++;if(!nl.miss){nlT.right++;nlT.streak++}
+ const g=gcd(sum,D),simp=g>1&&sum%D!==0?` That is also ${mixH(sum/g,D/g)}.`:'';
+ $('#nlAsk').innerHTML=`<span class="ok">You did it!</span> ${da!==db?`${frH(a,da)} + ${frH(b,db)} = `:''}${frH(an,D)} + ${frH(bn,D)} = ${frH(sum,D)}${sum>=D?` = ${mixH(sum,D)}`:''} ${unitFor(sum,D,unit)}.`;
+ $('#nlChoices').innerHTML='';$('#nlFb').innerHTML=`Add the numerators (how many jumps). Keep the denominator (the size of each jump).${simp}`;tally('#nlTally',nlT)};
+const tapTick=k=>{const st=nl.steps[nl.si];if(st!=='hop1'&&st!=='hop2')return;const want=st==='hop1'?nl.an:nl.sum,g=$(`#nl .tk[data-k="${k}"]`);
+ if(k===want){nl.pos=st==='hop1'?1:2;drawNL();const t=$(`#nl .tk[data-k="${k}"]`);t&&t.classList.add('hit');advance();if(nl.si<nl.steps.length)$('#nlFb').innerHTML=`<span class="ok">Yes!</span> You landed on ${mixH(k,nl.D)}.`}
+ else{g&&g.classList.add('miss');const from=st==='hop1'?0:nl.an,j=st==='hop1'?nl.an:nl.bn;nlMiss(`Each little jump is ${frH(1,nl.D)}. Start at ${from===0?'0':mixH(from,nl.D)} and count ${j} jump${j===1?'':'s'}.`);
+  if(nl.miss>=2)$$('#nl .tk').forEach(t=>{const kk=+t.dataset.k;if(kk>from&&kk<=want)t.classList.add('glow')})}};
+$('#nl').addEventListener('click',e=>{const t=e.target.closest('.tk');if(t)tapTick(+t.dataset.k)});
+$('#nl').addEventListener('keydown',e=>{const t=e.target.closest('.tk');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapTick(+t.dataset.k)}});
+$('#nlChoices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const st=nl.steps[nl.si];
+ if(st==='rename'){const want=nl.da===nl.D?nl.bn:nl.an;if(+b.dataset.v===want){b.classList.add('r');$$('#nlChoices button').forEach(x=>x.disabled=true);const n=nl.da===nl.D?nl.b:nl.a,d=nl.da===nl.D?nl.db:nl.da;setTimeout(advance,700);$('#nlFb').innerHTML=`<span class="ok">Yes!</span> ${frH(n,d)} = ${frH(want,nl.D)}. Multiply the top and bottom by ${nl.D/d}.`}
+  else{b.classList.add('w');b.disabled=true;const d=nl.da===nl.D?nl.db:nl.da;nlMiss(`How many ${frH(1,nl.D)} pieces fit in ${frH(1,d)}? ${nl.D/d}. Multiply the top and bottom by ${nl.D/d}.`)}}
+ else if(st==='sum'){if(b.dataset.ok==='1'){b.classList.add('r');advance()}else{b.classList.add('w');b.disabled=true;
+  nlMiss(b.textContent.includes('/'+nl.D*2)||b.innerHTML.includes(`<i>${nl.D*2}</i>`)?`Don't add the denominators! The jumps are still ${DEN[nl.D][1]}. Only count the jumps.`:`Count every jump: ${nl.an} + ${nl.bn} = ${nl.sum} jumps of ${frH(1,nl.D)}.`)}}});
+$('#nlSay').addEventListener('click',()=>say(nl.text+' '+textOf($('#nlAsk'))));
+$('#nlNext').addEventListener('click',newNL);
+$('#showLabs').addEventListener('change',()=>{drawNL()});
+const setLv=g=>{lv=g;$('#lv4').setAttribute('aria-pressed',g===4);$('#lv5').setAttribute('aria-pressed',g===5);newNL()};
+$('#lv4').addEventListener('click',()=>setLv(4));$('#lv5').addEventListener('click',()=>setLv(5));
+newNL();tally('#nlTally',nlT);
+
+/* ================= QUIZ ================= */
+const Q4=[
+["NC.4.MD.1","Which unit is best to measure the mass of a dog?",["grams","kilograms","liters","centimeters"],1,"Mass uses grams or kilograms. A dog is heavy, so kilograms."],
+["NC.4.MD.1","About how much water does a big water bottle hold?",["1 mL","1 L","100 L","1 kg"],1,"A big water bottle is about 1 liter. 1 mL is only a few drops."],
+["NC.4.MD.2","4 m = ______ cm",["40","400","4,000","4"],1,"1 m = 100 cm. 4 × 100 = 400 cm."],
+["NC.4.MD.2","7 kg = ______ g",["70","700","7,000","70,000"],2,"1 kg = 1,000 g. 7 × 1,000 = 7,000 g."],
+["NC.4.MD.2","Which table correctly shows liters and milliliters?",["1 → 1,000; 2 → 2,000; 3 → 3,000","1 → 100; 2 → 200; 3 → 300","1 → 10; 2 → 20; 3 → 30","1 → 1,000; 2 → 1,100; 3 → 1,200"],0,"1 L = 1,000 mL. Each row adds 1,000 more mL."],
+["NC.4.MD.2","5 cm = ______ mm",["5","15","50","500"],2,"1 cm = 10 mm. 5 × 10 = 50 mm."],
+["NC.4.MD.2","3 km 200 m = ______ m",["320","3,020","3,200","32,000"],2,"3 km = 3,000 m. 3,000 + 200 = 3,200 m."],
+["NC.4.MD.1","A jug has 2 L of juice. Sam pours out 600 mL. How much juice is left?",["1,400 mL","400 mL","2,600 mL","1,600 mL"],0,"2 L = 2,000 mL. 2,000 − 600 = 1,400 mL."],
+["NC.4.MD.1","Each of 6 boxes has a mass of 4 kg. What is the total mass?",["10 kg","20 kg","24 kg","64 kg"],2,"6 equal groups of 4: 6 × 4 = 24 kg."],
+["NC.4.MD.1","Which length is the longest?",["3 m","250 cm","2,900 mm","299 cm"],0,"Change all to cm: 3 m = 300 cm, 2,900 mm = 290 cm. 300 cm is the most."],
+["NC.4.MD.2","Which is the same as 6 m?",["60 cm","600 cm","6,000 cm","6 cm"],1,"1 m = 100 cm. 6 × 100 = 600 cm."],
+["NC.4.NF.3","On a number line, start at 0. Hop 2/6, then hop 3/6. Where do you land?",["5/12","5/6","1/6","6/6"],1,"2 jumps of 1/6 plus 3 more jumps is 5 jumps of 1/6: 5/6."],
+["NC.4.NF.3","A snail crawled 3/4 inch, then 2/4 inch. How far did it crawl?",["5/8 inch","1/4 inch","1 1/4 inches","2 1/4 inches"],2,"3/4 + 2/4 = 5/4. 4 fourths make 1 whole, so 5/4 = 1 1/4 inches."],
+["NC.4.NF.3","A frog takes 3 hops. Each hop is 1/8 meter. Which equation matches?",["1/8 + 1/8 + 1/8 = 3/24","1/8 + 1/8 + 1/8 = 3/8","3 + 1/8 = 3 1/8","1/8 + 3 = 4/8"],1,"Add the numerators, keep the denominator: 1 + 1 + 1 = 3 eighths."],
+["NC.4.NF.3","1 2/5 + 2/5 = ______",["1 4/5","1 4/10","3 4/5","4/5"],0,"Add the fifths: 2/5 + 2/5 = 4/5. Keep the 1 whole: 1 4/5."],
+["NC.4.NF.3","Why is 3/8 + 2/8 NOT equal to 5/16?",["Because you should subtract","Because the jumps are still eighths, so only the numerators add","Because 16 is too big","Because fractions can't be added"],1,"The denominator is the size of the jump. Adding doesn't change the size of each jump, so it stays 8."]];
+const Q5=[
+["NC.5.MD.1","1 ft = 12 in. 5 ft = ______ in",["17","50","60","7"],2,"Big to small: multiply. 5 × 12 = 60 inches."],
+["NC.5.MD.1","1 gal = 4 qt. 24 qt = ______ gal",["6","20","28","96"],0,"Small to big: divide. 24 ÷ 4 = 6 gallons."],
+["NC.5.MD.1","1 lb = 16 oz. 3 lb = ______ oz",["19","32","48","13"],2,"3 × 16 = 48 ounces."],
+["NC.5.MD.1","1 hr = 60 min. 180 min = ______ hr",["3","120","240","18"],0,"180 ÷ 60 = 3 hours."],
+["NC.5.MD.1","When you change a bigger unit to a smaller unit, you",["multiply","divide","add","subtract"],0,"You need more of the small units, so multiply."],
+["NC.5.MD.1","A rope is 4 yd long. Another rope is 10 ft long. 1 yd = 3 ft. How many feet longer is the first rope?",["6 ft","2 ft","14 ft","12 ft"],1,"4 yd = 12 ft. 12 − 10 = 2 ft."],
+["NC.5.MD.1","1 pt = 2 c. 9 pt = ______ c",["4.5","11","18","7"],2,"9 × 2 = 18 cups."],
+["NC.5.MD.1","2,500 m = ______ km",["2.5","25","250","2,500,000"],0,"Small to big: divide by 1,000. 2,500 ÷ 1,000 = 2.5 km."],
+["NC.5.MD.1","1 T = 2,000 lb. 3 T = ______ lb",["2,003","600","6,000","5,000"],2,"3 × 2,000 = 6,000 pounds."],
+["NC.5.MD.1","Which is more: 50 inches or 4 feet?",["50 inches","4 feet","They are the same","You can't tell"],0,"4 ft = 4 × 12 = 48 inches. 50 is more than 48."],
+["NC.5.NF.1","1/2 + 3/8 = ______",["4/10","4/8","7/8","1 1/8"],2,"Rename 1/2 as 4/8. 4/8 + 3/8 = 7/8."],
+["NC.5.NF.1","On a number line, start at 2/3 and hop 1/6. Where do you land?",["3/9","5/6","3/6","1 1/6"],1,"2/3 = 4/6. 4/6 + 1/6 = 5/6."],
+["NC.5.NF.1","A plant grew 3/4 foot, then 5/8 foot. How much did it grow in all?",["8/12 foot","1 1/8 feet","1 3/8 feet","1 1/2 feet"],2,"3/4 = 6/8. 6/8 + 5/8 = 11/8 = 1 3/8 feet."],
+["NC.5.NF.1","Estimate: 7/8 + 5/6 is closest to",["1/2","1","2","3"],2,"7/8 is close to 1 and 5/6 is close to 1. 1 + 1 = 2."],
+["NC.5.NF.1","A board is 1 1/2 yards long. Mason cuts off 3/4 yard. How much is left?",["3/4 yard","1 1/4 yards","1/2 yard","2 1/4 yards"],0,"1 1/2 = 6/4. 6/4 − 3/4 = 3/4 yard."],
+["NC.5.NF.1","Which shows 2/5 + 3/10 on a number line marked in tenths?",["Hop 2 tenths, then 3 tenths: 5/10","Hop 4 tenths, then 3 tenths: 7/10","Hop 2 fifths, then 3 fifths: 5/5","Hop 5 tenths: 5/15"],1,"2/5 = 4/10. Hop 4 tenths, then 3 more: 7/10."]];
+const QN=12,PASS=10;let qg=4,qs=[],qi=0,score=0,missed=[],answered=false;
+const startQ=g=>{qg=g;qs=shuffle(g===4?Q4:Q5).slice(0,QN);qi=0;score=0;missed=[];$$('.qpick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===g));showQ()};
+const fmtQ=t=>esc(t).replace(/(\d+) (\d+)\/(\d+)/g,(m,w,n,d)=>`${w} ${frH(n,d)}`).replace(/(^|[^\d>])(\d+)\/(\d+)/g,(m,p,n,d)=>p+frH(n,d));
+const showQ=()=>{
+ if(qi>=qs.length){const pct=Math.round(score/qs.length*100),pass=score>=PASS;
+  try{window.ECGrades&&ECGrades.report({quiz:`Measure & Convert Grade ${qg} quiz`,score:score,total:qs.length,passed:pass,kind:'app quiz'})}catch(err){}
+  $('#qbox').innerHTML=`<div class="big">${score} / ${qs.length}</div><p><b>${pct}%</b> ${pass?'Mastery! Great work.':score>=7?'Almost there. Review what you missed, then try again.':'Not yet. Go back to the practice sections above, then try again.'}</p>${missed.length?'<h3>Review what you missed</h3>'+missed.map(q=>`<p><b>${fmtQ(q[1])}</b><br>Answer: <span class="ok">${fmtQ(q[2][q[3]])}</span>. ${fmtQ(q[4])}</p>`).join(''):''}<button class="pri" id="again">Try again (new order)</button>`;
+  $('#again').addEventListener('click',()=>startQ(qg));return}
+ const q=qs[qi];answered=false;
+ $('#qbox').innerHTML=`<div class="qtop"><span>Grade ${qg} · Question ${qi+1} of ${qs.length}</span><span>${q[0]} · Score ${score}</span></div><div class="prog"><div style="width:${qi/qs.length*100}%"></div></div><button class="say" id="qsay">Read aloud</button><p id="qq">${fmtQ(q[1])}</p><div class="opts" id="qo">${q[2].map((o,i)=>`<button data-i="${i}"><b>${'ABCD'[i]}.</b> ${fmtQ(o)}</button>`).join('')}</div><p id="qe" aria-live="polite"></p><button class="pri" id="qn" hidden>Next</button>`};
+$('#qbox').addEventListener('click',e=>{
+ if(e.target.id==='qn'){qi++;showQ();return}
+ if(e.target.id==='qsay'){const q=qs[qi];say(q[1]+'. '+q[2].map((o,k)=>'ABCD'[k]+'. '+o).join('. '));return}
+ const b=e.target.closest('#qo button');if(!b||answered)return;answered=true;
+ const q=qs[qi],i=+b.dataset.i,ok=i===q[3];if(ok)score++;else missed.push(q);
+ $$('#qo button').forEach(x=>{const j=+x.dataset.i;x.classList.toggle('r',j===q[3]);x.classList.toggle('w',j===i&&!ok)});
+ $('#qe').innerHTML=(ok?'<span class="ok">Correct!</span> ':'<span class="bad">Not quite.</span> ')+fmtQ(q[4]);
+ const n=$('#qn');n.hidden=false;n.textContent=qi===qs.length-1?'See my score':'Next';n.focus()});
+$$('.qpick button').forEach(b=>b.addEventListener('click',()=>startQ(+b.dataset.g)));
+startQ(4);
+
+/* Teacher answer key: opens only with the teacher code */
+$('#keyForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#keyCode').value;$('#keyCode').value='';
+ if(!window.ClassGate||!ClassGate.checkCode){$('#keyMsg').textContent='The answer key can’t open right now. Reload the page and try again.';return}
+ ClassGate.checkCode(c).then(r=>{if(r!=='ok'){$('#keyMsg').textContent=ClassGate.codeMsg(r)||'That code is not right.';return}
+  const list=(t,Q)=>`<h3>${t}</h3><ol>${Q.map(q=>`<li><b>${fmtQ(q[1])}</b> <span class="std">${q[0]}</span><br>Answer: <span class="ok">${'ABCD'[q[3]]}. ${fmtQ(q[2][q[3]])}</span><br><span class="hint">${fmtQ(q[4])}</span></li>`).join('')}</ol>`;
+  $('#keyBox').innerHTML=`<p class="hint">Each quiz shows ${QN} of these questions in a random order. ${PASS} of ${QN} is mastery. Scores go to Control Center → Grades.</p>${list('Grade 4 quiz bank',Q4)}${list('Grade 5 quiz bank',Q5)}<button id="keyHide">Hide answer key</button>`;
+  $('#keyHide').addEventListener('click',()=>location.reload())})});
+
+/* Previous / Next between sections */
+const SEC=['sizes','convert','words','charts','line','quiz'];
+const cur=()=>{let i=0;SEC.forEach((id,k)=>{if(document.getElementById(id).getBoundingClientRect().top<120)i=k});return i};
+$('#pv').addEventListener('click',()=>{const i=cur(),t=window.scrollY<200?0:document.getElementById(SEC[i]).getBoundingClientRect().top<-40?i:i-1;if(t<0)scrollTo({top:0});else document.getElementById(SEC[t]).scrollIntoView()});
+$('#nx').addEventListener('click',()=>{const i=window.scrollY<200?-1:cur();if(i<SEC.length-1)document.getElementById(SEC[i+1]).scrollIntoView()});
+}
+</script>
+</body>
+</html>
