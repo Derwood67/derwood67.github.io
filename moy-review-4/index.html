@@ -568,10 +568,18 @@ function render(){
  document.body.classList.toggle("dys",!!(me&&tools().dys));
  who.innerHTML = me? `<span>${isTeacher?"Teacher":"Hi, "+esc(me)}</span>${isTeacher&&V.name!=="teacher"?'<button id="toTeacher">Teacher screen</button>':""}${LIVE?"":'<button id="out">Sign out</button>'}`:"";
  pn.innerHTML="";
- ({signin:vSignin,wait:vWait,home:vHome,unit:vUnit,teacher:vTeacher})[V.name]();
+ ({signin:vSignin,tgate:vTgate,wait:vWait,home:vHome,unit:vUnit,teacher:vTeacher})[V.name]();
  window.scrollTo(0,0);
 }
 
+function vTgate(){app.innerHTML=`<section class="hero"><div class="wrap"><div><h1>Teacher screen</h1><p>The teacher screen has the answers. Only Mr. Echols can open it.</p></div>
+ <form class="signbox" id="tgf"><h2>Teacher code</h2><label for="tgc">Type the teacher code to open the teacher screen</label><input id="tgc" type="password" inputmode="numeric" autocomplete="off"><button class="pri">Open teacher screen</button><div class="err" id="tge" role="alert"></div>
+ <button type="button" id="tgs">I’m a student: sign in with my name</button></form></div></section>`;
+ document.getElementById("tgs").onclick=()=>{try{localStorage.removeItem("echols-classgate-tmode-until");sessionStorage.removeItem("echols-classgate-tmode");sessionStorage.removeItem("moy-teacher-ok")}catch(e){}location.reload()};
+ document.getElementById("tgf").onsubmit=e=>{e.preventDefault();const c=document.getElementById("tgc").value;
+  const chk=window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(c):Promise.resolve("wrong");
+  chk.then(r=>{if(r==="ok"){try{sessionStorage.setItem("moy-teacher-ok","1")}catch(x){}identify();return}
+   document.getElementById("tgc").value="";document.getElementById("tge").textContent=r==="wait"?"Too many tries. Wait 10 minutes.":"That code is not right."})}}
 function vWait(){app.innerHTML=`<section class="hero"><div class="wrap"><div><h1>${esc(APP.short)} Midyear Review</h1><p>Sign in with your first name to see your assignments.</p></div></div></section>`}
 /* ---------- sign in ---------- */
 function vSignin(){
@@ -773,7 +781,9 @@ function saveAssign(){if(!window.GateAdmin){saveMsg="Could not load the save too
 function teacherMode(){try{return sessionStorage.getItem("echols-classgate-tmode")==="1"||+(localStorage.getItem("echols-classgate-tmode-until")||0)>Date.now()}catch(e){return false}}
 function visitor(){try{return /[?&]visitor\b/.test(location.search)||sessionStorage.getItem("ec-visitor")==="1"||sessionStorage.getItem("ec-guest")==="1"}catch(e){return false}}
 function identify(){
- if(teacherMode()){if(!isTeacher){me="Mr. Echols";isTeacher=true;V={name:"teacher",tab:"key"};render()}return}
+ let tok=false;try{tok=sessionStorage.getItem("moy-teacher-ok")==="1"}catch(e){}
+ if(tok&&teacherMode()){if(!isTeacher){me="Mr. Echols";isTeacher=true;V={name:"teacher",tab:"key"};render()}return}
+ if(teacherMode()){if(V.name!=="tgate"){me=null;isTeacher=false;V={name:"tgate"};render()}return}
  if(visitor()){if(me!=="Guest"){me="Guest";isTeacher=false;V={name:"home"};render()}return}
  const n=window.ClassGate&&ClassGate.name&&ClassGate.name();
  if(n&&n!==me){me=tidy(first(n));isTeacher=false;V={name:"home"};render()}}
