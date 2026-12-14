@@ -166,6 +166,31 @@ button:hover{filter:brightness(1.05)}
 .plot li::before{content:counter(pl);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;
   background:var(--subj-bg);color:var(--subj);font-family:var(--display);font-weight:800;display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Class stories */
+.cs{margin-top:6px;border:2px solid var(--accent)}
+.cs-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:end}
+.cs-steps{list-style:none;display:flex;gap:8px;padding:0;margin:0;flex-wrap:wrap}
+.cs-steps li{padding:4px 12px;border-radius:999px;border:2px solid var(--line);color:var(--muted);font-weight:700;font-size:.9rem}
+.cs-steps li.on{border-color:var(--accent);color:var(--accent)}.cs-steps li.done{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.cs-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.cs-grid{grid-template-columns:1fr}}
+.cs-story{max-height:560px;overflow:auto;padding:16px 18px;border:1px solid var(--line);border-radius:10px}
+.cs-story p{margin:0 0 12px;display:grid;grid-template-columns:2.2em 1fr;gap:4px}
+.cs-story .n{font-weight:700;color:var(--accent)}
+.cs-story button.say{grid-column:2;justify-self:start;font-size:.78rem;padding:2px 10px;margin-top:4px}
+.cs-story p.speaking{background:var(--hi);color:var(--hi-ink);border-radius:6px}
+.cs-words dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0}.cs-words dt{font-weight:700}
+.cs-notes form{display:grid;gap:10px}.cs-notes label{font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cs-notes textarea{width:100%;min-height:64px;resize:vertical}
+.cs-notes .mic{font-size:.78rem;padding:2px 10px}
+.cs-quiz{border-top:3px double var(--line);padding-top:14px;display:grid;gap:10px}
+.cs-q{display:grid;gap:14px;padding-left:1.4em;margin:0}.cs-q li{display:grid;gap:6px}
+.cs-q .qt{font-weight:700}.cs-q label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:400}
+.cs-q input[type=radio]{width:20px;height:20px;min-width:20px;flex:none;margin:3px 0 0;padding:0}
+#cs-qbar,.cs-quiz>.toolbar{justify-content:flex-end}
+.cs-q .why{font-size:.92rem;padding:6px 10px;border-radius:8px;border-left:4px solid var(--ok);background:var(--bg-sci)}
+.cs-q .why.miss{border-left-color:var(--miss);background:var(--bg-ss)}
+#cs-keybox{border:2px dashed var(--miss);border-radius:10px;padding:10px 14px}
 </style>
 <link rel="stylesheet" href="/shared/brand.css">
 <script src="/shared/standards.js"></script>
@@ -406,6 +431,58 @@ button:hover{filter:brightness(1.05)}
     <h1>Note-Taking Lab</h1>
     <p class="lede">Good notes are not copying. They are the <mark>few important words</mark> that help you remember and explain what you read. Pick a subject, read the passage, and practice finding what matters.</p>
   </header>
+
+  <!-- Class Stories: Mr. Echols adds stories (with a quiz made from each reading) to /note-taking-lab/stories.json.
+       Students read, take notes (saved on this Chromebook), then take the quiz. Quiz scores go to Control Center (ECGrades). -->
+  <section class="card cs" id="cs" aria-labelledby="cs-title">
+    <div class="cs-head">
+      <div>
+        <span class="tag">Class stories</span>
+        <h2 id="cs-title">Read, Take Notes, Take the Quiz</h2>
+        <p class="hint">Pick a story from Mr. Echols. Read it, write your notes, then take the quiz at the end.</p>
+      </div>
+      <div class="field">
+        <label for="cs-pick">Story</label>
+        <select id="cs-pick"><option value="">Loading stories…</option></select>
+      </div>
+    </div>
+    <ol class="cs-steps" aria-label="Story steps">
+      <li id="cs-s1" class="on">1. Read</li><li id="cs-s2">2. Take notes</li><li id="cs-s3">3. Quiz</li>
+    </ol>
+    <div id="cs-body" hidden>
+      <p class="hint" id="cs-meta"></p>
+      <div class="cs-grid">
+        <div class="cs-read">
+          <div class="toolbar">
+            <button type="button" id="cs-readall">🔊 Read the whole story</button>
+            <button type="button" id="cs-stop">■ Stop</button>
+          </div>
+          <h3 id="cs-stitle"></h3>
+          <div class="paper cs-story" id="cs-story"></div>
+          <details class="cs-words"><summary>Words to know</summary><dl id="cs-words"></dl></details>
+        </div>
+        <div class="cs-notes">
+          <h3>My story notes</h3>
+          <p class="hint">Write short notes in your own words. Use paragraph numbers (¶) for details. Your notes save on this Chromebook.</p>
+          <form id="cs-notes" autocomplete="off"></form>
+          <div class="toolbar">
+            <button type="button" id="cs-copy">Copy my notes</button>
+          </div>
+          <p class="saved" id="cs-saved" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="cs-quiz" id="cs-quizbox">
+        <h3>Story Quiz</h3>
+        <p class="hint" id="cs-qlock">Finish your notes first: write the main idea and at least two key details. Then the quiz opens.</p>
+        <div class="toolbar"><button type="button" class="primary" id="cs-qstart" disabled>Start the quiz</button>
+          <button type="button" id="cs-key" hidden>Answer key (teacher)</button></div>
+        <ol class="cs-q" id="cs-q"></ol>
+        <div class="toolbar" id="cs-qbar" hidden><button type="button" class="primary" id="cs-qcheck">Turn in my quiz</button></div>
+        <p class="score" id="cs-qscore" aria-live="polite"></p>
+        <div id="cs-keybox" hidden></div>
+      </div>
+    </div>
+  </section>
 
   <section class="picker" aria-label="Choose what you are reading">
     <div class="field">
@@ -1187,5 +1264,93 @@ $("subject").addEventListener("change", e=>{ cur=e.target.value; store.set("subj
 const last = store.get("subject"); if(last && S[last]){ cur=last; $("subject").value=last; }
 paint();
 </script>
+<script src="/shared/grades.js"></script>
+<script>
+/* Class stories: reading + notes + quiz. Stories and quizzes live in /note-taking-lab/stories.json. */
+(function(){
+  const $=id=>document.getElementById(id);
+  const NOTES=[["main","Main idea","What is the story mostly about?"],["details","Key details (with ¶)","Example: ¶2 sea fossils at the top"],["words","New words I learned","A word and what it means"],["question","A question I have","Something I wonder about"]];
+  let stories=[],cur=null,answers={},speaking=null;
+  function who(){try{return (window.ClassGate&&(ClassGate.who()||ClassGate.name()))||""}catch(e){return ""}}
+  function sk(){return "cs:"+(who()||"me").toLowerCase()+":"+(cur?cur.id:"")}
+  function get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+  function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function teacherOn(){try{return sessionStorage.getItem("echols-classgate-tmode")==="1"||(+localStorage.getItem("echols-classgate-tmode-until")||0)>Date.now()}catch(e){return false}}
+  function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function stopTalk(){try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll(".cs-story p.speaking").forEach(p=>p.classList.remove("speaking"));speaking=null}
+  function say(text,p,after){if(!window.speechSynthesis)return;stopTalk();const u=new SpeechSynthesisUtterance(text);u.rate=.92;
+    if(p){p.classList.add("speaking");speaking=p}u.onend=()=>{if(p)p.classList.remove("speaking");if(after)after()};speechSynthesis.speak(u)}
+  function step(n){[1,2,3].forEach(i=>{const s=$("cs-s"+i);s.classList.toggle("on",i===n);s.classList.toggle("done",i<n)})}
+
+  function load(){fetch("/note-taking-lab/stories.json?v="+Date.now()).then(r=>r.json()).then(j=>{
+      stories=(j.stories||[]).filter(s=>s.open!==false||teacherOn());const sel=$("cs-pick");sel.innerHTML="";
+      sel.appendChild(el("option","", stories.length?"Choose a story…":"No stories yet"));sel.firstChild.value="";
+      stories.forEach(s=>{const o=el("option","",s.title);o.value=s.id;sel.appendChild(o)});
+      const last=get("cs-last");if(last&&stories.some(s=>s.id===last)){sel.value=last;open(last)}
+    }).catch(()=>{$("cs-pick").innerHTML="<option>Stories could not load. Refresh the page.</option>"})}
+
+  function open(id){stopTalk();cur=stories.find(s=>s.id===id)||null;$("cs-body").hidden=!cur;if(!cur)return;put("cs-last",id);
+    $("cs-meta").textContent=[cur.genre,cur.pairedWith&&("Goes with: "+cur.pairedWith)].filter(Boolean).join(" · ");
+    $("cs-stitle").textContent=cur.title;
+    const box=$("cs-story");box.innerHTML="";
+    cur.paragraphs.forEach((t,i)=>{const p=el("p");p.appendChild(el("span","n",String(i+1)));const span=el("span","",t);p.appendChild(span);
+      const b=el("button","say","🔊 Read this");b.type="button";b.onclick=()=>say(t,p);p.appendChild(b);box.appendChild(p)});
+    const dl=$("cs-words");dl.innerHTML="";(cur.words||[]).forEach(w=>{dl.appendChild(el("dt","",w[0]));dl.appendChild(el("dd","",w[1]))});
+    buildNotes();resetQuiz();}
+
+  function buildNotes(){const f=$("cs-notes");f.innerHTML="";const saved=get(sk())||{};
+    NOTES.forEach(([k,lab,ph])=>{const l=el("label");l.htmlFor="cs-n-"+k;l.appendChild(el("span","",lab));
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      const ta=el("textarea");ta.id="cs-n-"+k;ta.placeholder=ph;ta.value=saved[k]||"";ta.oninput=save;
+      if(SR){const m=el("button","mic","🎤 Talk to type");m.type="button";m.onclick=()=>{try{const r=new SR();r.lang="en-US";m.textContent="🎤 Listening…";
+        r.onresult=e=>{ta.value=(ta.value?ta.value+" ":"")+e.results[0][0].transcript;save()};r.onend=()=>{m.textContent="🎤 Talk to type"};r.start()}catch(e){}};l.appendChild(m)}
+      f.appendChild(l);f.appendChild(ta)});
+    gate();}
+  function notes(){const o={};NOTES.forEach(([k])=>{const t=$("cs-n-"+k);o[k]=t?t.value:""});return o}
+  function save(){put(sk(),notes());$("cs-saved").textContent="Saved ✓";gate()}
+  function ready(){const n=notes();const det=n.details.split(/\n|;|•|¶/).map(s=>s.trim()).filter(s=>s.length>=4);
+    return n.main.trim().split(/\s+/).length>=4&&(det.length>=2||n.details.trim().split(/\s+/).length>=10)}
+  function gate(){const ok=ready()||teacherOn();$("cs-qstart").disabled=!ok;$("cs-qlock").hidden=ok&&!!$("cs-q").children.length;
+    $("cs-qlock").textContent=ok?"Your notes are ready. You can start the quiz. You can look back at the story and your notes.":"Finish your notes first: write the main idea and at least two key details. Then the quiz opens.";
+    const n=notes();step($("cs-q").children.length?3:((ok||n.main||n.details)?2:1));
+    $("cs-key").hidden=!teacherOn()}
+
+  function resetQuiz(){$("cs-q").innerHTML="";$("cs-qbar").hidden=true;$("cs-qscore").textContent="";$("cs-keybox").hidden=true;answers={};gate();
+    const best=get(sk()+":best");if(best)$("cs-qscore").textContent="Your best score so far: "+best.score+" of "+best.total+"."}
+
+  function startQuiz(){stopTalk();const ol=$("cs-q");ol.innerHTML="";answers={};
+    cur.quiz.forEach((q,i)=>{const order=q.c.map((_,j)=>j).sort(()=>Math.random()-.5);
+      const li=el("li");const qt=el("div","qt",q.q);li.appendChild(qt);
+      const rb=el("button","say","🔊 Read aloud");rb.type="button";rb.style.justifySelf="start";rb.onclick=()=>say(q.q+". "+order.map((j,k)=>"ABCD"[k]+". "+q.c[j]).join(". "));li.appendChild(rb);
+      order.forEach((j,k)=>{const l=el("label");const r=el("input");r.type="radio";r.name="csq"+i;r.value=j;r.onchange=()=>{answers[i]=j};
+        l.appendChild(r);l.appendChild(el("span","","ABCD"[k]+". "+q.c[j]));li.appendChild(l)});
+      ol.appendChild(li)});
+    $("cs-qbar").hidden=false;$("cs-qcheck").disabled=false;$("cs-qscore").textContent="";step(3);ol.scrollIntoView({behavior:"smooth",block:"start"})}
+
+  function check(){const n=cur.quiz.length;const miss=cur.quiz.filter((_,i)=>answers[i]===undefined).length;
+    if(miss){$("cs-qscore").textContent="Answer every question first. "+miss+" left.";return}
+    let score=0;[...$("cs-q").children].forEach((li,i)=>{const q=cur.quiz[i],ok=answers[i]===q.a;if(ok)score++;
+      li.querySelectorAll("input").forEach(r=>r.disabled=true);
+      const w=el("div","why"+(ok?"":" miss"),(ok?"✓ Correct. ":"✗ Not quite. The answer is: "+q.c[q.a].replace(/\.$/,"")+". ")+q.why);li.appendChild(w)});
+    $("cs-qcheck").disabled=true;const pass=score>=Math.ceil(n*.8);
+    $("cs-qscore").textContent="You got "+score+" of "+n+". "+(pass?"Great reading! 🎉":"Look back at the story and your notes, then try again. You'll get the questions in a new order.");
+    const b=get(sk()+":best");if(!b||score>b.score)put(sk()+":best",{score:score,total:n});
+    try{window.ECGrades&&ECGrades.report({quiz:"Story quiz: "+cur.title,score:score,total:n,kind:"app quiz"})}catch(e){}
+    const again=el("button","","Try again");again.type="button";again.onclick=startQuiz;$("cs-qbar").appendChild(again);
+    $("cs-qbar").querySelectorAll("button:not(#cs-qcheck)").forEach(x=>{if(x!==again)x.remove()})}
+
+  function showKey(){const box=$("cs-keybox");if(!teacherOn()){box.hidden=true;return}box.hidden=!box.hidden;if(box.hidden)return;box.innerHTML="";
+    box.appendChild(el("b","","Answer key — "+cur.title+(cur.standards?" ("+cur.standards+")":"")));const ol=el("ol");
+    cur.quiz.forEach(q=>{ol.appendChild(el("li","",q.c[q.a]))});box.appendChild(ol)}
+
+  $("cs-pick").onchange=e=>open(e.target.value);
+  $("cs-readall").onclick=()=>{const ps=[...$("cs-story").querySelectorAll("p")];let i=0;const next=()=>{if(i<ps.length){const p=ps[i++];p.scrollIntoView({block:"nearest"});say(p.children[1].textContent,p,next)}};next()};
+  $("cs-stop").onclick=stopTalk;$("cs-copy").onclick=()=>{const n=notes();const t="Name: "+(who()||"-")+"\nStory: "+cur.title+"\n"+NOTES.map(([k,l])=>l+": "+n[k]).join("\n");
+    navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>$("cs-saved").textContent="Copied! Paste it into your doc.")};
+  $("cs-qstart").onclick=startQuiz;$("cs-qcheck").onclick=check;$("cs-key").onclick=showKey;
+  load();
+})();
+</script>
+
 </body>
 </html>
