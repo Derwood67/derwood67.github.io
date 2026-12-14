@@ -317,12 +317,15 @@ td input[type=checkbox]{width:24px;height:24px}
 <script>
 /* Fixed questions: every student sees the same questions, in the same order, with the choices in the same order.
    Answer letters are spread evenly inside each unit and inside each practice test. */
-const TEST_SPEC=[{id:"t-moy",from:["Reading","Math"],n:20},{id:"t-sci",from:["Science"],n:15}];
+const TEST_SPEC=[{id:"t-moy",from:["Reading","Math"],n:20,part:"orig"},{id:"t-sci",from:["Science"],n:15,part:"orig"},
+ {id:"t-math",from:["Math"],n:20,part:"new"},{id:"t-sci2",from:["Science"],n:15,part:"new"}];
+/* New questions go after the original ones, so the original questions, letters and tests never change. */
+function addExtra(units,ex){units.forEach(u=>{if(!u.qs)return;u.origN=u.qs.length;if(ex&&ex[u.id])u.qs=u.qs.concat(ex[u.id])})}
 function pickEvenIdx(len,n){ if(len<=n) return [...Array(len).keys()]; const out=[]; for(let i=0;i<n;i++) out.push(Math.floor(i*len/n)); return out; }
 function testPicks(units){ /* returns {testId: [[unitId, qIndex], ...]} */
  const res={};
  TEST_SPEC.forEach(t=>{ const per=Math.ceil(t.n/t.from.length); res[t.id]=[];
-  t.from.forEach(s=>{ const pool=[]; units.filter(u=>u.subj===s&&u.qs).forEach(u=>u.qs.forEach((_,i)=>pool.push([u.id,i])));
+  t.from.forEach(s=>{ const pool=[]; units.filter(u=>u.subj===s&&u.qs).forEach(u=>u.qs.forEach((_,i)=>{const isNew=u.origN!=null&&i>=u.origN;if((t.part==="new")===isNew)pool.push([u.id,i])}));
    pickEvenIdx(pool.length,per).forEach(k=>res[t.id].push(pool[k])); });
   res[t.id]=res[t.id].slice(0,t.n); });
  return res; }
@@ -443,6 +446,44 @@ const GRADE_UNITS = [
  ]}
 ];
 
+const EXTRA = {
+"m-pv":[
+ ["NC.4.NBT.2","Which number has a 7 in the ten thousands place?",["72,415","27,415","47,215","12,745"],0,"The ten thousands place is the first digit in a 5-digit number. In 72,415 the 7 is worth 70,000."],
+ ["NC.4.NBT.2","Which shows 80,305 in word form?",["eighty thousand, three hundred five","eight thousand, three hundred five","eighty thousand, thirty-five","eight hundred thousand, three hundred five"],0,"80,305 = 80 thousands and 305. Say: eighty thousand, three hundred five."],
+ ["NC.4.NBT.1","300 is how many times as much as 30?",["10","100","3","1,000"],0,"30 × 10 = 300. Moving one place to the left makes a number 10 times as much."],
+ ["NC.4.NBT.2","Which symbol makes this true? 90,001 ___ 89,999",[">","<","=","+"],0,"Compare the ten thousands first: 9 is more than 8. So 90,001 > 89,999."],
+ ["NC.4.NBT.2","Which number is the greatest?",["64,980","64,089","46,998","64,908"],0,"Three start with 64. Look at the hundreds: 9, 0, 9. Then the tens: 8 is more than 0. So 64,980 is greatest."],
+ ["NC.4.NBT.1","A 5 moves from the hundreds place to the thousands place. What is it worth now?",["5,000, which is 10 times as much","500, the same as before","50, which is less","50,000, which is 100 times as much"],0,"In the hundreds place 5 = 500. One place to the left it is 5,000. That is 10 times as much."],
+ ["NC.4.NBT.2","What number is 4 ten thousands, 3 thousands and 9 tens?",["43,090","43,900","4,390","43,009"],0,"4 ten thousands = 40,000, 3 thousands = 3,000, 9 tens = 90. 40,000 + 3,000 + 90 = 43,090."],
+ ["NC.4.NBT.2","Which shows 25,016 in expanded form?",["20,000 + 5,000 + 10 + 6","20,000 + 5,000 + 100 + 6","2,000 + 500 + 16","20,000 + 500 + 10 + 6"],0,"2 ten thousands, 5 thousands, 0 hundreds, 1 ten, 6 ones."],
+ ["NC.4.NBT.1","How many hundreds are in 4,000?",["40","4","400","4,000"],0,"10 hundreds make 1 thousand. 4 thousands = 40 hundreds."],
+ ["NC.4.NBT.2","Which list is in order from greatest to least?",["87,210; 82,710; 78,120","78,120; 82,710; 87,210","82,710; 87,210; 78,120","87,210; 78,120; 82,710"],0,"Compare ten thousands: 8, 8, 7, so 78,120 is least. Then thousands: 7 is more than 2, so 87,210 is greatest."]
+],
+"m-add":[
+ ["NC.4.NBT.4","What is 38,407 + 26,895?",["65,302","64,302","65,292","11,512"],0,"Add from the ones and regroup: 38,407 + 26,895 = 65,302."],
+ ["NC.4.NBT.4","What is 70,050 − 36,278?",["33,772","34,772","43,232","33,872"],0,"Regroup across the zeros. Check: 33,772 + 36,278 = 70,050."],
+ ["NC.4.OA.3","A farm had 15,640 apples. It sold 8,975. How many apples are left?",["6,665","7,665","24,615","6,775"],0,"“Left” means subtract: 15,640 − 8,975 = 6,665."],
+ ["NC.4.NBT.4","One school has 1,248 students. Another has 987. How many students in all?",["2,235","2,135","261","2,225"],0,"“In all” means add: 1,248 + 987 = 2,235."],
+ ["NC.4.OA.3","Lena saved $2,450 in January and $1,875 in February. Then she spent $1,200. How much does she have now?",["$3,125","$5,525","$4,325","$3,025"],0,"Step 1: 2,450 + 1,875 = 4,325. Step 2: 4,325 − 1,200 = 3,125."],
+ ["NC.4.NBT.4","___ − 4,560 = 12,340. What is the missing number?",["16,900","7,780","16,800","17,900"],0,"Add to find the starting number: 12,340 + 4,560 = 16,900."],
+ ["NC.4.NBT.4","Which is the best estimate for 52,119 − 19,870?",["About 30,000","About 70,000","About 40,000","About 3,000"],0,"Round: 52,119 is about 50,000 and 19,870 is about 20,000. 50,000 − 20,000 = 30,000."],
+ ["NC.4.NBT.4","Sam wrote 4,000 − 1,234 = 3,234. What is the correct answer?",["2,766","3,234","2,866","3,766"],0,"Regroup across the zeros: 4,000 − 1,234 = 2,766. Check: 2,766 + 1,234 = 4,000."],
+ ["NC.4.NBT.4","Which number sentence checks that 9,315 + 4,687 = 14,002?",["14,002 − 4,687 = 9,315","14,002 + 4,687 = 9,315","9,315 − 4,687 = 14,002","4,687 − 9,315 = 14,002"],0,"Check addition with subtraction: the total minus one part gives the other part."],
+ ["NC.4.OA.3","A trail is 12,500 meters long. Kim walks 4,750 meters in the morning and 3,980 meters in the afternoon. How far is left?",["3,770 meters","8,730 meters","4,770 meters","3,870 meters"],0,"Step 1: 4,750 + 3,980 = 8,730 walked. Step 2: 12,500 − 8,730 = 3,770 left."]
+],
+"m-mult":[
+ ["NC.4.NBT.5","What is 1,206 × 7?",["8,442","8,422","7,442","1,213"],0,"1,000×7=7,000. 200×7=1,400. 6×7=42. 7,000+1,400+42 = 8,442."],
+ ["NC.4.NBT.5","What is 47 × 32?",["1,504","1,404","235","1,514"],0,"40×30=1,200, 40×2=80, 7×30=210, 7×2=14. 1,200+80+210+14 = 1,504."],
+ ["NC.4.NBT.5","What is 3,152 × 3?",["9,456","9,356","9,465","3,155"],0,"3,000×3=9,000. 100×3=300. 50×3=150. 2×3=6. Add: 9,456."],
+ ["NC.4.NBT.6","What is 936 ÷ 6?",["156","166","146","15 R 6"],0,"600÷6=100. 300÷6=50. 36÷6=6. 100+50+6 = 156."],
+ ["NC.4.NBT.6","What is 2,450 ÷ 7?",["350","35","305","3,500"],0,"2,100÷7=300. 350÷7=50. 300+50 = 350. Check: 350 × 7 = 2,450."],
+ ["NC.4.NBT.6","What is 1,000 ÷ 3?",["333 R 1","333","330 R 10","334 R 1"],0,"3 × 333 = 999. 1,000 − 999 = 1 left over. Answer: 333 R 1."],
+ ["NC.4.OA.2","A tree is 9 feet tall. A building is 7 times as tall. How tall is the building?",["63 feet","16 feet","2 feet","72 feet"],0,"“7 times as tall” means multiply: 7 × 9 = 63 feet."],
+ ["NC.4.OA.3","A coach has 125 cones. He puts 9 cones in each bag. How many bags can he fill all the way?",["13","14","13 R 8","12"],0,"125 ÷ 9 = 13 R 8. Only 13 bags are full. The 8 extra cones don’t fill a bag."],
+ ["NC.4.OA.4","Which number is prime?",["29","21","27","33"],0,"A prime number has only 2 factors: 1 and itself. 29 = 1 × 29 only. 21 = 3×7, 27 = 3×9, 33 = 3×11."],
+ ["NC.4.OA.4","Which number is a multiple of 8?",["56","28","44","60"],0,"8 × 7 = 56. The others are not in the 8s count: 8, 16, 24, 32, 40, 48, 56."]
+]};
+
 const SCI_UNITS = [
 {id:"s-matter", subj:"Science", q:"Q1", title:"Matter and Its Changes", stds:"PS.5.1.1, PS.5.1.2, PS.5.1.3",
  notes:[
@@ -515,6 +556,46 @@ const SCI_UNITS = [
  ]}
 ];
 
+const EXTRA_SCI = {
+"s-matter":[
+ ["PS.5.1.1","A cup of water weighs 200 g. A spoonful of sugar weighs 10 g. The sugar dissolves in the water. What does the sugar water weigh?",["210 g","200 g","190 g","10 g"],0,"The sugar is still there even when you can’t see it. 200 g + 10 g = 210 g."],
+ ["PS.5.1.2","Which is a physical change?",["Cutting paper into pieces","Burning wood","Baking bread","A nail rusting"],0,"Cut paper is still paper. No new substance forms, so it is a physical change."],
+ ["PS.5.1.2","How could you separate sand from water?",["Pour it through a filter","Use a magnet","Stir it faster","Add salt"],0,"A filter lets the water through but catches the sand."],
+ ["PS.5.1.2","Salt is dissolved in water. How can you get the salt back?",["Let the water evaporate","Pour it through a filter","Use a magnet","Shake the cup"],0,"When the water evaporates into the air, the salt is left behind in the cup."],
+ ["PS.5.1.3","What happens to most solids when they are heated?",["They expand (get a little bigger)","They shrink","They become magnetic","They weigh more"],0,"Heat makes the tiny particles move more and spread out, so the solid gets a little bigger."],
+ ["PS.5.1.3","Which spoon is the best conductor of heat?",["A metal spoon","A wooden spoon","A plastic spoon","A cloth-covered spoon"],0,"Metal lets heat move through it fast. That makes it a good conductor."],
+ ["PS.5.1.3","Melting changes a solid into a —",["liquid","gas","new substance","mixture"],0,"Melting is when a solid gets warm enough to become a liquid, like ice turning into water."],
+ ["PS.5.1.2","Milk is left out and turns sour with a bad smell. What kind of change is this?",["A chemical change, because a new substance formed","A physical change, because it is still a liquid","No change happened","It became a mixture"],0,"A new smell means a new substance formed. That is a chemical change."],
+ ["PS.5.1.1","A candle burns in an open room. Afterward the candle weighs less. Why?",["Some of its matter went into the air as gases","The matter was destroyed","The candle got colder","Gravity got weaker"],0,"Matter is never destroyed. In an open room, the gases from burning float away, so the candle weighs less."],
+ ["PS.5.1.3","Power lines are hung a little loose between poles. Why?",["In cold weather the wires shrink, and tight wires could snap","Loose wires carry more electricity","Birds need room to sit","Loose wires are cheaper"],0,"Cold makes the metal wires contract (shrink). The slack gives them room so they don’t snap."]
+],
+"s-force":[
+ ["PS.5.2.1","A book sits still on a table. Which is true?",["The forces on it are balanced","No forces act on it","Only gravity acts on it","The forces are unbalanced"],0,"Gravity pulls the book down and the table pushes up the same amount. Balanced forces = no motion."],
+ ["PS.5.2.1","Ana pulls a rope to the left with 30 newtons. Ben pulls it to the right with 50 newtons. Which way does the rope move?",["To the right","To the left","It does not move","Straight up"],0,"50 is more than 30. The forces are unbalanced, so the rope moves toward the bigger force: right."],
+ ["PS.5.2.1","Why is it harder to push a full shopping cart than an empty one?",["More mass needs more force to move","The full cart has less friction","Gravity stops working","The empty cart is magnetic"],0,"The full cart has more mass. More mass needs more force to start moving."],
+ ["PS.5.2.1","Ice skaters can glide a long way because ice has —",["very little friction","a lot of friction","no gravity","more mass"],0,"Smooth ice has very little friction, so not much force slows the skater down."],
+ ["PS.5.2.1","A ball is thrown straight up. What happens?",["Gravity slows it, stops it and pulls it back down","It keeps going up forever","Friction pulls it up","It floats in the air"],0,"Gravity pulls down the whole time. The ball slows, stops for a moment, then falls."],
+ ["PS.5.2.2","A turtle crawls 6 meters in 3 minutes. What is its speed?",["2 meters per minute","18 meters per minute","3 meters per minute","9 meters per minute"],0,"Speed = distance ÷ time. 6 ÷ 3 = 2 meters per minute."],
+ ["PS.5.2.2","A train goes 60 miles per hour for 3 hours. How far does it go?",["180 miles","20 miles","63 miles","120 miles"],0,"Distance = speed × time. 60 × 3 = 180 miles."],
+ ["PS.5.2.2","A bike moves 5 meters per second. How long does it take to go 100 meters?",["20 seconds","500 seconds","105 seconds","5 seconds"],0,"Time = distance ÷ speed. 100 ÷ 5 = 20 seconds."],
+ ["PS.5.2.2","A cart is at 0 m at 0 seconds, 10 m at 2 seconds, 20 m at 4 seconds, and 30 m at 6 seconds. Which is true?",["It moves at a steady 5 meters per second","It speeds up the whole time","It slows down the whole time","It stops at 4 seconds"],0,"Every 2 seconds it goes 10 more meters. 10 ÷ 2 = 5 meters per second, the same each time."],
+ ["PS.5.2.1","Which change would make a toy car roll down a ramp faster?",["Make the ramp steeper","Cover the ramp with carpet","Make the ramp flat","Use a rougher ramp"],0,"A steeper ramp lets gravity pull the car down faster. Carpet and rough ramps add friction."]
+],
+"s-weather":[
+ ["ESS.5.1.4","Rain, snow, sleet and hail are all kinds of —",["precipitation","evaporation","condensation","transpiration"],0,"Precipitation is any water that falls from clouds to the ground."],
+ ["ESS.5.1.4","The sun heats a lake and some water turns into water vapor. What is this called?",["Evaporation","Condensation","Precipitation","Collection"],0,"Evaporation is when liquid water heats up and becomes a gas (water vapor)."],
+ ["ESS.5.1.2","Which tool shows the direction the wind is coming from?",["Wind vane","Rain gauge","Barometer","Thermometer"],0,"A wind vane points into the wind to show which way it is blowing from."],
+ ["ESS.5.1.2","Which tool measures how much rain fell?",["Rain gauge","Anemometer","Wind vane","Barometer"],0,"A rain gauge is a tube that collects rain so you can measure it."],
+ ["ESS.5.1.1","Why is it usually warmer in summer than in winter in North Carolina?",["The sun’s rays hit more directly and days are longer","Earth is closer to the sun in summer","There are more clouds in winter","The ocean is colder in summer"],0,"In summer, sunlight comes in more directly and we get more hours of it, so we warm up more."],
+ ["ESS.5.1.1","What time of day is usually the warmest?",["Mid-afternoon","Sunrise","Midnight","Early morning"],0,"The ground keeps soaking up heat all day, so it is usually warmest in the mid-afternoon."],
+ ["ESS.5.1.2","Tall, dark clouds are building and the wind is picking up. What is most likely coming?",["A thunderstorm","A clear, calm day","Fog","A heat wave"],0,"Tall, dark clouds and rising wind are signs that a thunderstorm may be coming."],
+ ["ESS.5.1.3","Why does a hurricane get weaker after it moves over land?",["It loses the warm ocean water that gives it energy","Land makes it spin faster","Mountains add water to it","The sun stops shining on it"],0,"Hurricanes get their energy from warm ocean water. Over land, that energy is gone."],
+ ["ESS.5.1.3","On a hot summer day, how is the NC coast often different from towns far inland?",["The coast is often a little cooler because of ocean breezes","The coast is always much hotter","The coast never gets rain","There is no difference"],0,"The ocean warms up slowly, so breezes off the water help keep the coast a little cooler."],
+ ["ESS.5.1.1","Which sentence is about WEATHER, not climate?",["A snowstorm hit the mountains last night","The mountains usually have cold winters","The coast is usually mild in winter","Summers here are usually humid"],0,"Weather is what happens at one time, like last night’s snowstorm. The others are usual patterns (climate)."]
+]};
+
+addExtra(GRADE_UNITS,EXTRA);addExtra(SCI_UNITS,EXTRA_SCI);
+
 </script>
 <script>
 {
@@ -524,7 +605,9 @@ const DEFAULT_ROSTER=["Jose David","Jae","Katie","Aiyana","Mason","Paula","Erial
 const SCI_LABEL = APP.grade===5 ? "Science" : "Science (Grade 5 standards)";
 const TESTS=[
  {id:"t-moy",subj:"Test",q:"MOY",title:"MOY Practice Test: Reading + Math",stds:"Mixed Q1–Q2 standards",test:true,from:["Reading","Math"],n:20},
- {id:"t-sci",subj:"Test",q:"MOY",title:"Science Review Test",stds:"PS.5.1, PS.5.2, ESS.5.1",test:true,from:["Science"],n:15}
+ {id:"t-sci",subj:"Test",q:"MOY",title:"Science Review Test",stds:"PS.5.1, PS.5.2, ESS.5.1",test:true,from:["Science"],n:15},
+ {id:"t-math",subj:"Test",q:"Q1–Q2",title:"Math Practice Test",stds:"Mixed math standards, new questions",test:true,from:["Math"],n:20},
+ {id:"t-sci2",subj:"Test",q:"Q1–Q2",title:"Science Practice Test 2",stds:"PS.5.1, PS.5.2, ESS.5.1, new questions",test:true,from:["Science"],n:15}
 ];
 const PICKS=fixOrder([...GRADE_UNITS,...SCI_UNITS]);
 const UNITS=[...GRADE_UNITS,...SCI_UNITS,...TESTS];
@@ -532,7 +615,7 @@ const U=Object.fromEntries(UNITS.map(u=>[u.id,u]));
 UNITS.forEach(u=>{ if(u.qs) u.items=u.qs.map((r,i)=>({id:u.id+"-"+i,u:u.id,s:r[0],q:r[1],c:r[2],a:r[3],e:r[4],passage:u.passage||null})); });
 const POOL=s=>UNITS.filter(u=>u.subj===s&&u.items).flatMap(u=>u.items);
 TESTS.forEach(t=>{t.items=PICKS[t.id].map(([uid,i])=>U[uid].items[i])});
-const ONTEST={};TESTS.forEach(t=>t.items.forEach((it,k)=>{(ONTEST[it.id]=ONTEST[it.id]||[]).push((t.id==="t-moy"?"MOY Test":"Science Test")+" #"+(k+1))}));
+const ONTEST={};TESTS.forEach(t=>t.items.forEach((it,k)=>{(ONTEST[it.id]=ONTEST[it.id]||[]).push(({"t-moy":"MOY Test","t-sci":"Science Test","t-math":"Math Test","t-sci2":"Science Test 2"}[t.id])+" #"+(k+1))}));
 const L="ABCD";
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
