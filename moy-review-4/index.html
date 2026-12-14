@@ -22,6 +22,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 input{font-size:17px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);color:var(--ink)}
 .wrap{max-width:1100px;margin:0 auto;padding:16px 16px 110px}
 .small{font-size:14px;color:var(--soft)}
+@media print{header,nav.pn,.tabs,#cg-badge,.ec-bar,.row button{display:none!important}details{display:block}.kq{break-inside:auto;background:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>:root{--pnb:60px}</style>
@@ -311,6 +312,28 @@ td input[type=checkbox]{width:24px;height:24px}
 <nav class="pn" id="pn"></nav>
 
 <script>
+/* Fixed questions: every student sees the same questions, in the same order, with the choices in the same order.
+   Answer letters are spread evenly inside each unit and inside each practice test. */
+const TEST_SPEC=[{id:"t-moy",from:["Reading","Math"],n:20},{id:"t-sci",from:["Science"],n:15}];
+function pickEvenIdx(len,n){ if(len<=n) return [...Array(len).keys()]; const out=[]; for(let i=0;i<n;i++) out.push(Math.floor(i*len/n)); return out; }
+function testPicks(units){ /* returns {testId: [[unitId, qIndex], ...]} */
+ const res={};
+ TEST_SPEC.forEach(t=>{ const per=Math.ceil(t.n/t.from.length); res[t.id]=[];
+  t.from.forEach(s=>{ const pool=[]; units.filter(u=>u.subj===s&&u.qs).forEach(u=>u.qs.forEach((_,i)=>pool.push([u.id,i])));
+   pickEvenIdx(pool.length,per).forEach(k=>res[t.id].push(pool[k])); });
+  res[t.id]=res[t.id].slice(0,t.n); });
+ return res; }
+function fixOrder(units){
+ const picks=testPicks(units), onTest={}, tcount={};
+ Object.keys(picks).forEach(t=>{tcount[t]=[0,0,0,0];picks[t].forEach(([u,i])=>{onTest[u+"|"+i]=t})});
+ units.forEach(u=>{ if(!u.qs) return; let seed=0; for(const ch of u.id) seed+=ch.charCodeAt(0); const ucount=[0,0,0,0];
+  u.qs=u.qs.map((r,i)=>{ const c=r[2], right=c[r[3]], wrong=c.filter((_,k)=>k!==r[3]), t=onTest[u.id+"|"+i];
+   let h=seed;for(const ch of r[1])h=(h*31+ch.charCodeAt(0))%100003;const st=h%c.length,dir=(h>>3)%2?1:c.length-1;
+   let best=-1,bs=1e9; for(let k=0;k<c.length;k++){ const p=(st+k*dir)%c.length; const sc=ucount[p]*2+(t?tcount[t][p]*3:0); if(sc<bs){bs=sc;best=p} }
+   ucount[best]++; if(t) tcount[t][best]++;
+   const out=wrong.slice(); out.splice(best,0,right); return [r[0],r[1],out,best,r[4]]; }); });
+ return picks; }
+
 const APP = {grade:4, key:"mer_g4_v1", title:"Grade 4 MOY & Science Review", short:"Grade 4"};
 const P4_LIT = {title:"The Garden Plan", text:`Jalen wanted to win the school garden contest. He planted sunflower seeds in a sunny corner of his yard and watered them every single day. When the first green sprouts popped up, he cheered so loudly that the neighbor’s dog barked.
 
@@ -500,10 +523,14 @@ const TESTS=[
  {id:"t-moy",subj:"Test",q:"MOY",title:"MOY Practice Test: Reading + Math",stds:"Mixed Q1–Q2 standards",test:true,from:["Reading","Math"],n:20},
  {id:"t-sci",subj:"Test",q:"MOY",title:"Science Review Test",stds:"PS.5.1, PS.5.2, ESS.5.1",test:true,from:["Science"],n:15}
 ];
+const PICKS=fixOrder([...GRADE_UNITS,...SCI_UNITS]);
 const UNITS=[...GRADE_UNITS,...SCI_UNITS,...TESTS];
 const U=Object.fromEntries(UNITS.map(u=>[u.id,u]));
 UNITS.forEach(u=>{ if(u.qs) u.items=u.qs.map((r,i)=>({id:u.id+"-"+i,u:u.id,s:r[0],q:r[1],c:r[2],a:r[3],e:r[4],passage:u.passage||null})); });
 const POOL=s=>UNITS.filter(u=>u.subj===s&&u.items).flatMap(u=>u.items);
+TESTS.forEach(t=>{t.items=PICKS[t.id].map(([uid,i])=>U[uid].items[i])});
+const ONTEST={};TESTS.forEach(t=>t.items.forEach((it,k)=>{(ONTEST[it.id]=ONTEST[it.id]||[]).push((t.id==="t-moy"?"MOY Test":"Science Test")+" #"+(k+1))}));
+const L="ABCD";
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -557,7 +584,7 @@ function vSignin(){
  </div></section>`;
  document.getElementById("sf").onsubmit=e=>{e.preventDefault();
   const v=document.getElementById("nm").value.trim();
-  if(v===TEACHER_CODE){me="Mr. Echols";isTeacher=true;V={name:"teacher",tab:"assign"};return render()}
+  if(v===TEACHER_CODE){me="Mr. Echols";isTeacher=true;V={name:"teacher",tab:"key"};return render()}
   const hit=db.roster.find(n=>n.toLowerCase()===v.toLowerCase()||n.split(" ")[0].toLowerCase()===v.toLowerCase());
   if(!hit){document.getElementById("er").textContent="That name is not on the class list. Check your spelling or ask Mr. Echols.";return}
   me=hit;isTeacher=false;V={name:"home"};render()};
@@ -588,7 +615,7 @@ function vUnit(){
  let h=`<div class="wrap"><div class="row" style="margin-top:14px"><button id="back">← My assignments</button></div>
  <h1 style="margin-top:14px">${esc(u.title)}</h1><div class="small">${esc(u.subj==="Science"?SCI_LABEL:u.subj)} · ${esc(u.stds)}</div>`;
  if(!u.test) h+=`<div class="steps">${["1. Review notes","2. Practice","3. Quiz"+(canQuiz?"":" (locked)")].map((t,i)=>`<button data-step="${i}" class="${V.step===i?"on":""}" ${i===2&&!canQuiz?"disabled":""}>${t}</button>`).join("")}</div>`;
- else h+=`<p>${u.n} questions mixed from every ${u.from.join(" and ")} unit. No hints until you turn it in.</p>`;
+ else h+=`<p>${u.items.length} questions from every ${u.from.join(" and ")} unit. No hints until you turn it in.</p>`;
  if(V.step===0) h+=stepNotes(u);
  if(V.step===1) h+=stepPractice(u);
  if(V.step===2) h+=stepQuiz(u);
@@ -602,38 +629,33 @@ function stepNotes(u){
 
 function qBlock(it,order,pick,reveal){
  const choices=order.map(i=>{let cl="";if(reveal){if(i===it.a)cl="right";else if(i===pick)cl="wrong"}else if(i===pick)cl="pick";
-  return `<button data-ch="${i}" class="${cl}" ${reveal?"disabled":""}>${esc(it.c[i])}</button>`}).join("");
+  return `<button data-ch="${i}" class="${cl}" ${reveal?"disabled":""}><b>${L[i]}.</b> ${esc(it.c[i])}</button>`}).join("");
  return `${it.passage?passageBlock(it.passage,false):""}<div class="row" style="justify-content:space-between"><span class="tag">${esc(it.s)}</span>${sayBtn(it.q+" Choices: "+order.map(i=>it.c[i]).join(". "))}</div>
  <div class="q">${esc(it.q)}</div><div class="choices">${choices}</div>`}
 
 function stepPractice(u){
- if(!V.pr){V.pr={queue:shuffle(u.items.map((_,i)=>i)),done:0,pick:null,order:null}}
+ if(!V.pr){V.pr={queue:u.items.map((_,i)=>i),done:0,pick:null,order:null}}
  const P=V.pr,total=u.items.length;
  if(!P.queue.length){
   return `<div class="panel"><h2>Practice complete!</h2><p>You answered every question correctly. The quiz is now open.</p><button class="pri" data-step="2">Go to the quiz</button></div>`}
- const it=u.items[P.queue[0]]; if(!P.order) P.order=shuffle(it.c.map((_,i)=>i));
+ const it=u.items[P.queue[0]]; if(!P.order) P.order=it.c.map((_,i)=>i);
  let h=`<div class="panel"><div class="small">Correct: ${P.done} of ${total}. Missed questions come back at the end.</div><div class="bar"><i style="width:${P.done/total*100}%"></i></div>`+qBlock(it,P.order,P.pick,P.pick!=null);
  if(P.pick!=null){const ok=P.pick===it.a;
-  h+=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"Correct!":"Not yet. The answer is: "+esc(it.c[it.a])}</b><p style="margin:.4em 0 0">${esc(it.e)}</p>${sayBtn(it.e)}</div>`}
+  h+=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"Correct!":"Not yet. The answer is "+L[it.a]+": "+esc(it.c[it.a])}</b><p style="margin:.4em 0 0">${esc(it.e)}</p>${sayBtn(it.e)}</div>`}
  return h+`</div>`}
 function practicePick(i){const P=V.pr;if(P.pick!=null)return;P.pick=i;render()}
 function practiceNext(){const P=V.pr;const idx=P.queue.shift();if(P.pick===U[V.u].items[idx].a)P.done++;else P.queue.push(idx);P.pick=null;P.order=null;if(!P.queue.length&&!isTeacher)setSc(V.u,{practiced:true});render()}
 
 function buildQuiz(u){
- let items;
- if(u.test){const subs=u.from;items=[];const per=Math.ceil(u.n/subs.length);
-  for(const s of subs) items.push(...shuffle(POOL(s)).slice(0,per));
-  items=shuffle(items).slice(0,u.n);
-  items.sort((a,b)=>(a.passage?a.passage.title:"").localeCompare(b.passage?b.passage.title:""));
- } else items=shuffle(u.items).slice(0,Math.min(8,u.items.length));
- return {items,orders:items.map(it=>shuffle(it.c.map((_,i)=>i))),ans:items.map(()=>null),i:0,done:false}}
+ const items=u.items;
+ return {items,orders:items.map(it=>it.c.map((_,i)=>i)),ans:items.map(()=>null),i:0,done:false}}
 function stepQuiz(u){
  if(!V.qz) V.qz=buildQuiz(u);
  const Q=V.qz,n=Q.items.length;
  if(Q.done){const right=Q.items.filter((it,k)=>Q.ans[k]===it.a).length,p=Math.round(right/n*100),[l,c]=level(p);
   return `<div class="panel"><div class="row" style="gap:20px"><div class="big ${c}">${p}%</div><div><h2 class="${c}">${l}</h2><div>${right} of ${n} correct. ${p>=80?"Great work!":"Look at the explanations, then try again."}</div></div></div>
   <div class="row" style="margin:16px 0"><button class="pri" id="retake">Take a new quiz</button></div>
-  <h3>Check your answers</h3>${Q.items.map((it,k)=>{const ok=Q.ans[k]===it.a;return `<div class="fb ${ok?"ok":"no"}"><b>${k+1}. ${esc(it.q)}</b><br>${ok?"Correct":"Your answer: "+esc(it.c[Q.ans[k]])+"<br>Correct answer: "+esc(it.c[it.a])}<p style="margin:.4em 0 0">${esc(it.e)}</p></div>`}).join("")}</div>`}
+  <h3>Check your answers</h3>${Q.items.map((it,k)=>{const ok=Q.ans[k]===it.a;return `<div class="fb ${ok?"ok":"no"}"><b>${k+1}. ${esc(it.q)}</b><br>${ok?"Correct: "+L[it.a]:"Your answer: "+L[Q.ans[k]]+". "+esc(it.c[Q.ans[k]])+"<br>Correct answer: "+L[it.a]+". "+esc(it.c[it.a])}<p style="margin:.4em 0 0">${esc(it.e)}</p></div>`}).join("")}</div>`}
  const it=Q.items[Q.i], answered=Q.ans.filter(a=>a!=null).length;
  return `<div class="panel"><div class="small">Question ${Q.i+1} of ${n} · ${answered} answered</div><div class="bar"><i style="width:${answered/n*100}%"></i></div>${qBlock(it,Q.orders[Q.i],Q.ans[Q.i],false)}
  ${answered===n?`<div class="row" style="margin-top:16px"><button class="pri" id="turnin">Turn in my quiz</button></div>`:""}</div>`}
@@ -659,9 +681,9 @@ function navButtons(u,canQuiz){
 
 /* ---------- teacher ---------- */
 function vTeacher(){
- const tab=V.tab||"assign";
+ const tab=V.tab||"key";
  let h=`<div class="wrap"><h1 style="margin-top:18px">Teacher screen</h1>
- <div class="tabs">${[["assign","Assign"],["scores","Scores"],["students","Students and reading tools"],["key","Answer key"]].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}<button id="preview">Preview as student</button></div>`;
+ <div class="tabs">${[["key","Questions & answers"],["assign","Assign"],["scores","Scores"],["students","Students and reading tools"]].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}<button id="preview">Preview as student</button></div>`;
  if(tab==="assign") h+=tAssign();
  if(tab==="scores") h+=LIVE?tLiveScores():tScores();
  if(tab==="students") h+=LIVE?tLiveStudents():tStudents();
@@ -689,16 +711,31 @@ function tStudents(){
  ${db.roster.map((n,ri)=>{const t=db.tools[n]||{read:true,dys:false};return `<tr><td><b>${esc(n)}</b></td><td><input type="checkbox" data-tool="${ri}|read" ${t.read?"checked":""} aria-label="Read aloud for ${esc(n)}"></td><td><input type="checkbox" data-tool="${ri}|dys" ${t.dys?"checked":""} aria-label="Dyslexia text for ${esc(n)}"></td><td><button class="say" data-del="${ri}">Remove</button></td></tr>`}).join("")}
  </tbody></table></div><p class="small">Students can’t change these tools. They only see what you turn on.</p></div>`}
 function tKey(){
- return UNITS.filter(u=>u.items).map(u=>`<details class="panel"><summary><b>${esc(short(u))}</b> <span class="small">${esc(u.stds)}</span></summary>
- <ol>${u.items.map(it=>`<li style="margin:10px 0"><span class="tag">${esc(it.s)}</span>${esc(it.q)}<br><b>Answer:</b> ${esc(it.c[it.a])}<br><span class="small">Ask: ${esc(it.e)}</span></li>`).join("")}</ol></details>`).join("")}
+ const f=V.kf||"All", q=(V.kq||"").toLowerCase();
+ const subs=["All","Reading","Math","Science","Test"];
+ let n=0;
+ const body=UNITS.filter(u=>u.items&&(f==="All"||u.subj===f)).map(u=>{
+  const items=u.items.filter(it=>!q||(it.q+" "+it.c.join(" ")+" "+it.s).toLowerCase().includes(q));
+  if(!items.length)return "";n+=items.length;
+  return `<section class="panel kq" style="margin-bottom:14px"><h2 style="font-size:22px">${u.test?"":esc(u.subj==="Science"?SCI_LABEL:u.subj)+": "}${esc(u.title)}</h2><div class="small">${esc(u.stds)} · ${u.items.length} questions · Answers in order: <b>${u.items.map((it,k)=>(k+1)+L[it.a]).join(", ")}</b></div>
+  ${u.passage?`<details><summary><b>Passage: ${esc(u.passage.title)}</b></summary><div class="passage">${esc(u.passage.text)}</div></details>`:""}
+  <ol style="padding-left:22px">${items.map(it=>`<li style="margin:16px 0"><span class="tag">${esc(it.s)}</span><div style="font-weight:500;margin:4px 0">${esc(it.q)}</div>
+   ${!u.test&&ONTEST[it.id]?`<span class="tag" style="background:var(--acc);color:#1b1b1b;border-color:transparent">Also on ${ONTEST[it.id].join(", ")}</span>`:""}${u.test?`<span class="tag">From: ${esc(U[it.u].title)}</span>`:""}
+   <div style="margin:6px 0">${it.c.map((c,i)=>`<div style="padding:4px 10px;border-radius:8px;margin:2px 0;${i===it.a?"background:var(--okbg);font-weight:700":""}"><b>${L[i]}.</b> ${esc(c)}${i===it.a?" ✓":""}</div>`).join("")}</div>
+   <div><b>Answer: ${L[it.a]}</b></div>
+   <div class="small"><b>Explain it simply:</b> ${esc(it.e)}</div></li>`).join("")}</ol></section>`}).join("");
+ return `<div class="panel" style="margin-bottom:14px"><h2>Questions and answers</h2><p>Every student gets the same questions in the same order, with the choices in the same order (A–D). The correct answer is highlighted in green. Yellow tags show questions that also appear on a practice test.</p>
+ <div class="row">${subs.map(s=>`<button data-kf="${s}" class="${f===s?"pri":""}">${s==="Science"?esc(SCI_LABEL):s==="Test"?"Practice tests":s}</button>`).join("")}
+ <input id="kq" placeholder="Search questions" value="${esc(V.kq||"")}" style="flex:1;min-width:180px">${LIVE?'<button id="kprint">Print</button>':""}</div>
+ <p class="small" style="margin:8px 0 0">${n} questions shown</p></div>${body}`}
 
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
  const t=e.target.closest("button,input");if(!t)return;
  const d=t.dataset;
  if(t.id==="out"){me=null;isTeacher=false;V={name:"signin"};try{speechSynthesis.cancel()}catch(x){};return render()}
- if(t.id==="toTeacher"){V={name:"teacher",tab:"assign"};return render()}
- if(t.id==="back"){V={name:isTeacher&&V.fromT?"teacher":"home",tab:"assign"};return render()}
+ if(t.id==="toTeacher"){V={name:"teacher",tab:"key"};return render()}
+ if(t.id==="back"){V={name:isTeacher&&V.fromT?"teacher":"home",tab:"key"};return render()}
  if(d.say!==undefined&&t.dataset.say){return say(d.say)}
  if(d.open){return openUnit(d.open)}
  if(d.step){V.step=+d.step;return render()}
@@ -706,6 +743,8 @@ document.addEventListener("click",e=>{
  if(t.id==="turnin")return turnIn();
  if(t.id==="retake"){V.qz=null;return render()}
  if(d.tab){V.tab=d.tab;return render()}
+ if(d.kf){V.kf=d.kf;return render()}
+ if(t.id==="kprint"){try{window.print()}catch(e){}return}
  if(t.id==="preview"){V={name:"home"};return render()}
  if(d.a){const[ri,id]=d.a.split("|"),n=db.roster[+ri];db.assign[n]=db.assign[n]||{};db.assign[n][id]=t.checked;if(LIVE){const was=!!draft;draft=true;saveMsg="";if(!was)render();return}return save()}
  if(d.col){const on=!db.roster.every(n=>(db.assign[n]||{})[d.col]);db.roster.forEach(n=>{(db.assign[n]=db.assign[n]||{})[d.col]=on});(LIVE?(draft=true,saveMsg=""):save());return render()}
@@ -720,6 +759,7 @@ document.addEventListener("click",e=>{
   const csv=rows.map(r=>r.join("\t")).join("\n");const box=document.getElementById("csvbox");
   (navigator.clipboard?navigator.clipboard.writeText(csv):Promise.reject()).then(()=>{document.getElementById("copied").textContent="Copied. Paste into Google Sheets."}).catch(()=>{box.style.display="block";box.value=csv;box.select();document.getElementById("copied").textContent="Select the text below and copy it."});}
 });
+document.addEventListener("input",e=>{if(e.target.id!=="kq")return;V.kq=e.target.value;clearTimeout(window._kt);window._kt=setTimeout(()=>{const p=e.target.selectionStart;render();const k=document.getElementById("kq");if(k){k.focus();k.setSelectionRange(p,p)}},250)});
 document.addEventListener("submit",e=>{if(e.target.id!=="addf")return;e.preventDefault();const v=document.getElementById("newn").value.trim();
  if(v&&!db.roster.some(n=>n.toLowerCase()===v.toLowerCase())){db.roster.push(v);save()}render()});
 function saveAssign(){if(!window.GateAdmin){saveMsg="Could not load the save tool. Refresh and try again.";return render()}
@@ -733,7 +773,7 @@ function saveAssign(){if(!window.GateAdmin){saveMsg="Could not load the save too
 function teacherMode(){try{return sessionStorage.getItem("echols-classgate-tmode")==="1"||+(localStorage.getItem("echols-classgate-tmode-until")||0)>Date.now()}catch(e){return false}}
 function visitor(){try{return /[?&]visitor\b/.test(location.search)||sessionStorage.getItem("ec-visitor")==="1"||sessionStorage.getItem("ec-guest")==="1"}catch(e){return false}}
 function identify(){
- if(teacherMode()){if(!isTeacher){me="Mr. Echols";isTeacher=true;V={name:"teacher",tab:"assign"};render()}return}
+ if(teacherMode()){if(!isTeacher){me="Mr. Echols";isTeacher=true;V={name:"teacher",tab:"key"};render()}return}
  if(visitor()){if(me!=="Guest"){me="Guest";isTeacher=false;V={name:"home"};render()}return}
  const n=window.ClassGate&&ClassGate.name&&ClassGate.name();
  if(n&&n!==me){me=tidy(first(n));isTeacher=false;V={name:"home"};render()}}
