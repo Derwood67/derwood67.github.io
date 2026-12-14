@@ -167,6 +167,7 @@ button:hover{filter:brightness(1.05)}
   background:var(--subj-bg);color:var(--subj);font-family:var(--display);font-weight:800;display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Class stories */
+.cs-pdf{font-weight:700;border:2px solid var(--accent);border-radius:999px;padding:8px 16px;color:var(--accent);text-decoration:none}
 .cs{margin-top:6px;border:2px solid var(--accent)}
 .cs-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:end}
 .cs-steps{list-style:none;display:flex;gap:8px;padding:0;margin:0;flex-wrap:wrap}
@@ -456,6 +457,7 @@ button:hover{filter:brightness(1.05)}
           <div class="toolbar">
             <button type="button" id="cs-readall">🔊 Read the whole story</button>
             <button type="button" id="cs-stop">■ Stop</button>
+            <a class="cs-pdf" id="cs-pdf" href="#" target="_blank" rel="noopener" hidden>📄 Open the story (PDF)</a>
           </div>
           <h3 id="cs-stitle"></h3>
           <div class="paper cs-story" id="cs-story"></div>
@@ -1291,7 +1293,7 @@ paint();
 
   function open(id){stopTalk();cur=stories.find(s=>s.id===id)||null;$("cs-body").hidden=!cur;if(!cur)return;put("cs-last",id);
     $("cs-meta").textContent=[cur.genre,cur.pairedWith&&("Goes with: "+cur.pairedWith)].filter(Boolean).join(" · ");
-    $("cs-stitle").textContent=cur.title;
+    $("cs-stitle").textContent=cur.title;const pdf=$("cs-pdf");if(cur.pdf&&/^\/note-taking-lab\//.test(cur.pdf)){pdf.href=cur.pdf;pdf.hidden=false}else pdf.hidden=true;
     const box=$("cs-story");box.innerHTML="";
     cur.paragraphs.forEach((t,i)=>{const p=el("p");p.appendChild(el("span","n",String(i+1)));const span=el("span","",t);p.appendChild(span);
       const b=el("button","say","🔊 Read this");b.type="button";b.onclick=()=>say(t,p);p.appendChild(b);box.appendChild(p)});
