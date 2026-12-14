@@ -35,6 +35,9 @@ window.GateAdmin=(function(){
     if(c.pause&&typeof c.pause==="object"){var pnow=Date.now(),pz={};Object.keys(c.pause).forEach(function(a){var t=+c.pause[a]||0;if(/^[\w:*-]+$/.test(a)&&t>0&&pnow-t<43200000)pz[a]=t});if(Object.keys(pz).length)o.pause=pz}
     if(Array.isArray(c.confBooked))o.confBooked=c.confBooked.filter(function(k){return typeof k==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(k)}).filter(function(k,i,a){return a.indexOf(k)===i}).sort();  /* taken parent-conference times (/conferences/) */
     Object.keys(c.apps||{}).forEach(function(k){var s=c.apps[k]||{};o.apps[k]=s.mode==="assigned"?{mode:"assigned",students:(s.students||[]).map(first).filter(Boolean)}:{mode:s.mode==="locked"?"locked":"open"}});
+    /* Unit assignments inside an app (MOY & Science Review): {"app-folder":{"unit-id":["firstname",...]}} */
+    if(c.units&&typeof c.units==="object"){var un={};Object.keys(c.units).forEach(function(a){if(!/^[\w:-]+$/.test(a))return;var m=c.units[a]||{},o2={};
+      Object.keys(m).forEach(function(u){if(/^[\w-]+$/.test(u)&&Array.isArray(m[u]))o2[u]=m[u].map(first).filter(Boolean)});un[a]=o2});o.units=un}
     /* Reading tool box: each student's assigned tools ({"firstname":["read","font",...]}) */
     var TOOLS=/^(read|captions|alerts|font|space|big|ruler|tint-(cream|blue|green|rose|gray))$/;
     if(c.tools&&typeof c.tools==="object"){o.tools={};Object.keys(c.tools).forEach(function(n){var f=first(n);if(!f)return;
