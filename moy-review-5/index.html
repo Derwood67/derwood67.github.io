@@ -531,7 +531,7 @@ function liveUnits(){return (CG.units&&CG.units[APPID])||{}}
 function fetchCG(){return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
  CG={roster:(j.roster||[]).map(first).filter(n=>n&&!/^(guest|demo|teacher)$/.test(n)),units:j.units||{}};
  if(LIVE){db.roster=CG.roster.map(tidy);
-  if(!isTeacher||!draft){db.assign={};const m=liveUnits();db.roster.forEach(n=>{db.assign[n]={};Object.keys(m).forEach(id=>{if((m[id]||[]).indexOf(first(n))>-1)db.assign[n][id]=true})})}}
+  if(!isTeacher||!draft){db.assign={};const m=liveUnits(),none=!Object.keys(m).length;db.roster.forEach(n=>{db.assign[n]={};if(none)UNITS.forEach(u=>{db.assign[n][u.id]=true});else Object.keys(m).forEach(id=>{if((m[id]||[]).indexOf(first(n))>-1)db.assign[n][id]=true})})}}
  }).catch(()=>{})}
 const app=document.getElementById("app"), pn=document.getElementById("pn"), who=document.getElementById("who");
 let me=null, isTeacher=false, V={name:"signin"};
