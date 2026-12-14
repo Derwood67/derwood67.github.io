@@ -166,6 +166,15 @@ button:hover{filter:brightness(1.05)}
 .plot li::before{content:counter(pl);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;
   background:var(--subj-bg);color:var(--subj);font-family:var(--display);font-weight:800;display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Story packet */
+.pk{border:2px solid var(--c-sci)}.pk-part{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.pk textarea,.pk input[type=text]{width:100%}.pk-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pk-v{display:grid;grid-template-columns:9em 1fr;gap:4px 12px;align-items:start;margin-bottom:8px}.pk-v small{display:block;color:var(--muted);font-weight:400}
+.pk-log{display:grid;grid-template-columns:10em 1fr 1fr;gap:8px;margin-bottom:8px}.pk-log b{padding-top:6px}
+@media (max-width:700px){.pk-log,.pk-v{grid-template-columns:1fr}.pk-row3{grid-template-columns:1fr}}
+.pk .ok{border-color:var(--ok)!important}.pk .no{border-color:var(--miss)!important}
+.pk-prompt{font-weight:700}.pk-checks{list-style:none;padding:0;margin:0;display:grid;gap:2px}.pk-checks li.on{color:var(--ok);font-weight:700}
+#pk-modelbox{border:2px dashed var(--miss);border-radius:10px;padding:10px 14px}
 /* Class stories */
 .cs-pdf{font-weight:700;border:2px solid var(--accent);border-radius:999px;padding:8px 16px;color:var(--accent);text-decoration:none}
 .cs{margin-top:6px;border:2px solid var(--accent)}
@@ -484,6 +493,30 @@ button:hover{filter:brightness(1.05)}
         <div id="cs-keybox" hidden></div>
       </div>
     </div>
+  </section>
+
+  <!-- Story Packet: the interactive version of each story's packet (from "packet" in /note-taking-lab/stories.json). -->
+  <section class="card pk" id="pk" aria-labelledby="pk-title" hidden>
+    <span class="tag">Story packet</span>
+    <h2 id="pk-title">Story Packet</h2>
+    <p class="hint" id="pk-for"></p>
+    <p class="hint">Work through each part. Press <b>Check</b> to see how you did. Your work saves on this Chromebook. When you finish, press <b>Turn in my packet</b>, then <b>Save as PDF</b> to upload it to Google Classroom.</p>
+    <div class="pk-part"><h3>1. Before you read: Predict</h3><p id="pk-predq"></p><textarea id="pk-pred" rows="3"></textarea></div>
+    <div class="pk-part"><h3>2. Words to know</h3><p class="hint">Write your own sentence with each word. Your sentence must use the word and have at least 5 words.</p><div id="pk-vocab"></div>
+      <div class="toolbar"><button type="button" data-chk="vocab">Check</button></div><p class="score" id="pk-vocab-s" aria-live="polite"></p></div>
+    <div class="pk-part"><h3>3. Trail log</h3><p class="hint">What does Lena see at each part of the hike? What does it tell about the canyon's past? Use the paragraph number to find it.</p><div id="pk-log"></div>
+      <div class="toolbar"><button type="button" data-chk="log">Check</button></div><p class="score" id="pk-log-s" aria-live="polite"></p></div>
+    <div class="pk-part"><h3>4. Text structure: time order</h3><p class="hint">The story follows the hike in order. Type three time-order words or phrases from the story.</p>
+      <div class="pk-row3"><input id="pk-o0" type="text"><input id="pk-o1" type="text"><input id="pk-o2" type="text"></div>
+      <div class="toolbar"><button type="button" data-chk="order">Check</button></div><p class="score" id="pk-order-s" aria-live="polite"></p></div>
+    <div class="pk-part"><h3>5. Cause and effect</h3><p class="hint">Type the effect.</p><div id="pk-ce"></div>
+      <div class="toolbar"><button type="button" data-chk="ce">Check</button></div><p class="score" id="pk-ce-s" aria-live="polite"></p></div>
+    <div class="pk-part"><h3>6. Written response (RACE)</h3><p id="pk-raceq" class="pk-prompt"></p>
+      <p class="hint"><b>R</b>estate the question · <b>A</b>nswer it · <b>C</b>ite evidence ("In paragraph __, …") · <b>E</b>xplain how it proves your answer</p>
+      <textarea id="pk-race" rows="8"></textarea><ul class="pk-checks" id="pk-race-c"></ul></div>
+    <div class="toolbar pk-end"><button type="button" class="primary" id="pk-turnin">Turn in my packet</button><button type="button" id="pk-print">Save as PDF</button><button type="button" id="pk-model" hidden>Model answers (teacher)</button></div>
+    <p class="score" id="pk-total" aria-live="polite"></p>
+    <div id="pk-modelbox" hidden></div>
   </section>
 
   <section class="picker" aria-label="Choose what you are reading">
@@ -1351,6 +1384,65 @@ paint();
     navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>$("cs-saved").textContent="Copied! Paste it into your doc.")};
   $("cs-qstart").onclick=startQuiz;$("cs-qcheck").onclick=check;$("cs-key").onclick=showKey;
   load();
+})();
+</script>
+
+<script>
+/* Story Packet: interactive packet for the story picked in Class Stories. */
+(function(){
+  const $=id=>document.getElementById(id);let st=null;
+  function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function who(){try{return (window.ClassGate&&(ClassGate.who()||ClassGate.name()))||""}catch(e){return ""}}
+  function key(){return "pk:"+(who()||"me").toLowerCase()+":"+st.id}
+  function get(){try{return JSON.parse(localStorage.getItem(key())||"{}")}catch(e){return {}}}
+  function teacherOn(){try{return sessionStorage.getItem("echols-classgate-tmode")==="1"||(+localStorage.getItem("echols-classgate-tmode-until")||0)>Date.now()}catch(e){return false}}
+  function fields(){return [...$("pk").querySelectorAll("textarea,input[type=text]")]}
+  function save(){const o={};fields().forEach(f=>o[f.id]=f.value);try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}raceCheck()}
+  function has(t,keys){t=t.toLowerCase();return keys.some(k=>t.indexOf(k)>-1)}
+  function words(t){return (t.match(/[A-Za-z']+/g)||[])}
+  function mark(f,ok){f.classList.toggle("ok",ok);f.classList.toggle("no",!ok)}
+  function stem(w){return w.replace(/(ies|y|es|s)$/,"")}
+  const chk={
+    vocab(){let n=0;st.words.forEach((w,i)=>{const f=$("pk-v"+i),ws=words(f.value).map(x=>x.toLowerCase());const ok=ws.length>=5&&ws.some(x=>x.indexOf(stem(w[0]))===0);mark(f,ok);if(ok)n++});return [n,st.words.length]},
+    log(){let n=0;st.packet.log.forEach((r,i)=>{const a=$("pk-ls"+i),b=$("pk-lp"+i);const ok=words(a.value).length>=3&&words(b.value).length>=4&&has(a.value+" "+b.value,r.keys);mark(a,ok);mark(b,ok);if(ok)n++});return [n,st.packet.log.length]},
+    order(){let n=0;const seen=[];[0,1,2].forEach(i=>{const f=$("pk-o"+i),v=f.value.trim().toLowerCase().replace(/[^a-z\- ]/g,"").replace(/\s+/g," ");const ok=!!v&&st.packet.order.some(o=>o===v||(v.length>4&&o.indexOf(v)>-1))&&seen.indexOf(v)<0;seen.push(v);mark(f,ok);if(ok)n++});return [n,3]},
+    ce(){let n=0;st.packet.causes.forEach((c,i)=>{const f=$("pk-c"+i);const ok=words(f.value).length>=3&&has(f.value,c.keys);mark(f,ok);if(ok)n++});return [n,st.packet.causes.length]}
+  };
+  const msg=(n,t)=>n===t?"✓ "+n+" of "+t+". Nice work!":n+" of "+t+". Fix the boxes outlined in orange. Look back at the story.";
+  function run(k){const r=chk[k]();$("pk-"+k+"-s").textContent=msg(r[0],r[1]);return r}
+  function raceCheck(){const t=$("pk-race").value,c=$("pk-race-c");if(!c)return 0;const paras=(t.match(/paragraph\s*\d+|¶\s*\d+/gi)||[]).length;
+    const items=[["At least 40 words",words(t).length>=40],["Two paragraph numbers cited (\"In paragraph 3, …\")",paras>=2],["Explains with \"This shows\" / \"This proves\" / \"because\"",/this (shows|proves|means)|because/i.test(t)],["Starts with a capital and ends with a period",/^[A-Z]/.test(t.trim())&&/[.!?]["”]?$/.test(t.trim())]];
+    c.innerHTML="";let n=0;items.forEach(([l,ok])=>{const li=el("li",ok?"on":"",(ok?"✓ ":"○ ")+l);c.appendChild(li);if(ok)n++});return n}
+  function build(s){st=s;const P=s&&s.packet;$("pk").hidden=!P;if(!P)return;
+    $("pk-for").textContent="Packet for: "+s.title;$("pk-predq").textContent=P.predict;$("pk-raceq").textContent="Prompt: "+P.race;
+    const v=$("pk-vocab");v.innerHTML="";s.words.forEach((w,i)=>{const r=el("div","pk-v");const l=el("label");l.htmlFor="pk-v"+i;l.appendChild(el("b","",w[0]));l.appendChild(el("small","",w[1]));r.appendChild(l);const f=el("input");f.type="text";f.id="pk-v"+i;f.placeholder="My sentence with “"+w[0]+"”";r.appendChild(f);v.appendChild(r)});
+    const lg=$("pk-log");lg.innerHTML="";const h=el("div","pk-log");["Part of the hike","What Lena sees","What it tells about the past"].forEach(x=>h.appendChild(el("b","",x)));lg.appendChild(h);
+    P.log.forEach((r,i)=>{const row=el("div","pk-log");row.appendChild(el("b","",r.part));const a=el("textarea");a.id="pk-ls"+i;a.rows=2;a.setAttribute("aria-label",r.part+": what Lena sees");const b=el("textarea");b.id="pk-lp"+i;b.rows=2;b.setAttribute("aria-label",r.part+": what it tells about the past");row.appendChild(a);row.appendChild(b);lg.appendChild(row)});
+    const ce=$("pk-ce");ce.innerHTML="";P.causes.forEach((c,i)=>{const row=el("div","pk-v");row.appendChild(el("b","",c.cause));const f=el("textarea");f.id="pk-c"+i;f.rows=2;f.setAttribute("aria-label","Effect");row.appendChild(f);ce.appendChild(row)});
+    const d=get();fields().forEach(f=>{f.value=d[f.id]||"";f.oninput=save;f.classList.remove("ok","no")});
+    ["vocab","log","order","ce"].forEach(k=>$("pk-"+k+"-s").textContent="");$("pk-total").textContent="";$("pk-modelbox").hidden=true;$("pk-model").hidden=!teacherOn();raceCheck()}
+  function turnIn(){let n=0,t=0;["vocab","log","order","ce"].forEach(k=>{const r=run(k);n+=r[0];t+=r[1]});const rc=raceCheck();n+=rc;t+=4;
+    if(words($("pk-race").value).length<10){$("pk-total").textContent="Write your RACE response first, then turn in.";return}
+    $("pk-total").textContent="Packet score: "+n+" of "+t+". "+(n>=Math.ceil(t*.8)?"Great job! Now press Save as PDF and upload it.":"Fix the orange boxes and turn in again. Mr. Echols will also read your RACE response.");
+    try{window.ECGrades&&ECGrades.report({quiz:"Story packet: "+st.title,score:n,total:t,kind:"app quiz"})}catch(e){}}
+  function printIt(){const w=window.open("","_blank");if(!w){alert("Allow pop-ups to save as PDF.");return}const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const P=st.packet,v=id=>esc($(id).value)||"&nbsp;";let h="<h1>"+esc(st.title)+": Story Packet</h1><p><b>Name:</b> "+esc(who()||"")+" &nbsp; <b>Date:</b> "+new Date().toLocaleDateString()+"</p>";
+    h+="<h2>1. Predict</h2><p>"+esc(P.predict)+"</p><div class=a>"+v("pk-pred")+"</div><h2>2. Words to know</h2><table>"+st.words.map((w,i)=>"<tr><td><b>"+esc(w[0])+"</b></td><td>"+v("pk-v"+i)+"</td></tr>").join("")+"</table>";
+    h+="<h2>3. Trail log</h2><table><tr><th>Part</th><th>What Lena sees</th><th>What it tells about the past</th></tr>"+P.log.map((r,i)=>"<tr><td>"+esc(r.part)+"</td><td>"+v("pk-ls"+i)+"</td><td>"+v("pk-lp"+i)+"</td></tr>").join("")+"</table>";
+    h+="<h2>4. Time-order words</h2><p>"+[0,1,2].map(i=>v("pk-o"+i)).join(" &nbsp;|&nbsp; ")+"</p><h2>5. Cause and effect</h2><table>"+P.causes.map((c,i)=>"<tr><td>"+esc(c.cause)+"</td><td>"+v("pk-c"+i)+"</td></tr>").join("")+"</table>";
+    h+="<h2>6. RACE response</h2><p><i>"+esc(P.race)+"</i></p><div class=a>"+v("pk-race").replace(/\n/g,"<br>")+"</div><p>"+esc($("pk-total").textContent)+"</p>";
+    w.document.write("<!doctype html><title>"+esc(st.title)+" packet - "+esc(who())+"</title><style>body{font:14px/1.5 Verdana,sans-serif;margin:28px;color:#111}h1{font-size:20px}h2{font-size:15px;margin:16px 0 6px;color:#b5502a}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:6px;vertical-align:top;text-align:left}.a{border:1px solid #888;padding:8px;min-height:30px}</style>"+h+"<p style='color:#777;font-size:11px'>Mr. Echols' Room 2 · Note-Taking Lab</p>");
+    w.document.close();setTimeout(()=>w.print(),300)}
+  function model(){const b=$("pk-modelbox");if(!teacherOn())return;b.hidden=!b.hidden;if(b.hidden)return;const P=st.packet;b.innerHTML="";b.appendChild(el("b","","Model answers"));const ul=el("ul");
+    P.log.forEach(r=>ul.appendChild(el("li","",r.part+": sees "+r.sees+"; tells "+r.past)));ul.appendChild(el("li","","Time order: "+P.order.join(", ")));
+    P.causes.forEach(c=>ul.appendChild(el("li","",c.cause+" → "+c.model)));ul.appendChild(el("li","","RACE: "+P.raceModel));b.appendChild(ul)}
+  $("pk").addEventListener("click",e=>{const k=e.target.getAttribute&&e.target.getAttribute("data-chk");if(k)run(k)});
+  $("pk-turnin").onclick=turnIn;$("pk-print").onclick=printIt;$("pk-model").onclick=model;
+  /* follow the story picked in Class Stories */
+  function sync(){const id=$("cs-pick").value;if(!id){$("pk").hidden=true;return}
+    fetch("/note-taking-lab/stories.json?v="+Date.now()).then(r=>r.json()).then(j=>build((j.stories||[]).find(s=>s.id===id))).catch(()=>{})}
+  $("cs-pick").addEventListener("change",sync);
+  let tries=0;const t=setInterval(()=>{if($("cs-pick").value||++tries>20){clearInterval(t);sync()}},300);
 })();
 </script>
 
