@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* teacher code check (the code itself is not stored in this page) */function ECok(v){var h=0,s="echols-room2:"+String(v==null?"":v).trim();for(var i=0;i<s.length;i++)h=(h*131+s.charCodeAt(i))>>>0;return h===1553727227}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fluency Studio · Grades 6–12</title>
@@ -126,7 +127,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 const $ = s => document.querySelector(s), app = $('#app'), L = window.FS_LESSONS, CLIPS = window.FS_CLIPS;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-const CODE = '1514';
+
 const norm = w => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 const words = l => l.paras.flat().join(' ').split(/\s+/).filter(Boolean);
 const NUMS = { '2019': ['twenty', 'nineteen'], '1863': ['eighteen', 'sixty', 'three'] };
@@ -425,7 +426,7 @@ function dialog(html, wire) {
 }
 function teacherGate(fn) {
   if (sessionStorage.getItem('fs-teacher') === '1') return fn();
-  dialog(`<h2>Teacher code</h2><form id="tc" style="display:flex;gap:8px"><input id="tp" type="password" inputmode="numeric" aria-label="Teacher code" style="flex:1;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px"><button class="go">Enter</button></form>`, (box, d) => { box.querySelector('#tp').focus(); box.querySelector('#tc').onsubmit = e => { e.preventDefault(); if (box.querySelector('#tp').value === CODE) { sessionStorage.setItem('fs-teacher', '1'); d.remove(); fn(); } else { box.querySelector('#tp').value = ''; box.querySelector('#tp').placeholder = 'Try again'; } }; });
+  dialog(`<h2>Teacher code</h2><form id="tc" style="display:flex;gap:8px"><input id="tp" type="password" inputmode="numeric" aria-label="Teacher code" style="flex:1;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px"><button class="go">Enter</button></form>`, (box, d) => { box.querySelector('#tp').focus(); box.querySelector('#tc').onsubmit = e => { e.preventDefault(); if (ECok(box.querySelector('#tp').value)) { sessionStorage.setItem('fs-teacher', '1'); d.remove(); fn(); } else { box.querySelector('#tp').value = ''; box.querySelector('#tp').placeholder = 'Try again'; } }; });
 }
 $('#bTr').onclick = () => { const l = S ? S.l : null; dialog(`<h2>Transcript</h2>${(l ? [l] : L).map(l => `<h3>${esc(l.title)}</h3>${CLIPS.map(c => `<p><b>${c[1]}:</b> ${esc(c[0] === 'model' ? l.scripts.model + ' [Mr. Echols reads the passage.]' : l.scripts[c[0]])}</p>`).join('')}`).join('')}`); };
 $('#bTeach').onclick = () => teacherGate(dash);

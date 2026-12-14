@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* teacher code check (the code itself is not stored in this page) */function ECok(v){var h=0,s="echols-room2:"+String(v==null?"":v).trim();for(var i=0;i<s.length;i++)h=(h*131+s.charCodeAt(i))>>>0;return h===1553727227}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reteach Room Grade 4</title>
@@ -377,7 +378,7 @@ qs:[
 {s:"RI.4.5",p:null,q:"Which clue words show TIME ORDER?",o:["because, so","both, but","first, next, then, last","a problem, a plan"],a:2,e:"First, next, then, and last tell when things happen."}]};
 
 const STUDENTS=["Jose David","Jae","Katie","Aiyana","Mason","Paula","Erial","Ravi"];
-const CODE="1514", L="ABCD";
+const L="ABCD";
 const lvl=s=>s>=8?["Mastery","ok"]:s>=6?["Near Mastery","mid"]:["Remediation","no"];
 S.forEach(s=>s.qs.forEach(q=>{if(typeof q.p==="string")q.p=s.P[q.p]}));
 QUIZ.qs.forEach(q=>{if(typeof q.p==="string")q.p=QUIZ.P[q.p]});
@@ -525,7 +526,7 @@ function teacher(){
  if(!teacherOK){
   main.innerHTML=`<h1>Teacher view</h1><p class="lead">Type the teacher code to see grades and the answer key.</p><form id="f" class="row"><label for="c" class="code">Code</label><input id="c" type="password" inputmode="numeric" autocomplete="off"><button class="btn">Open</button></form><p id="er"></p>${navrow(()=>go(me?"home":"start"),null,"Back")}`;
   $("#f").onsubmit=e=>{e.preventDefault();const v=$("#c").value.trim();
-   if(v===CODE){teacherOK=true;return teacher()}
+   if(ECok(v)){teacherOK=true;return teacher()}
    Promise.resolve(window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(v):"wrong").then(r=>{if(r==="ok"){teacherOK=true;teacher()}else $("#er").innerHTML=`<span class="err">${(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||"That code is not right."}</span>`}).catch(()=>{$("#er").innerHTML='<span class="err">That code is not right.</span>'})};
   bindNav(()=>go(me?"home":"start"));try{$("#c").focus()}catch(e){}return;
  }

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* teacher code check (the code itself is not stored in this page) */function ECok(v){var h=0,s="echols-room2:"+String(v==null?"":v).trim();for(var i=0;i<s.length;i++)h=(h*131+s.charCodeAt(i))>>>0;return h===1553727227}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skill Elevator: Grades 3–12</title>
@@ -685,7 +686,7 @@ $("bVoice").onclick=()=>{S.voice=!S.voice;$("bVoice").setAttribute("aria-pressed
 $("bRead").onclick=()=>{const on=document.body.classList.toggle("readable");$("bRead").setAttribute("aria-pressed",on)};
 const setFree=v=>{S.free=v;$("bFree").setAttribute("aria-pressed",v);render()};
 $("bFree").onclick=()=>{if(S.free){setFree(false);return}$("tdlg").hidden=false;$("tcode").value="";$("terr").textContent="";$("tcode").focus()};
-$("tform").onsubmit=e=>{e.preventDefault();if($("tcode").value.trim()==="1514"){$("tdlg").hidden=true;setFree(true)}else $("terr").textContent="That code is not right. Only Mr. Echols can turn on free ride."};
+$("tform").onsubmit=e=>{e.preventDefault();if(ECok($("tcode").value)){$("tdlg").hidden=true;setFree(true)}else $("terr").textContent="That code is not right. Only Mr. Echols can turn on free ride."};
 $("tcancel").onclick=()=>{$("tdlg").hidden=true};
 try{const g=(sessionStorage.getItem("echols-classgate-name")||"").trim().split(/\s+/)[0];if(g&&!/^guest$/i.test(g)&&(!S.name))S.name=g}catch(e){}
 document.addEventListener("classgate:signin",e=>{const n=(e.detail&&e.detail.name||"").trim().split(/\s+/)[0];if(n&&!/^guest$/i.test(n)){S.name=n;save();kids();render()}});

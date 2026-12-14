@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* teacher code check (the code itself is not stored in this page) */function ECok(v){var h=0,s="echols-room2:"+String(v==null?"":v).trim();for(var i=0;i<s.length;i++)h=(h*131+s.charCodeAt(i))>>>0;return h===1553727227}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Active & Passive Voice</title>
@@ -702,7 +703,7 @@ function recCheck(){const eo=esOn();if(lastEs!==null&&eo!==lastEs&&view!=="teach
  if(off!==lastOff){lastOff=off;if(view==="video"||view==="home"||view==="practice"){const y=window.scrollY;render();window.scrollTo(0,y)}}}
 function pollCfg(){if(DEMO){CFGJ={};return}try{fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;if(j&&Array.isArray(j.roster)){const bl=(Array.isArray(j.blocked)?j.blocked:[]).map(x=>String(x).trim().toLowerCase());const r=j.roster.filter(n=>!/^(guest|demo)$/i.test(String(n).trim())&&!bl.includes(String(n).trim().toLowerCase()));if(r.length){STUDENTS=r;if(view==="start"||view==="teacher")render()}};recCheck();pollInbox()}).catch(()=>{})}catch(e){}}
 pollCfg();setInterval(()=>{if(!document.hidden)pollCfg()},20000);
-const STORE=DEMO?"activePassive.demo.v1":"activePassive.v1",CODE="1514";
+const STORE=DEMO?"activePassive.demo.v1":"activePassive.v1";
 const lvl=(s,t)=>{const r=s/t;return r>=.8?["Mastery","ok"]:r>=.6?["Near Mastery","mid"]:["Remediation","no"]};
 let db={};try{db=JSON.parse(localStorage.getItem(STORE))||{}}catch(e){db={}}
 if(DEMO&&!db.__seeded){const d=(n,k,sc,tot,miss)=>{db[n]=db[n]||{};db[n][k]={runs:[{score:sc,total:tot,missed:miss||[],fixes:{},when:"Sample"}]}};
@@ -1216,7 +1217,7 @@ function teacher(){
  if(!teacherOK&&isTeacherMode())teacherOK=true;
  if(!teacherOK){
   main.innerHTML=`<h1>Teacher view</h1><p class="lead">Type the teacher code to see grades and the answer key.</p><form id="f" class="row"><label for="c" class="code">Code</label><input class="pin" id="c" type="password" inputmode="numeric" autocomplete="off"><button class="btn">Open</button></form><p id="er"></p>${navrow(()=>go(me?"home":"start"),null,"Back")}`;
-  $("#f").onsubmit=e=>{e.preventDefault();const v=$("#c").value.trim();if(v===CODE){setTcode(v);teacherOK=true;return teacher()}
+  $("#f").onsubmit=e=>{e.preventDefault();const v=$("#c").value.trim();if(ECok(v)){setTcode(v);teacherOK=true;return teacher()}
    Promise.resolve(window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(v):"wrong").then(r=>{if(r==="ok"){setTcode(v);teacherOK=true;teacher()}else $("#er").innerHTML=`<span class="err">${(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||"That code is not right."}</span>`}).catch(()=>{})};
   bindNav(()=>go(me?"home":"start"));return;
  }

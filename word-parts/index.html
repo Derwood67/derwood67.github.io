@@ -2794,7 +2794,7 @@ try{LOCKS=Object.assign(LOCKS,JSON.parse(localStorage.getItem(LK_KEY))||{})}catc
 const lkSave=()=>{try{localStorage.setItem(LK_KEY,JSON.stringify(LOCKS))}catch(e){}};
 const CALLER_OK='wpw-caller-ok';
 function callerOpen(){
-  // Teacher only: the caller shows the answers. Opens with the teacher code (1514).
+  // Teacher only: the caller shows the answers. Opens with the teacher code.
   if(T.on())return true;
   try{return sessionStorage.getItem(CALLER_OK)===todayKey()}catch(e){return false}
 }
@@ -3239,7 +3239,7 @@ $('#bp-clear').addEventListener('click',()=>{bingoGame++;BP.marks=[];bpSave();bp
 $('#bp-code').value=BP.code||'';$('#bp-card').value=BP.card||'';
 bgMode(BG_MODE);bgRender();bpRender();
 
-/* ---------- Teacher dashboard (code 1514) ---------- */
+/* ---------- Teacher dashboard (teacher code) ---------- */
 const TD=$('#t-dash');
 function tShow(){
   const open=T.on()&&Date.now()-T.fresh<600000;

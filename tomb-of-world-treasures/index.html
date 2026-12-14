@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* teacher code check (the code itself is not stored in this page) */function ECok(v){var h=0,s="echols-room2:"+String(v==null?"":v).trim();for(var i=0;i<s.length;i++)h=(h*131+s.charCodeAt(i))>>>0;return h===1553727227}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tomb of World Treasures</title>
@@ -351,7 +352,7 @@ textarea{min-height:110px;resize:vertical}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TEACHER='1514', BLOCKED=['reading'];
+const BLOCKED=['reading'];
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
 /* ---------- content ---------- */
@@ -899,7 +900,7 @@ function tomb(){
 /* ---------- teacher ---------- */
 $('#tTeach').onclick=()=>{$('#teach').classList.add('on');$('#tMsg').textContent='';$('#tCode').focus()};
 $('#tClose').onclick=()=>$('#teach').classList.remove('on');
-const tCheck=()=>{const n=$('#tName').value.trim().split(' ')[0];if($('#tCode').value!==TEACHER){$('#tMsg').className='fb no';$('#tMsg').textContent='Wrong code.';return null}if(!n){$('#tMsg').className='fb no';$('#tMsg').textContent='Type the student\'s first name.';return null}return n};
+const tCheck=()=>{const n=$('#tName').value.trim().split(' ')[0];if(!ECok($('#tCode').value)){$('#tMsg').className='fb no';$('#tMsg').textContent='Wrong code.';return null}if(!n){$('#tMsg').className='fb no';$('#tMsg').textContent='Type the student\'s first name.';return null}return n};
 $('#tUnlock').onclick=()=>{const n=tCheck();if(!n)return;store.del(lockKey(n));if(BLOCKED.includes(n.toLowerCase()))store.set('tomb:ok:'+n.toLowerCase(),true);$('#tMsg').className='fb ok';$('#tMsg').textContent=`${n} can try again now.`;if(P&&P.name.toLowerCase()===n.toLowerCase()){clearInterval(window._cd);gate()}};
 $('#tRep').onclick=()=>{const n=tCheck();if(!n)return;const q=store.get(keyOf(n));const L=lockInfo(n);
   $('#tMsg').textContent='';$('#tOut').innerHTML=q?`<b>${esc(q.name)}</b> · Grade ${q.grade}<br>Corridors cleared: ${q.done.length} of 12${q.current!=null&&!q.done.includes(q.current)?` (inside ${esc(HALLS[q.current][0])})`:''}<br>Coins: ${q.gold||0} · earned ${q.earned||0} · spent on hints ${q.spent||0} (${q.hintsBought||0} hints)<br>Secret passages read: ${q.passages||0} · Gate Pass: ${q.gatePass?'yes':'no'}<br>${L.until>Date.now()?`Locked out for ${Math.ceil((L.until-Date.now())/60000)} more minutes`:'Not locked out'}`:`No game saved for ${esc(n)} on this device.`};

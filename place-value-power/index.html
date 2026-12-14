@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* teacher code check (the code itself is not stored in this page) */function ECok(v){var h=0,s="echols-room2:"+String(v==null?"":v).trim();for(var i=0;i<s.length;i++)h=(h*131+s.charCodeAt(i))>>>0;return h===1553727227}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Place Value Power</title>
@@ -764,7 +765,7 @@ $('home').addEventListener('click',()=>show('start'));
 let back='start';
 $('tbtn').addEventListener('click',()=>{stopTimer();back=['start','quiz','group','done'].find(s=>!$(s).classList.contains('hide'))||'start';$('tc').value='';$('terr').textContent='';$('tbody').classList.add('hide');$('tf').classList.remove('hide');show('teach')});
 $('tclose').addEventListener('click',()=>show(back));
-$('tf').addEventListener('submit',e=>{e.preventDefault();if($('tc').value==='1514'){$('tf').classList.add('hide');$('tbody').classList.remove('hide');renderT()}else $('terr').textContent='That code is not correct.'});
+$('tf').addEventListener('submit',e=>{e.preventDefault();if(ECok($('tc').value)){$('tf').classList.add('hide');$('tbody').classList.remove('hide');renderT()}else $('terr').textContent='That code is not correct.'});
 function renderT(){
   const r=store.get('pvp-results',[]).slice().reverse(),g=store.get('pvp-groups',[]).slice().reverse();
   $('tres').innerHTML=r.length?`<table class="tt"><thead><tr><th>Student</th><th>Set</th><th>Score</th><th>Result</th><th>When</th></tr></thead><tbody>${r.map(x=>`<tr><td data-l="Student">${esc(x.n)}</td><td data-l="Set">${esc(LV[x.l]||x.l)}</td><td class="n" data-l="Score">${esc(x.s)} / 10</td><td data-l="Result">${esc(x.b)}</td><td data-l="When">${esc(x.d)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No practice rounds finished yet.</p>';

@@ -13,7 +13,7 @@ const sen = h => { const t = strip(h); return /[.?!:]$/.test(t) ? t : t + '.'; }
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const norm = w => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const CODE = '1514';
+function ECok(v){var h=0,s="echols-room2:"+String(v==null?"":v).trim();for(var i=0;i<s.length;i++)h=(h*131+s.charCodeAt(i))>>>0;return h===1553727227}
 const LANGS = [['en', 'English', 'en-US'], ['es', 'Español', 'es'], ['fr', 'Français', 'fr'], ['zh', '中文 (普通话)', 'zh-CN'], ['pt', 'Português', 'pt-BR']];
 const GT = { en: 'en', es: 'es', fr: 'fr', zh: 'zh-CN', pt: 'pt' };
 let APP, L, S, cur = 0, max = 0, t = 0, dur = 5, playing = true, last = 0, cc = true, snd = true, tab = 'menu', score = 0, maxScore = 0, done = {}, seen = new Set(), capText = '', lang = 'en', answers = {};
@@ -355,7 +355,7 @@ function dialog(html, wire) { const d = document.createElement('div'); d.classNa
   const close = () => { d.remove(); d._close && d._close(); }; d.querySelector('[data-x]').onclick = close; d.onclick = e => { if (e.target === d) close(); }; wire && wire(d.querySelector('.box'), d); return d; }
 function teacherGate(fn) {
   if (sessionStorage.getItem('vc-teacher') === '1') return fn();
-  dialog(`<h2>Teacher code</h2><form id="tc" class="row"><input id="tp" type="password" inputmode="numeric" aria-label="Teacher code" class="inp"><button class="btn">Enter</button></form>`, (box, d) => { box.querySelector('#tp').focus(); box.querySelector('#tc').onsubmit = e => { e.preventDefault(); if (box.querySelector('#tp').value === CODE) { sessionStorage.setItem('vc-teacher', '1'); d.remove(); fn(); } else { box.querySelector('#tp').value = ''; box.querySelector('#tp').placeholder = 'Try again'; } }; });
+  dialog(`<h2>Teacher code</h2><form id="tc" class="row"><input id="tp" type="password" inputmode="numeric" aria-label="Teacher code" class="inp"><button class="btn">Enter</button></form>`, (box, d) => { box.querySelector('#tp').focus(); box.querySelector('#tc').onsubmit = e => { e.preventDefault(); if (ECok(box.querySelector('#tp').value)) { sessionStorage.setItem('vc-teacher', '1'); d.remove(); fn(); } else { box.querySelector('#tp').value = ''; box.querySelector('#tp').placeholder = 'Try again'; } }; });
 }
 let dtab = 'results', cam = null, mr = null;
 function stopCam() { try { mr && mr.state !== 'inactive' && mr.stop(); } catch (e) {} if (cam) cam.getTracks().forEach(t => t.stop()); cam = null; }
