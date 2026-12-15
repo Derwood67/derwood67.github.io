@@ -304,7 +304,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
 </style>
 <section id="lobby" class="scr"><div class="wrap">
 <div class="top">
-<div class="pinbox"><small>Game PIN</small><b id="pinshow">····</b></div>
+<div class="pinbox"><small>Game PIN</small><b id="pinshow">····</b><button id="newpin" type="button" style="display:block;margin-top:10px;width:100%;background:#13212d;color:#fff">New PIN</button></div>
 <div class="steps"><p style="margin:0 0 6px">1. Open <code>derwood67.github.io/science-showdown</code></p><p style="margin:0 0 6px">2. Type the PIN</p><p style="margin:0">3. Find your name below!</p><p id="netmsg" aria-live="polite"></p></div>
 </div>
 <div class="set">
@@ -482,6 +482,7 @@ function pData(d){
  if(d.t==='kicked'){P.ended=true;show('home');jmsg('You were removed from the game.');$('#jbtn').disabled=false;try{P.conn.close()}catch(e){}return}
  if(d.t==='welcome'){P.joined=true;if(P.retry){clearInterval(P.retry);P.retry=null}P.score=d.score||0;show('play');$('#pwho').textContent=P.name;pscore();
   if(!d.q)pset(`<p class="big">You're in, ${esc(P.name)}!</p><p>Look for your name on the big screen.</p><div class="spin"></div>`);return}
+ if(d.t==='newpin'){P.ended=true;show('home');$('#pin').value='';jmsg('The game PIN changed. Type the new PIN from the big screen.');$('#jbtn').disabled=false;try{P.conn.close()}catch(e){}return}
  if(d.t==='lobby'){pset(`<p class="big">Get ready!</p><p>A new game is starting soon.</p><div class="spin"></div>`);return}
  if(d.t==='q'){P.q=d;P.answered=!!d.done;
   if(P.answered){pset('<p class="big">Answer locked in!</p><div class="spin"></div>');return}
@@ -510,10 +511,12 @@ $('#cform').addEventListener('submit',e=>{e.preventDefault();const c=$('#tcode')
  const chk=window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(c):Promise.resolve(location.protocol==='file:'?'ok':'wrong');
  chk.then(r=>{if(r==='ok'){$('#tcode').value='';hostStart()}else $('#cmsg').textContent=(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||'That code is not right.'})});
 function hostStart(){
+ if(H.peer){const old=H.peer;H.peer=null;try{old.destroy()}catch(e){}}
  show('lobby');H.pin=String(1000+Math.floor(Math.random()*9000));$('#pinshow').textContent='····';$('#netmsg').textContent='Opening the game…';
  try{H.peer=new Peer(PREFIX+H.pin,{debug:0})}catch(e){$('#netmsg').textContent='Live games can\'t start on this computer.';return}
  H.peer.on('open',()=>{$('#pinshow').textContent=H.pin;$('#netmsg').textContent=''});
- H.peer.on('error',e=>{if(e.type==='unavailable-id'){try{H.peer.destroy()}catch(x){}hostStart();return}
+ const me=H.peer;
+ H.peer.on('error',e=>{if(H.peer!==me)return;if(e.type==='unavailable-id'){hostStart();return}
   if(e.type==='peer-unavailable')return;
   $('#netmsg').textContent='Connection trouble. If students can\'t join, the school network may be blocking live games.'});
  H.peer.on('disconnected',()=>{try{H.peer.reconnect()}catch(e){}});
@@ -543,6 +546,7 @@ function hData(c,d){
 function drawChips(){const ps=[...H.players.values()];
  $('#chips').innerHTML=ps.map(p=>`<button class="${p.online?'':'off'}" data-n="${esc(p.name.toLowerCase())}" aria-label="Remove ${esc(p.name)}">${esc(p.name)}</button>`).join('');
  const n=online().length;$('#pcount').textContent=n+(n===1?' player':' players');$('#startbtn').disabled=n<1}
+$('#newpin').addEventListener('click',()=>{H.players.forEach(p=>{try{p.conn&&p.conn.send({t:'newpin'})}catch(e){}});H.players.clear();drawChips();setTimeout(hostStart,300)});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=H.players.get(b.dataset.n);if(!p)return;
  try{p.conn&&p.conn.send({t:'kicked'})}catch(x){}H.players.delete(b.dataset.n);drawChips()});
 $('#startbtn').addEventListener('click',()=>{
