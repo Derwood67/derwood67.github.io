@@ -457,9 +457,10 @@ function pConnect(){
  if(P.conn){try{P.conn.close()}catch(e){}}
  const go=()=>{
   const c=P.peer.connect(PREFIX+P.pin,{reliable:true});P.conn=c;
-  const to=setTimeout(()=>{if(!P.joined){jmsg('No game with that PIN. Check the number on the big screen.');$('#jbtn').disabled=false;try{c.close()}catch(e){}}},9000);
-  c.on('open',()=>{c.send({t:'join',name:P.name})});
-  c.on('data',d=>{clearTimeout(to);pData(d)});
+  const slow=setTimeout(()=>{if(!P.joined&&P.conn===c)jmsg('Still connecting… this Chromebook is a little slow. Keep waiting.')},6000);
+  const to=setTimeout(()=>{if(!P.joined&&P.conn===c){jmsg('Could not connect. Check the PIN, then tap Join game again.');$('#jbtn').disabled=false;try{c.close()}catch(e){}}},30000);
+  c.on('open',()=>{clearTimeout(slow);c.send({t:'join',name:P.name})});
+  c.on('data',d=>{clearTimeout(to);clearTimeout(slow);pData(d)});
   c.on('close',()=>{if(P.joined&&!P.ended)pLost()});
   c.on('error',()=>{});
  };
@@ -467,7 +468,7 @@ function pConnect(){
  else{
   try{P.peer=new Peer({debug:0})}catch(e){jmsg('Live games can\'t start on this computer.');$('#jbtn').disabled=false;return}
   P.peer.on('open',go);
-  P.peer.on('error',e=>{if(e.type==='peer-unavailable'){if(!P.joined){jmsg('No game with that PIN. Check the number on the big screen.');$('#jbtn').disabled=false}else pLost()}else if(!P.joined){jmsg('Can\'t reach the game. The school network may be blocking it. Tell Mr. Echols.');$('#jbtn').disabled=false}});
+  P.peer.on('error',e=>{if(e.type==='peer-unavailable'){if(!P.joined){if(!P.tried2){P.tried2=true;jmsg('Joining…');setTimeout(pConnect,2500);return}jmsg('No game with PIN '+P.pin+'. Check the number on the big screen.');$('#jbtn').disabled=false}else pLost()}else if(!P.joined){jmsg('Can\'t reach the game. The school network may be blocking it. Tell Mr. Echols.');$('#jbtn').disabled=false}});
   P.peer.on('disconnected',()=>{try{P.peer.reconnect()}catch(e){}});
  }
 }
@@ -476,7 +477,7 @@ $('#jform').addEventListener('submit',e=>{e.preventDefault();
  const pin=$('#pin').value.replace(/\D/g,''),name=cap($('#nm').value);
  if(pin.length!==4){jmsg('Type the 4-number PIN from the big screen.');return}
  if(!name){jmsg('Type your first name.');return}
- P.pin=pin;P.name=name;$('#jbtn').disabled=true;jmsg('Joining…');pConnect()});
+ P.pin=pin;P.name=name;P.tried2=false;$('#jbtn').disabled=true;jmsg('Joining…');pConnect()});
 function pData(d){
  if(d.t==='taken'){jmsg(`${d.name} is already playing. Use your own first name.`);$('#jbtn').disabled=false;try{P.conn.close()}catch(e){}return}
  if(d.t==='kicked'){P.ended=true;show('home');jmsg('You were removed from the game.');$('#jbtn').disabled=false;try{P.conn.close()}catch(e){}return}
