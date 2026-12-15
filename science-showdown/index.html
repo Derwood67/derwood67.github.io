@@ -560,6 +560,7 @@ function ask(){
  const q=H.list[H.i];H.open=true;H.start=Date.now();
  show('hq');$('#qnum').textContent=`Question ${H.i+1} of ${H.list.length}`;$('#hqt').textContent=q[2];
  $('#htiles').innerHTML=q[3].map((o,k)=>`<div class="tile t${k}">${SH[k]}<span>${esc(o)}</span></div>`).join('');
+ H.say='';$('#hsay').textContent='Read aloud';try{speechSynthesis.cancel()}catch(e){}
  $('#why').style.display='none';$('#nextbtn').hidden=true;$('#skipbtn').hidden=false;$('#acount').textContent='0';
  const msg=curQ();online().forEach(p=>{try{p.conn.send(msg)}catch(e){}});
  clearInterval(H.timer);
@@ -568,7 +569,7 @@ function ask(){
 }
 function countAns(){$('#acount').textContent=online().filter(p=>p.ans[H.i]!=null).length+[...H.players.values()].filter(p=>!p.online&&p.ans[H.i]!=null).length}
 $('#skipbtn').addEventListener('click',()=>reveal());
-$('#hsay').addEventListener('click',()=>{const q=H.list[H.i];if(q)speak(q[2]+'. '+q[3].map((o,k)=>SHN[k]+': '+o).join('. '))});
+$('#hsay').addEventListener('click',()=>{const q=H.list[H.i];if(!H.open&&H.say){speak(H.say);return}if(q)speak(q[2]+'. '+q[3].map((o,k)=>SHN[k]+': '+o).join('. '))});
 function ranked(){return [...H.players.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name))}
 function reveal(){
  if(!H.open)return;H.open=false;clearInterval(H.timer);$('#clock').textContent='0';$('#tfill').style.width='0%';
@@ -577,6 +578,7 @@ function reveal(){
   if(a){cnt[a.c]++;if(a.c===cor){p.streak++;p.right++;p.last=Math.round(1000*(1-Math.min(a.ms,lim)/lim/2))+Math.min(100*(p.streak-1),500);p.score+=p.last}else p.streak=0}else p.streak=0});
  [...$('#htiles').children].forEach((t,k)=>{t.classList.toggle('dim',k!==cor);t.insertAdjacentHTML('beforeend',`<span class="n">${cnt[k]}</span>`+(k===cor?'<span class="ck" aria-label="correct">✓</span>':''))});
  $('#why').style.display='block';$('#why').innerHTML=`<b>Why:</b> ${esc(q[5])} <span class="mut">(${esc(q[1])})</span>`;
+ H.say=`The answer is ${SHN[cor]}: ${q[3][cor]}. ${q[5]}`;speak(H.say);$('#hsay').textContent='Repeat answer';
  $('#skipbtn').hidden=true;const nb=$('#nextbtn');nb.hidden=false;nb.textContent='Leaderboard';
  const r=ranked();
  r.forEach((p,k)=>{if(!p.online)return;const a=p.ans[H.i],ah=k>0?r[k-1]:null;
