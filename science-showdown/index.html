@@ -520,7 +520,8 @@ function hostStart(){
  H.peer.on('error',e=>{if(H.peer!==me)return;if(e.type==='unavailable-id'){hostStart();return}
   if(e.type==='peer-unavailable')return;
   $('#netmsg').textContent='Connection trouble. If students can\'t join, the school network may be blocking live games.'});
- H.peer.on('disconnected',()=>{try{H.peer.reconnect()}catch(e){}});
+ H.peer.on('disconnected',()=>{if(H.peer===me){$('#netmsg').textContent='Reconnecting so new players can join…';try{me.reconnect()}catch(e){}}});
+ clearInterval(H.watch);H.watch=setInterval(()=>{if(H.peer!==me||me.destroyed)return;if(me.disconnected){try{me.reconnect()}catch(e){}}else if($('#netmsg').textContent.startsWith('Reconnecting'))$('#netmsg').textContent=''},4000);
  H.peer.on('connection',c=>{
   c.on('data',d=>hData(c,d));
   c.on('close',()=>{H.players.forEach(p=>{if(p.conn===c){p.online=false;drawChips()}})});
