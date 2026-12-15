@@ -565,7 +565,7 @@ function ask(){
  const msg=curQ();online().forEach(p=>{try{p.conn.send(msg)}catch(e){}});
  clearInterval(H.timer);
  const tick=()=>{const left=Math.max(0,H.lim-(Date.now()-H.start)/1000);$('#clock').textContent=Math.ceil(left);$('#tfill').style.width=(left/H.lim*100)+'%';if(left<=0)reveal()};
- tick();H.timer=setInterval(tick,200);
+ tick();if(!H.demo)H.timer=setInterval(tick,200);
 }
 function countAns(){$('#acount').textContent=online().filter(p=>p.ans[H.i]!=null).length+[...H.players.values()].filter(p=>!p.online&&p.ans[H.i]!=null).length}
 $('#skipbtn').addEventListener('click',()=>reveal());
@@ -578,7 +578,7 @@ function reveal(){
   if(a){cnt[a.c]++;if(a.c===cor){p.streak++;p.right++;p.last=Math.round(1000*(1-Math.min(a.ms,lim)/lim/2))+Math.min(100*(p.streak-1),500);p.score+=p.last}else p.streak=0}else p.streak=0});
  [...$('#htiles').children].forEach((t,k)=>{t.classList.toggle('dim',k!==cor);t.insertAdjacentHTML('beforeend',`<span class="n">${cnt[k]}</span>`+(k===cor?'<span class="ck" aria-label="correct">✓</span>':''))});
  $('#why').style.display='block';$('#why').innerHTML=`<b>Why:</b> ${esc(q[5])} <span class="mut">(${esc(q[1])})</span>`;
- H.say=`The answer is ${SHN[cor]}: ${q[3][cor]}. ${q[5]}`;speak(H.say);$('#hsay').textContent='Repeat answer';
+ H.say=`The answer is ${SHN[cor]}: ${q[3][cor]}. ${q[5]}`;if(!H.demo)speak(H.say);$('#hsay').textContent='Repeat answer';
  $('#skipbtn').hidden=true;const nb=$('#nextbtn');nb.hidden=false;nb.textContent='Leaderboard';
  const r=ranked();
  r.forEach((p,k)=>{if(!p.online)return;const a=p.ans[H.i],ah=k>0?r[k-1]:null;
@@ -596,6 +596,15 @@ function finish(){
  $('#pod').innerHTML=slot(r[1],'p2',2)+slot(r[0],'p1',1)+slot(r[2],'p3',3);
  $('#allres').innerHTML=r.map((p,k)=>`<div class="row"><i>${k+1}</i><span>${esc(p.name)}</span><small>${p.right}/${n} right</small><b>${p.score}</b></div>`).join('');
  show('podium')}
+/* narrated demo (shared/demos/science-showdown.js): sample students, no live connection */
+const fake=n=>({name:n,score:0,streak:0,right:0,ans:{},online:true,conn:{open:true,send(){}}});
+window.SDDemo={
+ lobby(){H.demo=true;show('lobby');H.pin='4821';$('#pinshow').textContent='4821';$('#netmsg').textContent='';H.players.clear();['Maya','Jordan','Luis','Aaliyah','Sam','Priya'].forEach(n=>H.players.set(n.toLowerCase(),fake(n)));drawChips()},
+ ask(){H.lim=20;H.list=Q.filter(q=>q[0]==='x').slice(0,3);H.i=-1;next();let k=0;H.players.forEach(p=>{if(k++<4)p.ans[H.i]={c:k===3?(H.list[0][4]+1)%4:H.list[0][4],ms:2500+k*1500}});countAns()},
+ reveal(){reveal()},
+ board(){$('#nextbtn').click()},
+ podium(){const sc=[[4210,3],[3880,3],[3105,2],[2440,2],[1720,1],[960,1]];let k=0;H.players.forEach(p=>{p.score=sc[k][0];p.right=sc[k][1];k++});H.i=H.list.length;finish()}
+};
 $('#againbtn').addEventListener('click',()=>{H.i=-1;H.open=false;online().forEach(p=>{try{p.conn.send({t:'lobby'})}catch(e){}});show('lobby');drawChips()});
 }
 </script>

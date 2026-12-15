@@ -281,6 +281,7 @@ const GALLERY = [
   ["Math","Frog Hop Fractions","The number line and other fraction models, taught through play.","frog-hop-fractions/",true],
   ["Math","Fernando’s Fraction Pond","A Storyline-style course built around a student’s fraction misconception.","fraction-pond-course/",true],
   ["Science & social studies","Weather Watchers","A Grade 5 weather and water cycle lesson with notes and EOG-style questions.","weather-watchers/",true],
+  ["Science & social studies","Science Showdown","A live game-show quiz: students join on Chromebooks with a PIN, tap colored answers, and race up a leaderboard. Built for a science review; the game runs on any question set.","science-showdown/",true],
   ["Science & social studies","Science Lab","Grade 5 science units, including a standards-aligned water cycle unit.","science-lab/",true],
   ["Review","Road Trip Review","End-of-grade review as a road trip, stop by stop.","eog-road-trip/",true],
   ["Review","Check-In Challenge","EOG-style checks in science, fractions and long division, scored by standard.","check-in-challenge/",true],
@@ -325,7 +326,7 @@ const WRITING = [
 const RESULTS = [];
 
 // Two portfolios. Each grade band picks its own case studies, apps and samples.
-const SIXTWELVE_APPS = ["fluency-studio/","comprehension-studio/","english-learner-studio/","active-passive-voice/","active-passive-voice/course/","spelling/"];
+const SIXTWELVE_APPS = ["science-showdown/","fluency-studio/","comprehension-studio/","english-learner-studio/","active-passive-voice/","active-passive-voice/course/","spelling/"];
 const BANDS = {
   "K-2": {
     label: "Grades K–2",
