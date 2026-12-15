@@ -6,7 +6,7 @@
   var P = document.getElementById("grades"), GA = window.GateAdmin; if (!P) return;
   var G = { rows: null, err: "", busy: false, who: "", app: "", view: "student", t: 0 };
   var HOOKED = ["lemonade-war", "love-amalia", "word-parts", "story-trail", "place-value-power", "check-in-challenge",
-    "reading-level-check", "math-test-prep-4", "math-test-prep-5", "fraction-summit", "water-cycle-practice", "weather-watchers", "science-moy-review", "measure-convert"];
+    "reading-level-check", "math-test-prep-4", "math-test-prep-5", "fraction-summit", "water-cycle-practice", "weather-watchers", "science-moy-review", "science-showdown", "measure-convert"];
   function C() { return window.ECCtl || { url: function () { return ""; }, code: function () { return ""; }, setCode: function () {}, roster: function () { return []; } }; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function toast(t) { var e = document.getElementById("toast"); if (!e) return; e.textContent = t; e.classList.add("on"); setTimeout(function () { e.classList.remove("on"); }, 2600); }

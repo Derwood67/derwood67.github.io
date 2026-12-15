@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science Showdown</title>
+<meta name="claude:search" content="A live classroom quiz game for 5th grade science review. The teacher hosts on the big screen with a game PIN, students join on their own Chromebooks and tap colored answer shapes, faster correct answers score more points, and a leaderboard and podium show the winners. Like a game-show quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f3d63;--deep:#0a2a45;--ink:#fff;--mut:#bcd6ec;--sun:#ffc83d;--r:#e2453c;--b:#1f6fd1;--y:#d99a0b;--g:#2a9d4b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;font-weight:700}
+button,input,select{font:inherit;font-size:18px;min-height:48px;border-radius:14px;border:0;padding:8px 18px;cursor:pointer}
+input,select{background:#fff;color:#13212d;border:3px solid transparent}
+button{background:#fff;color:#13212d;font-weight:800;box-shadow:0 4px 0 #0005}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #0005}
+button.go{background:var(--sun)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.scr{display:none;min-height:calc(100% - 46px);padding:clamp(16px,3vw,40px) max(4vw,16px)}
+.scr.on{display:flex;flex-direction:column}
+.wrap{max-width:1240px;width:100%;margin:0 auto}
+.mut{color:var(--mut)}
+.say{background:#ffffff22;color:#fff;box-shadow:none;font-size:16px;min-height:40px;padding:4px 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-pz{position:fixed;inset:0;z-index:2147483600;background:rgba(20,28,36,.97);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-pz .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:440px;width:100%;padding:28px 24px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:19px;line-height:1.45}
+#cg-pz h2{margin:0;font-size:1.7rem}#cg-pz p{margin:0}#cg-pz .cg-saved{background:#eaf6ef;border-radius:10px;padding:10px 12px;font-size:.95rem}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){var go=function(){try{if(r==="ok"){if(window.ECWatch.note)window.ECWatch.note(APP,"teacher code used (teacher mode on)")}else window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-tmode";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  /* Teacher mode: the teacher code opens EVERY app on this browser for 1 hour (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
+  var TEACH_UNTIL="echols-classgate-tmode-until";function teachLs(){var u=+(lsGet(TEACH_UNTIL)||0);if(u-Date.now()>36e5){u=Date.now()+36e5;lsSet(TEACH_UNTIL,String(u))}if(u&&TRESET&&u-36e5<TRESET){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);u=0}return u>Date.now()}
+  /* Sign out everywhere: teacher mode started before "teacherReset" in /classgate.json ends on every computer */
+  var TRESET=+(lsGet("echols-classgate-treset")||0);
+  function teacher(){return teachLs()||ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();if(teachLs()){b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>Teacher mode · all apps</span><button type="button">Turn off</button>';b.querySelector("button").onclick=function(){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);location.reload()};document.body.appendChild(b);return}var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><span class="cg-small">Mr. Echols: type your teacher code here to open every app.</span><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      /* the teacher code typed in the name box turns on teacher mode for every app (same as Teacher preview) */
+      if(/^\d{3,8}$/.test(raw)){busy=true;checkCode(raw).then(function(r){busy=false;if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}o.querySelector("#cg-name").value="";msg.textContent=CODE_MSG[r]||"That code is not right."});return}
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  /* Kick out (Control Center → Kick out): classgate.json "kick" = {"firstname": until-time, "*": until-time for everyone}.
+     A kicked student is signed out of every app and can't sign back in until that time. Mr. Echols (teacher preview) is never kicked. */
+  var KICK={}, KICKED_KEY="echols-classgate-kicked";
+  function kickUntil(n){var f=first(n),now=Date.now(),u=0;if(!f)return 0;[KICK["*"],KICK[f]].forEach(function(t){t=+t||0;if(t>now&&t>u)u=t});return u}
+  function kickCheck(){if(teacher()||demoOn())return false;
+    var names=[ssGet(NAME_KEY),current,ssGet(KICKED_KEY)].concat(saved(),watched()),u=0,who="";
+    for(var i=0;i<names.length;i++){var t=kickUntil(names[i]);if(t>u){u=t;who=names[i]}}
+    if(!u){if(shown==="kicked"){ssSet(KICKED_KEY,null);location.reload()}return false}
+    if(shown!=="kicked"){shown="kicked";ssSet(KICKED_KEY,who);ssSet(NAME_KEY,null);try{clearSaved()}catch(e){}current="";
+      var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
+      var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
+    return true}
+  /* Pause (Control Center → Pause everyone): {"*" or app folder: time paused} in /classgate.json; a pause older than 12 hours is ignored.
+     The Paused screen sits on top of the app and lifts by itself, so nothing the student was doing is lost. */
+  var PAUSE={},OWN_PAUSE=["math-module-review","tomb-of-world-treasures"];
+  function pzLive(t){t=+t||0;return t>0&&Date.now()-t<43200000}
+  function pausedNow(){if(teacher()||demoOn()||OWN_PAUSE.indexOf(APP)>-1)return false;return pzLive(PAUSE["*"])||pzLive(PAUSE[APP])||(!!BOOK&&pzLive(PAUSE[APP+":"+BOOK]))}
+  function pzBlock(e){if(document.getElementById("cg-pz")){e.preventDefault();e.stopImmediatePropagation()}}
+  function pauseCheck(){var p=document.getElementById("cg-pz"),on=pausedNow();
+    if(on&&!p){p=document.createElement("div");p.id="cg-pz";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-live","assertive");
+      p.innerHTML='<div class="cg-card"><div style="font-size:3rem;line-height:1" aria-hidden="true">⏸️</div><h2>Paused</h2><p><b>Mr. Echols paused the apps.</b> Eyes up front, please!</p><p class="cg-saved">✅ Your work is saved. This screen goes away by itself when Mr. Echols starts the apps again.</p></div>';
+      document.body.appendChild(p);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}
+      Array.prototype.forEach.call(document.querySelectorAll("audio,video"),function(m){try{m.pause()}catch(x){}});try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(x){}}
+    else if(!on&&p)p.remove()}
+  function sweep(){pauseCheck();if(locked)return;if(kickCheck())return;
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      var tr=+j.teacherReset||0;if(tr!==TRESET){var was=teachLs();TRESET=tr;lsSet("echols-classgate-treset",String(tr));if(was&&!teachLs()){location.reload();return}}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};PAUSE=(j.pause&&typeof j.pause==="object")?j.pause:{};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    ["keydown","keypress","click","submit","input","pointerdown","mousedown","touchstart"].forEach(function(t){document.addEventListener(t,pzBlock,true)});
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,15000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Science Showdown" data-subject="sci" data-tags="Grade 5|Live game|ESS.5.1|PS.5.1"></script>
+</head>
+<body>
+
+<style>
+#home{align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 30%,#1a5c92,var(--bg) 60%)}
+#home h1{font-size:clamp(44px,8vw,88px);margin:10px 0}
+.logo{display:flex;gap:10px;justify-content:center}
+.logo svg{width:clamp(44px,7vw,70px);height:auto;filter:drop-shadow(0 5px 0 #0004)}
+.join{background:#fff;color:#13212d;border-radius:22px;padding:24px;max-width:420px;width:100%;margin:18px auto 10px;display:grid;gap:12px;box-shadow:0 10px 0 #0003}
+.join input{border-color:#cfdde9;text-align:center;font-size:26px;font-weight:800;letter-spacing:.08em}
+.join input#nm{letter-spacing:0;font-size:20px}
+#jmsg{min-height:1.4em;font-weight:800;color:#b42318}
+.hostlink{background:none;box-shadow:none;color:var(--mut);text-decoration:underline;font-weight:700}
+.codebox{display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}.codebox.on{display:flex}
+</style>
+<section id="home" class="scr on">
+<div class="logo" aria-hidden="true"></div>
+<h1>Science Showdown</h1>
+<p class="mut" style="margin:0">Grade 5 science review · weather, water cycle, chemical change and more</p>
+<form class="join" id="jform">
+<label for="pin"><b>Game PIN</b></label>
+<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+<label for="nm" id="nml"><b>Your first name</b></label>
+<input id="nm" maxlength="20" autocomplete="off">
+<button class="go" type="submit" id="jbtn">Join game</button>
+<div id="jmsg" aria-live="polite"></div>
+</form>
+<button class="hostlink" id="hostbtn" type="button">Mr. Echols: host a game</button>
+<form class="codebox" id="cform"><label for="tcode" class="mut" style="align-self:center">Teacher code</label><input id="tcode" type="password" inputmode="numeric" style="width:150px"><button class="go" type="submit">Host</button><span id="cmsg" style="width:100%;font-weight:800;color:var(--sun)"></span></form>
+</section>
+
+<style>
+#lobby .top{display:flex;gap:20px;flex-wrap:wrap;align-items:stretch}
+.pinbox{background:#fff;color:#13212d;border-radius:22px;padding:18px 26px;box-shadow:0 8px 0 #0003}
+.pinbox small{display:block;font-weight:800;color:#4a5b69}
+.pinbox b{font-family:Fredoka,sans-serif;font-size:clamp(56px,9vw,96px);line-height:1;letter-spacing:.06em}
+.steps{flex:1 1 300px;align-self:center;font-size:20px}
+.steps code{background:#ffffff22;padding:2px 8px;border-radius:8px;font-family:inherit;font-weight:800;overflow-wrap:anywhere}
+.set{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0;align-items:end}
+.set label{display:grid;gap:4px;font-weight:800;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;min-height:60px}
+.chips button{background:#ffffff1c;color:#fff;box-shadow:none;font-size:20px;animation:pop .3s}
+.chips button.off{opacity:.45}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+#pcount{font-family:Fredoka,sans-serif;font-size:28px}
+#netmsg{font-weight:800;color:var(--sun)}
+</style>
+<section id="lobby" class="scr"><div class="wrap">
+<div class="top">
+<div class="pinbox"><small>Game PIN</small><b id="pinshow">····</b></div>
+<div class="steps"><p style="margin:0 0 6px">1. Open <code>derwood67.github.io/science-showdown</code></p><p style="margin:0 0 6px">2. Type the PIN</p><p style="margin:0">3. Find your name below!</p><p id="netmsg" aria-live="polite"></p></div>
+</div>
+<div class="set">
+<label for="topic">Topic<select id="topic"><option value="all">All topics</option><option value="w">Water cycle</option><option value="x">Weather</option><option value="c">Chemical change</option><option value="o">Other standards</option></select></label>
+<label for="howmany">Questions<select id="howmany"><option>10</option><option selected>15</option><option>20</option><option value="99">All</option></select></label>
+<label for="secs">Seconds each<select id="secs"><option>15</option><option selected>20</option><option>30</option><option>45</option></select></label>
+<button class="go" id="startbtn" disabled>Start game</button>
+</div>
+<div><span id="pcount">0 players</span> <span class="mut">· tap a name to remove it</span></div>
+<div class="chips" id="chips"></div>
+</div></section>
+
+<style>
+#hq .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-weight:800}
+.qtext{background:#fff;color:#13212d;border-radius:20px;padding:clamp(16px,3vw,30px);font-family:Fredoka,sans-serif;font-size:clamp(26px,3.6vw,44px);line-height:1.15;text-align:center;margin:14px 0;box-shadow:0 8px 0 #0003}
+.mid{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}
+.clock{width:110px;height:110px;border-radius:50%;background:#7b2fbe00;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:48px;border:8px solid var(--sun)}
+.cnt{text-align:center}.cnt b{display:block;font-family:Fredoka,sans-serif;font-size:48px;line-height:1}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tile{display:flex;align-items:center;gap:14px;border-radius:16px;padding:14px 18px;font-weight:800;font-size:clamp(18px,2.2vw,28px);color:#fff;box-shadow:0 6px 0 #0004;min-height:84px;position:relative;transition:opacity .3s}
+.tile svg{flex:none;width:44px;height:44px}
+.t0{background:var(--r)}.t1{background:var(--b)}.t2{background:var(--y)}.t3{background:var(--g)}
+.tile.dim{opacity:.28}
+.tile .n{margin-left:auto;font-family:Fredoka,sans-serif;font-size:32px}
+.tile .ck{position:absolute;right:-8px;top:-10px;background:#fff;color:var(--g);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;font-size:26px}
+.tbar{height:12px;background:#ffffff26;border-radius:9px;overflow:hidden}.tbar div{height:100%;background:var(--sun);width:100%}
+#why{background:#ffffff1a;border-radius:16px;padding:14px 18px;margin-top:14px;font-size:20px;display:none}
+.hbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+@media(max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="hq" class="scr"><div class="wrap">
+<div class="bar"><span id="qnum"></span><button class="say" id="hsay">Read aloud</button></div>
+<div class="tbar"><div id="tfill"></div></div>
+<div class="qtext" id="hqt"></div>
+<div class="mid"><div class="clock" id="clock">20</div><div class="cnt"><b id="acount">0</b>answers</div></div>
+<div class="tiles" id="htiles"></div>
+<div id="why"></div>
+<div class="hbtns"><button id="skipbtn">End timer</button><button class="go" id="nextbtn" hidden>Leaderboard</button></div>
+</div></section>
+
+<style>
+#board h2{font-size:clamp(36px,5vw,56px);text-align:center;margin-bottom:20px}
+.rows{display:grid;gap:10px;max-width:760px;margin:0 auto}
+.row{display:flex;align-items:center;gap:14px;background:#fff;color:#13212d;border-radius:14px;padding:12px 18px;font-weight:800;font-size:24px;box-shadow:0 5px 0 #0003}
+.row i{font-style:normal;font-family:Fredoka,sans-serif;width:36px}.row span{flex:1}.row b{font-family:Fredoka,sans-serif}
+.row small{color:#1d8a4e;font-size:16px}
+</style>
+<section id="board" class="scr"><div class="wrap">
+<h2>Leaderboard</h2>
+<div class="rows" id="rows"></div>
+<div class="hbtns" style="max-width:760px;margin:16px auto 0"><button class="go" id="contbtn">Next question</button></div>
+</div></section>
+
+<style>
+#podium{align-items:center;text-align:center}
+#podium h2{font-size:clamp(40px,6vw,64px);margin-bottom:24px}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:12px;width:100%;max-width:760px}
+.pod div{flex:1;border-radius:16px 16px 0 0;display:flex;flex-direction:column;justify-content:flex-start;padding:12px 6px;font-weight:800;animation:rise .8s backwards}
+.pod div b{font-family:Fredoka,sans-serif;font-size:clamp(22px,3vw,34px);overflow-wrap:anywhere}
+.pod .p1{height:260px;background:var(--sun);color:#13212d;animation-delay:1.2s}.pod .p2{height:190px;background:#d7e2ec;color:#13212d;animation-delay:.6s}.pod .p3{height:140px;background:#d9894a;animation-delay:0s}
+.pod .place{font-family:Fredoka,sans-serif;font-size:56px;line-height:1;margin-top:auto}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+#allres{max-width:760px;width:100%;margin-top:28px;text-align:left}
+</style>
+<section id="podium" class="scr">
+<h2>Champions!</h2>
+<div class="pod" id="pod"></div>
+<div class="rows" id="allres"></div>
+<div class="hbtns"><button class="go" id="againbtn">Play again</button></div>
+</section>
+
+<style>
+#play{align-items:center;justify-content:center;text-align:center}
+#play .who{position:fixed;left:12px;bottom:10px;font-weight:800;background:#0007;padding:6px 12px;border-radius:10px;z-index:3}
+#play .sc{position:fixed;right:12px;bottom:10px;font-weight:800;background:#0007;padding:6px 12px;border-radius:10px;z-index:3}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(34px,7vw,64px);line-height:1.05;margin:0 0 10px}
+.ptiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;width:100%;max-width:900px}
+.ptiles button{display:flex;align-items:center;gap:12px;color:#fff;border-radius:18px;min-height:clamp(110px,22vh,190px);font-size:clamp(17px,2.4vw,24px);text-align:left;padding:14px 16px;box-shadow:0 6px 0 #0005}
+.ptiles svg{flex:none;width:52px;height:52px}
+.pq{max-width:900px;font-size:clamp(18px,2.4vw,24px);font-weight:800;margin:0 0 12px}
+.res{border-radius:26px;padding:30px 26px;max-width:520px;width:100%;box-shadow:0 10px 0 #0004}
+.res.ok{background:var(--g)}.res.no{background:var(--r)}
+.res b{display:block;font-family:Fredoka,sans-serif;font-size:56px;line-height:1}
+.spin{width:70px;height:70px;border-radius:50%;border:8px solid #ffffff33;border-top-color:var(--sun);animation:sp 1s linear infinite;margin:20px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<section id="play" class="scr"><div id="pbody" class="wrap" style="display:flex;flex-direction:column;align-items:center"></div><div class="who" id="pwho"></div><div class="sc" id="psc"></div></section>
+
+<script src="/shared/peerjs.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PREFIX='echols-sci-showdown-';
+const SH=[
+'<svg viewBox="0 0 50 50" aria-hidden="true"><path d="M25 5L46 43H4Z" fill="#fff"/></svg>',
+'<svg viewBox="0 0 50 50" aria-hidden="true"><path d="M25 3L47 25L25 47L3 25Z" fill="#fff"/></svg>',
+'<svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="21" fill="#fff"/></svg>',
+'<svg viewBox="0 0 50 50" aria-hidden="true"><rect x="6" y="6" width="38" height="38" rx="3" fill="#fff"/></svg>'];
+const SHN=['triangle','diamond','circle','square'];
+$('.logo').innerHTML=SH.map((s,i)=>s.replace('fill="#fff"','fill="'+['#e2453c','#1f6fd1','#d99a0b','#2a9d4b'][i]+'"')).join('');
+const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)};
+const speak=t=>{try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=n=>{n=String(n||'').trim().split(/\s+/)[0]||'';return n?n[0].toUpperCase()+n.slice(1).toLowerCase():''};
+const gateName=()=>{try{return cap(window.ClassGate&&(ClassGate.who()||ClassGate.name()))}catch(e){return ''}};
+
+/* [topic, standard, question, options, correct index, why] */
+const Q=[
+["w","ESS.5.1.4","What gives the water cycle the energy it needs to keep going?",["The sun","The moon","Ocean waves","The wind"],0,"The sun's energy heats water so it evaporates. Without that energy the cycle would stop."],
+["w","ESS.5.1.4","Water vapor high in the sky cools and forms tiny droplets that make a cloud. What is this step called?",["Evaporation","Condensation","Precipitation","Transpiration"],1,"Condensation is when a gas cools and turns back into a liquid."],
+["w","ESS.5.1.4","On a hot, humid day, water droplets form on the outside of a glass of ice water. Where did the water come from?",["It leaked through the glass","Water vapor in the air condensed on the cold glass","The ice melted through the glass","The glass made water"],1,"Warm air touching the cold glass cools, and its water vapor condenses into drops."],
+["w","ESS.5.1.4","Two puddles are the same size. One is in the sun and one is in the shade. Which dries first and why?",["The shady one, because it is cooler","The sunny one, because the sun's energy speeds up evaporation","Both at the same time","Neither will dry"],1,"More energy from the sun means faster evaporation."],
+["w","ESS.5.1.4","Which list shows the water cycle in order?",["Precipitation, evaporation, collection, condensation","Evaporation, condensation, precipitation, collection","Condensation, collection, evaporation, precipitation","Collection, precipitation, condensation, evaporation"],1,"Water evaporates, condenses into clouds, falls as precipitation, and collects."],
+["w","ESS.5.1.4","A plant gives off water vapor through its leaves. This is called",["transpiration","precipitation","condensation","collection"],0,"Transpiration is evaporation from plants."],
+["x","ESS.5.1.2","Which tool measures air pressure?",["Thermometer","Anemometer","Barometer","Rain gauge"],2,"A barometer measures air pressure. An anemometer measures wind speed."],
+["x","ESS.5.1.2","The air pressure is falling quickly, humidity is 90%, and tall cumulonimbus clouds are building. What is most likely?",["Clear skies","Thunderstorms","A cold, dry day","Snow"],1,"Falling pressure plus moist air and cumulonimbus clouds usually means storms."],
+["x","ESS.5.1.2","Data: Monday 30.2 in pressure, 40% humidity. Tuesday 29.9 in, 70%. Wednesday 29.6 in, 95%. Which day is most likely to have rain?",["Monday","Tuesday","Wednesday","All the same"],2,"Wednesday has the lowest pressure and the most moisture in the air."],
+["x","ESS.5.1.2","What usually happens after a cold front passes?",["It gets warmer and more humid","It gets cooler and drier","A hurricane forms","Nothing changes"],1,"Cold, drier air moves in behind a cold front."],
+["x","ESS.5.1.2","How is a hurricane different from a tornado?",["A hurricane forms over warm ocean water and is much larger","A hurricane forms over land and lasts minutes","A tornado is hundreds of miles wide","They are the same thing"],0,"Hurricanes form over warm oceans, are huge and last days. Tornadoes are small and short-lived."],
+["x","ESS.5.1.3","How does the Gulf Stream affect North Carolina?",["It makes the coast colder in winter","It carries warm water past the coast, giving milder winters and fuel for hurricanes","It causes earthquakes","It stops all rain"],1,"The Gulf Stream is a warm current. It warms the coast and can strengthen hurricanes."],
+["x","ESS.5.1.1","On a normal sunny day, when is the temperature usually highest?",["Sunrise","Midafternoon","Midnight","Just before sunrise"],1,"The ground keeps heating up after noon, so the warmest time is usually midafternoon."],
+["x","ESS.5.1.1","Why are summers in North Carolina hotter than winters?",["Earth is closer to the sun","The sun's rays are more direct and days are longer","The ocean is warmer","There are more clouds"],1,"Direct rays and longer days give more energy to the ground and air."],
+["x","ESS.5.1","Which statement describes climate, not weather?",["It is raining right now","It will be windy tomorrow","Mebane usually has hot, humid summers","A storm is coming tonight"],2,"Climate is the usual pattern over many years. The others describe weather."],
+["c","PS.5.1.2","Which is a chemical change?",["Ice melting","An iron nail rusting","Paper being cut","Sugar dissolving"],1,"Rust is a new substance. The others make no new substance."],
+["c","PS.5.1.1","Baking soda and vinegar weigh 200 g in a sealed bag. They fizz and the bag puffs up. What does the bag weigh now?",["Less than 200 g","200 g","More than 200 g","0 g"],1,"In a sealed bag nothing escapes, so the total weight stays the same."],
+["c","PS.5.1.1","The same mix weighed 300 g in an open cup, and 296 g after fizzing. What best explains this?",["Matter was destroyed","The gas that formed escaped into the air","The scale broke","The vinegar got lighter"],1,"The matter still exists. Some left the cup as a gas."],
+["c","PS.5.1.2","Which is the best evidence that a new substance formed?",["The material changed shape","Bubbles formed and the mix got colder when two liquids were combined","The material was cut in half","Water froze"],1,"Gas forming on its own and a temperature change are signs of a chemical change."],
+["c","PS.5.1.2","Salt is stirred into water until you can't see it. How can you get the salt back?",["You can't, it's gone","Let the water evaporate","Freeze it","Shake it"],1,"Dissolving is physical. When the water evaporates, the salt is left behind."],
+["c","PS.5.1.3","Why do bridges have small gaps called expansion joints?",["To let rain drain","Metal expands when heated, so it needs room in hot weather","To make the bridge lighter","To slow cars down"],1,"Heating makes most materials expand. The gaps keep the bridge from buckling."],
+["c","PS.5.1.2","Which change can NOT easily be undone?",["Melting butter","Freezing juice","Burning wood","Folding paper"],2,"Burning makes ash, smoke and gases: new substances."],
+["o","PS.5.2.1","A ball rolls farther on a wooden floor than on carpet. Why?",["The floor has less friction","The carpet has less gravity","The ball is heavier on carpet","Wood pushes the ball"],0,"Smooth surfaces have less friction, so the ball slows down less."],
+["o","PS.5.2.2","A toy car travels 100 meters in 20 seconds. What is its speed?",["2,000 m/s","80 m/s","5 m/s","120 m/s"],2,"Speed = distance ÷ time. 100 ÷ 20 = 5 meters per second."],
+["o","LS.5.2.2","What is the job of a decomposer, like a mushroom?",["Make food from sunlight","Hunt other animals","Break down dead things and return nutrients to the soil","Pollinate flowers"],2,"Decomposers recycle nutrients so producers can use them again."],
+["o","LS.5.1.2","Which body system carries oxygen from the lungs to all your cells?",["Digestive","Circulatory","Skeletal","Nervous"],1,"The circulatory system (heart and blood vessels) delivers oxygen."],
+["o","LS.5.1.1","Which shows the levels of organization from smallest to largest?",["Organ, cell, tissue, system","Cell, tissue, organ, system","Tissue, cell, system, organ","System, organ, tissue, cell"],1,"Cells form tissues, tissues form organs, organs form systems."],
+["o","LS.5.3.2","Which is an inherited trait?",["A scar","Eye color","Knowing how to swim","Short hair from a haircut"],1,"Eye color is passed from parents. The others happen during life."],
+["o","LS.5.3.1","Which is an instinct?",["A dog fetching a ball","A spider spinning its first web","A child riding a bike","A parrot saying hello"],1,"Spiders aren't taught. They're born knowing how to spin webs."]];
+
+/* ================= PLAYER ================= */
+const P={peer:null,conn:null,pin:'',name:'',score:0,q:null,answered:false,retry:null,joined:false};
+const pbody=$('#pbody');
+const pset=h=>{pbody.innerHTML=h};
+const pscore=()=>{$('#psc').textContent=P.score+' points'};
+const nmInit=()=>{const g=gateName();if(g){$('#nm').value=g;$('#nm').readOnly=true}};
+nmInit();setTimeout(nmInit,1500);document.addEventListener('classgate:signin',nmInit);
+const jmsg=t=>{$('#jmsg').textContent=t};
+function pConnect(){
+ if(P.conn){try{P.conn.close()}catch(e){}}
+ const go=()=>{
+  const c=P.peer.connect(PREFIX+P.pin,{reliable:true});P.conn=c;
+  const to=setTimeout(()=>{if(!P.joined){jmsg('No game with that PIN. Check the number on the big screen.');$('#jbtn').disabled=false;try{c.close()}catch(e){}}},9000);
+  c.on('open',()=>{c.send({t:'join',name:P.name})});
+  c.on('data',d=>{clearTimeout(to);pData(d)});
+  c.on('close',()=>{if(P.joined&&!P.ended)pLost()});
+  c.on('error',()=>{});
+ };
+ if(P.peer&&P.peer.open)go();
+ else{
+  try{P.peer=new Peer({debug:0})}catch(e){jmsg('Live games can\'t start on this computer.');$('#jbtn').disabled=false;return}
+  P.peer.on('open',go);
+  P.peer.on('error',e=>{if(e.type==='peer-unavailable'){if(!P.joined){jmsg('No game with that PIN. Check the number on the big screen.');$('#jbtn').disabled=false}else pLost()}else if(!P.joined){jmsg('Can\'t reach the game. The school network may be blocking it. Tell Mr. Echols.');$('#jbtn').disabled=false}});
+  P.peer.on('disconnected',()=>{try{P.peer.reconnect()}catch(e){}});
+ }
+}
+function pLost(){if(P.retry)return;pset('<p class="big">Reconnecting…</p><div class="spin"></div><p class="mut">Keep this page open.</p>');P.retry=setInterval(()=>{if(P.conn&&P.conn.open){clearInterval(P.retry);P.retry=null;return}pConnect()},3500)}
+$('#jform').addEventListener('submit',e=>{e.preventDefault();
+ const pin=$('#pin').value.replace(/\D/g,''),name=cap($('#nm').value);
+ if(pin.length!==4){jmsg('Type the 4-number PIN from the big screen.');return}
+ if(!name){jmsg('Type your first name.');return}
+ P.pin=pin;P.name=name;$('#jbtn').disabled=true;jmsg('Joining…');pConnect()});
+function pData(d){
+ if(d.t==='taken'){jmsg(`${d.name} is already playing. Use your own first name.`);$('#jbtn').disabled=false;try{P.conn.close()}catch(e){}return}
+ if(d.t==='kicked'){P.ended=true;show('home');jmsg('You were removed from the game.');$('#jbtn').disabled=false;try{P.conn.close()}catch(e){}return}
+ if(d.t==='welcome'){P.joined=true;if(P.retry){clearInterval(P.retry);P.retry=null}P.score=d.score||0;show('play');$('#pwho').textContent=P.name;pscore();
+  if(!d.q)pset(`<p class="big">You're in, ${esc(P.name)}!</p><p>Look for your name on the big screen.</p><div class="spin"></div>`);return}
+ if(d.t==='lobby'){pset(`<p class="big">Get ready!</p><p>A new game is starting soon.</p><div class="spin"></div>`);return}
+ if(d.t==='q'){P.q=d;P.answered=!!d.done;
+  if(P.answered){pset('<p class="big">Answer locked in!</p><div class="spin"></div>');return}
+  pset(`<p class="mut" style="margin:0 0 6px">Question ${d.i+1} of ${d.n}</p><p class="pq">${esc(d.text)}</p><button class="say" id="psay" style="margin-bottom:12px">Read aloud</button><div class="ptiles">${d.opts.map((o,k)=>`<button class="t${k}" data-k="${k}" aria-label="${SHN[k]}: ${esc(o)}">${SH[k]}<span>${esc(o)}</span></button>`).join('')}</div>`);
+  return}
+ if(d.t==='reveal'){
+  pset(`<div class="res ${d.ok?'ok':'no'}"><b>${d.ok?'Correct!':d.none?'Time\'s up!':'Not this time'}</b><p style="font-size:24px;font-weight:800;margin:10px 0">${d.ok?'+'+d.pts+' points':'The answer: '+esc(d.right)}</p>${d.streak>1?`<p>Answer streak: ${d.streak}</p>`:''}<p style="margin:0">You're in <b style="display:inline;font-size:28px">${ordinal(d.rank)}</b> place${d.behind?` · ${d.behind} points behind ${esc(d.ahead)}`:''}</p></div>`);
+  P.score=d.total;pscore();return}
+ if(d.t==='end'){P.ended=true;P.score=d.total;pscore();
+  pset(`<p class="big">Game over!</p><div class="res ok" style="background:#ffffff22"><b>${ordinal(d.rank)}</b><p style="font-size:22px;font-weight:800">place out of ${d.of}</p><p style="margin:0">${d.total} points · ${d.right} of ${d.n} correct</p></div>`);
+  try{window.ECGrades&&ECGrades.report({quiz:'Science Showdown',score:d.right,total:d.n})}catch(e){}
+  return}
+}
+pbody.addEventListener('click',e=>{
+ if(e.target.id==='psay'&&P.q){speak(P.q.text+'. '+P.q.opts.map((o,k)=>SHN[k]+': '+o).join('. '));return}
+ const b=e.target.closest('.ptiles button');if(!b||P.answered||!P.q)return;
+ P.answered=true;P.conn&&P.conn.send({t:'ans',i:P.q.i,c:+b.dataset.k});
+ pset(`<div style="width:120px;height:120px;border-radius:24px;display:grid;place-items:center;margin:0 auto 16px" class="t${b.dataset.k}">${SH[b.dataset.k]}</div><p class="big">Answer locked in!</p><p class="mut">Waiting for everyone…</p>`);
+});
+const ordinal=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+
+/* ================= HOST ================= */
+const H={peer:null,pin:'',players:new Map(),list:[],i:-1,open:false,start:0,lim:20,timer:null,stats:[]};
+$('#hostbtn').addEventListener('click',()=>{$('#cform').classList.toggle('on');$('#tcode').focus()});
+$('#cform').addEventListener('submit',e=>{e.preventDefault();const c=$('#tcode').value.trim();
+ const chk=window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(c):Promise.resolve(location.protocol==='file:'?'ok':'wrong');
+ chk.then(r=>{if(r==='ok'){$('#tcode').value='';hostStart()}else $('#cmsg').textContent=(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||'That code is not right.'})});
+function hostStart(){
+ show('lobby');H.pin=String(1000+Math.floor(Math.random()*9000));$('#pinshow').textContent='····';$('#netmsg').textContent='Opening the game…';
+ try{H.peer=new Peer(PREFIX+H.pin,{debug:0})}catch(e){$('#netmsg').textContent='Live games can\'t start on this computer.';return}
+ H.peer.on('open',()=>{$('#pinshow').textContent=H.pin;$('#netmsg').textContent=''});
+ H.peer.on('error',e=>{if(e.type==='unavailable-id'){try{H.peer.destroy()}catch(x){}hostStart();return}
+  if(e.type==='peer-unavailable')return;
+  $('#netmsg').textContent='Connection trouble. If students can\'t join, the school network may be blocking live games.'});
+ H.peer.on('disconnected',()=>{try{H.peer.reconnect()}catch(e){}});
+ H.peer.on('connection',c=>{
+  c.on('data',d=>hData(c,d));
+  c.on('close',()=>{H.players.forEach(p=>{if(p.conn===c){p.online=false;drawChips()}})});
+ });
+}
+const online=()=>[...H.players.values()].filter(p=>p.online);
+function curQ(){if(H.i<0||H.i>=H.list.length)return null;const q=H.list[H.i];return{t:'q',i:H.i,n:H.list.length,text:q[2],opts:q[3],lim:H.lim}}
+function hData(c,d){
+ if(d.t==='join'){const name=cap(d.name).slice(0,20);if(!name)return;
+  let p=H.players.get(name.toLowerCase());
+  if(p&&p.online&&p.conn!==c&&p.conn.open){c.send({t:'taken',name});return}
+  if(!p){p={name,score:0,streak:0,right:0,ans:{}};H.players.set(name.toLowerCase(),p)}
+  p.conn=c;p.online=true;
+  const q=H.open?curQ():null;
+  c.send({t:'welcome',score:p.score,q:!!q});
+  if(q)c.send(Object.assign(q,{done:p.ans[H.i]!=null}));
+  drawChips();if(H.open)countAns();return}
+ if(d.t==='ans'){const p=[...H.players.values()].find(x=>x.conn===c);
+  if(!p||!H.open||d.i!==H.i||p.ans[H.i]!=null)return;
+  const c2=+d.c;if(!(c2>=0&&c2<4))return;
+  p.ans[H.i]={c:c2,ms:Date.now()-H.start};countAns();
+  if(online().every(x=>x.ans[H.i]!=null))reveal()}
+}
+function drawChips(){const ps=[...H.players.values()];
+ $('#chips').innerHTML=ps.map(p=>`<button class="${p.online?'':'off'}" data-n="${esc(p.name.toLowerCase())}" aria-label="Remove ${esc(p.name)}">${esc(p.name)}</button>`).join('');
+ const n=online().length;$('#pcount').textContent=n+(n===1?' player':' players');$('#startbtn').disabled=n<1}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=H.players.get(b.dataset.n);if(!p)return;
+ try{p.conn&&p.conn.send({t:'kicked'})}catch(x){}H.players.delete(b.dataset.n);drawChips()});
+$('#startbtn').addEventListener('click',()=>{
+ const tp=$('#topic').value,n=+$('#howmany').value;H.lim=+$('#secs').value;
+ H.list=shuffle(Q.filter(q=>tp==='all'||q[0]===tp)).slice(0,n);
+ H.players.forEach(p=>{p.score=0;p.streak=0;p.right=0;p.ans={}});H.i=-1;next()});
+function next(){H.i++;if(H.i>=H.list.length){finish();return}ask()}
+function ask(){
+ const q=H.list[H.i];H.open=true;H.start=Date.now();
+ show('hq');$('#qnum').textContent=`Question ${H.i+1} of ${H.list.length}`;$('#hqt').textContent=q[2];
+ $('#htiles').innerHTML=q[3].map((o,k)=>`<div class="tile t${k}">${SH[k]}<span>${esc(o)}</span></div>`).join('');
+ $('#why').style.display='none';$('#nextbtn').hidden=true;$('#skipbtn').hidden=false;$('#acount').textContent='0';
+ const msg=curQ();online().forEach(p=>{try{p.conn.send(msg)}catch(e){}});
+ clearInterval(H.timer);
+ const tick=()=>{const left=Math.max(0,H.lim-(Date.now()-H.start)/1000);$('#clock').textContent=Math.ceil(left);$('#tfill').style.width=(left/H.lim*100)+'%';if(left<=0)reveal()};
+ tick();H.timer=setInterval(tick,200);
+}
+function countAns(){$('#acount').textContent=online().filter(p=>p.ans[H.i]!=null).length+[...H.players.values()].filter(p=>!p.online&&p.ans[H.i]!=null).length}
+$('#skipbtn').addEventListener('click',()=>reveal());
+$('#hsay').addEventListener('click',()=>{const q=H.list[H.i];if(q)speak(q[2]+'. '+q[3].map((o,k)=>SHN[k]+': '+o).join('. '))});
+function ranked(){return [...H.players.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name))}
+function reveal(){
+ if(!H.open)return;H.open=false;clearInterval(H.timer);$('#clock').textContent='0';$('#tfill').style.width='0%';
+ const q=H.list[H.i],cor=q[4],lim=H.lim*1000,cnt=[0,0,0,0];
+ H.players.forEach(p=>{const a=p.ans[H.i];p.last=0;
+  if(a){cnt[a.c]++;if(a.c===cor){p.streak++;p.right++;p.last=Math.round(1000*(1-Math.min(a.ms,lim)/lim/2))+Math.min(100*(p.streak-1),500);p.score+=p.last}else p.streak=0}else p.streak=0});
+ [...$('#htiles').children].forEach((t,k)=>{t.classList.toggle('dim',k!==cor);t.insertAdjacentHTML('beforeend',`<span class="n">${cnt[k]}</span>`+(k===cor?'<span class="ck" aria-label="correct">✓</span>':''))});
+ $('#why').style.display='block';$('#why').innerHTML=`<b>Why:</b> ${esc(q[5])} <span class="mut">(${esc(q[1])})</span>`;
+ $('#skipbtn').hidden=true;const nb=$('#nextbtn');nb.hidden=false;nb.textContent='Leaderboard';
+ const r=ranked();
+ r.forEach((p,k)=>{if(!p.online)return;const a=p.ans[H.i],ah=k>0?r[k-1]:null;
+  try{p.conn.send({t:'reveal',ok:!!a&&a.c===cor,none:!a,pts:p.last,total:p.score,streak:p.streak,rank:k+1,right:q[3][cor],behind:ah?ah.score-p.score:0,ahead:ah?ah.name:''})}catch(e){}});
+}
+$('#nextbtn').addEventListener('click',()=>{
+ const r=ranked().slice(0,5);
+ $('#rows').innerHTML=r.map((p,k)=>`<div class="row"><i>${k+1}</i><span>${esc(p.name)}</span>${p.last?`<small>+${p.last}</small>`:''}<b>${p.score}</b></div>`).join('')||'<p>No players yet.</p>';
+ $('#contbtn').textContent=H.i>=H.list.length-1?'Final results':'Next question';show('board')});
+$('#contbtn').addEventListener('click',next);
+function finish(){
+ const r=ranked(),n=H.list.length;
+ r.forEach((p,k)=>{if(p.online)try{p.conn.send({t:'end',rank:k+1,of:r.length,total:p.score,right:p.right,n})}catch(e){}});
+ const slot=(p,c,pl)=>p?`<div class="${c}"><b>${esc(p.name)}</b><span>${p.score} pts</span><span class="place">${pl}</span></div>`:`<div class="${c}" style="opacity:.25"><span class="place">${pl}</span></div>`;
+ $('#pod').innerHTML=slot(r[1],'p2',2)+slot(r[0],'p1',1)+slot(r[2],'p3',3);
+ $('#allres').innerHTML=r.map((p,k)=>`<div class="row"><i>${k+1}</i><span>${esc(p.name)}</span><small>${p.right}/${n} right</small><b>${p.score}</b></div>`).join('');
+ show('podium')}
+$('#againbtn').addEventListener('click',()=>{H.i=-1;H.open=false;online().forEach(p=>{try{p.conn.send({t:'lobby'})}catch(e){}});show('lobby');drawChips()});
+}
+</script>
+</body>
+</html>
