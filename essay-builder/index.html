@@ -317,6 +317,7 @@ mark.pu{background:#ffd5c8;color:#7a1d05;border-radius:3px;padding:0 3px;font-we
     <label>My topic<select id="tp"></select></label>
     <button id="go">Start writing</button>
   </div>
+  <div class="resume" id="resume" hidden></div>
   <div class="notice"><b>Remember:</b> This is where you plan and practice your essay. You will also turn in a <b>written copy of your essay on paper</b>, and that is the copy Mr. Echols will grade.
     <div class="cursive"><b>✍️ Try to write your paper copy in cursive.</b> Make it easy to read:
      <ul><li>Use a pencil or dark pen, and press firmly.</li><li>Write on every other line and leave a space between words.</li><li>Close your loops: a, o, d and g should not look like u or c.</li><li>Make every period, comma and question mark big enough to see.</li><li>Cross your t’s and dot your i’s.</li></ul></div></div>
@@ -340,7 +341,16 @@ textarea.lines{display:block;width:100%;min-height:132px;resize:vertical;font-si
 details.model{background:var(--paper);border-radius:12px;border:2px solid var(--rule);margin-top:4px}
 details.model summary{cursor:pointer;padding:10px 14px;font-weight:600;min-height:44px;display:flex;align-items:center}
 details.model p{margin:0;padding:0 16px 14px;font-size:18px;line-height:1.8;text-indent:2em}
-.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0 40px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:2px solid var(--rule);margin-bottom:40px}
+.actions .count{font-size:15px}
+.savedmsg{color:var(--green);font-size:14px;font-weight:600}
+#save{border-color:var(--green)}
+.resume{background:var(--card);border:2px solid var(--green);border-radius:16px;padding:14px 18px;margin:4px 0 14px}
+.resume[hidden]{display:none}
+.resume h3{font-size:21px;margin-bottom:8px}
+.resume .rl{display:flex;flex-wrap:wrap;gap:10px}
+.resume button{display:grid;text-align:left;gap:2px;min-height:auto;padding:10px 14px;font-weight:600}
+.resume button small{font-weight:400;font-size:13px;opacity:.9}
 .actions .count{margin-right:auto;color:var(--soft)}
 .readall{background:var(--paper);border:2px solid var(--rule);border-radius:16px;padding:24px 28px;margin-bottom:20px}
 .readall p{font-size:19px;line-height:1.9;text-indent:2.2em;margin:0 0 12px}
@@ -417,7 +427,8 @@ details.model p{margin:0;padding:0 16px 14px;font-size:18px;line-height:1.8;text
   <div id="paras"></div>
   <div id="readall" class="readall" hidden></div>
   <div class="actions">
-    <span class="count" id="count"></span>
+    <span class="count"><span id="count"></span><br><b id="saved" class="savedmsg"></b></span>
+    <button id="save" class="ghost">💾 Save my work</button>
     <button class="ghost" id="read">Read my whole essay</button>
     <button class="ghost" id="mypdf">Download my PDF</button>
     <button id="turnin">Turn it in</button>
@@ -746,16 +757,52 @@ function renderTopicSelects(){
 
 /* ---------- writing ---------- */
 const lsKey=(n,t)=>'essay:'+n.trim().toLowerCase()+':'+t;
-function openEssay(){
+function openEssay(resume){
   const name=$('#nm').value.trim(), topicId=$('#tp').value;
   if(!name){toast('Type your name first.');$('#nm').focus();return}
   LS.set('essay:last',{name,topicId});
-  cur=LS.get(lsKey(name,topicId))||{id:rid(),name,topicId,parts:{},status:'draft',updated:0};
+  const local=LS.get(lsKey(name,topicId));
+  cur=local||{id:rid(),name,topicId,parts:{},status:'draft',updated:0};
   cur.name=name;
   $('#readall').hidden=true;
-  renderWrite(true);
+  renderWrite(true);showSaved();renderResume();
+  if(resume===true&&cur.updated)goToSpot();
+  if(!local&&db&&!demo)fetchSaved(name,topicId,resume===true);
 }
-$('#go').addEventListener('click',openEssay);
+/* every essay this student saved on this computer, newest first */
+function savedList(name){
+  const n=String(name||'').trim().toLowerCase(),out=[];if(!n)return out;
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(!k||!k.startsWith('essay:'+n+':'))continue;const e=LS.get(k);if(e&&e.topicId&&e.updated)out.push(e)}}catch(e){}
+  return out.sort((a,b)=>b.updated-a.updated)}
+const when=t=>{const d=new Date(t),now=new Date();return d.toDateString()===now.toDateString()?'today at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})};
+function renderResume(){
+  const list=savedList($('#nm').value).filter(e=>!cur||e.topicId!==cur.topicId||e.name.toLowerCase()!==cur.name.toLowerCase()||!cur.updated);
+  const box=$('#resume');
+  if(!list.length){box.hidden=true;return}
+  box.hidden=false;
+  box.innerHTML=`<h3>${cur?'Your other saved essays:':'Welcome back, '+esc(list[0].name)+'! Pick up where you left off:'}</h3><div class="rl">${list.map(e=>{const L=PL(e),n=L.filter(p=>paraDone(e,p)).length;
+    return `<button type="button" data-resume="${esc(e.topicId)}">${esc(topicById(e.topicId).title)}<small>${n} of ${L.length} paragraphs · saved ${esc(when(e.updated))}${e.status==='in'?' · turned in':''}</small></button>`}).join('')}</div>`;
+}
+$('#resume').addEventListener('click',e=>{const b=e.target.closest('[data-resume]');if(!b)return;$('#tp').value=b.dataset.resume;openEssay(true)});
+$('#nm').addEventListener('input',()=>{if(!cur)renderResume()});
+/* jump to the first part that still needs writing */
+function goToSpot(){
+  const ta=[...document.querySelectorAll('#paras textarea.lines[data-k]')].find(t=>!t.value.trim());
+  if(!ta){toast('Every part is written. Read it over, then turn it in!');return}
+  const card=ta.closest('.part');setTimeout(()=>{const y=card.getBoundingClientRect().top+window.scrollY-20;window.scrollTo({top:y,behavior:'smooth'});try{ta.focus({preventScroll:true})}catch(e){}},150);
+  toast('Welcome back! Here is where you left off.')}
+/* Claude version: an essay saved on another computer */
+async function fetchSaved(name,topicId,resume){
+  try{const q=await db.collection('essays').where('name','==',name).get();
+    const hit=q.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.topicId===topicId).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+    if(!hit||!cur||cur.updated||cur.name!==name||cur.topicId!==topicId)return;
+    cur={id:hit.id,name,topicId,parts:hit.parts||{},brain:hit.brain,research:hit.research||[],status:hit.status||'draft',updated:hit.updated||0};
+    LS.set(lsKey(name,topicId),cur);renderWrite(true);showSaved();if(resume)goToSpot();else toast('Found your saved essay. Keep going!');
+  }catch(e){}
+}
+function showSaved(){const el=$('#saved');if(el)el.textContent=cur&&cur.updated?'Saved ✓ '+when(cur.updated):''}
+$('#go').addEventListener('click',()=>openEssay());
 $('#tp').addEventListener('change',()=>{if(cur&&$('#nm').value.trim())openEssay();else renderPrompt()});
 
 function renderPrompt(){
@@ -1014,11 +1061,13 @@ $('#paras').addEventListener('click',e=>{const b=e.target.closest('[data-start]'
 function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,2500)}
 async function saveNow(){
   if(!cur)return;clearTimeout(saveTimer);
-  cur.updated=Date.now();LS.set(lsKey(cur.name,cur.topicId),cur);
+  cur.updated=Date.now();LS.set(lsKey(cur.name,cur.topicId),cur);showSaved();
   if(demo||!db)return;
   try{await db.doc('essays/'+cur.id).set({name:cur.name,topicId:cur.topicId,parts:cur.parts,brain:cur.brain||{},research:cur.research||[],status:cur.status,updated:cur.updated})}
   catch(err){$('#status').textContent='Could not reach the class dashboard. Your work is still saved on this computer.'}
 }
+$('#save').addEventListener('click',async()=>{if(!cur)return toast('Start your essay first.');await saveNow();
+  toast(demo?'Saved on this computer (demo).':'Saved! Next time, type your name and press your essay under “Welcome back” to keep going.')});
 $('#turnin').addEventListener('click',async()=>{if(!cur)return toast('Start your essay first.');
   const left=PL(cur).filter(p=>!paraDone(cur,p)).map(p=>p.name);
   cur.status='in';await saveNow();updateChecks();
@@ -1375,7 +1424,7 @@ function siteName(){try{return (window.ClassGate&&ClassGate.name&&ClassGate.name
 /* ---------- start ---------- */
 const last=LS.get('essay:last');
 renderTopicSelects();
-if(last){$('#nm').value=last.name;if(topics().some(t=>t.id===last.topicId))$('#tp').value=last.topicId;openEssay()}else renderWrite();
+if(last){$('#nm').value=last.name;if(topics().some(t=>t.id===last.topicId))$('#tp').value=last.topicId;openEssay(true)}else renderWrite();
 $('#demo').checked=true;setStatus();
 $('#siterefresh').addEventListener('click',()=>loadSiteEssays());
 $('#dg-code').addEventListener('click',()=>askCode('Enter the teacher code to open the dashboard.'));
@@ -1389,7 +1438,7 @@ $('#dg-code').addEventListener('click',()=>askCode('Enter the teacher code to op
     /* the class sign-in gate gives the student's first name */
     const fill=()=>{const n=siteName();if(!n)return false;const box=$('#nm');
       if(!isTeacher&&!demo){box.readOnly=true}
-      if(box.value.trim().toLowerCase()!==n.toLowerCase()&&!isTeacher&&!demo){box.value=n;openEssay()}else if(!box.value){box.value=n;openEssay()}
+      if(box.value.trim().toLowerCase()!==n.toLowerCase()&&!isTeacher&&!demo){box.value=n;openEssay(true)}else if(!box.value){box.value=n;openEssay()}
       return true};
     if(!fill()){const iv=setInterval(()=>{if(fill())clearInterval(iv)},800)}
     setStatus();renderAll();return}
