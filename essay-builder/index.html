@@ -248,7 +248,7 @@ input,select{min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;bo
 </script>
 <!-- /Class sign-in gate -->
 <link rel="stylesheet" href="/shared/brand.css">
-<script src="/shared/frame.js" data-app="Essay Builder" data-subject="ela" data-tags="Grades 4–5|W.4.1|W.5.1|W.4.2|W.5.2|L.4.2|L.5.2" data-guest="#nm"></script>
+<script src="/shared/frame.js" data-app="Essay Builder" data-subject="ela" data-tags="Grades 4–5|W.4.1|W.5.1|W.4.2|W.5.2|W.4.7|W.5.7|L.4.2|L.5.2" data-guest="#nm"></script>
 </head>
 <body>
 
@@ -379,6 +379,36 @@ details.model p{margin:0;padding:0 16px 14px;font-size:18px;line-height:1.8;text
 .lab3 p b{display:inline-block;min-width:68px;color:#fff;border-radius:6px;padding:0 8px;margin-right:8px;font-size:13px;text-align:center}
 </style>
   <section class="brain" id="brain" hidden></section>
+<style>
+.research>h2{background:#2f5fa8}
+.rsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 4px;padding:0;list-style:none;counter-reset:r}
+.rsteps li{background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px;counter-increment:r}
+.rsteps li b{display:block;font-size:17px}
+.rsteps li b::before{content:counter(r) ". "}
+.rex{display:grid;gap:10px;margin-top:6px}
+.rex .box{border-radius:12px;padding:12px 16px;background:var(--card);font-size:16px}
+.rex .box h4{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--soft)}
+.rex .src{background:var(--paper);border:2px solid var(--rule)}
+.rex .bad{border-left:5px solid var(--tom)}
+.rex .good{border-left:5px solid var(--green)}
+.rex .use{background:var(--sun)}
+.rex .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.rform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rform label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.rform .full{grid-column:1/-1}
+.rform textarea{min-height:88px;padding:10px;border-radius:10px;border:2px solid var(--rule);background:var(--paper);font-size:17px;width:100%}
+@media(max-width:600px){.rform{grid-template-columns:minmax(0,1fr)}}
+.rlist{display:grid;gap:8px;margin-top:12px}
+.rnote{background:var(--card);border-radius:12px;padding:10px 14px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.rnote p{margin:0;flex:1 1 260px;font-size:16px}
+.rnote small{color:var(--soft)}
+.rnote button{min-height:34px;padding:0 10px;font-size:13px}
+.rnotes{background:#e8f0fb;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+:root[data-theme=dark] .rnotes{background:#1c2a3e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rnotes{background:#1c2a3e}}
+.rnotes ul{margin:4px 0 0;padding-left:20px}
+</style>
+  <section class="brain research" id="research" hidden></section>
   <div id="paras"></div>
   <div id="readall" class="readall" hidden></div>
   <div class="actions">
@@ -751,22 +781,24 @@ function grow(t){t.style.height='auto';t.style.height=Math.max(132,t.scrollHeigh
 
 function renderWrite(fresh){
   renderPrompt();renderMap();
-  if(!cur){$('#brain').hidden=true;$('#paras').innerHTML='<div class="para"><div class="pbody"><p>Type your name, pick your topic, and press <b>Start writing</b>. Your essay will be broken into small parts so you can write one piece at a time.</p></div></div>';$('#count').textContent='';return}
+  if(!cur){$('#brain').hidden=true;$('#research').hidden=true;$('#paras').innerHTML='<div class="para"><div class="pbody"><p>Type your name, pick your topic, and press <b>Start writing</b>. Your essay will be broken into small parts so you can write one piece at a time.</p></div></div>';$('#count').textContent='';return}
   if(!fresh&&$('#paras').dataset.for===cur.id+cur.topicId){updateChecks();return}
   const t=topicById(cur.topicId);
   $('#paras').dataset.for=cur.id+cur.topicId;
-  renderBrain(t);
+  renderBrain(t);renderResearch(t);
   $('#paras').innerHTML=PL(cur).map((p,i)=>`
    <article class="para" id="p-${p.k}">
     <h2 style="background:${p.color}">${i+1}. ${esc(p.name)} <span>${esc(p.job)}</span></h2>
     <div class="pbody">
      ${p.k==='intro'?introLesson(t):''}
+     ${p.k.startsWith('body')?`<div class="rnotes" data-rn="${p.k}" hidden></div>`:''}
      ${p.parts.map(x=>{const k=p.k+'_'+x.k;return `<div class="part">
       <div class="lab"><b>${esc(x.label)}</b><em>${esc(x.tip)}</em><span class="ok" data-ok="${k}"></span><button class="starter" type="button" data-start="${k}">Use starter: “${esc(x.starter)}”</button></div>
       <textarea class="lines" data-k="${k}" aria-label="${esc(p.name+': '+x.label)}" placeholder="${esc(x.starter)}"></textarea></div>`}).join('')}
      ${t.examples&&t.examples[p.k]?`<details class="model"><summary>See an example ${esc(p.name.toLowerCase())}</summary><p style="text-indent:0;font-size:15px;padding-bottom:6px"><mark class="tr">Blue</mark> = transition words. <mark class="pu">,</mark> = punctuation.</p><p>${hiEx(t.examples[p.k])}</p></details>`:''}
     </div></article>`).join('');
   document.querySelectorAll('textarea.lines').forEach(ta=>{ta.value=cur.parts[ta.dataset.k]||'';grow(ta)});
+  drawResearch();
   updateChecks();
 }
 /* ---------- brainstorm + introduction lesson ---------- */
@@ -889,6 +921,79 @@ $('#brain').addEventListener('click',e=>{
   }
 });
 
+/* ---------- research lesson + notes ---------- */
+const sourcesOf=e=>[...new Set((Array.isArray(e.research)?e.research:[]).map(n=>String(n.src||'').trim()).filter(Boolean))];
+const REX={
+ recess:{q:'How much exercise do kids need each day?',where:'A health website from the government (it ends in .gov)',
+  says:'Children and teens ages 6 to 17 should get at least 60 minutes of physical activity every day.',
+  bad:'Children and teens ages 6 to 17 should get at least 60 minutes of physical activity every day.',
+  good:'kids 6–17 → 60 min exercise every day',para:'Body paragraph 2 (healthy)',
+  use:'For example, health experts say kids need at least 60 minutes of exercise every day, and a longer recess gives us more of that time.'},
+ pet:{q:'How long do guinea pigs live, and what do they need?',where:'An animal-care book from the school library',
+  says:'Guinea pigs usually live about five to seven years. They are social animals and are happier when they live with a friend.',
+  bad:'Guinea pigs usually live about five to seven years. They are social animals and are happier when they live with a friend.',
+  good:'live 5–7 yrs · social · happier w/ a friend',para:'Body paragraph 2 (easy to care for)',
+  use:'For example, guinea pigs live about five to seven years, so our class could care for one for a long time.'},
+ rocks:{q:'How does igneous rock form?',where:'A science book from the library or the online encyclopedia your school uses',
+  says:'Igneous rock forms when magma or lava cools and hardens. Granite cools slowly underground, while basalt cools quickly at the surface.',
+  bad:'Igneous rock forms when magma or lava cools and hardens. Granite cools slowly underground, while basalt cools quickly at the surface.',
+  good:'igneous = melted rock cools + hardens · granite: slow, underground · basalt: fast, on top',para:'Body paragraph 1 (how rocks form)',
+  use:'For example, granite forms when melted rock cools slowly deep underground.'}};
+function renderResearch(t){
+  if(!Array.isArray(cur.research))cur.research=[];
+  const x=REX[t.id]||REX.rocks,L=PL(cur).filter(p=>p.k.startsWith('body'));
+  $('#research').hidden=false;
+  $('#research').innerHTML=`<h2>Step 2: Research your topic <span>Find facts and examples that prove your reasons.</span></h2>
+  <div class="bsteps">
+   <div class="bstep"><span class="bnum">?</span><div><h3>How to research</h3>
+    <ol class="rsteps">
+     <li><b>Ask a question</b>Turn each reason into a question you want answered.</li>
+     <li><b>Find a good source</b>Library books, your school’s online encyclopedia, or websites ending in .gov or .edu. Ask: Who wrote this? Is it a fact or an opinion?</li>
+     <li><b>Take notes</b>Write key words in your own words. Never copy whole sentences.</li>
+     <li><b>Write down the source</b>The book title or website name, so readers can check it.</li>
+     <li><b>Sort your notes</b>Decide which body paragraph each fact helps.</li>
+    </ol></div></div>
+   <div class="bstep"><span class="bnum">★</span><div><h3>Watch an example${REX[t.id]?'':' (rocks)'}</h3>
+    <p class="why">Here is how a student researched one reason, from question to sentence.</p>
+    <div class="rex">
+     <div class="box"><h4>1. My question</h4>${esc(x.q)}</div>
+     <div class="box src"><h4>2. Where I looked</h4>${esc(x.where)}<br><i>The source says:</i> “${esc(x.says)}”</div>
+     <div class="two">
+      <div class="box bad"><h4>3. ✗ Not a note: copied word for word</h4>${esc(x.bad)}</div>
+      <div class="box good"><h4>3. ✓ A good note: key words in my own words</h4>${esc(x.good)}</div>
+     </div>
+     <div class="box"><h4>4–5. Source written down, note sorted</h4>Source: ${esc(x.where.toLowerCase())} · Goes in: ${esc(x.para)}</div>
+     <div class="box use"><h4>In my essay</h4>${esc(x.use)}</div>
+    </div><p class="why" style="margin-top:8px">The example sentence is a model. Find your own facts for your essay.</p></div></div>
+   <div class="bstep"><span class="bnum">✎</span><div><h3>My research notes</h3>
+    <p class="why">Add one note for each fact you find. Your notes show up inside the body paragraph you pick.</p>
+    <form class="rform" id="rform">
+     <label class="full">My question<input id="r-q" autocomplete="off" placeholder="How much exercise do kids need?"></label>
+     <label>Where I found it (book title or website)<input id="r-src" autocomplete="off" placeholder="Book title or website name"></label>
+     <label>This fact helps<select id="r-para">${L.map((p,i)=>`<option value="${p.k}">${esc(p.name)}${cur.brain&&cur.brain.picks&&cur.brain.picks[i]?' – '+esc(cur.brain.picks[i]):''}</option>`).join('')}</select></label>
+     <label class="full">My note (key words in my own words)<textarea id="r-note" placeholder="kids 6–17 → 60 min exercise every day"></textarea></label>
+     <div class="full" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="submit">Add my note</button><span class="why" id="r-warn" style="margin:0"></span></div>
+    </form>
+    <div class="rlist" id="r-list"></div></div></div>
+  </div>`;
+  drawResearch();
+}
+function drawResearch(){
+  const L=PL(cur),name=k=>(L.find(p=>p.k===k)||{name:'Body paragraph'}).name,R=cur.research||[];
+  const box=$('#r-list');if(box)box.innerHTML=R.length?R.map((n,i)=>`<div class="rnote"><p>${esc(n.note)}</p><small>${esc(name(n.para))}${n.src?' · '+esc(n.src):''}</small><button type="button" class="ghost" data-rdel="${i}">Remove</button></div>`).join(''):'<span class="why">No notes yet.</span>';
+  document.querySelectorAll('[data-rn]').forEach(d=>{const mine=R.filter(n=>n.para===d.dataset.rn);d.hidden=!mine.length;
+    d.innerHTML=mine.length?`<b>My research notes for this paragraph</b> (turn one into your example sentence)<ul>${mine.map(n=>`<li>${esc(n.note)}${n.src?` <small>(${esc(n.src)})</small>`:''}</li>`).join('')}</ul>`:''});
+}
+$('#research').addEventListener('input',e=>{if(e.target.id!=='r-note')return;const n=e.target.value.trim().split(/\s+/).filter(Boolean).length;
+  $('#r-warn').textContent=n>20?'That’s a lot of words. Notes are key words, not whole sentences. Did you copy?':''});
+$('#research').addEventListener('submit',e=>{if(e.target.id!=='rform')return;e.preventDefault();
+  const note=$('#r-note').value.trim(),src=$('#r-src').value.trim();
+  if(!note)return toast('Write your note first.');
+  if(!src)return toast('Write where you found it. Good researchers always write down the source.');
+  cur.research.push({q:$('#r-q').value.trim().slice(0,200),src:src.slice(0,200),note:note.slice(0,600),para:$('#r-para').value});
+  $('#r-note').value='';$('#r-q').value='';$('#r-warn').textContent='';drawResearch();queueSave();toast('Note added. Find it inside '+($('#r-para').selectedOptions[0]||{}).textContent+'.')});
+$('#research').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b)return;cur.research.splice(+b.dataset.rdel,1);drawResearch();queueSave()});
+
 function updateChecks(){
   if(!cur)return;
   document.querySelectorAll('[data-ok]').forEach(s=>{const c=checkPart(cur.parts[s.dataset.ok]||'');s.textContent=c==='ok'?'✓ done':c;s.className=c==='ok'?'ok':'fix'});
@@ -906,7 +1011,7 @@ async function saveNow(){
   if(!cur)return;clearTimeout(saveTimer);
   cur.updated=Date.now();LS.set(lsKey(cur.name,cur.topicId),cur);
   if(demo||!db)return;
-  try{await db.doc('essays/'+cur.id).set({name:cur.name,topicId:cur.topicId,parts:cur.parts,brain:cur.brain||{},status:cur.status,updated:cur.updated})}
+  try{await db.doc('essays/'+cur.id).set({name:cur.name,topicId:cur.topicId,parts:cur.parts,brain:cur.brain||{},research:cur.research||[],status:cur.status,updated:cur.updated})}
   catch(err){$('#status').textContent='Could not reach the class dashboard. Your work is still saved on this computer.'}
 }
 $('#turnin').addEventListener('click',async()=>{if(!cur)return toast('Start your essay first.');
@@ -916,7 +1021,7 @@ $('#turnin').addEventListener('click',async()=>{if(!cur)return toast('Start your
   toast((left.length?`Turned in! Still empty: ${left.join(', ')}. You can keep working on it.`:'Turned in! Great work.')+' Don’t forget to turn in your written copy on paper for grading.');if(demo)renderDash()});
 $('#read').addEventListener('click',()=>{if(!cur)return toast('Start your essay first.');const r=$('#readall');
   r.hidden=!r.hidden;if(r.hidden)return;const t=topicById(cur.topicId);
-  r.innerHTML=`<h2 style="margin-bottom:14px">${esc(t.title)}</h2>`+PL(cur).map(p=>{const s=paraText(cur,p);return s?`<p>${esc(s)}</p>`:`<p class="empty">${esc(p.name)} is not written yet.</p>`}).join('');
+  r.innerHTML=`<h2 style="margin-bottom:14px">${esc(t.title)}</h2>`+PL(cur).map(p=>{const s=paraText(cur,p);return s?`<p>${esc(s)}</p>`:`<p class="empty">${esc(p.name)} is not written yet.</p>`}).join('')+(sourcesOf(cur).length?`<p style="text-indent:0;font-size:16px"><b>Sources:</b> ${esc(sourcesOf(cur).join('; '))}</p>`:'');
   r.scrollIntoView({behavior:'smooth',block:'start'})});
 $('#mypdf').addEventListener('click',()=>{if(!cur)return toast('Start your essay first.');savePdf([cur],fileName(cur.name))});
 
@@ -940,6 +1045,8 @@ function buildPdf(list){
       doc.splitTextToSize(s?'        '+s:'(not written yet)',W).forEach(l=>{need(20);doc.text(l,M,y);y+=20});y+=10;
     });
     doc.setTextColor(20);
+    const srcs=sourcesOf(e);if(srcs.length&&e.status!=='paper'){need(30);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(31,107,79);doc.text('SOURCES',M,y);y+=15;doc.setFont('helvetica','normal');doc.setTextColor(20);
+      srcs.forEach(x=>doc.splitTextToSize('- '+x,W).forEach(l=>{need(15);doc.text(l,M,y);y+=15}));y+=10}
     if(fb.text){const ls=doc.splitTextToSize(fb.text,W-24);need(ls.length*16+40);
       doc.setFillColor(255,243,191);doc.roundedRect(M,y,W,ls.length*16+34,8,8,'F');
       doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('FEEDBACK FROM MR. ECHOLS',M+12,y+18);
@@ -1012,6 +1119,7 @@ function renderViewer(){
   const fb=fbFor(e.id),t=topicById(e.topicId);
   $('#viewer').innerHTML=`<div class="viewer"><h3>${esc(e.name)}</h3>
    <div class="meta">${esc(t.title)} · ${words(e)} words · ${e.status==='in'?'Turned in':'Still writing'}${e.updated?' · last saved '+esc(new Date(e.updated).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):''}</div>
+   ${sourcesOf(e).length?`<p style="text-indent:0;font-size:15px"><b>Sources:</b> ${esc(sourcesOf(e).join('; '))} · ${(e.research||[]).length} research notes</p>`:''}
    ${e.brain&&Array.isArray(e.brain.picks)&&e.brain.picks.length?`<p style="text-indent:0;font-size:15px"><b>Brainstorm:</b> ${esc(e.brain.opinion||'')} · best ideas: ${esc(e.brain.picks.join(' · '))}</p>`:''}
    ${e.status==='paper'?'<p style="text-indent:0;color:var(--soft)">This student has a graded paper copy but has not written online.</p>':PL(e).map(p=>{const s=paraText(e,p);return `<h4 style="color:${p.color}">${esc(p.name)}</h4>${s?`<p>${esc(s)}</p>`:'<p style="text-indent:0;color:var(--soft)">Not written yet.</p>'}`}).join('')}
    ${gradedFor(e)?gradeHtml(gradedFor(e),false):''}
@@ -1198,7 +1306,7 @@ $('#copytpl').addEventListener('click',async()=>{try{await navigator.clipboard.w
 /* ---------- class website (derwood67.github.io) ---------- */
 let watchUrlP=null;
 function watchUrl(){if(!watchUrlP)watchUrlP=fetch('/classgate.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(j&&j.watchUrl||'')?j.watchUrl:'').catch(()=>'');return watchUrlP}
-const essayText=e=>PL(e).map(p=>p.name+':\n'+(paraText(e,p)||'(not written yet)')).join('\n\n');
+const essayText=e=>PL(e).map(p=>p.name+':\n'+(paraText(e,p)||'(not written yet)')).join('\n\n')+(sourcesOf(e).length?'\n\nSources:\n'+sourcesOf(e).join('\n'):'');
 async function sendToTeacher(){
   const u=await watchUrl();if(!u)return toast('Saved on this Chromebook. It could not be sent to Mr. Echols right now.');
   const t=topicById(cur.topicId);
