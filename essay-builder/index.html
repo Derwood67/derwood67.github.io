@@ -6,7 +6,7 @@
 <title>Essay Builder</title>
 <meta name="claude:search" content="An interactive five-paragraph essay template for first-time essay writers. Students pick a topic, then fill in each part of the introduction, three body paragraphs and conclusion on wide lined writing spaces, with sentence starters and model paragraphs. A teacher dashboard shows each student's progress, takes feedback and scores, prints a PDF per student, and lets the teacher add new topics with examples. Includes a demo mode with sample students.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Fredoka:wght@500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#10201a);--ink:light-dark(#14231d,#eef4f0);--soft:light-dark(#53645c,#a9bbb2);--green:#1f6b4f;--sun:light-dark(#fff3bf,#3a3417);--tom:#e0532f;--line:light-dark(#b8c6e4,#33465f);--card:light-dark(#f6f8f7,#172b23);--paper:light-dark(#ffffff,#0f1c17);--rule:light-dark(#dfe6e2,#2a3d35)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -297,6 +297,9 @@ nav button[aria-pressed=true]{background:#fff;color:var(--green);border-color:#f
 @media(max-width:700px){.map{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.map button{min-height:64px;padding:8px}.map button span{display:none}.map button b{font-size:14px}}
 .flow{font-size:15px;color:var(--soft);margin:-14px 0 22px}
 .notice{border:3px solid var(--tom);border-radius:16px;padding:14px 20px;margin:4px 0 12px;font-size:17px}
+.cursive{margin-top:10px;padding-top:10px;border-top:2px dashed var(--rule);font-size:16px}
+.cursive b{font-family:"Dancing Script",Fredoka,cursive;font-size:22px;font-weight:600}
+.cursive ul{margin:4px 0 0;padding-left:22px;columns:2 260px}
 .focus{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:-8px 0 20px}
 .focus div{background:var(--card);border:2px solid var(--rule);border-radius:16px;padding:14px 18px}
 .focus h3{font-size:20px;margin-bottom:6px}
@@ -314,7 +317,9 @@ mark.pu{background:#ffd5c8;color:#7a1d05;border-radius:3px;padding:0 3px;font-we
     <label>My topic<select id="tp"></select></label>
     <button id="go">Start writing</button>
   </div>
-  <div class="notice"><b>Remember:</b> This is where you plan and practice your essay. You will also turn in a <b>written copy of your essay on paper</b>, and that is the copy Mr. Echols will grade.</div>
+  <div class="notice"><b>Remember:</b> This is where you plan and practice your essay. You will also turn in a <b>written copy of your essay on paper</b>, and that is the copy Mr. Echols will grade.
+    <div class="cursive"><b>✍️ Try to write your paper copy in cursive.</b> Make it easy to read:
+     <ul><li>Use a pencil or dark pen, and press firmly.</li><li>Write on every other line and leave a space between words.</li><li>Close your loops: a, o, d and g should not look like u or c.</li><li>Make every period, comma and question mark big enough to see.</li><li>Cross your t’s and dot your i’s.</li></ul></div></div>
   <div class="prompt" id="prompt"></div>
   <div class="focus" id="focus" hidden></div>
   <div class="map" id="map" aria-label="Essay structure"></div>
@@ -701,7 +706,7 @@ demoGraded.push({id:'demo-paper-nia',name:'Nia B.',topicId:'rocks',created:Date.
   scores:{structure:4,transitions:3,punctuation:2,sentences:2},overall:3,
   strengths:['You have all 4 paragraphs in the right order.','You started your paragraphs with transition words.'],
   next_steps:['Read each sentence out loud. When you take a breath and start a new idea, put a period.','Put a comma after transition words like Next and First.'],
-  summary:'Nia, your essay is organized and interesting. Your next goal is ending sentences in the right place. Fix the two run-on sentences and add the missing commas.'}});
+  summary:'Nia, your essay is organized and interesting. Your next goal is ending sentences in the right place. Fix the two run-on sentences and add the missing commas.',handwriting:{cursive:'some',readable:3,note:'Most of your essay is in cursive. Great job! Your g and q look alike, so close the loop on g.'}}});
 
 /* ---------- toast ---------- */
 let tt;
@@ -1065,6 +1070,7 @@ function buildPdf(list){
           put((s.ok?'Good: ':'Fix: ')+s.feedback,'helvetica','normal',10,s.ok?[31,107,79]:[190,60,30],14);
           if(!s.ok&&s.fixed)put('Try it like this: '+s.fixed,'helvetica','italic',10,[60,60,60],14);y+=4})});
       if((r.strengths||[]).length){y+=6;put('What you did well','helvetica','bold',11,[20,20,20],0);r.strengths.forEach(x=>put('- '+x,'helvetica','normal',10,[20,20,20],10))}
+      const hw=r.handwriting||{};if(hw.cursive||hw.note){y+=6;put('Handwriting','helvetica','bold',11,[20,20,20],0);put(({all:'Written in cursive.',some:'Partly in cursive.',none:'Not in cursive yet.'}[hw.cursive]||'')+(hw.readable?' Easy to read: '+hw.readable+'/4.':'')+(hw.note?' '+hw.note:''),'helvetica','normal',10,[20,20,20],0)}
       if((r.next_steps||[]).length){y+=6;put('Next steps','helvetica','bold',11,[20,20,20],0);r.next_steps.forEach(x=>put('- '+x,'helvetica','normal',10,[20,20,20],10))}
     }
   });
@@ -1160,7 +1166,8 @@ function gradeHtml(g,withButtons){
      ${!s.ok&&s.fixed?`<p class="fixed">Try it like this: ${esc(s.fixed)}</p>`:''}</div>`).join('')}`).join('')}
    ${r.strengths&&r.strengths.length?`<h4>What you did well</h4><ul>${r.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
    ${r.next_steps&&r.next_steps.length?`<h4>Next steps</h4><ul>${r.next_steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-   ${r.unreadable?`<p class="meta">Note about the handwriting: ${esc(r.unreadable)}</p>`:''}
+   ${r.handwriting&&(r.handwriting.cursive||r.handwriting.note)?`<h4>Handwriting</h4><p>${r.handwriting.cursive?`<b>${{all:'Written in cursive ✓',some:'Partly in cursive',none:'Not in cursive yet'}[r.handwriting.cursive]}</b>`:''}${r.handwriting.readable?` · easy to read: ${esc(r.handwriting.readable)} / 4`:''}${r.handwriting.note?'<br>'+esc(r.handwriting.note):''}</p>`:''}
+   ${r.unreadable?`<p class="meta">Claude could not read: ${esc(r.unreadable)}. Check these words against the paper.</p>`:''}
    ${withButtons?`<div class="prow"><button type="button" data-gpdf="${esc(g.id)}">PDF of this feedback</button></div>`:''}</div>`;
 }
 function cleanResult(j){
@@ -1169,7 +1176,8 @@ function cleanResult(j){
   const arr=v=>Array.isArray(v)?v:[];
   if(!j||typeof j!=='object')return null;
   const r={paragraphs:arr(j.paragraphs).slice(0,8).map(p=>({label:s(p&&p.label)||'Paragraph',sentences:arr(p&&p.sentences).slice(0,30).map(x=>({text:s(x&&x.text),ok:!!(x&&x.ok),feedback:s(x&&x.feedback),endAfter:arr(x&&x.endAfter).map(s).filter(Boolean).slice(0,6),fixed:s(x&&x.fixed)})).filter(x=>x.text)})).filter(p=>p.sentences.length),
-    scores:{},overall:n(j.overall),strengths:arr(j.strengths).map(s).filter(Boolean).slice(0,5),next_steps:arr(j.next_steps).map(s).filter(Boolean).slice(0,5),summary:s(j.summary),unreadable:s(j.unreadable)};
+    scores:{},overall:n(j.overall),strengths:arr(j.strengths).map(s).filter(Boolean).slice(0,5),next_steps:arr(j.next_steps).map(s).filter(Boolean).slice(0,5),summary:s(j.summary),unreadable:s(j.unreadable),
+    handwriting:{cursive:['all','some','none'].includes(j.handwriting&&j.handwriting.cursive)?j.handwriting.cursive:'',readable:n(j.handwriting&&j.handwriting.readable),note:s(j.handwriting&&j.handwriting.note)}};
   SC.forEach(([k])=>r.scores[k]=n((j.scores||{})[k]));
   return r.paragraphs.length?r:null;
 }
@@ -1183,6 +1191,7 @@ Prompt the student answered: ${t.prompt}
 The essay should have ${L.length} paragraphs: ${L.map(p=>p.name).join(', ')}. Each paragraph after the introduction should start with a transition.
 ${focus?'This topic stresses:\n'+focus+'\n':''}
 Do this:
+HANDWRITING: The student was asked to write in CURSIVE, so the essay may be in cursive, print, or a mix. Read cursive with care: follow each connecting stroke, use the letter shapes elsewhere on the same page to learn this student's hand (how they make a, o, d, g, r, s, z, capitals), and use the sentence's meaning to settle a hard word, but never "correct" a word the student really misspelled. Look closely for small marks: periods, commas, apostrophes and question marks are often tiny in handwriting. If a page was cut into a top half and a bottom half, the halves overlap by a line or two: read that line only once.
 1. Read the handwriting carefully. Copy every sentence EXACTLY as the student wrote it, keeping their spelling, capital letters and punctuation. Do not fix anything in "text". Write [?] for a word you cannot read. One item in "sentences" is one stretch of writing that the student ended with an end mark (or the stretch where an end mark is missing), so a run-on stays as ONE item.
 2. Group the sentences by the paragraphs the student wrote, labeled Introduction, Body paragraph 1, Body paragraph 2${L.length===5?', Body paragraph 3':''}, Conclusion.
 3. After each sentence write "feedback": one or two short, kind, specific sentences to the student (use "you"), at a 4th grade reading level. Praise what works. If something is wrong, say exactly what to fix (end marks, commas after transitions, commas in a list, capital letters, run-ons, fragments, spelling).
@@ -1192,7 +1201,8 @@ Do this:
 7. Score 1 to 4 (4 = meets the grade-level standard fully, 3 = mostly, 2 = partly, 1 = not yet): structure (paragraphs, thesis, conclusion), transitions, punctuation, sentences (complete sentences, no run-ons). Give "overall" 1 to 4.
 
 Reply with only JSON in this shape:
-{"paragraphs":[{"label":"Introduction","sentences":[{"text":"Rocks are everywhere they are in mountains.","ok":false,"feedback":"These are two sentences. End the first one after everywhere.","endAfter":["everywhere"],"fixed":"Rocks are everywhere. They are in mountains."}]}],"scores":{"structure":3,"transitions":3,"punctuation":2,"sentences":2},"overall":3,"strengths":["..."],"next_steps":["..."],"summary":"Two or three sentences to the student about the whole essay.","unreadable":"Words or parts you could not read, or an empty string."}`;
+{"paragraphs":[{"label":"Introduction","sentences":[{"text":"Rocks are everywhere they are in mountains.","ok":false,"feedback":"These are two sentences. End the first one after everywhere.","endAfter":["everywhere"],"fixed":"Rocks are everywhere. They are in mountains."}]}],"scores":{"structure":3,"transitions":3,"punctuation":2,"sentences":2},"overall":3,"strengths":["..."],"next_steps":["..."],"summary":"Two or three sentences to the student about the whole essay.","unreadable":"Words or parts you could not read, or an empty string.","handwriting":{"cursive":"all","readable":3,"note":"One kind sentence to the student about their handwriting: how much is in cursive, and one letter or habit to make clearer."}}
+In "handwriting": "cursive" is "all", "some" or "none" (how much of the essay is written in cursive); "readable" is 1 to 4 (4 = easy to read).`;
 }
 /* scanned pages: photos, camera shots, and every page of a scanned PDF */
 let gPages=[];
@@ -1223,6 +1233,25 @@ $('#g-files').addEventListener('change',e=>{addPages([...e.target.files]);e.targ
 $('#g-cam').addEventListener('change',e=>{addPages([...e.target.files]);e.target.value=''});
 $('#g-pages').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const x=gPages.splice(+b.dataset.rm,1)[0];if(x&&x.url)URL.revokeObjectURL(x.url);drawPages()});
 
+/* Make handwriting easier for Claude to read: gray, stronger contrast, and tall pages cut into two
+   overlapping halves so each half keeps more detail (Claude receives each image at about 1.2 megapixels). */
+async function prepPages(blobs,max){
+  const out=[],split=blobs.length*2<=max;
+  for(const b of blobs){
+    let bmp;try{bmp=await createImageBitmap(b)}catch(e){out.push(b);continue}
+    const W=bmp.width,H=bmp.height,parts=split&&H>W*1.1?[[0,0.54],[0.46,1]]:[[0,1]];
+    for(const [a,z] of parts){
+      const sy=Math.round(H*a),sh=Math.round(H*(z-a)),sc=Math.min(1,2400/Math.max(W,sh));
+      const c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(sh*sc);
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+      try{x.filter='grayscale(1) contrast(1.35) brightness(1.05)'}catch(e){}
+      x.drawImage(bmp,0,sy,W,sh,0,0,c.width,c.height);
+      out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',0.92)));
+    }
+    if(bmp.close)bmp.close();
+  }
+  return out}
+
 async function gradePaper(){
   const name=$('#g-name').value.trim(),topicId=$('#g-topic').value,files=gPages.map(x=>x.blob),msg=$('#g-msg');
   if(!name)return msg.textContent='Type the student’s name first.';
@@ -1238,7 +1267,8 @@ async function gradePaper(){
   gctl=new AbortController();$('#g-go').disabled=true;$('#g-stop').hidden=false;
   msg.textContent='Claude is reading the handwriting and grading. This can take a minute or two…';$('#g-out').innerHTML='';
   try{
-    const j=await sampleFn.json(gradePrompt(name,topicById(topicId)),{images:files,modelTier:'complex',signal:gctl.signal,cache:false});
+    const imgs=await prepPages(files,lim.images.maxCount);
+    const j=await sampleFn.json(gradePrompt(name,topicById(topicId)),{images:imgs,modelTier:'complex',signal:gctl.signal,cache:false});
     const r=cleanResult(j);if(!r)throw {code:'invalid_json'};
     const g={id:'g-'+rid(),name,topicId,created:Date.now(),result:r};
     if(demo)demoGraded.push(g);
