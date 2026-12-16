@@ -318,6 +318,7 @@ mark.pu{background:#ffd5c8;color:#7a1d05;border-radius:3px;padding:0 3px;font-we
     <button id="go">Start writing</button>
   </div>
   <div class="resume" id="resume" hidden></div>
+  <div class="resume keybox" id="keybox" hidden></div>
   <div class="notice"><b>Remember:</b> This is where you plan and practice your essay. You will also turn in a <b>written copy of your essay on paper</b>, and that is the copy Mr. Echols will grade.
     <div class="cursive"><b>✍️ Try to write your paper copy in cursive.</b> Make it easy to read:
      <ul><li>Use a pencil or dark pen, and press firmly.</li><li>Write on every other line and leave a space between words.</li><li>Close your loops: a, o, d and g should not look like u or c.</li><li>Make every period, comma and question mark big enough to see.</li><li>Cross your t’s and dot your i’s.</li></ul></div></div>
@@ -351,6 +352,12 @@ details.model p{margin:0;padding:0 16px 14px;font-size:18px;line-height:1.8;text
 .resume .rl{display:flex;flex-wrap:wrap;gap:10px}
 .resume button{display:grid;text-align:left;gap:2px;min-height:auto;padding:10px 14px;font-weight:600}
 .resume button small{font-weight:400;font-size:13px;opacity:.9}
+.keybox{border-color:#2f5fa8}
+.keybox p{margin:0 0 8px;font-size:16px}
+.keybox .krow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.keybox input{width:130px;font-size:24px;letter-spacing:.3em;text-align:center}
+.keybox .big{font:600 32px Fredoka,sans-serif;letter-spacing:.2em;color:#2f5fa8}
+.keybox b.err{color:var(--tom)}
 .actions .count{margin-right:auto;color:var(--soft)}
 .readall{background:var(--paper);border:2px solid var(--rule);border-radius:16px;padding:24px 28px;margin-bottom:20px}
 .readall p{font-size:19px;line-height:1.9;text-indent:2.2em;margin:0 0 12px}
@@ -802,7 +809,7 @@ async function fetchSaved(name,topicId,resume){
     LS.set(lsKey(name,topicId),cur);renderWrite(true);showSaved();if(resume)goToSpot();else toast('Found your saved essay. Keep going!');
   }catch(e){}
 }
-function showSaved(){const el=$('#saved');if(el)el.textContent=cur&&cur.updated?'Saved ✓ '+when(cur.updated):''}
+function showSaved(){const el=$('#saved');if(el)el.textContent=cur&&cur.updated?'Saved ✓ '+when(cur.updated)+(ON_SITE&&!demo&&getPin(cur.name)?' · save key '+getPin(cur.name):''):''}
 $('#go').addEventListener('click',()=>openEssay());
 $('#tp').addEventListener('change',()=>{if(cur&&$('#nm').value.trim())openEssay();else renderPrompt()});
 
@@ -1390,22 +1397,30 @@ function siteCfg(){if(!cfgP)cfgP=fetch('/classgate.json?t='+Date.now(),{cache:'n
 function watchUrl(){return siteCfg().then(c=>c.url)}
 /* Saved work follows the student to any Chromebook (the "Drafts" tab of the Teacher Watch sheet) */
 let lastPush=0;
+const pinKey=n=>'eb-pin:'+String(n||'').trim().toLowerCase();
+const getPin=n=>{const v=LS.get(pinKey(n));return /^\d{4}$/.test(v||'')?v:''};
 async function pushDraft(force){
   if(!ON_SITE||demo||!cur||!cur.name)return false;
+  const pin=getPin(cur.name);if(!pin){if(force)keyBox('make');return false}
   if(!force&&Date.now()-lastPush<90000)return false;
   const c=await siteCfg();if(!c.url||!c.drafts)return false;
   lastPush=Date.now();
   const data=JSON.stringify({id:cur.id,topicId:cur.topicId,parts:cur.parts,brain:cur.brain||{},research:cur.research||[],status:cur.status,updated:cur.updated});
   if(data.length>45000)return false;
-  try{await fetch(c.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'draft',name:cur.name,app:'essay-builder',key:cur.topicId,title:topicById(cur.topicId).title,data}),keepalive:true});return true}catch(e){return false}
+  try{await fetch(c.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'draft',name:cur.name,pin,app:'essay-builder',key:cur.topicId,title:topicById(cur.topicId).title,data}),keepalive:true});return true}catch(e){return false}
 }
 const pulled={};
-async function pullDrafts(name){
-  const n=String(name||'').trim();if(!ON_SITE||demo||!n||pulled[n.toLowerCase()])return;
+async function pullDrafts(name,tryPin){
+  const n=String(name||'').trim();if(!ON_SITE||demo||!n||(!tryPin&&pulled[n.toLowerCase()]))return 'skip';
+  const c=await siteCfg();if(!c.url||!c.drafts)return 'off';
+  const pin=tryPin||getPin(n);
+  if(!pin){keyBox('ask');return 'nokey'}
   pulled[n.toLowerCase()]=1;
-  const c=await siteCfg();if(!c.url||!c.drafts)return;
-  let j;try{j=await fetch(c.url+'?'+new URLSearchParams({kind:'drafts',app:'essay-builder',name:n,t:Date.now()}),{cache:'no-store'}).then(r=>r.json())}catch(e){return}
-  if(!j||!j.ok)return;
+  let j;try{j=await fetch(c.url+'?'+new URLSearchParams({kind:'drafts',app:'essay-builder',name:n,pin,t:Date.now()}),{cache:'no-store'}).then(r=>r.json())}catch(e){return 'error'}
+  if(!j)return 'error';
+  if(j.wait)return 'wait';
+  if(!j.ok)return j.why==='key'?'key':'error';
+  if(tryPin){LS.set(pinKey(n),tryPin)}
   let reopen=false;
   (j.rows||[]).forEach(r=>{let d;try{d=JSON.parse(r.data)}catch(e){return}
     if(!d||!d.topicId||!d.parts)return;
@@ -1415,8 +1430,41 @@ async function pullDrafts(name){
     LS.set(k,e);
     if(cur&&cur.name.toLowerCase()===n.toLowerCase()&&cur.topicId===d.topicId){cur=e;reopen=true}});
   if(reopen){renderWrite(true);showSaved();goToSpot();toast('Found your saved essay from another Chromebook. Keep going!')}
-  renderResume();
+  renderResume();return (j.rows||[]).length?'found':'none';
 }
+/* The save key: 4 digits each student picks, so only they can open their saved work on another Chromebook */
+function keyBox(mode,msg){
+  const box=$('#keybox'),n=$('#nm').value.trim();
+  if(!ON_SITE||demo||!n||isTeacher){box.hidden=true;return}
+  siteCfg().then(c=>{if(!c.url||!c.drafts){box.hidden=true;return}
+    const have=getPin(n);
+    if(mode==='show'&&have){box.hidden=false;box.innerHTML=`<p>🔑 Your save key is</p><div class="big">${esc(have)}</div><p>Write it in your notebook. You need it to open your essay on a different Chromebook.</p><button type="button" class="ghost" data-k="close">Got it</button>`;return}
+    if(have){box.hidden=true;return}
+    box.hidden=false;
+    box.innerHTML=mode==='make'
+     ?`<p><b>🔑 Make your save key.</b> Pick 4 numbers you can remember. You will need them to open your essay on a different Chromebook.</p>
+       <div class="krow"><input id="k-new" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="New 4-digit save key"><button type="button" data-k="make">Save my key</button><button type="button" class="ghost" data-k="random">Pick one for me</button><button type="button" class="ghost" data-k="ask">I already have a key</button></div>${msg?`<p><b class="err">${esc(msg)}</b></p>`:''}`
+     :`<p><b>🔑 Saved your essay on a different Chromebook?</b> Type your 4-digit save key to bring it here.</p>
+       <div class="krow"><input id="k-old" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="My 4-digit save key"><button type="button" data-k="open">Open my work</button><button type="button" class="ghost" data-k="make-mode">I don’t have a key yet</button></div>${msg?`<p><b class="err">${esc(msg)}</b></p>`:''}`;
+  });
+}
+$('#keybox').addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!b)return;const n=$('#nm').value.trim(),k=b.dataset.k;
+  if(k==='close'){$('#keybox').hidden=true;return}
+  if(k==='ask')return keyBox('ask');
+  if(k==='make-mode')return keyBox('make');
+  if(k==='random'){$('#k-new').value=String(Math.floor(1000+Math.random()*9000));return}
+  if(k==='make'){const v=$('#k-new').value.trim();if(!/^\d{4}$/.test(v))return keyBox('make','Use exactly 4 numbers.');
+    const r=await pullDrafts(n,v);
+    if(r==='key')return keyBox('make','You already have a save key from another Chromebook. Type that one instead (press “I already have a key”). Forgot it? Ask Mr. Echols.');
+    if(r==='wait')return keyBox('make','Too many tries. Wait 10 minutes and try again.');
+    if(r==='error')return keyBox('make','Could not reach Mr. Echols’ sheet. Try again in a minute.');
+    LS.set(pinKey(n),v);await pushDraft(true);showSaved();keyBox('show');return}
+  if(k==='open'){const v=$('#k-old').value.trim();if(!/^\d{4}$/.test(v))return keyBox('ask','Use exactly 4 numbers.');
+    const r=await pullDrafts(n,v);
+    if(r==='key')return keyBox('ask','That save key doesn’t match. Try again, or ask Mr. Echols.');
+    if(r==='wait')return keyBox('ask','Too many tries. Wait 10 minutes and try again.');
+    if(r==='error')return keyBox('ask','Could not reach Mr. Echols’ sheet. Try again in a minute.');
+    $('#keybox').hidden=true;toast(r==='found'?'Your saved work is here!':'Key saved. No saved essays were found yet.')}});
 const essayText=e=>PL(e).map(p=>p.name+':\n'+(paraText(e,p)||'(not written yet)')).join('\n\n')+(sourcesOf(e).length?'\n\nSources:\n'+sourcesOf(e).join('\n'):'');
 async function sendToTeacher(){
   const u=await watchUrl();if(!u)return toast('Saved on this Chromebook. It could not be sent to Mr. Echols right now.');
