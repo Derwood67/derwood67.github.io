@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Q3 Review Rally Live</title>
-<meta name="claude:search" content="A live classroom quiz game. The teacher projects a host screen with a game code and students join on their own devices to answer for reviewing 4th and 5th grade math, ELA and science. Players race a timer to pick one of four colorful answer tiles, earn more points for faster answers, and climb a leaderboard. Teachers pick the grade, subjects and up to 40 randomly drawn questions, play solo or with teams, and see a review of missed standards at the end. Similar to a live trivia or game-show style review.">
+<meta name="claude:search" content="A live classroom quiz game. The teacher projects a host screen with a game code and students join on their own devices to answer for reviewing 4th and 5th grade math, ELA and science. Players race a timer to pick one of four colorful answer tiles, earn more points for faster answers, and climb a leaderboard. Teachers pick the grade, subjects and up to 40 randomly drawn questions, play solo or with teams, and see a review of missed standards at the end. A voice host reads each question and the answer choices aloud, and students can answer by voice. Similar to a live trivia or game-show style review.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -344,9 +344,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px;borde
  </div>
 </main>
 
-<main id="pwait" class="pfull hide"><div><div class="pmsg" id="pwmsg">You're in!</div><p id="pwsub" style="font-size:20px">Look for your name on the board.</p></div></main>
+<main id="pwait" class="pfull hide"><div><div class="pmsg" id="pwmsg">You're in!</div><p id="pwsub" style="font-size:20px">Look for your name on the board.</p><button class="ghost hide" id="pwread">Read to me</button></div></main>
 <main id="pq" class="wrap hide">
  <div class="bar"><span class="chip" id="pqn"></span><span class="sp" id="pscore"></span></div>
+ <div class="seg" style="margin-top:10px"><button class="ghost" id="pread">Read to me</button><button class="ghost hide" id="pmic">Say my answer</button><span class="note" id="pheard" role="status" style="color:#fff;align-self:center"></span></div>
  <div class="qtext" id="pqtext" style="margin:14px 0;color:#fff"></div>
  <div class="ptiles" id="ptiles"></div>
 </main>
@@ -392,6 +393,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px;borde
    <div class="field"><span class="lab">Subjects</span><div class="seg" id="subj"><button data-v="math">Math</button><button data-v="ela">ELA</button><button data-v="sci">Science</button></div></div>
    <div class="field"><label for="num">Questions: <span class="big" id="numv">20</span></label><input type="range" id="num" min="5" max="40" step="1" value="20"></div>
    <div class="field"><span class="lab">Seconds per question</span><div class="seg" id="time"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div><div class="note">Long reading questions get 10 extra seconds.</div></div>
+   <div class="field"><span class="lab">Voice host</span><div class="seg" id="voiceon"><button data-v="1">On</button><button data-v="0">Off</button></div>
+    <div class="seg" id="vrate" style="margin-top:8px"><button data-v="1">Normal speed</button><button data-v="0.85">Slower</button></div>
+    <label for="vsel" class="note" style="display:block;margin-top:8px">Voice</label><select id="vsel" style="min-height:44px;font-size:16px;border-radius:10px;padding:6px;max-width:100%"></select>
+    <div class="note">Reads each question and the answer choices aloud, then says the correct answer. The timer starts after the question is read.</div></div>
    <div class="field"><span class="lab">Show question and answers on student screens</span><div class="seg" id="stext"><button data-v="1">Yes</button><button data-v="0">Shapes only</button></div><div class="note">Shapes only works like a classic game show: students read the board.</div></div>
   </div>
 
@@ -418,7 +423,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px;borde
 </main>
 
 <main id="hq" class="wrap hide">
- <div class="bar"><span class="chip" id="qn"></span><span class="chip" id="tag"></span><span class="sp cnt" id="acount"></span><button class="ghost" id="snd" aria-pressed="true">Sound on</button><button class="ghost" id="skip">Skip timer</button></div>
+ <div class="bar"><span class="chip" id="qn"></span><span class="chip" id="tag"></span><span class="sp cnt" id="acount"></span><button class="ghost" id="vbtn" aria-pressed="true">Voice on</button><button class="ghost" id="hquit">End game</button><button class="ghost" id="vrep">Read again</button><button class="ghost" id="snd" aria-pressed="true">Sound on</button><button class="ghost" id="skip">Skip timer</button></div>
  <div class="timer"><i id="tbar"></i></div>
  <div class="qcard"><div class="clock" id="clock">20</div><div class="qtext" id="qtext"></div><div class="qx" id="qx"></div></div>
  <div class="tiles" id="tiles"></div>
@@ -428,6 +433,12 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px;borde
 
 <main id="hboard" class="wrap hide"><div class="board" id="boardin"></div></main>
 <div class="status hide" id="net"></div>
+<div id="qmenu" class="hide" style="position:fixed;inset:0;background:rgba(10,18,60,.6);display:grid;place-items:center;padding:16px;z-index:50">
+ <div class="joinbox" role="dialog" aria-modal="true" aria-labelledby="qmt"><h2 id="qmt">End this game?</h2><p class="note">The game is paused.</p>
+  <button class="btn" id="qres">Show final results now</button>
+  <button class="ghost" id="qnew">Start a new game (same code, scores reset)</button>
+  <button class="ghost" id="qkeep">Keep playing</button></div>
+</div>
 <script src="/shared/peerjs.min.js"></script>
 <script>
 // [standard, question, correct, wrong, wrong, wrong]
@@ -810,19 +821,52 @@ const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%10
 let ac=null;
 function tone(fs,dur=.12){if(!cfg.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);t+=dur*.9}}catch(e){}}
 
-let cfg=Object.assign({grade:'4',subj:['math','ela','sci'],n:20,time:20,stext:'1',sound:true},store.get('q3rl-cfg',{}));
+let cfg=Object.assign({grade:'4',subj:['math','ela','sci'],n:20,time:20,stext:'1',sound:true,voiceon:'1',vrate:'1',voice:''},store.get('q3rl-cfg',{}));
+
+/* =============== VOICE =============== */
+const synth=window.speechSynthesis||null;
+const SHAPE_NAMES=['Star','Moon','Lightning bolt','Heart'];
+let VOICES=[];
+function loadVoices(){VOICES=synth?(synth.getVoices()||[]).filter(v=>/^en/i.test(v.lang)):[];const sel=$('vsel');if(sel){sel.innerHTML='<option value="">Best available</option>'+VOICES.map(v=>`<option value="${esc(v.name)}">${esc(v.name)}</option>`).join('');sel.value=cfg.voice||''}}
+if(synth){try{synth.addEventListener('voiceschanged',loadVoices)}catch(e){}}
+function pickVoice(){if(cfg.voice){const v=VOICES.find(x=>x.name===cfg.voice);if(v)return v}
+  for(const w of ['Google US English','Samantha','Microsoft Aria','Microsoft Jenny','Microsoft Zira','Karen','Google UK English Female']){const v=VOICES.find(x=>x.name.indexOf(w)===0);if(v)return v}
+  return VOICES.find(v=>/^en[-_]US/i.test(v.lang))||VOICES[0]||null}
+const DEN={2:['half','halves'],3:['third','thirds'],4:['fourth','fourths'],5:['fifth','fifths'],6:['sixth','sixths'],7:['seventh','sevenths'],8:['eighth','eighths'],9:['ninth','ninths'],10:['tenth','tenths'],11:['eleventh','elevenths'],12:['twelfth','twelfths'],14:['fourteenth','fourteenths'],15:['fifteenth','fifteenths'],16:['sixteenth','sixteenths'],18:['eighteenth','eighteenths'],20:['twentieth','twentieths'],24:['twenty-fourth','twenty-fourths'],30:['thirtieth','thirtieths'],32:['thirty-second','thirty-seconds'],40:['fortieth','fortieths'],100:['hundredth','hundredths']};
+const fracWord=(n,d)=>{const w=DEN[+d];return w?`${n} ${n==='1'?w[0]:w[1]}`:`${n} over ${d}`};
+function spoken(t){t=String(t).trim();
+  if(t==='>')return 'greater than';if(t==='<')return 'less than';if(t==='=')return 'equal to';
+  return t.replace(/(\d+) (\d+)\/(\d+)/g,(m,w,n,d)=>`${w} and ${fracWord(n,d)}`)
+   .replace(/\?\/(\d+)/g,(m,d)=>`how many ${DEN[+d]?DEN[+d][1]:'over '+d}`)
+   .replace(/(\d+)\/(\d+)/g,(m,n,d)=>fracWord(n,d))
+   .replace(/_{2,}/g,' blank ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus ').replace(/ = /g,' equals ')
+   .replace(/→/g,', then ').replace(/…/g,'...').replace(/[“”]/g,'').replace(/\bsq yd\b/g,'square yards').replace(/ in\.$/,' inches').replace(/·/g,',')}
+/* reads parts in order (short pieces, so Chrome never cuts off a long one); onend runs once, even if speech fails */
+function speakAll(parts,onend,force){
+  let done=false,fb=0;const fin=()=>{if(done)return;done=true;clearTimeout(fb);onend&&onend()};
+  if(!synth||!window.SpeechSynthesisUtterance||(!force&&cfg.voiceon!=='1')){fin();return}
+  const rate=+cfg.vrate||1,txt=parts.filter(Boolean).map(spoken);
+  fb=setTimeout(fin,txt.join(' ').length/12*1000/rate+3000);
+  try{synth.cancel();const v=pickVoice();
+    txt.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=rate;if(i===txt.length-1){u.onend=fin;u.onerror=fin}synth.speak(u)})}catch(e){fin()}
+}
+function hush(){try{synth&&synth.cancel()}catch(e){}}
 
 /* =============== HOST =============== */
 let H=null,tick=null;
 function segs(){
-  for(const [id,key] of [['grade','grade'],['time','time'],['stext','stext']])
+  for(const [id,key] of [['grade','grade'],['time','time'],['stext','stext'],['voiceon','voiceon'],['vrate','vrate']])
     for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===String(cfg[key])));
   for(const b of $('subj').children)b.setAttribute('aria-pressed',String(cfg.subj.includes(b.dataset.v)));
   $('num').value=cfg.n;$('numv').textContent=cfg.n;store.set('q3rl-cfg',cfg);
 }
-for(const [id,key] of [['grade','grade'],['time','time'],['stext','stext']])
+for(const [id,key] of [['grade','grade'],['time','time'],['stext','stext'],['voiceon','voiceon'],['vrate','vrate']])
   $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[key]=key==='time'?+b.dataset.v:b.dataset.v;segs()});
 $('subj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;cfg.subj=cfg.subj.includes(v)?cfg.subj.filter(x=>x!==v):[...cfg.subj,v];segs()});
+$('vsel').addEventListener('change',e=>{cfg.voice=e.target.value;store.set('q3rl-cfg',cfg);speakAll(['Hi! I will read the questions.'],null,true)});
+function vbtn(){$('vbtn').textContent=cfg.voiceon==='1'?'Voice on':'Voice off';$('vbtn').setAttribute('aria-pressed',String(cfg.voiceon==='1'))}
+$('vbtn').addEventListener('click',()=>{cfg.voiceon=cfg.voiceon==='1'?'0':'1';if(cfg.voiceon!=='1')hush();vbtn();segs()});
+$('vrep').addEventListener('click',()=>{if(!H||!H.qs||H.i<0)return;const q=H.qs[H.i];if(H.phase==='reveal')speakAll(H.revealSay,null,true);else speakAll([q.q,...q.opts.map((o,i)=>`${SHAPE_NAMES[i]}: ${String(o).replace(/[.?!]$/,'')}.`)],null,true)});
 $('num').addEventListener('input',e=>{cfg.n=+e.target.value;$('numv').textContent=cfg.n;store.set('q3rl-cfg',cfg)});
 (function(){const out=[];for(const g of [4,5]){out.push(`<div><b>Grade ${g} math</b> (new numbers every game): ${[...new Set(MATH[g].map(x=>x[0]))].join(', ')}</div>`);for(const s of ['ela','sci']){const r=BANK[g+s];out.push(`<div><b>Grade ${g} ${SUBJ[s]}</b> (${r.length} questions): ${[...new Set(r.map(x=>x[0]))].join(', ')}</div>`)}}$('stds').innerHTML=out.join('')})();
 
@@ -848,6 +892,7 @@ function bcast(m){for(const p of players())send(p,m)}
 $('create').addEventListener('click',()=>{
   if(!cfg.subj.length){$('herr').textContent='Pick at least one subject.';return}
   if(typeof Peer==='undefined'){$('herr').textContent='The connection library did not load.';return}
+  if(H&&H.phase==='setup'&&H.peer&&!H.peer.destroyed){H.qs=build();H.i=-1;H.stats=[];$('create').textContent='Create game';lobby();bcast({t:'reset'});return}
   $('herr').textContent='Creating game…';$('create').disabled=true;
   H={P:{},qs:build(),i:-1,phase:'lobby',stats:[]};
   openHost(0);
@@ -879,7 +924,7 @@ function hostMsg(conn,m){
       p=H.P[key]={key,name:n,score:0,streak:0,right:0,ans:{}};
     }
     p.conn=conn;conn.send({t:'hi',name:p.name,score:p.score});
-    if(H.phase==='q'){const q=H.qs[H.i];if(!(H.i in p.ans))send(p,qMsg(q))}
+    if(H.phase==='q'){const q=H.qs[H.i];if(!(H.i in p.ans))send(p,qMsg(q))}else if(H.phase==='read')send(p,H.pre)
     drawLobby();acount();
   }else if(m.t==='ans'){
     const p=Object.values(H.P).find(x=>x.conn===conn);
@@ -901,7 +946,7 @@ function drawLobby(){
   $('plist').innerHTML=ps.map(p=>`<button data-k="${esc(p.key)}" title="Remove">${esc(p.name)}</button>`).join('')||'<span class=note style="color:#dfe5ff">Waiting for players…</span>';
 }
 $('plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=H.P[b.dataset.k];if(!p)return;p.kicked=true;send(p,{t:'err',msg:'You were removed from this game. Check your name with your teacher.'});drawLobby()});
-$('hcancel').addEventListener('click',()=>{try{H.peer.destroy()}catch(e){}H=null;show('hset')});
+$('hcancel').addEventListener('click',()=>{hush();try{H.peer.destroy()}catch(e){}H=null;show('hset')});
 $('hstart').addEventListener('click',()=>{tone([523,659,784]);nextQ()});
 function qMsg(q){return {t:'q',i:H.i,N:H.qs.length,n:q.opts.length,math:q.s==='math',q:cfg.stext==='1'?q.q:'',opts:cfg.stext==='1'?q.opts:null,T:H.T}}
 function limit(q){return cfg.time+((q.q.length>150||q.x)?10:0)}
@@ -912,13 +957,23 @@ function nextQ(){
   $('qn').textContent=`Question ${H.i+1} of ${H.qs.length}`;$('tag').textContent=`Grade ${q.g} · ${SUBJ[q.s]} · ${q.std}`;
   $('qtext').innerHTML=fmt(q.q,math);$('qx').innerHTML=q.x;
   $('tiles').innerHTML=q.opts.map((o,i)=>`<div class="tile t${i} pop">${icon(i)}<span>${fmt(o,math)}</span><span class=mk></span></div>`).join('');
-  $('dist').classList.add('hide');$('fb').innerHTML='';$('skip').classList.remove('hide');
-  show('hq');H.t0=performance.now();bcast(qMsg(q));acount();
+  $('dist').classList.add('hide');$('fb').innerHTML='';$('skip').classList.remove('hide');vbtn();
+  clearInterval(tick);show('hq');
+  if(cfg.voiceon==='1'&&synth){
+    H.phase='read';H.T+=5;$('tiles').classList.add('hide');$('clock').textContent='…';$('tbar').style.transform='scaleX(1)';$('skip').textContent='Skip reading';$('acount').textContent='Listen…';
+    H.pre={t:'pre',i:H.i,N:H.qs.length,math:math,q:cfg.stext==='1'?q.q:''};bcast(H.pre);
+    const i=H.i;speakAll([`Question ${H.i+1}.`,q.q],()=>{if(H&&H.i===i&&H.phase==='read')go()});
+  }else go();
+}
+function go(){
+  const q=H.qs[H.i];H.phase='q';$('tiles').classList.remove('hide');$('skip').textContent='Skip timer';
+  H.t0=performance.now();bcast(qMsg(q));acount();
+  if(cfg.voiceon==='1')speakAll(q.opts.map((o,i)=>`${SHAPE_NAMES[i]}: ${String(o).replace(/[.?!]$/,'')}.`));
   clearInterval(tick);tick=setInterval(run,100);run();
 }
-function run(){const left=Math.max(0,H.T-(performance.now()-H.t0)/1000);$('clock').textContent=Math.ceil(left);$('tbar').style.transform=`scaleX(${left/H.T})`;if(left<=0)reveal()}
-$('skip').addEventListener('click',()=>reveal());
-function reveal(){
+function run(){const left=Math.max(0,H.T-(performance.now()-H.t0)/1000);$('clock').textContent=Math.ceil(left);$('tbar').style.transform=`scaleX(${left/H.T})`;if(left<=0)reveal(true)}
+$('skip').addEventListener('click',()=>{if(H&&H.phase==='read'){hush();go()}else reveal()});
+function reveal(timeup){
   if(!H||H.phase!=='q')return;clearInterval(tick);H.phase='reveal';$('skip').classList.add('hide');
   const q=H.qs[H.i],T=H.T*1000,cnt=q.opts.map(()=>0);let right=0,answered=0;
   [...$('tiles').children].forEach((t,i)=>{t.classList.toggle('dim',i!==q.ans);t.classList.toggle('right',i===q.ans);if(i===q.ans)t.querySelector('.mk').textContent='✓'});
@@ -936,12 +991,14 @@ function reveal(){
   $('dist').style.gridTemplateColumns=`repeat(${cnt.length},minmax(0,1fr))`;$('dist').classList.remove('hide');
   $('fb').innerHTML=`<span class="msg">${right} of ${ps.length} got it right</span><span style="margin-left:auto"></span><button class="btn" id="toboard">${H.i+1<H.qs.length?'Scoreboard':'Final results'}</button>`;
   $('toboard').onclick=()=>H.i+1<H.qs.length?board():final();tone([520,700]);
+  H.revealSay=[timeup?'Time is up!':'',`The answer is ${SHAPE_NAMES[q.ans]}: ${String(q.opts[q.ans]).replace(/[.?!]$/,'')}.`,`${right} of ${ps.length} got it right.`];setTimeout(()=>{if(H&&H.phase==='reveal')speakAll(H.revealSay)},500);
 }
 function rows(list,mx){return `<div class=rows>${list.map((p,i)=>`<div class=row><span>${esc(p.name)}</span><span class=track><i style="width:${p.score/mx*100}%;background:${COL[i%4]}"></i></span><span>${p.score.toLocaleString('en-US')}</span></div>`).join('')}</div>`}
 function board(){
   H.phase='board';const list=players().sort((a,b)=>b.score-a.score);const mx=Math.max(1,...list.map(p=>p.score));
-  $('boardin').innerHTML=`<h2 style="font-size:clamp(30px,5vw,46px)">Scoreboard</h2><p class=note>Top 5 after question ${H.i+1} of ${H.qs.length}</p>${rows(list.slice(0,5),mx)}<div class=go><button class=btn id=cont>Next question</button></div>`;
-  show('hboard');$('cont').onclick=nextQ;$('cont').focus();
+  $('boardin').innerHTML=`<h2 style="font-size:clamp(30px,5vw,46px)">Scoreboard</h2><p class=note>Top 5 after question ${H.i+1} of ${H.qs.length}</p>${rows(list.slice(0,5),mx)}<div class=go><button class=btn id=cont>Next question</button><button class=ghost id=bquit>End game</button></div>`;
+  show('hboard');$('cont').onclick=nextQ;$('bquit').onclick=quitMenu;$('cont').focus();
+  if(list[0])speakAll([`${list[0].name} is in first place with ${list[0].score.toLocaleString('en-US')} points.`]);
 }
 function final(){
   H.phase='end';clearInterval(tick);tone([523,659,784,1046],.14);
@@ -961,11 +1018,32 @@ function final(){
    <div class=rows>${st.map(s=>`<div class=row style="grid-template-columns:minmax(0,15em) minmax(0,1fr) 4em"><span style="font-size:14px">${esc(s.k)}</span><span class=track><i style="width:${s.r/s.a*100}%;background:${s.r/s.a>=.8?'var(--good)':s.r/s.a>=.5?'var(--t2)':'var(--bad)'}"></i></span><span>${Math.round(s.r/s.a*100)}%</span></div>`).join('')}</div>
    <h3 style="margin-top:26px;font-size:26px">Questions, hardest first</h3>
    <div class=scroll><table><thead><tr><th>Question</th><th>Answer</th><th>Standard</th><th>Correct</th></tr></thead><tbody>${qrows.map(r=>`<tr><td>${fmt(r.q.q,r.q.s==='math')}</td><td>${fmt(r.q.opts[r.q.ans],r.q.s==='math')}</td><td>${esc(r.q.std)}</td><td>${r.pct}%</td></tr>`).join('')}</tbody></table></div>
-   <div class=go><button class=btn id=dl>Download results (CSV)</button><button class=ghost id=copy>Copy results</button><button class=ghost id=again>New game</button><span class=note id=dlmsg></span></div>`;
+   <div class=go><button class=btn id=dl>Download results (CSV)</button><button class=ghost id=copy>Copy results</button><button class=ghost id=again>New game (same code)</button><span class=note id=dlmsg></span></div>`;
   show('hboard');
+  speakAll(top[0]?[`And the winner is ${top[0].name}, with ${top[0].score.toLocaleString('en-US')} points!`,'Great job, everyone.']:['Game over.']);
   $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([H.csv],{type:'text/csv'}));a.download=`q3-rally-results-${new Date().toLocaleDateString('en-CA')}.csv`;document.body.appendChild(a);a.click();a.remove()};
   $('copy').onclick=()=>{navigator.clipboard.writeText(H.csv).then(()=>$('dlmsg').textContent='Copied. Paste into a spreadsheet.',()=>$('dlmsg').textContent='Copy was blocked. Use Download instead.')};
-  $('again').onclick=()=>{try{H.peer.destroy()}catch(e){}H=null;show('hset')};
+  $('again').onclick=newGame;
+}
+/* End game menu: pause, then show results now, start a new game with the same code, or keep playing */
+function quitMenu(){
+  if(!H||H.phase==='end')return;
+  const was=H.phase;clearInterval(tick);hush();const paused=performance.now();
+  if(was==='read')H.phase='paused-read';if(was==='q')H.phase='paused';
+  $('qmenu').classList.remove('hide');$('qkeep').focus();
+  $('qkeep').onclick=()=>{$('qmenu').classList.add('hide');
+    if(was==='q'){H.phase='q';H.t0+=performance.now()-paused;tick=setInterval(run,100);run()}
+    else if(was==='read'){go()}};
+  $('qres').onclick=()=>{$('qmenu').classList.add('hide');final()};
+  $('qnew').onclick=()=>{$('qmenu').classList.add('hide');newGame()};
+}
+$('hquit').addEventListener('click',quitMenu);
+/* new game, same code: players stay connected and their scores start over */
+function newGame(){
+  clearInterval(tick);hush();if(!H)return;
+  for(const p of Object.values(H.P)){p.score=0;p.streak=0;p.right=0;p.ans={}}
+  H.qs=null;H.i=-1;H.stats=[];H.phase='setup';bcast({t:'reset'});
+  $('create').textContent='Start new game (same code '+H.code+')';segs();show('hset');
 }
 $('snd').addEventListener('click',()=>{cfg.sound=!cfg.sound;$('snd').textContent=cfg.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',String(cfg.sound));store.set('q3rl-cfg',cfg)});
 window.addEventListener('beforeunload',e=>{if(H&&H.phase!=='lobby'&&H.phase!=='end'){e.preventDefault();e.returnValue=''}});
@@ -1004,20 +1082,50 @@ function playerMsg(s,m){
   if(m.t==='hi'){s.joined=true;s.name=m.name;s.score=m.score||0;$('jgo').disabled=false;$('jerr').textContent='';
     $('pwmsg').textContent=`You're in, ${m.name}!`;$('pwsub').textContent='Look for your name on the board.';show('pwait')}
   else if(m.t==='err'){s.kicked=true;$('jgo').disabled=false;$('jerr').textContent=m.msg;show('join');try{s.peer.destroy()}catch(e){}}
-  else if(m.t==='q'){s.i=m.i;s.locked=false;
+  else if(m.t==='reset'){s.over=false;hush();$('pwmsg').textContent='New game!';$('pwsub').textContent='Your score starts over. Wait for the first question.';$('pwread').classList.add('hide');show('pwait')}
+  else if(m.t==='pre'){s.cur={q:m.q,opts:null};hush();$('pwmsg').textContent=`Question ${m.i+1}`;$('pwsub').innerHTML=m.q?fmt(m.q,m.math):'Listen to the question on the board.';$('pwread').classList.toggle('hide',!m.q);show('pwait')}
+  else if(m.t==='q'){s.i=m.i;s.locked=false;s.cur={q:m.q,opts:m.opts};$('pheard').textContent='';$('pread').classList.toggle('hide',!m.q);$('pmic').classList.toggle('hide',!SR);
     $('pqn').textContent=`Question ${m.i+1} of ${m.N}`;$('pscore').textContent=`${s.name} · ${s.score.toLocaleString('en-US')}`;
     $('pqtext').innerHTML=m.q?fmt(m.q,m.math):'Look at the board and pick an answer.';
     $('ptiles').innerHTML=Array.from({length:m.n},(_,i)=>`<button class="tile t${i}" data-i="${i}" aria-label="Answer ${i+1}${m.opts?': '+esc(m.opts[i]):''}">${icon(i)}${m.opts?`<span>${fmt(m.opts[i],m.math)}</span>`:''}</button>`).join('');
     show('pq')}
-  else if(m.t==='got'){$('pwmsg').textContent='Answer locked in!';$('pwsub').textContent='Waiting for everyone else…';show('pwait')}
+  else if(m.t==='got'){hush();$('pwmsg').textContent='Answer locked in!';$('pwsub').textContent='Waiting for everyone else…';$('pwread').classList.add('hide');show('pwait')}
   else if(m.t==='res'){const el=$('pres');el.classList.toggle('good',m.ok);el.classList.toggle('bad',!m.ok);s.score=m.score;
     $('prmsg').textContent=m.ok?`Correct! +${m.pts.toLocaleString('en-US')}`:m.answered?'Not quite':'Time is up';
     $('prsub').textContent=(m.ans&&!m.ok?`Answer: ${m.ans}. `:'')+`Score ${m.score.toLocaleString('en-US')} · ${ord(m.rank)} of ${m.of}`+(m.streak>1?` · Streak ${m.streak}`:'');show('pres')}
   else if(m.t==='end'){s.over=true;const el=$('pres');el.classList.remove('good','bad');
     $('prmsg').textContent=`You finished ${ord(m.rank)}!`;$('prsub').textContent=`${m.score.toLocaleString('en-US')} points · ${m.right} of ${m.n} correct`;show('pres')}
 }
-$('ptiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||!S||S.locked)return;S.locked=true;
-  [...$('ptiles').children].forEach(t=>t.classList.toggle('dim',t!==b));try{S.conn.send({t:'ans',i:S.i,c:+b.dataset.i})}catch(err){S.locked=false}});
+function choose(c){if(!S||S.locked)return;const b=$('ptiles').children[c];if(!b)return;S.locked=true;if(rec)rec.abort();
+  [...$('ptiles').children].forEach(t=>t.classList.toggle('dim',t!==b));try{S.conn.send({t:'ans',i:S.i,c})}catch(err){S.locked=false}}
+$('ptiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)choose(+b.dataset.i)});
+const readMine=()=>{if(S&&S.cur&&S.cur.q)speakAll([S.cur.q,...(S.cur.opts||[]).map((o,i)=>`${SHAPE_NAMES[i]}: ${String(o).replace(/[.?!]$/,'')}.`)],null,true)};
+$('pread').addEventListener('click',readMine);$('pwread').addEventListener('click',readMine);
+/* answer by voice: say the shape (star, moon, lightning, heart) or the answer itself */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9/. ]/g,' ').replace(/\s+/g,' ').trim();
+const WORDN={one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10'};
+function matchAns(alts){
+  const opts=(S.cur&&S.cur.opts)||[],n=$('ptiles').children.length;
+  const shapes=[/\bstar\b/,/\bmoon\b/,/\b(bolt|lightning|lightening|lighting)\b/,/\b(heart|hart)\b/];
+  const forms=opts.map(o=>[norm(o),norm(spoken(o))]);
+  for(const a of alts){const t=norm(a);if(!t)continue;
+    const tw=t.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/g,w=>WORDN[w]);
+    let hit=forms.findIndex(f=>f.includes(t)||f.includes(tw));if(hit>=0)return hit;
+    const s=shapes.map((r,i)=>i<n&&r.test(t)?i:-1).filter(i=>i>=0);if(s.length===1)return s[0];
+    if(t.length>3){const c=forms.map((f,i)=>f.some(x=>x.length>2&&(t.includes(x)||x.includes(t)))?i:-1).filter(i=>i>=0);if(c.length===1)return c[0]}
+  }
+  return -1}
+$('pmic').addEventListener('click',()=>{
+  if(!SR||!S||S.locked)return;if(rec){rec.abort();return}
+  hush();rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=5;
+  $('pmic').textContent='Listening… tap to stop';$('pheard').textContent='Say the shape or the answer.';
+  rec.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);const c=matchAns(alts);
+    $('pheard').textContent=c<0?`I heard “${alts[0]}”. Try again or tap your answer.`:`I heard “${alts[0]}”.`;if(c>=0)choose(c)};
+  rec.onerror=e=>{$('pheard').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone is blocked on this Chromebook. Tap your answer.':e.error==='no-speech'?'I did not hear anything. Try again or tap.':'Voice answer did not work. Tap your answer.'};
+  rec.onend=()=>{rec=null;$('pmic').textContent='Say my answer'};
+  try{rec.start()}catch(err){rec=null;$('pmic').textContent='Say my answer'}
+});
 
 /* =============== BOOT =============== */
 $('tohost').addEventListener('click',()=>{location.hash='host';});
@@ -1026,6 +1134,7 @@ window.addEventListener('hashchange',route);
 $('jname').value=(()=>{try{return sessionStorage.getItem('echols-classgate-name')||localStorage.getItem('echols-classgate-name')}catch(e){return ''}})()||store.get('q3rl-name','');
 const cm=location.hash.match(/^#(\d{6})$/);if(cm)$('jcode').value=cm[1];
 $('snd').textContent=cfg.sound?'Sound on':'Sound off';
+loadVoices();
 route();
 }
 </script></body></html>
