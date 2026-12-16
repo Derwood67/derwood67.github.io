@@ -122,6 +122,15 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:800;min-height:44px;d
 .pod b{display:block;font:800 40px "Baloo 2",sans-serif}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px;border-bottom:1px solid light-dark(#e6e9f7,#2b3680);text-align:left}
 .scroll{overflow-x:auto}
+.who{display:grid;gap:clamp(20px,3vw,34px);margin-top:14px}
+.wcol{background:rgba(255,255,255,.12);border-top:6px solid;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.wh{width:100%;font-weight:800;font-size:15px;color:#dfe5ff;margin-bottom:2px}
+.wn{background:#fff;color:#13183a;border-radius:99px;padding:3px 10px;font-weight:800;font-size:15px}
+.wn.ok{background:var(--good);color:#fff}
+.wnil{color:#dfe5ff;font-size:14px}
+.wnone{grid-column:1/-1;font-weight:700;color:#dfe5ff}
+table.at td.ok{color:var(--good);font-weight:800}table.at td.no{color:var(--bad);font-weight:800}table.at td.na{color:var(--mute)}
+table.at td,table.at th{white-space:nowrap}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 .pop{animation:pop .3s ease-out}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -397,6 +406,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px;borde
     <div class="seg" id="vrate" style="margin-top:8px"><button data-v="1">Normal speed</button><button data-v="0.85">Slower</button></div>
     <label for="vsel" class="note" style="display:block;margin-top:8px">Voice</label><select id="vsel" style="min-height:44px;font-size:16px;border-radius:10px;padding:6px;max-width:100%"></select>
     <div class="note">Reads each question and the answer choices aloud, then says the correct answer. The timer starts after the question is read.</div></div>
+   <div class="field"><span class="lab">After each question, show students' names under their answers</span><div class="seg" id="names"><button data-v="1">Show names</button><button data-v="0">Hide names</button></div><div class="note">You can also hide or show them on each question. Every answer is in the final results either way.</div></div>
    <div class="field"><span class="lab">Show question and answers on student screens</span><div class="seg" id="stext"><button data-v="1">Yes</button><button data-v="0">Shapes only</button></div><div class="note">Shapes only works like a classic game show: students read the board.</div></div>
   </div>
 
@@ -428,6 +438,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px;borde
  <div class="qcard"><div class="clock" id="clock">20</div><div class="qtext" id="qtext"></div><div class="qx" id="qx"></div></div>
  <div class="tiles" id="tiles"></div>
  <div class="dist hide" id="dist"></div>
+ <div class="who hide" id="who"></div>
  <div class="fb" id="fb"></div>
 </main>
 
@@ -821,7 +832,7 @@ const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%10
 let ac=null;
 function tone(fs,dur=.12){if(!cfg.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);t+=dur*.9}}catch(e){}}
 
-let cfg=Object.assign({grade:'4',subj:['math','ela','sci'],n:20,time:20,stext:'1',sound:true,voiceon:'1',vrate:'1',voice:''},store.get('q3rl-cfg',{}));
+let cfg=Object.assign({grade:'4',subj:['math','ela','sci'],n:20,time:20,stext:'1',names:'1',sound:true,voiceon:'1',vrate:'1',voice:''},store.get('q3rl-cfg',{}));
 
 /* =============== VOICE =============== */
 const synth=window.speechSynthesis||null;
@@ -860,12 +871,12 @@ function hush(){speakRun++;try{synth&&synth.cancel()}catch(e){}}
 /* =============== HOST =============== */
 let H=null,tick=null;
 function segs(){
-  for(const [id,key] of [['grade','grade'],['time','time'],['stext','stext'],['voiceon','voiceon'],['vrate','vrate']])
+  for(const [id,key] of [['grade','grade'],['time','time'],['stext','stext'],['names','names'],['voiceon','voiceon'],['vrate','vrate']])
     for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===String(cfg[key])));
   for(const b of $('subj').children)b.setAttribute('aria-pressed',String(cfg.subj.includes(b.dataset.v)));
   $('num').value=cfg.n;$('numv').textContent=cfg.n;store.set('q3rl-cfg',cfg);
 }
-for(const [id,key] of [['grade','grade'],['time','time'],['stext','stext'],['voiceon','voiceon'],['vrate','vrate']])
+for(const [id,key] of [['grade','grade'],['time','time'],['stext','stext'],['names','names'],['voiceon','voiceon'],['vrate','vrate']])
   $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[key]=key==='time'?+b.dataset.v:b.dataset.v;segs()});
 $('subj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;cfg.subj=cfg.subj.includes(v)?cfg.subj.filter(x=>x!==v):[...cfg.subj,v];segs()});
 $('vsel').addEventListener('change',e=>{cfg.voice=e.target.value;store.set('q3rl-cfg',cfg);speakAll(['Hi! I will read the questions.'],null,true)});
@@ -962,7 +973,7 @@ function nextQ(){
   $('qn').textContent=`Question ${H.i+1} of ${H.qs.length}`;$('tag').textContent=`Grade ${q.g} · ${SUBJ[q.s]} · ${q.std}`;
   $('qtext').innerHTML=fmt(q.q,math);$('qx').innerHTML=q.x;
   $('tiles').innerHTML=q.opts.map((o,i)=>`<div class="tile t${i} pop">${icon(i)}<span>${fmt(o,math)}</span><span class=mk></span></div>`).join('');
-  $('dist').classList.add('hide');$('fb').innerHTML='';$('skip').classList.remove('hide');vbtn();
+  $('dist').classList.add('hide');$('who').classList.add('hide');$('fb').innerHTML='';$('skip').classList.remove('hide');vbtn();
   clearInterval(tick);show('hq');
   if(cfg.voiceon==='1'&&synth){
     H.phase='read';H.T+=5;$('tiles').classList.add('hide');$('clock').textContent='…';$('tbar').style.transform='scaleX(1)';$('skip').textContent='Skip reading';$('acount').textContent='Listen…';
@@ -994,8 +1005,14 @@ function reveal(timeup){
   const mx=Math.max(1,...cnt);
   $('dist').innerHTML=cnt.map((c,i)=>`<div style="height:${Math.max(c/mx*100,22)}%;background:${COL[i]};${i===2?'color:#13183a':''}">${icon(i).replace('<svg','<svg style="width:18px;height:18px;margin-right:4px"')}${c}</div>`).join('');
   $('dist').style.gridTemplateColumns=`repeat(${cnt.length},minmax(0,1fr))`;$('dist').classList.remove('hide');
-  $('fb').innerHTML=`<span class="msg">${right} of ${ps.length} got it right</span><span style="margin-left:auto"></span><button class="btn" id="toboard">${H.i+1<H.qs.length?'Scoreboard':'Final results'}</button>`;
-  $('toboard').onclick=()=>H.i+1<H.qs.length?board():final();tone([520,700]);
+  const groups=q.opts.map(()=>[]),none=[];for(const p of ps){const a=p.ans[H.i];(a?groups[a.c]:none).push(p.name)}
+  const math=q.s==='math';
+  $('who').style.gridTemplateColumns=`repeat(${cnt.length},minmax(0,1fr))`;
+  $('who').innerHTML=groups.map((g,i)=>`<div class=wcol style="border-top-color:${COL[i]}"><div class=wh>${icon(i).replace('<svg','<svg style="width:16px;height:16px;vertical-align:-2px;margin-right:4px"')}${g.length} · ${fmt(q.opts[i],math)}${i===q.ans?' ✓':''}</div>${g.map(n=>`<span class="wn${i===q.ans?' ok':''}">${esc(n)}</span>`).join('')||'<span class=wnil>Nobody</span>'}</div>`).join('')+(none.length?`<div class=wnone>No answer: ${none.map(esc).join(', ')}</div>`:'');
+  $('who').classList.toggle('hide',cfg.names!=='1');$('dist').classList.toggle('hide',cfg.names==='1');
+  $('fb').innerHTML=`<span class="msg">${right} of ${ps.length} got it right</span><span style="margin-left:auto"></span><button class="ghost" id="wtog">${cfg.names==='1'?'Hide names':'Show names'}</button><button class="btn" id="toboard">${H.i+1<H.qs.length?'Scoreboard':'Final results'}</button>`;
+  $('toboard').onclick=()=>H.i+1<H.qs.length?board():final();
+  $('wtog').onclick=()=>{const h=!$('who').classList.toggle('hide');$('dist').classList.toggle('hide',h);$('wtog').textContent=h?'Hide names':'Show names'};tone([520,700]);
   H.revealSay=[timeup?'Time is up!':'',`The answer is ${SHAPE_NAMES[q.ans]}: ${String(q.opts[q.ans]).replace(/[.?!]$/,'')}.`,`${right} of ${ps.length} got it right.`];setTimeout(()=>{if(H&&H.phase==='reveal')speakAll(H.revealSay)},500);
 }
 function rows(list,mx){return `<div class=rows>${list.map((p,i)=>`<div class=row><span>${esc(p.name)}</span><span class=track><i style="width:${p.score/mx*100}%;background:${COL[i%4]}"></i></span><span>${p.score.toLocaleString('en-US')}</span></div>`).join('')}</div>`}
@@ -1013,16 +1030,21 @@ function final(){
   const by={};H.qs.slice(0,asked).forEach((q,i)=>{const s=H.stats[i]||{right:0,answered:0};const k=`Grade ${q.g} ${SUBJ[q.s]} · ${q.std}`;(by[k]=by[k]||{k,r:0,a:0});by[k].r+=s.right;by[k].a+=s.answered});
   const st=Object.values(by).filter(s=>s.a).sort((a,b)=>a.r/a.a-b.r/b.a);
   const top=list.slice(0,3);const podOrder=[top[1],top[0],top[2]].filter(Boolean);
-  const qrows=H.qs.slice(0,asked).map((q,i)=>{const s=H.stats[i]||{right:0,answered:0,n:0};return {q,s,pct:s.n?Math.round(s.right/s.n*100):0}}).sort((a,b)=>a.pct-b.pct);
+  const qrows=H.qs.slice(0,asked).map((q,i)=>{const s=H.stats[i]||{right:0,answered:0,n:0};return {q,i,s,pct:s.n?Math.round(s.right/s.n*100):0}}).sort((a,b)=>a.pct-b.pct);
   H.csv=[['Rank','Name','Score','Correct','Questions'],...list.map((p,i)=>[i+1,p.name,p.score,p.right,asked])].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')
-    +'\n\n'+[['Question','Grade','Subject','Standard','Correct answer','% correct'],...qrows.map(r=>[r.q.q,r.q.g,SUBJ[r.q.s],r.q.std,r.q.opts[r.q.ans],r.pct])].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    +'\n\n'+[['Q#','Question','Grade','Subject','Standard','Correct answer','% correct'],...qrows.map(r=>['Q'+(r.i+1),r.q.q,r.q.g,SUBJ[r.q.s],r.q.std,r.q.opts[r.q.ans],r.pct])].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')
+    +'\n\n'+[['Name',...H.qs.slice(0,asked).flatMap((q,i)=>['Q'+(i+1)+' answer','Q'+(i+1)+' correct'])],...list.map(p=>[p.name,...H.qs.slice(0,asked).flatMap((q,i)=>{const a=p.ans[i];return a?[q.opts[a.c],a.c===q.ans?'yes':'no']:['(no answer)','no']})])].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const QA=H.qs.slice(0,asked);
+  const ansTable=`<h3 style="margin-top:26px;font-size:26px">Each student's answers</h3><p class=note>✓ right, ✗ wrong, – no answer. Question numbers match the list below.</p>
+   <div class=scroll><table class=at><thead><tr><th>Student</th><th>Score</th>${QA.map((q,i)=>`<th>Q${i+1}</th>`).join('')}</tr></thead><tbody>${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.score.toLocaleString('en-US')}</td>${QA.map((q,i)=>{const a=p.ans[i];if(!a)return '<td class=na>–</td>';const ok=a.c===q.ans;return `<td class=${ok?'ok':'no'}>${ok?'✓':'✗'} ${fmt(q.opts[a.c],q.s==='math')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
   $('boardin').innerHTML=`<h2 style="font-size:clamp(32px,5vw,50px)">${top[0]?esc(top[0].name)+' wins!':'Game over'}</h2>
    <div class=pod>${podOrder.map(p=>{const r=list.indexOf(p)+1;return `<div style="height:${r===1?190:r===2?150:120}px;background:${COL[r-1]};color:${r===3?'#13183a':'#fff'}"><b>${ord(r)}</b>${esc(p.name)}<br>${p.score.toLocaleString('en-US')}</div>`}).join('')}</div>
    <h3 style="font-size:26px">All players</h3>${rows(list,mx)}
    <h3 style="margin-top:26px;font-size:26px">Class results by standard</h3><p class=note>Weakest first, share of answers that were correct.</p>
    <div class=rows>${st.map(s=>`<div class=row style="grid-template-columns:minmax(0,15em) minmax(0,1fr) 4em"><span style="font-size:14px">${esc(s.k)}</span><span class=track><i style="width:${s.r/s.a*100}%;background:${s.r/s.a>=.8?'var(--good)':s.r/s.a>=.5?'var(--t2)':'var(--bad)'}"></i></span><span>${Math.round(s.r/s.a*100)}%</span></div>`).join('')}</div>
+   ${ansTable}
    <h3 style="margin-top:26px;font-size:26px">Questions, hardest first</h3>
-   <div class=scroll><table><thead><tr><th>Question</th><th>Answer</th><th>Standard</th><th>Correct</th></tr></thead><tbody>${qrows.map(r=>`<tr><td>${fmt(r.q.q,r.q.s==='math')}</td><td>${fmt(r.q.opts[r.q.ans],r.q.s==='math')}</td><td>${esc(r.q.std)}</td><td>${r.pct}%</td></tr>`).join('')}</tbody></table></div>
+   <div class=scroll><table><thead><tr><th>Q#</th><th>Question</th><th>Answer</th><th>Standard</th><th>Correct</th></tr></thead><tbody>${qrows.map(r=>`<tr><td>Q${r.i+1}</td><td>${fmt(r.q.q,r.q.s==='math')}</td><td>${fmt(r.q.opts[r.q.ans],r.q.s==='math')}</td><td>${esc(r.q.std)}</td><td>${r.pct}%</td></tr>`).join('')}</tbody></table></div>
    <div class=go><button class=btn id=dl>Download results (CSV)</button><button class=ghost id=copy>Copy results</button><button class=ghost id=again>New game (same code)</button><span class=note id=dlmsg></span></div>`;
   show('hboard');
   speakAll(top[0]?[`And the winner is ${top[0].name}, with ${top[0].score.toLocaleString('en-US')} points!`,'Great job, everyone.']:['Game over.']);
