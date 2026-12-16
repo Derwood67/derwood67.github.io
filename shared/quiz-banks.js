@@ -557,6 +557,22 @@ B["eog-road-trip"] = [
 ["Which sentence uses a comma correctly?","After lunch, we went outside.","After, lunch we went outside.","After lunch we, went outside.","After lunch we went, outside.","Put a comma after an introductory phrase."],
 ["What does a map scale tell you?","How distances on the map compare to real distances","The temperature","The time zone","The population","A scale helps you measure real distance."]
 ];
+B["essay-builder"] = [
+["What are the three parts of a good introduction, in order?","Hook, topic, thesis","Thesis, hook, topic","Example, hook, conclusion","Topic, example, closing","An introduction is like a funnel: a hook grabs the reader, then you tell the topic, then your thesis gives your opinion and reasons."],
+["What does a thesis sentence do?","Tells your opinion or main idea and your reasons","Asks the reader a question","Gives a funny story","Ends the essay","The thesis names your opinion (or main idea) and the reasons you will explain in the body paragraphs."],
+["Which sentence is the best hook?","Have you ever been called in from recess too soon?","This essay is about recess.","Hi, my name is Sam.","Recess is a word.","A hook grabs attention with a question, a surprising fact, or a tiny story. Don't start with 'This essay is about' or 'Hi, my name is.'"],
+["What should each body paragraph explain?","One reason or main point","All of your reasons at once","Only the hook","Your conclusion","Each body paragraph explains ONE reason, with an example and an explanation."],
+["Which sentence uses a comma correctly after a transition?","First, recess helps us focus.","First recess, helps us focus.","First recess helps, us focus.","First recess helps us focus,","Put a comma right after a transition word like First, Next, or Finally at the start of a sentence."],
+["Which is a run-on sentence?","Rocks are everywhere they are on beaches.","Rocks are everywhere.","Rocks are on beaches.","Rocks are everywhere, and they are on beaches.","A run-on joins two complete sentences with nothing between them. End the first one after 'everywhere.'"],
+["How should you fix this run-on? 'I like dogs they are friendly.'","I like dogs. They are friendly.","I like dogs they, are friendly.","I like. Dogs they are friendly.","I like dogs they are friendly!","Put a period where the first complete thought ends, then start the next sentence with a capital letter."],
+["Which list uses commas correctly?","Wind, rain, and ice break rocks.","Wind rain and ice break rocks.","Wind, rain and, ice break rocks.","Wind rain, and ice, break rocks.","Use commas between three or more things in a list: wind, rain, and ice."],
+["Which word is the best transition to start the conclusion?","In conclusion,","For example,","First,","Have you ever","'In conclusion,' or 'To sum up,' tells the reader the essay is wrapping up."],
+["What should a conclusion do?","Restate your opinion and sum up your reasons","Give a brand-new reason","Ask the reader for their name","Copy the hook word for word","A conclusion says your opinion again in new words, reminds the reader of your reasons, and leaves a final thought."],
+["Why do writers brainstorm before writing?","To list ideas and pick the best ones to write about","To finish faster without thinking","To fix spelling","To choose a font","Brainstorming means listing every idea, then choosing the strongest reasons that you can explain with examples."],
+["Which sentence ends with the correct punctuation?","What story could this rock tell?","What story could this rock tell.","What story could this rock tell,","What story could this rock tell!?","A question ends with a question mark."],
+["Where does an example usually go in a body paragraph?","Right after the topic sentence","Before the hook","In the thesis","After the conclusion","Topic sentence first, then an example ('For example, …'), then explain how it proves your reason."],
+["Which sentence shows something belongs to someone?","Earth's rocks tell a story.","Earths rocks tell a story.","Earths' rock's tell a story.","Earth rocks's tell a story.","Use an apostrophe and s to show something belongs: Earth's rocks."]
+];
 var out = {};
 Object.keys(B).forEach(function (k) { out[k] = B[k].map(function (r) { return [r[0], [r[1], r[2], r[3], r[4]], 0, r[5]]; }); });
 window.EC_QUIZ_BANKS = out; try { delete window.EC_QB; } catch (e) { window.EC_QB = undefined; }

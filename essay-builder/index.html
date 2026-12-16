@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essay Builder</title>
+<meta name="claude:search" content="An interactive five-paragraph essay template for first-time essay writers. Students pick a topic, then fill in each part of the introduction, three body paragraphs and conclusion on wide lined writing spaces, with sentence starters and model paragraphs. A teacher dashboard shows each student's progress, takes feedback and scores, prints a PDF per student, and lets the teacher add new topics with examples. Includes a demo mode with sample students.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10201a);--ink:light-dark(#14231d,#eef4f0);--soft:light-dark(#53645c,#a9bbb2);--green:#1f6b4f;--sun:light-dark(#fff3bf,#3a3417);--tom:#e0532f;--line:light-dark(#b8c6e4,#33465f);--card:light-dark(#f6f8f7,#172b23);--paper:light-dark(#ffffff,#0f1c17);--rule:light-dark(#dfe6e2,#2a3d35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.1;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--green);background:var(--green);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+input,select{min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:2px solid var(--rule);background:var(--paper)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-pz{position:fixed;inset:0;z-index:2147483600;background:rgba(20,28,36,.97);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-pz .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:440px;width:100%;padding:28px 24px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:19px;line-height:1.45}
+#cg-pz h2{margin:0;font-size:1.7rem}#cg-pz p{margin:0}#cg-pz .cg-saved{background:#eaf6ef;border-radius:10px;padding:10px 12px;font-size:.95rem}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){var go=function(){try{if(r==="ok"){if(window.ECWatch.note)window.ECWatch.note(APP,"teacher code used (teacher mode on)")}else window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-tmode";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  /* Teacher mode: the teacher code opens EVERY app on this browser for 1 hour (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
+  var TEACH_UNTIL="echols-classgate-tmode-until";function teachLs(){var u=+(lsGet(TEACH_UNTIL)||0);if(u-Date.now()>36e5){u=Date.now()+36e5;lsSet(TEACH_UNTIL,String(u))}if(u&&TRESET&&u-36e5<TRESET){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);u=0}return u>Date.now()}
+  /* Sign out everywhere: teacher mode started before "teacherReset" in /classgate.json ends on every computer */
+  var TRESET=+(lsGet("echols-classgate-treset")||0);
+  function teacher(){return teachLs()||ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();if(teachLs()){b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>Teacher mode · all apps</span><button type="button">Turn off</button>';b.querySelector("button").onclick=function(){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);location.reload()};document.body.appendChild(b);return}var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><span class="cg-small">Mr. Echols: type your teacher code here to open every app.</span><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      /* the teacher code typed in the name box turns on teacher mode for every app (same as Teacher preview) */
+      if(/^\d{3,8}$/.test(raw)){busy=true;checkCode(raw).then(function(r){busy=false;if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}o.querySelector("#cg-name").value="";msg.textContent=CODE_MSG[r]||"That code is not right."});return}
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  /* Kick out (Control Center → Kick out): classgate.json "kick" = {"firstname": until-time, "*": until-time for everyone}.
+     A kicked student is signed out of every app and can't sign back in until that time. Mr. Echols (teacher preview) is never kicked. */
+  var KICK={}, KICKED_KEY="echols-classgate-kicked";
+  function kickUntil(n){var f=first(n),now=Date.now(),u=0;if(!f)return 0;[KICK["*"],KICK[f]].forEach(function(t){t=+t||0;if(t>now&&t>u)u=t});return u}
+  function kickCheck(){if(teacher()||demoOn())return false;
+    var names=[ssGet(NAME_KEY),current,ssGet(KICKED_KEY)].concat(saved(),watched()),u=0,who="";
+    for(var i=0;i<names.length;i++){var t=kickUntil(names[i]);if(t>u){u=t;who=names[i]}}
+    if(!u){if(shown==="kicked"){ssSet(KICKED_KEY,null);location.reload()}return false}
+    if(shown!=="kicked"){shown="kicked";ssSet(KICKED_KEY,who);ssSet(NAME_KEY,null);try{clearSaved()}catch(e){}current="";
+      var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
+      var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
+    return true}
+  /* Pause (Control Center → Pause everyone): {"*" or app folder: time paused} in /classgate.json; a pause older than 12 hours is ignored.
+     The Paused screen sits on top of the app and lifts by itself, so nothing the student was doing is lost. */
+  var PAUSE={},OWN_PAUSE=["math-module-review","tomb-of-world-treasures"];
+  function pzLive(t){t=+t||0;return t>0&&Date.now()-t<43200000}
+  function pausedNow(){if(teacher()||demoOn()||OWN_PAUSE.indexOf(APP)>-1)return false;return pzLive(PAUSE["*"])||pzLive(PAUSE[APP])||(!!BOOK&&pzLive(PAUSE[APP+":"+BOOK]))}
+  function pzBlock(e){if(document.getElementById("cg-pz")){e.preventDefault();e.stopImmediatePropagation()}}
+  function pauseCheck(){var p=document.getElementById("cg-pz"),on=pausedNow();
+    if(on&&!p){p=document.createElement("div");p.id="cg-pz";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-live","assertive");
+      p.innerHTML='<div class="cg-card"><div style="font-size:3rem;line-height:1" aria-hidden="true">⏸️</div><h2>Paused</h2><p><b>Mr. Echols paused the apps.</b> Eyes up front, please!</p><p class="cg-saved">✅ Your work is saved. This screen goes away by itself when Mr. Echols starts the apps again.</p></div>';
+      document.body.appendChild(p);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}
+      Array.prototype.forEach.call(document.querySelectorAll("audio,video"),function(m){try{m.pause()}catch(x){}});try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(x){}}
+    else if(!on&&p)p.remove()}
+  function sweep(){pauseCheck();if(locked)return;if(kickCheck())return;
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      var tr=+j.teacherReset||0;if(tr!==TRESET){var was=teachLs();TRESET=tr;lsSet("echols-classgate-treset",String(tr));if(was&&!teachLs()){location.reload();return}}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};PAUSE=(j.pause&&typeof j.pause==="object")?j.pause:{};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    ["keydown","keypress","click","submit","input","pointerdown","mousedown","touchstart"].forEach(function(t){document.addEventListener(t,pzBlock,true)});
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,15000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Essay Builder" data-subject="ela" data-tags="Grades 4–5|W.4.1|W.5.1|W.4.2|W.5.2|L.4.2|L.5.2" data-guest="#nm"></script>
+</head>
+<body>
+
+<style>
+header{background:var(--green);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding-block:16px}
+header h1{font-size:clamp(28px,4vw,40px)}
+header small{display:block;opacity:.85;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+nav button{background:transparent;border-color:rgba(255,255,255,.45)}
+nav button[aria-pressed=true]{background:#fff;color:var(--green);border-color:#fff}
+.modebar{background:var(--sun)}
+.modebar .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-block:8px;font-size:15px}
+.switch{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600}
+.switch input{width:22px;height:22px;min-height:0}
+</style>
+<header><div class="wrap">
+  <div><h1>Essay Builder</h1><small>Mr. Echols' Room 2 · my first five-paragraph essay</small></div>
+  <nav aria-label="Views">
+    <button data-v="write" aria-pressed="true">Write</button>
+    <button data-v="dash" aria-pressed="false">Teacher dashboard</button>
+    <button data-v="topics" aria-pressed="false">Topics</button>
+  </nav>
+</div></header>
+<div class="modebar"><div class="wrap">
+  <span id="status">Getting ready…</span>
+  <label class="switch"><input type="checkbox" id="demo"> Demo mode 🔒</label>
+  <form id="codebox" class="codebox" hidden><span id="codewhy">Teacher code needed.</span><input type="password" id="tcode" inputmode="numeric" autocomplete="off" aria-label="Teacher code" placeholder="Teacher code"><button type="submit">Unlock</button><button type="button" class="ghost" id="codeno">Cancel</button><b id="codemsg" role="status"></b></form>
+</div></div>
+<style>.codebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;padding:6px 0}.codebox[hidden]{display:none}.codebox input{width:150px}.codebox button{min-height:40px}.codebox b{color:var(--tom)}</style>
+
+<style>
+.view[hidden]{display:none}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:12px;align-items:end;padding:24px 0 12px}
+.setup label{display:grid;gap:4px;font-weight:600;font-size:15px}
+@media(max-width:700px){.setup{grid-template-columns:minmax(0,1fr)}}
+.prompt{background:var(--sun);border-radius:16px;padding:18px 22px;margin:8px 0 20px}
+.prompt b{font-family:Fredoka,sans-serif;font-size:22px;display:block}
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:24px}
+.map button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:86px;padding:10px 12px;text-align:left;border:0;border-radius:14px;color:#fff;font-weight:500;font-size:14px}
+.map button b{font-family:Fredoka,sans-serif;font-size:18px}
+.map .meter{width:100%;height:8px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden;margin-top:6px}
+.map .meter i{display:block;height:100%;background:#fff}
+.map button:hover{filter:brightness(1.08)}
+.para.flash{animation:flash 1.2s}@keyframes flash{0%{box-shadow:0 0 0 6px var(--tom)}100%{box-shadow:0 0 0 0 transparent}}
+@media(max-width:700px){.map{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.map button{min-height:64px;padding:8px}.map button span{display:none}.map button b{font-size:14px}}
+.flow{font-size:15px;color:var(--soft);margin:-14px 0 22px}
+.notice{border:3px solid var(--tom);border-radius:16px;padding:14px 20px;margin:4px 0 12px;font-size:17px}
+.focus{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:-8px 0 20px}
+.focus div{background:var(--card);border:2px solid var(--rule);border-radius:16px;padding:14px 18px}
+.focus h3{font-size:20px;margin-bottom:6px}
+.focus ul{margin:0;padding-left:20px;font-size:16px}
+.focus li{margin-bottom:4px}
+.map.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+mark.tr{background:#cfe6ff;color:#0d2d57;border-radius:4px;padding:0 2px}
+mark.pu{background:#ffd5c8;color:#7a1d05;border-radius:3px;padding:0 3px;font-weight:700}
+.part .lab .fix{color:var(--tom);font-weight:600;font-size:15px}
+</style>
+<main>
+<section class="view" id="v-write"><div class="wrap">
+  <div class="setup">
+    <label>My name<input id="nm" autocomplete="off" placeholder="First name and last initial"></label>
+    <label>My topic<select id="tp"></select></label>
+    <button id="go">Start writing</button>
+  </div>
+  <div class="notice"><b>Remember:</b> This is where you plan and practice your essay. You will also turn in a <b>written copy of your essay on paper</b>, and that is the copy Mr. Echols will grade.</div>
+  <div class="prompt" id="prompt"></div>
+  <div class="focus" id="focus" hidden></div>
+  <div class="map" id="map" aria-label="Essay structure"></div>
+  <p class="flow" id="flow"></p>
+
+<style>
+.para{border-radius:18px;background:var(--card);margin-bottom:28px;overflow:hidden;border:2px solid var(--rule)}
+.para>h2{color:#fff;padding:14px 20px;font-size:26px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.para>h2 span{font:500 15px Lexend,sans-serif;opacity:.95}
+.pbody{padding:16px 20px 20px}
+.part{margin-bottom:20px}
+.part .lab{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:6px}
+.part .lab b{font-size:17px}
+.part .lab em{font-style:normal;color:var(--soft);font-size:15px;flex:1 1 220px}
+.part .lab .ok{color:var(--green);font-weight:600;font-size:15px}
+.starter{min-height:36px;padding:0 12px;font-size:14px;border-radius:999px;background:transparent;color:var(--ink);border:2px dashed var(--rule)}
+textarea.lines{display:block;width:100%;min-height:132px;resize:vertical;font-size:21px;line-height:44px;padding:0 14px 0 22px;border:2px solid var(--rule);border-left:4px solid var(--tom);border-radius:8px;background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 42px,var(--line) 42px 44px);background-attachment:local;overflow:hidden}
+details.model{background:var(--paper);border-radius:12px;border:2px solid var(--rule);margin-top:4px}
+details.model summary{cursor:pointer;padding:10px 14px;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.model p{margin:0;padding:0 16px 14px;font-size:18px;line-height:1.8;text-indent:2em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0 40px}
+.actions .count{margin-right:auto;color:var(--soft)}
+.readall{background:var(--paper);border:2px solid var(--rule);border-radius:16px;padding:24px 28px;margin-bottom:20px}
+.readall p{font-size:19px;line-height:1.9;text-indent:2.2em;margin:0 0 12px}
+.readall p.empty{color:var(--soft);font-style:italic}
+</style>
+<style>
+.brain{border:3px solid var(--green);border-radius:18px;margin-bottom:28px;overflow:hidden}
+.brain>h2{background:var(--green);color:#fff;padding:14px 20px;font-size:26px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.brain>h2 span{font:500 15px Lexend,sans-serif}
+.bsteps{padding:6px 20px 20px}
+.bstep{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:2px solid var(--rule)}
+.bstep:last-child{border-bottom:0}
+.bnum{width:44px;height:44px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font:600 22px Fredoka,sans-serif}
+.bstep h3{font-size:21px;margin-bottom:2px}
+.bstep .why{margin:0 0 8px;color:var(--soft);font-size:15px}
+.bstep input.one{width:100%;font-size:19px}
+.askme{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.askme li{background:var(--card);border-radius:999px;padding:4px 12px;font-size:14px}
+.timer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.timer b{font:600 26px Fredoka,sans-serif;min-width:70px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;font-weight:500;font-size:15px;background:var(--paper);color:var(--ink);border:2px solid var(--rule)}
+.chips button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.dets{display:grid;gap:10px}
+.dets label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.hooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.hooks button{min-height:auto;padding:12px 14px;text-align:left;display:grid;gap:4px;background:var(--paper);color:var(--ink);border:2px solid var(--rule);font-weight:500;font-size:15px}
+.hooks button b{font-size:16px}
+.hooks button[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.preview{background:var(--sun);border-radius:14px;padding:14px 18px;margin:10px 0;font-size:18px;line-height:1.7}
+.lesson{background:var(--sun);border-radius:14px;margin-bottom:18px}
+.lesson summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:18px;min-height:44px}
+.lesson .in{padding:0 16px 16px}
+.funnel{display:grid;gap:6px;justify-items:center;margin:4px 0 14px}
+.funnel div{color:#fff;border-radius:10px;padding:10px 14px;text-align:center;font-size:15px}
+.funnel div b{display:block;font:600 19px Fredoka,sans-serif}
+.lesson ol,.lesson ul{margin:6px 0 10px;padding-left:22px}
+.lesson li{margin-bottom:4px}
+.lab3{display:grid;gap:6px;margin:8px 0 12px}
+.lab3 p{margin:0;background:var(--paper);border-radius:10px;padding:8px 12px;font-size:16px}
+.lab3 p b{display:inline-block;min-width:68px;color:#fff;border-radius:6px;padding:0 8px;margin-right:8px;font-size:13px;text-align:center}
+</style>
+  <section class="brain" id="brain" hidden></section>
+  <div id="paras"></div>
+  <div id="readall" class="readall" hidden></div>
+  <div class="actions">
+    <span class="count" id="count"></span>
+    <button class="ghost" id="read">Read my whole essay</button>
+    <button class="ghost" id="mypdf">Download my PDF</button>
+    <button id="turnin">Turn it in</button>
+  </div>
+</div></section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:24px 0 16px}
+.stats div{background:var(--card);border-radius:16px;padding:14px 16px;border:2px solid var(--rule)}
+.stats b{display:block;font:600 36px/1.1 Fredoka,sans-serif;color:var(--green)}
+.stats span{font-size:14px;color:var(--soft)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.tools label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.tools .sp{margin-left:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:8px}
+td{padding:10px 8px;border-top:2px solid var(--rule);vertical-align:middle}
+td.btns{white-space:nowrap}
+td.btns button{min-height:38px;padding:0 12px;font-size:14px}
+.dots{display:flex;gap:4px}
+.dots i{width:22px;height:14px;border-radius:4px;background:var(--rule)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--rule)}
+.tag.in{background:var(--green);color:#fff}
+.gate{background:var(--card);border-radius:16px;padding:28px;margin:24px 0;border:2px solid var(--rule)}
+.viewer{border:3px solid var(--green);border-radius:18px;padding:20px 24px;margin:22px 0 40px;background:var(--paper)}
+.viewer h3{font-size:26px;margin-bottom:4px}
+.viewer .meta{color:var(--soft);font-size:15px;margin-bottom:14px}
+.viewer p{font-size:18px;line-height:1.8;text-indent:2em;margin:0 0 10px}
+.viewer h4{margin:16px 0 4px;font-size:15px}
+.fb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:18px}
+.fb textarea{min-height:100px;padding:10px;border-radius:10px;border:2px solid var(--rule);background:var(--paper);font-size:16px;width:100%}
+.fb label{display:grid;gap:4px;font-weight:600;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.stack tr{border-top:2px solid var(--rule)}.fb{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-dash" hidden><div class="wrap">
+  <div id="dashgate" class="gate" hidden>
+    <h2>Teacher dashboard</h2>
+    <p>Only Mr. Echols can see student work. Enter the teacher code to open the dashboard.</p>
+    <button type="button" id="dg-code">Enter the teacher code</button>
+  </div>
+  <div id="dashbody">
+    <p id="demonote" class="flow" style="margin:16px 0 0" hidden>Demo: these students and essays are made-up samples. Nothing you do here is saved.</p>
+    <div class="stats" id="stats"></div>
+<style>
+.grade{background:var(--sun);border-radius:18px;padding:20px 22px;margin:0 0 24px}
+.grade h2{font-size:26px;margin-bottom:4px}
+.grade>p{margin:0 0 12px;font-size:15px}
+.grow{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.grow label{display:grid;gap:4px;font-weight:600;font-size:14px;flex:1 1 200px}
+.grow input[type=file]{padding:8px;background:var(--paper)}
+.gmsg{font-weight:600;margin:10px 0 0}
+.cam{flex:0 0 auto!important;display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--green);background:var(--paper);color:var(--ink);cursor:pointer;font-size:15px!important}
+.cam input{position:absolute;width:1px;height:1px;opacity:0}
+.cam:focus-within{outline:3px solid var(--tom);outline-offset:2px}
+.pages{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pages figure{margin:0;position:relative;width:110px;background:var(--paper);border:2px solid var(--rule);border-radius:10px;padding:4px;text-align:center;font-size:12px}
+.pages img{width:100%;height:130px;object-fit:cover;border-radius:6px;display:block}
+.pages button{position:absolute;top:-10px;right:-10px;min-height:32px;width:32px;padding:0;border-radius:50%;background:var(--tom);border-color:var(--tom);font-size:16px}
+.paper{background:var(--paper);border:3px solid var(--green);border-radius:18px;padding:20px 22px;margin-top:16px}
+.paper h3{font-size:24px}
+.paper .meta{color:var(--soft);font-size:15px;margin:2px 0 12px}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px}
+.scores div{background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px}
+.scores b{font:600 26px Fredoka,sans-serif;color:var(--green);display:block}
+.paper h4{margin:18px 0 6px;font-size:16px}
+.sent{border-left:5px solid var(--green);background:var(--card);border-radius:0 12px 12px 0;padding:10px 14px;margin-bottom:8px}
+.sent.fix{border-left-color:var(--tom)}
+.sent .said{margin:0;font-size:18px;line-height:1.7}
+.sent .note{margin:4px 0 0;font-size:15px}
+.sent .fixed{margin:4px 0 0;font-size:15px;color:var(--green);font-weight:600}
+.paper p{text-indent:0}
+.endhere{display:inline-block;background:var(--tom);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin:0 4px;vertical-align:middle}
+.paper ul{margin:4px 0;padding-left:20px}
+.prow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+</style>
+    <section class="grade" id="gradebox">
+      <h2>Grade a paper copy with Claude</h2>
+      <p>Scan the student's written essay (a PDF from the school scanner works) or take a clear photo of each page, in order. Claude reads the handwriting, writes a note after every sentence, and marks <span class="endhere">end here</span> where a sentence should stop. Check Claude's reading of the handwriting before you share the feedback.</p>
+      <p id="g-sitenote" hidden><b>Scanning and grading with Claude work in the Claude version of this app.</b> Open it on claude.ai while signed in: <a href="https://claude.ai/artifact/43mLNWUNS9kgncJgsaLfjb" target="_blank" rel="noopener">Essay Builder on Claude</a>. Paper grades you save there stay there; scores you give here go to Control Center.</p>
+      <div class="grow" id="g-grow">
+        <label>Student name<input id="g-name" list="g-names" autocomplete="off"></label><datalist id="g-names"></datalist>
+        <label>Topic<select id="g-topic"></select></label>
+        <label>Scanned pages (PDF) or photos<input type="file" id="g-files" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" multiple></label>
+        <label class="cam"><input type="file" id="g-cam" accept="image/*" capture="environment">📷 Take a photo</label>
+        <button id="g-go" type="button">Grade it</button>
+        <button id="g-stop" type="button" class="ghost" hidden>Stop</button>
+      </div>
+      <div class="pages" id="g-pages"></div>
+      <p class="gmsg" id="g-msg" role="status"></p>
+      <div id="g-out"></div>
+    </section>
+    <div class="tools">
+      <label>Show topic<select id="ftp"></select></label>
+      <label>Show<select id="fst"><option value="">Everyone</option><option value="in">Turned in</option><option value="draft">Still writing</option></select></label>
+      <button class="ghost" id="siterefresh" type="button" hidden>Check for new essays</button>
+      <button class="sp" id="allpdf">Print PDFs (one page per student)</button>
+    </div>
+    <table class="stack">
+      <thead><tr><th>Student</th><th>Topic</th><th>Paragraphs done</th><th>Words</th><th>Status</th><th>Score</th><th>Paper grade</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="viewer"></div>
+  </div>
+</div></section>
+
+<style>
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:24px 0}
+.tcard{background:var(--card);border:2px solid var(--rule);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tcard h3{font-size:20px}
+.tcard p{margin:0;font-size:15px;color:var(--soft)}
+.tcard .row{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:8px}
+.tcard .row button{min-height:38px;font-size:14px;padding:0 12px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;background:var(--card);border:2px solid var(--rule);border-radius:18px;padding:20px;margin-bottom:24px}
+.add h2,.add .full{grid-column:1/-1}
+.add label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.add textarea{min-height:96px;padding:10px;border-radius:10px;border:2px solid var(--rule);background:var(--paper);font-size:16px;width:100%}
+@media(max-width:700px){.add{grid-template-columns:minmax(0,1fr)}}
+.upload{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--sun);border-radius:16px;padding:16px 20px;margin-bottom:40px}
+.upload input[type=file]{border:0;background:transparent;padding:8px 0}
+pre{background:var(--paper);border:2px solid var(--rule);border-radius:10px;padding:12px;font-size:13px;width:100%;margin:0;white-space:pre-wrap}
+</style>
+<section class="view" id="v-topics" hidden><div class="wrap">
+  <div class="tlist" id="tlist"></div>
+  <form class="add" id="addform">
+    <h2>Add a new topic</h2>
+    <label>Topic title<input id="a-title" required placeholder="Should students wear uniforms?"></label>
+    <label>Kind of essay<select id="a-kind"><option>Opinion</option><option>Informative</option><option>Narrative</option></select></label>
+    <label>Number of paragraphs<select id="a-paragraphs"><option value="5">5 (3 body paragraphs)</option><option value="4">4 (2 body paragraphs, no body paragraph 3)</option></select></label>
+    <label>Things to watch for (optional, one per line)<textarea id="a-focus" placeholder="Put a comma after a transition word."></textarea></label>
+    <label class="full">Prompt students will see<textarea id="a-prompt" required placeholder="Write an essay that tells your opinion and gives three reasons."></textarea></label>
+    <label>Example introduction<textarea id="a-intro"></textarea></label>
+    <label>Example body paragraph 1<textarea id="a-body1"></textarea></label>
+    <label>Example body paragraph 2<textarea id="a-body2"></textarea></label>
+    <label>Example body paragraph 3<textarea id="a-body3"></textarea></label>
+    <label class="full">Example conclusion<textarea id="a-conclusion"></textarea></label>
+    <div class="full"><button type="submit">Save topic</button></div>
+  </form>
+  <div class="upload">
+    <div style="flex:1 1 280px"><b>Upload topics from a file</b><br><span style="font-size:15px">Pick a .json file with one topic or a list of topics, written like the sample below.</span></div>
+    <input type="file" id="file" accept=".json,application/json">
+    <button class="ghost" id="copytpl" type="button">Copy the sample</button>
+    <pre id="tpl"></pre>
+  </div>
+</div></section>
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-size:15px;max-width:90vw;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast a{color:inherit;font-weight:600}
+</style>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const today=()=>{const d=new Date();return d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})};
+
+const PARAS=[
+ {k:'intro',name:'Introduction',color:'#1f6b4f',job:'Hook your reader. Tell your opinion or main idea and your reasons.',parts:[
+  {k:'hook',label:'Hook',tip:'Grab attention with a question, a surprising fact, or a tiny story.',starter:'Have you ever '},
+  {k:'topic',label:'Tell about the topic',tip:'Tell the reader what this essay is about.',starter:'Many people wonder '},
+  {k:'thesis',label:'Thesis: my opinion or main idea + my reasons',tip:'Say what you think and name one reason for each body paragraph.',starter:'I believe ___ because ___, ___, and ___.'}]},
+ {k:'body1',name:'Body paragraph 1',color:'#2f5fa8',job:'Explain your FIRST reason or main point.',parts:[
+  {k:'ts',label:'Topic sentence',tip:'Tell your first reason.',starter:'First, '},
+  {k:'ev',label:'Example or evidence',tip:'Give a fact, an example, or something that happened.',starter:'For example, '},
+  {k:'ex',label:'Explain it',tip:'Tell how your example proves your reason.',starter:'This shows that '},
+  {k:'cl',label:'Closing sentence',tip:'Wrap up this paragraph.',starter:'That is why '}]},
+ {k:'body2',name:'Body paragraph 2',color:'#7a4ab0',job:'Explain your SECOND reason or main point.',parts:[
+  {k:'ts',label:'Topic sentence',tip:'Tell your second reason.',starter:'Second, '},
+  {k:'ev',label:'Example or evidence',tip:'Give a fact, an example, or something that happened.',starter:'For instance, '},
+  {k:'ex',label:'Explain it',tip:'Tell how your example proves your reason.',starter:'This matters because '},
+  {k:'cl',label:'Closing sentence',tip:'Wrap up this paragraph.',starter:'As you can see, '}]},
+ {k:'body3',name:'Body paragraph 3',color:'#b0562a',job:'Explain your THIRD reason or main point.',parts:[
+  {k:'ts',label:'Topic sentence',tip:'Tell your third reason.',starter:'Finally, '},
+  {k:'ev',label:'Example or evidence',tip:'Give a fact, an example, or something that happened.',starter:'One example is '},
+  {k:'ex',label:'Explain it',tip:'Tell how your example proves your reason.',starter:'This proves that '},
+  {k:'cl',label:'Closing sentence',tip:'Wrap up this paragraph.',starter:'This is my last reason because '}]},
+ {k:'conclusion',name:'Conclusion',color:'#1f6b4f',job:'Say your opinion again in new words and leave a final thought.',parts:[
+  {k:'re',label:'Restate my opinion',tip:'Say your opinion again, using different words.',starter:'In conclusion, '},
+  {k:'sum',label:'Sum up my reasons',tip:'Remind the reader of the reasons or points from your body paragraphs.',starter:'My reasons are '},
+  {k:'fin',label:'Final thought',tip:'End with a wish, a call to action, or a big idea.',starter:'Next time '}]}
+];
+
+const BUILTIN=[
+ {id:'recess',builtin:true,kind:'Opinion',title:'Should recess be longer?',prompt:'Should our school make recess longer? Write an essay that tells your opinion and gives three reasons.',examples:{
+  intro:'Have you ever been called in from recess right when the game was getting good? At many schools, recess lasts only twenty minutes. I believe recess should be longer because it helps us focus, it keeps us healthy, and it teaches us to get along.',
+  body1:'First, a longer recess helps students focus in class. For example, after running around outside, my body feels calm and ready to sit. This shows that time to move makes learning time better. That is why focus is my first reason.',
+  body2:'Second, recess keeps kids healthy. For example, doctors say children need about an hour of exercise every day. A longer recess gives us more of that hour at school. Being healthy helps us in and out of the classroom.',
+  body3:'Finally, recess teaches us how to get along. For example, when we pick teams or share the swings, we have to solve problems together. These are skills we will use our whole lives. Recess is a classroom without walls.',
+  conclusion:'In conclusion, recess should be longer. It helps us focus, keeps us healthy, and teaches us to get along. Next time the bell rings, imagine what ten more minutes could do!'}},
+ {id:'pet',builtin:true,kind:'Opinion',title:'What is the best class pet?',prompt:'Our class might get a pet. Which animal would make the best class pet? Tell your opinion and give three reasons.',examples:{
+  intro:'Imagine walking into class and hearing a tiny squeak hello. A class pet can make a room feel like home. I think a guinea pig is the best class pet because it is gentle, easy to care for, and fun to learn about.',
+  body1:'First, guinea pigs are gentle. For example, they rarely bite and they like being held. This matters because every student should feel safe with our pet. A gentle animal is a good friend for a busy room.',
+  body2:'Second, a guinea pig is easy to care for. For example, it needs fresh food, water, and a clean cage, and students can take turns. This shows that caring for it can be a class job. Everyone can help.',
+  body3:'Finally, guinea pigs are fun to learn about. For example, we could read about where they come from and track how much they eat. That turns our pet into a science lesson. Learning is more fun with a furry teacher.',
+  conclusion:'In conclusion, a guinea pig would be the best class pet. It is gentle, easy to care for, and fun to learn about. Let’s give our classroom a squeaky new friend!'}},
+ {id:'rocks',builtin:true,kind:'Informative',paragraphs:4,title:'How do rocks form and change?',prompt:'Rocks are all around us. Write a 4-paragraph essay that explains how rocks form and how they change over time. Watch your punctuation, and use a transition to start every paragraph after the introduction.',
+  focus:{
+   'Punctuation to watch':['Put a comma after a transition at the start of a sentence: “First, …”','Use commas between three or more things in a list: “wind, rain, and ice”','End a question with a question mark. End a strong feeling with an exclamation point.','Use an apostrophe to show something belongs: “Earth’s past”','Put end punctuation inside quotation marks: “What story could this rock tell?”'],
+   'Transitions between paragraphs':['Start body paragraph 1 with a word like First, or To begin,','Start body paragraph 2 with a bridge sentence that links back: “Now that you know how rocks form, …”','Start the conclusion with In conclusion, or To sum up,','Inside a paragraph, use For example, Over time, and Because of this, to connect ideas.']},
+  examples:{
+  intro:'Have you ever picked up a smooth, shiny pebble and wondered where it came from? Rocks are everywhere: in mountains, on beaches, and even under our playground. Rocks form in different ways, and they slowly change over millions of years.',
+  body1:'First, rocks form in three main ways. For example, igneous rock forms when hot, melted rock cools and hardens. Sedimentary rock forms when layers of sand, mud, and shells are pressed together, and metamorphic rock forms when heat and pressure squeeze other rocks. Because of this, each kind of rock tells a different story about Earth’s past.',
+  body2:'Now that you know how rocks form, let’s look at how they change. Wind, rain, and ice break big rocks into tiny pieces, and rivers carry those pieces away. Over time, the pieces pile up, press together, and become new rock. This never-ending journey is called the rock cycle, and it is still happening today!',
+  conclusion:'In conclusion, rocks are much more than stones on the ground. They form in different ways, and they keep changing through the rock cycle. The next time you find a rock, ask yourself, “What story could this rock tell?”'}}
+];
+const paraList=t=>(t&&+t.paragraphs===4)?PARAS.filter(p=>p.k!=='body3'):PARAS;
+const TRANS=['To begin','To start','First','Second','Third','Next','Then','Also','In addition','Finally','Lastly','For example','For instance','Because of this','Over time','As a result','However','Now that','In conclusion','To sum up','As you can see','That is why','This shows'];
+function hiEx(s){
+  let h=esc(s);
+  TRANS.forEach(w=>{h=h.replace(new RegExp('(^|[.!?;:“]\\s*|\\s)('+esc(w).replace(/ /g,'\\s')+')(?=[\\s,])','g'),'$1<mark class="tr">$2</mark>')});
+  return h.replace(/(&[a-z]+;)|(&#39;|[,.?!:;“”’])/g,(m,ent,p)=>ent?ent:'<mark class="pu">'+p+'</mark>');
+}
+function checkPart(s){
+  s=s.trim();if(!s)return '';
+  if(/^[a-z]/.test(s))return 'Check: start with a capital letter.';
+  const w=TRANS.find(x=>s.toLowerCase().startsWith(x.toLowerCase()+' '));
+  if(w&&!['Now that','That is why','This shows'].includes(w))return 'Check: put a comma after “'+w+'”.';
+  if(!/[.!?]["”']?$/.test(s))return 'Check: end with . ? or !';
+  return 'ok';
+}
+
+/* ---------- state ---------- */
+let db=null, dl=null, isTeacher=false, demo=true;
+/* Where the page runs: inside Claude (artifact) or on the class website (derwood67.github.io) */
+const ON_SITE=!(window.claude&&window.claude.use);
+const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}};
+const VISITOR=ON_SITE&&(/[?&]visitor\b/.test(location.search)||ss('ec-visitor')==='1'||ss('ec-guest')==='1');
+const CODE_HASH='0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b';
+let codeOK=ss('eb-teacher')==='1';
+const siteTeacher=()=>ON_SITE&&!VISITOR&&(codeOK||ss('echols-classgate-tmode')==='1'||ss('ec-assign-ok2')==='1');
+async function checkTeacherCode(c){
+  c=String(c||'').trim();
+  if(ON_SITE&&window.ClassGate&&ClassGate.checkCode)return ClassGate.checkCode(c);
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('echols-room2:'+c));
+    return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')===CODE_HASH?'ok':'wrong'}catch(e){return 'wrong'}
+}
+let dbTopics=[], memTopics=[], essays=[], feedback={}, demoFb={}, graded=[], demoGraded=[], sampleFn=null, gctl=null;
+let cur=null, view='write', openId=null, saveTimer=null;
+
+const topics=()=>[...BUILTIN,...dbTopics,...(demo?memTopics:[])];
+const topicById=id=>topics().find(t=>t.id===id)||{title:'(topic removed)',prompt:'',examples:{}};
+const partKeys=p=>p.parts.map(x=>p.k+'_'+x.k);
+const paraText=(e,p)=>e.paraTexts?String(e.paraTexts[p.k]||'').trim():partKeys(p).map(k=>((e.parts||{})[k]||'').trim()).filter(Boolean).join(' ');
+const paraDone=(e,p)=>e.paraTexts?!!String(e.paraTexts[p.k]||'').trim():partKeys(p).every(k=>((e.parts||{})[k]||'').trim().length>0);
+const PL=e=>paraList(topicById(e.topicId));
+const words=e=>PL(e).map(p=>paraText(e,p)).join(' ').split(/\s+/).filter(Boolean).length;
+const fbFor=id=>(demo?demoFb[id]:feedback[id])||{};
+
+/* demo students (made-up samples) */
+const split=s=>s.split(/(?<=[.!?])\s+/);
+function demoEssay(name,topicId,done,status,days){
+  const t=BUILTIN.find(x=>x.id===topicId), parts={};
+  paraList(t).forEach((p,i)=>{ if(i>done) return; const ss=split(t.examples[p.k]); p.parts.forEach((x,j)=>{ if(i<done||j<2) parts[p.k+'_'+x.k]=ss[j]||''; }); });
+  return {id:'demo-'+name,name,topicId,parts,status,updated:Date.now()-days*864e5};
+}
+const DEMO=[
+  demoEssay('Ava R.','recess',5,'in',1),demoEssay('Jamal T.','recess',5,'in',2),demoEssay('Sofia M.','pet',3,'draft',0),
+  demoEssay('Liam K.','recess',2,'draft',0),demoEssay('Zoe P.','pet',5,'in',3),demoEssay('Mateo G.','pet',0,'draft',0),
+  demoEssay('Nia B.','rocks',4,'in',1),demoEssay('Owen S.','rocks',2,'draft',0)];
+Object.assign(demoFb,{'demo-Ava R.':{text:'Great hook, Ava! Your reasons are clear. Next time, add a fact from a source in body paragraph 2.',score:'4'},'demo-Jamal T.':{text:'Strong thesis. Check your closing sentences so each paragraph wraps up.',score:'3'}});
+
+const S=(text,ok,feedback,endAfter,fixed)=>({text,ok,feedback,endAfter:endAfter||[],fixed:fixed||''});
+demoGraded.push({id:'demo-paper-nia',name:'Nia B.',topicId:'rocks',created:Date.now()-864e5,result:{
+  paragraphs:[
+   {label:'Introduction',sentences:[
+    S('Have you ever found a cool rock on the playground?',true,'Great hook! Your question makes the reader think, and you ended it with a question mark.'),
+    S('Rocks are everywhere they are in mountains and on beaches and even under our school.',false,'This is two sentences stuck together. End the first one after “everywhere.” Then use commas in your list instead of “and” over and over.',['everywhere'],'Rocks are everywhere. They are in mountains, on beaches, and even under our school.'),
+    S('Rocks form in different ways and they change over time.',false,'Good main idea! This joins two complete thoughts, so add a comma before “and.”',[],'Rocks form in different ways, and they change over time.')]},
+   {label:'Body paragraph 1',sentences:[
+    S('First, rocks form in three ways.',true,'Nice transition! You remembered the comma after “First.”'),
+    S('Igneous rock forms when lava cools down sedimentary rock forms from layers of sand and mud',false,'This runs two sentences together and has no end mark. Stop after “cools down,” and put a period at the very end.',['cools down','sand and mud'],'Igneous rock forms when lava cools down. Sedimentary rock forms from layers of sand and mud.'),
+    S('Metamorphic rock is made by heat and pressure.',true,'Clear and correct. Can you add an example of a metamorphic rock, like marble?')]},
+   {label:'Body paragraph 2',sentences:[
+    S('Next rocks change over time.',false,'Good transition word to start a new paragraph! Put a comma after “Next.”',[],'Next, rocks change over time.'),
+    S('Wind and rain break rocks into small pieces.',true,'Strong sentence with a clear action.'),
+    S('This is called the rock cycle and it never stops!',true,'The exclamation point shows excitement. Bonus: add a comma before “and.”')]},
+   {label:'Conclusion',sentences:[
+    S('In conclusion, rocks are always changing.',true,'Perfect way to start your conclusion, comma and all.'),
+    S('Next time you see a rock think about its story.',false,'Lovely final thought! Put a comma after “see a rock” so the reader knows where to pause.',[],'Next time you see a rock, think about its story.')]}],
+  scores:{structure:4,transitions:3,punctuation:2,sentences:2},overall:3,
+  strengths:['You have all 4 paragraphs in the right order.','You started your paragraphs with transition words.'],
+  next_steps:['Read each sentence out loud. When you take a breath and start a new idea, put a period.','Put a comma after transition words like Next and First.'],
+  summary:'Nia, your essay is organized and interesting. Your next goal is ending sentences in the right place. Fix the two run-on sentences and add the missing commas.'}});
+
+/* ---------- toast ---------- */
+let tt;
+function toast(msg,link){const t=$('#toast');t.textContent=msg;if(link){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent=' Open PDF';t.append(a)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,link?12000:3500)}
+
+/* ---------- status / mode ---------- */
+function setStatus(){
+  if(ON_SITE){$('#status').textContent=demo?'Demo mode: made-up students. Nothing is sent to the class.':isTeacher?'Teacher view: essays students turn in show up on your dashboard.':'Your work saves on this Chromebook. Press Turn it in to send it to Mr. Echols.';return}
+  $('#status').textContent = demo ? 'Demo mode: try everything. Nothing is saved to the class.'
+   : db ? (isTeacher ? 'Teacher view: student work shows up on your dashboard as they write.' : 'Your work saves to Mr. Echols’ dashboard as you write.')
+   : 'Saving on this computer only.';
+}
+let afterCode=null;
+function setDemo(v){demo=v;$('#demo').checked=v;openId=null;setStatus();renderAll()}
+function askCode(why,then){afterCode=then||null;$('#codewhy').textContent=why;$('#codemsg').textContent='';$('#tcode').value='';$('#codebox').hidden=false;$('#tcode').focus()}
+$('#demo').addEventListener('change',e=>{const want=e.target.checked;e.target.checked=demo;
+  if(!codeOK)return askCode('Demo mode is locked. Enter the teacher code to '+(want?'turn it on.':'turn it off.'),()=>setDemo(want));
+  setDemo(want)});
+$('#codeno').addEventListener('click',()=>{$('#codebox').hidden=true;afterCode=null});
+$('#codebox').addEventListener('submit',async e=>{e.preventDefault();
+  const c=$('#tcode').value,r=await checkTeacherCode(c);
+  if(r!=='ok'){$('#codemsg').textContent=r==='wait'?'Too many tries. Wait 10 minutes and try again.':'That code is not right.';$('#tcode').value='';return}
+  codeOK=true;ss('eb-teacher','1');if(ON_SITE){ss('eb-tcode',c.trim());isTeacher=siteTeacher();if(isTeacher)loadSiteEssays()}
+  $('#codebox').hidden=true;const f=afterCode;afterCode=null;setStatus();renderAll();if(f)f()});
+
+/* ---------- views ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);renderAll()}));
+
+function renderAll(){renderTopicSelects();if(view==='write')renderWrite();if(view==='dash')renderDash();if(view==='topics')renderTopics()}
+
+function renderTopicSelects(){
+  const opts=topics().map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('');
+  const tp=$('#tp'),v=tp.value;tp.innerHTML=opts;if(topics().some(t=>t.id===v))tp.value=v;
+  const g=$('#g-topic'),gv=g.value;g.innerHTML=opts;if(topics().some(t=>t.id===gv))g.value=gv;
+  const f=$('#ftp'),fv=f.value;f.innerHTML='<option value="">All topics</option>'+opts;f.value=fv&&topics().some(t=>t.id===fv)?fv:'';
+}
+
+/* ---------- writing ---------- */
+const lsKey=(n,t)=>'essay:'+n.trim().toLowerCase()+':'+t;
+function openEssay(){
+  const name=$('#nm').value.trim(), topicId=$('#tp').value;
+  if(!name){toast('Type your name first.');$('#nm').focus();return}
+  LS.set('essay:last',{name,topicId});
+  cur=LS.get(lsKey(name,topicId))||{id:rid(),name,topicId,parts:{},status:'draft',updated:0};
+  cur.name=name;
+  $('#readall').hidden=true;
+  renderWrite(true);
+}
+$('#go').addEventListener('click',openEssay);
+$('#tp').addEventListener('change',()=>{if(cur&&$('#nm').value.trim())openEssay();else renderPrompt()});
+
+function renderPrompt(){
+  const t=topicById(cur?cur.topicId:$('#tp').value);
+  $('#prompt').innerHTML=`<b>${esc(t.title)}</b>${esc(t.prompt)}`;
+  const f=t.focus&&typeof t.focus==='object'?Object.entries(t.focus):[];
+  $('#focus').hidden=!f.length;
+  $('#focus').innerHTML=f.map(([h,l])=>`<div><h3>${esc(h)}</h3><ul>${(Array.isArray(l)?l:[l]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  $('#flow').innerHTML=+t.paragraphs===4
+   ?'This essay has <b>4 paragraphs</b>. The <b>introduction</b> tells your main idea. <b>Body paragraph 1</b> and <b>body paragraph 2</b> each explain one point and start with a transition. The <b>conclusion</b> says it again and wraps it up.'
+   :'This essay has <b>5 paragraphs</b>. The <b>introduction</b> tells your opinion and 3 reasons. Each <b>body paragraph</b> explains one reason and starts with a transition. The <b>conclusion</b> says it again and wraps it up.';
+}
+function renderMap(){
+  const e=cur||{parts:{},topicId:$('#tp').value};const L=PL(e);
+  $('#map').classList.toggle('four',L.length===4);
+  $('#map').innerHTML=L.map(p=>{const ks=partKeys(p),n=ks.filter(k=>(e.parts[k]||'').trim()).length;
+    return `<button style="background:${p.color}" data-jump="${p.k}"><b>${esc(p.name.replace('Body paragraph','Body'))}</b><span>${n}/${ks.length} parts</span><span class="meter"><i style="width:${n/ks.length*100}%"></i></span></button>`}).join('');
+}
+function jumpTo(k){const el=document.getElementById('p-'+k);if(!el)return false;
+  const y=el.getBoundingClientRect().top+window.scrollY-12;try{window.scrollTo({top:y,behavior:'smooth'})}catch(e){window.scrollTo(0,y)}
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+  const ta=el.querySelector('textarea.lines');if(ta)setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(e){}},400);return true}
+$('#map').addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;
+  if(!cur){if(!$('#nm').value.trim()){toast('Type your name first, then press Start writing.');$('#nm').focus();return}openEssay()}
+  if(!jumpTo(b.dataset.jump))toast('Press Start writing first.')});
+
+function grow(t){t.style.height='auto';t.style.height=Math.max(132,t.scrollHeight+4)+'px'}
+
+function renderWrite(fresh){
+  renderPrompt();renderMap();
+  if(!cur){$('#brain').hidden=true;$('#paras').innerHTML='<div class="para"><div class="pbody"><p>Type your name, pick your topic, and press <b>Start writing</b>. Your essay will be broken into small parts so you can write one piece at a time.</p></div></div>';$('#count').textContent='';return}
+  if(!fresh&&$('#paras').dataset.for===cur.id+cur.topicId){updateChecks();return}
+  const t=topicById(cur.topicId);
+  $('#paras').dataset.for=cur.id+cur.topicId;
+  renderBrain(t);
+  $('#paras').innerHTML=PL(cur).map((p,i)=>`
+   <article class="para" id="p-${p.k}">
+    <h2 style="background:${p.color}">${i+1}. ${esc(p.name)} <span>${esc(p.job)}</span></h2>
+    <div class="pbody">
+     ${p.k==='intro'?introLesson(t):''}
+     ${p.parts.map(x=>{const k=p.k+'_'+x.k;return `<div class="part">
+      <div class="lab"><b>${esc(x.label)}</b><em>${esc(x.tip)}</em><span class="ok" data-ok="${k}"></span><button class="starter" type="button" data-start="${k}">Use starter: “${esc(x.starter)}”</button></div>
+      <textarea class="lines" data-k="${k}" aria-label="${esc(p.name+': '+x.label)}" placeholder="${esc(x.starter)}"></textarea></div>`}).join('')}
+     ${t.examples&&t.examples[p.k]?`<details class="model"><summary>See an example ${esc(p.name.toLowerCase())}</summary><p style="text-indent:0;font-size:15px;padding-bottom:6px"><mark class="tr">Blue</mark> = transition words. <mark class="pu">,</mark> = punctuation.</p><p>${hiEx(t.examples[p.k])}</p></details>`:''}
+    </div></article>`).join('');
+  document.querySelectorAll('textarea.lines').forEach(ta=>{ta.value=cur.parts[ta.dataset.k]||'';grow(ta)});
+  updateChecks();
+}
+/* ---------- brainstorm + introduction lesson ---------- */
+const HOOKS=[
+ {k:'question',name:'Ask a question',ex:'Have you ever…? What would happen if…?',starter:'Have you ever '},
+ {k:'fact',name:'Share a surprising fact',ex:'Did you know that…? Most kids…',starter:'Did you know that '},
+ {k:'story',name:'Tell a tiny story',ex:'Last week, I…',starter:'Last week, '},
+ {k:'imagine',name:'Ask them to imagine',ex:'Imagine walking into…',starter:'Imagine '}];
+const isOp=t=>!t.kind||t.kind==='Opinion';
+const clean=s=>String(s||'').trim().replace(/[.!?]+$/,'');
+const lcFirst=s=>/^I\b/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
+const capFirst=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const listJoin=a=>a.length<2?(a[0]||''):a.length===2?a[0]+' and '+a[1]:a.slice(0,-1).join(', ')+', and '+a[a.length-1];
+const ideaList=()=>[...new Set(String(cur.brain.ideas||'').split('\n').map(x=>clean(x)).filter(Boolean))];
+const bodyStarts=n=>n===2?['First, ','Next, ']:['First, ','Second, ','Finally, '];
+function thesisFrom(t){
+  const b=cur.brain,ps=b.picks.map(x=>lcFirst(clean(x))),op=clean(b.opinion)||'___';
+  if(!ps.length)return '';
+  return isOp(t)?`I believe ${lcFirst(op)} because ${listJoin(ps)}.`:`${capFirst(op)}. In this essay, you will learn about ${listJoin(ps)}.`;
+}
+function introLesson(t){
+  const ex=t.examples&&t.examples.intro?t.examples.intro.split(/(?<=[.!?”])\s+/):[];
+  const L=['Hook','Topic','Thesis'],C=['#1f6b4f','#3d8a6c','#6aa88c'];
+  return `<details class="lesson" open><summary>How to write a great introduction</summary><div class="in">
+   <p>An introduction works like a funnel. It starts wide to grab every reader, then gets narrower until it lands on your exact point.</p>
+   <div class="funnel">
+    <div style="width:100%;background:${C[0]}"><b>1. Hook</b>Grab the reader’s attention.</div>
+    <div style="width:78%;background:${C[1]}"><b>2. Topic</b>Tell what the essay is about.</div>
+    <div style="width:56%;background:${C[2]}"><b>3. Thesis</b>${isOp(t)?'Your opinion + your reasons.':'Your main idea + your points.'}</div>
+   </div>
+   ${ex.length>=3?`<p><b>See it in the example:</b></p><div class="lab3">${ex.slice(0,3).map((s,i)=>`<p><b style="background:${C[i]}">${L[i]}</b>${esc(s)}</p>`).join('')}</div>`:''}
+   <p><b>Four ways to hook a reader</b></p>
+   <ul>${HOOKS.map(h=>`<li><b>${esc(h.name)}:</b> ${esc(h.ex)}</li>`).join('')}</ul>
+   <p><b>Watch out</b></p>
+   <ul><li>Don’t start with “Hi, my name is…” or “This essay is about…”</li>
+   <li>Save your examples for the body paragraphs. The introduction only names your reasons.</li>
+   <li>Name your reasons in the same order as your body paragraphs.</li></ul>
+   <p>Tip: finish <b>Step 1: Brainstorm</b> above, then press <b>Use my brainstorm to start my essay</b>. It writes your thesis for you to check.</p>
+  </div></details>`;
+}
+let tInt=null;
+function renderBrain(t){
+  const b=cur.brain=Object.assign({opinion:'',ideas:'',picks:[],dets:{},hook:''},cur.brain||{});
+  const N=PL(cur).length-2,op=isOp(t);
+  const ask=op?['Why do I think this?','How does it help people?','What would happen if…?','Think about me, my friends, my school, my family.']
+              :['What do I already know?','What are the parts or kinds?','What happens first, next, last?','What would a reader want to know?'];
+  $('#brain').hidden=false;
+  $('#brain').innerHTML=`<h2>Step 1: Brainstorm <span>Plan before you write. Good ideas make writing easy.</span></h2>
+  <div class="bsteps">
+   <div class="bstep"><span class="bnum">1</span><div><h3>${op?'What do I think?':'What is my main idea?'}</h3>
+     <p class="why">Read the prompt again. Answer it in a few words.</p>
+     <input class="one" id="b-op" autocomplete="off" placeholder="${op?'recess should be longer':'rocks form and change over time'}" aria-label="${op?'My opinion':'My main idea'}"></div></div>
+   <div class="bstep"><span class="bnum">2</span><div><h3>List every idea you can think of</h3>
+     <p class="why">Write one idea on each line. There are no wrong answers yet. Keep your pencil moving! Ask yourself:</p>
+     <ul class="askme">${ask.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
+     <div class="timer"><button type="button" class="ghost" id="b-timer">Start a 3-minute idea sprint</button><b id="b-clock">3:00</b></div>
+     <textarea class="lines" id="b-ideas" aria-label="My ideas, one per line" placeholder="it helps us focus"></textarea></div></div>
+   <div class="bstep"><span class="bnum">3</span><div><h3>Circle your best ${N}</h3>
+     <p class="why">Pick ${N} ideas that are different from each other and that you can explain with an example. Each one becomes a body paragraph.</p>
+     <div class="chips" id="b-chips"></div></div></div>
+   <div class="bstep"><span class="bnum">4</span><div><h3>Add an example for each</h3>
+     <p class="why">A fact, something that happened to you, or something you saw.</p>
+     <div class="dets" id="b-dets"></div></div></div>
+   <div class="bstep"><span class="bnum">5</span><div><h3>Choose a hook</h3>
+     <p class="why">How will your first sentence grab the reader?</p>
+     <div class="hooks">${HOOKS.map(h=>`<button type="button" data-hook="${h.k}" aria-pressed="${b.hook===h.k}"><b>${esc(h.name)}</b>${esc(h.ex)}</button>`).join('')}</div></div></div>
+   <div class="bstep"><span class="bnum">6</span><div><h3>Check your plan</h3>
+     <div class="preview" id="b-prev"></div>
+     <button type="button" id="b-use">Use my brainstorm to start my essay</button>
+     <p class="why" style="margin-top:6px">This only fills in parts you haven’t written yet. You can change every word.</p></div></div>
+  </div>`;
+  $('#b-op').value=b.opinion;$('#b-ideas').value=b.ideas;grow($('#b-ideas'));
+  renderChips();renderDets();renderPrev();
+}
+function renderChips(){
+  const b=cur.brain,ids=ideaList();b.picks=b.picks.filter(p=>ids.includes(p));
+  $('#b-chips').innerHTML=ids.length?ids.map((x,i)=>`<button type="button" data-pick="${i}" aria-pressed="${b.picks.includes(x)}">${esc(x)}</button>`).join(''):'<span class="why">Your ideas from step 2 will show up here.</span>';
+}
+function renderDets(){
+  const b=cur.brain;
+  $('#b-dets').innerHTML=b.picks.length?b.picks.map((p,i)=>`<label>Example for “${esc(p)}”<input data-det="${i}" autocomplete="off" placeholder="For example, …"></label>`).join(''):'<span class="why">Pick your best ideas in step 3 first.</span>';
+  document.querySelectorAll('[data-det]').forEach(inp=>inp.value=b.dets[b.picks[+inp.dataset.det]]||'');
+}
+function renderPrev(){
+  const t=topicById(cur.topicId),b=cur.brain,th=thesisFrom(t),st=bodyStarts(PL(cur).length-2);
+  $('#b-prev').innerHTML=th?`<b>Your thesis:</b> ${esc(th)}<br>${b.picks.map((p,i)=>`<b>Body ${i+1}:</b> ${esc(st[i]+lcFirst(clean(p)))}.${b.dets[p]?' '+esc('For example, '+lcFirst(clean(b.dets[p])))+'.':''}`).join('<br>')}`:'Your plan will show up here as you brainstorm.';
+}
+$('#brain').addEventListener('input',e=>{
+  const b=cur.brain,el=e.target;
+  if(el.id==='b-op')b.opinion=el.value;
+  else if(el.id==='b-ideas'){b.ideas=el.value;grow(el);const before=b.picks.length;renderChips();if(b.picks.length!==before)renderDets()}
+  else if(el.dataset.det!=null)b.dets[b.picks[+el.dataset.det]]=el.value;
+  renderPrev();queueSave();
+});
+$('#brain').addEventListener('click',e=>{
+  const b=cur.brain,N=PL(cur).length-2,pk=e.target.closest('[data-pick]'),hk=e.target.closest('[data-hook]');
+  if(pk){const x=ideaList()[+pk.dataset.pick];
+    if(b.picks.includes(x))b.picks=b.picks.filter(p=>p!==x);
+    else if(b.picks.length>=N)return toast(`You already picked ${N}. Tap one to unpick it first.`);
+    else b.picks.push(x);
+    renderChips();renderDets();renderPrev();queueSave();}
+  if(hk){b.hook=hk.dataset.hook;document.querySelectorAll('[data-hook]').forEach(x=>x.setAttribute('aria-pressed',x===hk));queueSave()}
+  if(e.target.id==='b-timer'){
+    const btn=e.target;if(tInt){clearInterval(tInt);tInt=null;btn.textContent='Start a 3-minute idea sprint';return}
+    let secs=180;btn.textContent='Stop the timer';$('#b-ideas').focus();
+    const show=()=>{const c=$('#b-clock');if(c)c.textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')};show();
+    tInt=setInterval(()=>{secs--;show();if(secs<=0){clearInterval(tInt);tInt=null;const bt=$('#b-timer');if(bt)bt.textContent='Start a 3-minute idea sprint';toast('Time’s up! Now circle your best ideas in step 3.')}},1000);
+  }
+  if(e.target.id==='b-use'){
+    const t=topicById(cur.topicId),L=PL(cur),bodies=L.filter(p=>p.k.startsWith('body')),st=bodyStarts(bodies.length);
+    if(b.picks.length<N)return toast(`Pick ${N} ideas in step 3 first.`);
+    if(!clean(b.opinion))return toast(isOp(t)?'Write what you think in step 1 first.':'Write your main idea in step 1 first.');
+    const fill=(k,v)=>{if(v&&!(cur.parts[k]||'').trim())cur.parts[k]=v};
+    fill('intro_thesis',thesisFrom(t));
+    const h=HOOKS.find(x=>x.k===b.hook);if(h)fill('intro_hook',h.starter);
+    bodies.forEach((p,i)=>{const x=b.picks[i];fill(p.k+'_ts',st[i]+lcFirst(clean(x))+'.');if(b.dets[x])fill(p.k+'_ev','For example, '+lcFirst(clean(b.dets[x]))+'.')});
+    renderWrite(true);queueSave();
+    document.getElementById('p-intro').scrollIntoView({behavior:'smooth',block:'start'});
+    toast('Your plan is in your essay. Now finish your hook and read your thesis out loud.');
+  }
+});
+
+function updateChecks(){
+  if(!cur)return;
+  document.querySelectorAll('[data-ok]').forEach(s=>{const c=checkPart(cur.parts[s.dataset.ok]||'');s.textContent=c==='ok'?'✓ done':c;s.className=c==='ok'?'ok':'fix'});
+  const L=PL(cur),n=L.filter(p=>paraDone(cur,p)).length;
+  $('#count').textContent=`${n} of ${L.length} paragraphs finished · ${words(cur)} words${cur.status==='in'?' · turned in':''}`;
+  $('#turnin').textContent=cur.status==='in'?'Turned in ✓':'Turn it in';
+  renderMap();
+}
+$('#paras').addEventListener('input',e=>{const ta=e.target.closest('textarea.lines');if(!ta)return;cur.parts[ta.dataset.k]=ta.value;grow(ta);updateChecks();queueSave()});
+$('#paras').addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(!b)return;const ta=document.querySelector(`textarea[data-k="${b.dataset.start}"]`);const st=PARAS.flatMap(p=>p.parts.map(x=>[p.k+'_'+x.k,x.starter])).find(z=>z[0]===b.dataset.start)[1];
+  if(!ta.value.trim()){ta.value=st;cur.parts[ta.dataset.k]=st;grow(ta);updateChecks();queueSave()}ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)});
+
+function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,2500)}
+async function saveNow(){
+  if(!cur)return;clearTimeout(saveTimer);
+  cur.updated=Date.now();LS.set(lsKey(cur.name,cur.topicId),cur);
+  if(demo||!db)return;
+  try{await db.doc('essays/'+cur.id).set({name:cur.name,topicId:cur.topicId,parts:cur.parts,brain:cur.brain||{},status:cur.status,updated:cur.updated})}
+  catch(err){$('#status').textContent='Could not reach the class dashboard. Your work is still saved on this computer.'}
+}
+$('#turnin').addEventListener('click',async()=>{if(!cur)return toast('Start your essay first.');
+  const left=PL(cur).filter(p=>!paraDone(cur,p)).map(p=>p.name);
+  cur.status='in';await saveNow();updateChecks();
+  if(ON_SITE&&!demo)sendToTeacher();
+  toast((left.length?`Turned in! Still empty: ${left.join(', ')}. You can keep working on it.`:'Turned in! Great work.')+' Don’t forget to turn in your written copy on paper for grading.');if(demo)renderDash()});
+$('#read').addEventListener('click',()=>{if(!cur)return toast('Start your essay first.');const r=$('#readall');
+  r.hidden=!r.hidden;if(r.hidden)return;const t=topicById(cur.topicId);
+  r.innerHTML=`<h2 style="margin-bottom:14px">${esc(t.title)}</h2>`+PL(cur).map(p=>{const s=paraText(cur,p);return s?`<p>${esc(s)}</p>`:`<p class="empty">${esc(p.name)} is not written yet.</p>`}).join('');
+  r.scrollIntoView({behavior:'smooth',block:'start'})});
+$('#mypdf').addEventListener('click',()=>{if(!cur)return toast('Start your essay first.');savePdf([cur],fileName(cur.name))});
+
+/* ---------- PDF ---------- */
+const fileName=n=>(n||'essay').replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,' ')+' essay.pdf';
+function buildPdf(list){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'letter'});
+  const M=64,W=612-2*M,B=740;
+  list.forEach((e,i)=>{
+    if(i)doc.addPage();let y=70;const t=topicById(e.topicId),fb=fbFor(e.id);
+    const need=h=>{if(y+h>B){doc.addPage();y=70}};
+    doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text(e.name||'Student',M,y);y+=22;
+    doc.setFontSize(13);doc.splitTextToSize(t.title,W).forEach(l=>{doc.text(l,M,y);y+=16});
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90);
+    doc.text(`Mr. Echols' Room 2  |  ${today()}  |  ${e.status==='in'?'Turned in':e.status==='paper'?'Paper copy':'Still writing'}  |  ${words(e)} words${fb.score?'  |  Score '+fb.score+' / 4':''}`,M,y);y+=12;
+    doc.setDrawColor(200);doc.line(M,y,M+W,y);y+=26;doc.setTextColor(20);
+    (e.status==='paper'?[]:PL(e)).forEach(p=>{
+      const s=paraText(e,p);need(40);
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(31,107,79);doc.text(p.name.toUpperCase(),M,y);y+=16;
+      doc.setFont('times','normal');doc.setFontSize(13);doc.setTextColor(s?20:140);
+      doc.splitTextToSize(s?'        '+s:'(not written yet)',W).forEach(l=>{need(20);doc.text(l,M,y);y+=20});y+=10;
+    });
+    doc.setTextColor(20);
+    if(fb.text){const ls=doc.splitTextToSize(fb.text,W-24);need(ls.length*16+40);
+      doc.setFillColor(255,243,191);doc.roundedRect(M,y,W,ls.length*16+34,8,8,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('FEEDBACK FROM MR. ECHOLS',M+12,y+18);
+      doc.setFont('helvetica','normal');doc.setFontSize(12);ls.forEach((l,j)=>doc.text(l,M+12,y+36+j*16));y+=ls.length*16+44}
+    const g=gradedFor(e);
+    if(g){
+      const r=g.result,put=(str,font,style,size,col,ind)=>{doc.setFont(font,style);doc.setFontSize(size);doc.setTextColor(...col);doc.splitTextToSize(str,W-ind).forEach(l=>{need(size+6);doc.text(l,M+ind,y);y+=size+6})};
+      if(e.status!=='paper'){doc.addPage();y=70}
+      put('PAPER COPY FEEDBACK','helvetica','bold',12,[31,107,79],0);
+      put(SC.map(([k,l])=>l+': '+((r.scores||{})[k]||'-')+'/4').join('   ')+(r.overall?'   Overall: '+r.overall+'/4':''),'helvetica','normal',10,[90,90,90],0);y+=6;
+      if(r.summary){put(r.summary,'helvetica','bold',11,[20,20,20],0);y+=4}
+      r.paragraphs.forEach(p=>{y+=6;put(p.label.toUpperCase(),'helvetica','bold',10,[31,107,79],0);
+        p.sentences.forEach(s=>{
+          let txt=s.text,pos=0,out='';(s.endAfter||[]).forEach(ph=>{const i=txt.toLowerCase().indexOf(ph.toLowerCase(),pos);if(i<0)return;out+=txt.slice(pos,i+ph.length)+' [END HERE] ';pos=i+ph.length});out+=txt.slice(pos);
+          put(out,'times','normal',13,[20,20,20],0);
+          put((s.ok?'Good: ':'Fix: ')+s.feedback,'helvetica','normal',10,s.ok?[31,107,79]:[190,60,30],14);
+          if(!s.ok&&s.fixed)put('Try it like this: '+s.fixed,'helvetica','italic',10,[60,60,60],14);y+=4})});
+      if((r.strengths||[]).length){y+=6;put('What you did well','helvetica','bold',11,[20,20,20],0);r.strengths.forEach(x=>put('- '+x,'helvetica','normal',10,[20,20,20],10))}
+      if((r.next_steps||[]).length){y+=6;put('Next steps','helvetica','bold',11,[20,20,20],0);r.next_steps.forEach(x=>put('- '+x,'helvetica','normal',10,[20,20,20],10))}
+    }
+  });
+  return doc;
+}
+async function savePdf(list,name){
+  if(!window.jspdf)return toast('The PDF tool is still loading. Try again in a moment.');
+  if(!list.length)return toast('No essays to print.');
+  const blob=buildPdf(list).output('blob');
+  if(ON_SITE){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();toast('PDF downloaded: '+name);return}
+  if(dl){try{await dl.save({filename:name,data:blob});toast('PDF ready: '+name);return}catch(err){if(err&&/declin|cancel|abort/i.test(String(err.code||err.message)))return toast('Download cancelled.')}}
+  toast('Your PDF is ready.',URL.createObjectURL(blob));
+}
+
+/* ---------- dashboard ---------- */
+function dashList(){
+  let l=demo?[...DEMO]:[...essays];
+  if(demo&&cur&&!l.some(e=>e.id===cur.id))l.push(cur);
+  allGraded().forEach(g=>{if(!l.some(e=>sameKid(e,g)))l.push({id:'paper-'+g.id,name:g.name,topicId:g.topicId,parts:{},status:'paper',updated:g.created})});
+  const ft=$('#ftp').value,fs=$('#fst').value;
+  return l.filter(e=>(!ft||e.topicId===ft)&&(!fs||e.status===fs)).sort((a,b)=>a.name.localeCompare(b.name));
+}
+function renderDash(){
+  const locked=!demo&&!isTeacher;$('#dashgate').hidden=!locked;$('#dashbody').hidden=locked;if(locked)return;
+  const siteLive=ON_SITE&&!demo;$('#g-sitenote').hidden=!siteLive;$('#g-grow').hidden=siteLive;$('#siterefresh').hidden=!siteLive;
+  $('#demonote').hidden=!demo;
+  $('#g-names').innerHTML=[...new Set(dashListAll().map(e=>e.name))].map(n=>`<option value="${esc(n)}">`).join('');
+  const l=dashList(),n=l.length,inn=l.filter(e=>e.status==='in').length;
+  const avg=n?Math.round(l.reduce((s,e)=>s+words(e),0)/n):0;
+  const paras=n?Math.round(l.reduce((s,e)=>s+PL(e).filter(p=>paraDone(e,p)).length,0)/l.reduce((s,e)=>s+PL(e).length,0)*100):0;
+  $('#stats').innerHTML=[[n,'students writing'],[inn,'turned in'],[avg,'average words'],[paras+'%','of paragraphs finished']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('#rows').innerHTML=n?l.map(e=>{const fb=fbFor(e.id);return `<tr>
+    <td><b>${esc(e.name)}</b></td><td>${esc(topicById(e.topicId).title)}</td>
+    <td><span class="dots" aria-label="${PL(e).filter(p=>paraDone(e,p)).length} of ${PL(e).length}">${PL(e).map(p=>`<i title="${esc(p.name)}" style="${paraDone(e,p)?'background:'+p.color:paraText(e,p)?'background:linear-gradient(90deg,'+p.color+' 50%,var(--rule) 50%)':''}"></i>`).join('')}</span></td>
+    <td>${words(e)}</td><td><span class="tag ${e.status==='in'?'in':''}">${e.status==='in'?'Turned in':e.status==='paper'?'Paper only':'Writing'}</span></td>
+    <td>${fb.score?esc(fb.score)+' / 4':'—'}</td>
+    <td>${(g=>g&&g.result.overall?esc(g.result.overall)+' / 4':'—')(gradedFor(e))}</td>
+    <td class="btns"><button class="ghost" data-view="${esc(e.id)}">Read</button> <button class="ghost" data-pdf="${esc(e.id)}">PDF</button></td></tr>`}).join('')
+   :`<tr><td colspan="8">${demo?'No sample essays match these filters.':'No student essays yet. When students start writing, they appear here.'}</td></tr>`;
+  renderViewer();
+}
+['#ftp','#fst'].forEach(s=>$(s).addEventListener('change',()=>{openId=null;renderDash()}));
+const findEssay=id=>dashListAll().find(e=>e.id===id);
+function dashListAll(){const a=$('#ftp').value,b=$('#fst').value;$('#ftp').value='';$('#fst').value='';const l=dashList();$('#ftp').value=a;$('#fst').value=b;return l}
+$('#rows').addEventListener('click',e=>{const v=e.target.closest('[data-view]'),p=e.target.closest('[data-pdf]');
+  if(v){openId=v.dataset.view;renderViewer();$('#viewer').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(p){const es=findEssay(p.dataset.pdf);if(es)savePdf([es],fileName(es.name))}});
+$('#allpdf').addEventListener('click',()=>{const l=dashList();savePdf(l,'Class essays '+new Date().toLocaleDateString().replace(/\//g,'-')+'.pdf')});
+
+function renderViewer(){
+  const e=openId&&findEssay(openId);if(!e){$('#viewer').innerHTML='';return}
+  const fb=fbFor(e.id),t=topicById(e.topicId);
+  $('#viewer').innerHTML=`<div class="viewer"><h3>${esc(e.name)}</h3>
+   <div class="meta">${esc(t.title)} · ${words(e)} words · ${e.status==='in'?'Turned in':'Still writing'}${e.updated?' · last saved '+esc(new Date(e.updated).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):''}</div>
+   ${e.brain&&Array.isArray(e.brain.picks)&&e.brain.picks.length?`<p style="text-indent:0;font-size:15px"><b>Brainstorm:</b> ${esc(e.brain.opinion||'')} · best ideas: ${esc(e.brain.picks.join(' · '))}</p>`:''}
+   ${e.status==='paper'?'<p style="text-indent:0;color:var(--soft)">This student has a graded paper copy but has not written online.</p>':PL(e).map(p=>{const s=paraText(e,p);return `<h4 style="color:${p.color}">${esc(p.name)}</h4>${s?`<p>${esc(s)}</p>`:'<p style="text-indent:0;color:var(--soft)">Not written yet.</p>'}`}).join('')}
+   ${gradedFor(e)?gradeHtml(gradedFor(e),false):''}
+   <form class="fb" id="fbform"><label>Feedback for ${esc(e.name)}<textarea id="fbtext"></textarea></label>
+   <div style="display:grid;gap:10px"><label>Score<select id="fbscore"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+   <button type="submit">Save feedback</button><button type="button" class="ghost" id="fbpdf">PDF</button><button type="button" class="ghost" id="fbclose">Close</button></div></form></div>`;
+  $('#fbtext').value=fb.text||'';$('#fbscore').value=fb.score||'';
+  $('#fbform').addEventListener('submit',async ev=>{ev.preventDefault();const val={text:$('#fbtext').value.trim(),score:$('#fbscore').value,updated:Date.now()};
+    if(demo){demoFb[e.id]=val;toast('Feedback saved (demo only).');renderDash();return}
+    if(ON_SITE){feedback[e.id]=val;LS.set('eb-feedback',feedback);
+      if(val.score&&window.ECGrades)ECGrades.report({name:e.name,quiz:'Essay: '+topicById(e.topicId).title,score:+val.score,total:4,kind:'paper'});
+      toast(val.score?'Feedback saved. The score was sent to Control Center.':'Feedback saved on this computer.');renderDash();return}
+    try{await db.doc('feedback/'+e.id).set(val);feedback[e.id]=val;toast('Feedback saved.');renderDash()}catch(err){toast('Could not save feedback. Please try again.')}});
+  $('#fbpdf').addEventListener('click',()=>savePdf([e],fileName(e.name)));
+  $('#fbclose').addEventListener('click',()=>{openId=null;renderViewer()});
+}
+
+/* ---------- paper grading ---------- */
+function allGraded(){return demo?demoGraded:graded}
+function sameKid(e,g){return (e.name||'').trim().toLowerCase()===(g.name||'').trim().toLowerCase()&&e.topicId===g.topicId}
+function gradedFor(e){return allGraded().filter(g=>sameKid(e,g)).sort((a,b)=>(b.created||0)-(a.created||0))[0]}
+function marked(text,ends){
+  let out='',pos=0;const low=text.toLowerCase();
+  (ends||[]).forEach(ph=>{ph=String(ph||'').trim();if(!ph)return;const i=low.indexOf(ph.toLowerCase(),pos);if(i<0)return;const cut=i+ph.length;
+    out+=esc(text.slice(pos,cut))+'<span class="endhere" title="The sentence should end here">end here</span>';pos=cut});
+  return out+esc(text.slice(pos));
+}
+const SC=[['structure','Structure'],['transitions','Transitions'],['punctuation','Punctuation'],['sentences','Complete sentences']];
+function gradeHtml(g,withButtons){
+  const r=g.result,t=topicById(g.topicId),sc=r.scores||{};
+  return `<div class="paper"><h3>Paper copy: ${esc(g.name)}</h3>
+   <div class="meta">${esc(t.title)} · graded ${esc(new Date(g.created).toLocaleDateString())}${r.overall?' · overall '+esc(r.overall)+' / 4':''}</div>
+   <div class="scores">${SC.map(([k,l])=>`<div><b>${sc[k]?esc(sc[k]):'—'}</b>${l}</div>`).join('')}</div>
+   ${r.summary?`<p style="text-indent:0;font-size:17px"><b>${esc(r.summary)}</b></p>`:''}
+   ${(r.paragraphs||[]).map(p=>`<h4>${esc(p.label)}</h4>${(p.sentences||[]).map(s=>`<div class="sent ${s.ok?'':'fix'}">
+     <p class="said">${marked(String(s.text||''),s.endAfter)}</p>
+     <p class="note">${s.ok?'✓ ':'✎ '}${esc(s.feedback)}</p>
+     ${!s.ok&&s.fixed?`<p class="fixed">Try it like this: ${esc(s.fixed)}</p>`:''}</div>`).join('')}`).join('')}
+   ${r.strengths&&r.strengths.length?`<h4>What you did well</h4><ul>${r.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+   ${r.next_steps&&r.next_steps.length?`<h4>Next steps</h4><ul>${r.next_steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+   ${r.unreadable?`<p class="meta">Note about the handwriting: ${esc(r.unreadable)}</p>`:''}
+   ${withButtons?`<div class="prow"><button type="button" data-gpdf="${esc(g.id)}">PDF of this feedback</button></div>`:''}</div>`;
+}
+function cleanResult(j){
+  const s=v=>typeof v==='string'?v.slice(0,2000):(typeof v==='number'?String(v):'');
+  const n=v=>{v=Math.round(+v);return v>=1&&v<=4?v:''};
+  const arr=v=>Array.isArray(v)?v:[];
+  if(!j||typeof j!=='object')return null;
+  const r={paragraphs:arr(j.paragraphs).slice(0,8).map(p=>({label:s(p&&p.label)||'Paragraph',sentences:arr(p&&p.sentences).slice(0,30).map(x=>({text:s(x&&x.text),ok:!!(x&&x.ok),feedback:s(x&&x.feedback),endAfter:arr(x&&x.endAfter).map(s).filter(Boolean).slice(0,6),fixed:s(x&&x.fixed)})).filter(x=>x.text)})).filter(p=>p.sentences.length),
+    scores:{},overall:n(j.overall),strengths:arr(j.strengths).map(s).filter(Boolean).slice(0,5),next_steps:arr(j.next_steps).map(s).filter(Boolean).slice(0,5),summary:s(j.summary),unreadable:s(j.unreadable)};
+  SC.forEach(([k])=>r.scores[k]=n((j.scores||{})[k]));
+  return r.paragraphs.length?r:null;
+}
+function gradePrompt(name,t){
+  const L=paraList(t),focus=t.focus&&typeof t.focus==='object'?Object.entries(t.focus).map(([h,l])=>h+': '+[].concat(l).join(' / ')).join('\n'):'';
+  return `You are helping Mr. Echols, a 4th and 5th grade teacher, grade a student's HANDWRITTEN essay. The attached photos are the pages of the student's paper copy, in order.
+
+Student: ${name}
+Topic: ${t.title}
+Prompt the student answered: ${t.prompt}
+The essay should have ${L.length} paragraphs: ${L.map(p=>p.name).join(', ')}. Each paragraph after the introduction should start with a transition.
+${focus?'This topic stresses:\n'+focus+'\n':''}
+Do this:
+1. Read the handwriting carefully. Copy every sentence EXACTLY as the student wrote it, keeping their spelling, capital letters and punctuation. Do not fix anything in "text". Write [?] for a word you cannot read. One item in "sentences" is one stretch of writing that the student ended with an end mark (or the stretch where an end mark is missing), so a run-on stays as ONE item.
+2. Group the sentences by the paragraphs the student wrote, labeled Introduction, Body paragraph 1, Body paragraph 2${L.length===5?', Body paragraph 3':''}, Conclusion.
+3. After each sentence write "feedback": one or two short, kind, specific sentences to the student (use "you"), at a 4th grade reading level. Praise what works. If something is wrong, say exactly what to fix (end marks, commas after transitions, commas in a list, capital letters, run-ons, fragments, spelling).
+4. Set "ok" to false if the sentence has any punctuation, capitalization or sentence-boundary error.
+5. If the sentence should END earlier (a run-on or comma splice) or has no end mark, put in "endAfter" the exact last 1 to 4 words, copied from "text", that come right before EACH place where a period, question mark or exclamation point belongs. Otherwise use [].
+6. If "ok" is false, give "fixed": the sentence rewritten correctly using the student's own words.
+7. Score 1 to 4 (4 = meets the grade-level standard fully, 3 = mostly, 2 = partly, 1 = not yet): structure (paragraphs, thesis, conclusion), transitions, punctuation, sentences (complete sentences, no run-ons). Give "overall" 1 to 4.
+
+Reply with only JSON in this shape:
+{"paragraphs":[{"label":"Introduction","sentences":[{"text":"Rocks are everywhere they are in mountains.","ok":false,"feedback":"These are two sentences. End the first one after everywhere.","endAfter":["everywhere"],"fixed":"Rocks are everywhere. They are in mountains."}]}],"scores":{"structure":3,"transitions":3,"punctuation":2,"sentences":2},"overall":3,"strengths":["..."],"next_steps":["..."],"summary":"Two or three sentences to the student about the whole essay.","unreadable":"Words or parts you could not read, or an empty string."}`;
+}
+/* scanned pages: photos, camera shots, and every page of a scanned PDF */
+let gPages=[];
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.append(sc)})}
+async function pdfPages(file){
+  const V='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  await loadScript(V+'pdf.min.js');await loadScript(V+'pdf.worker.min.js');
+  const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js';
+  const pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise,out=[];
+  for(let i=1;i<=Math.min(pdf.numPages,20);i++){
+    const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),sc=Math.min(2.5,1700/Math.max(v0.width,v0.height)),v=pg.getViewport({scale:sc});
+    const c=document.createElement('canvas');c.width=v.width;c.height=v.height;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:ctx,viewport:v}).promise;
+    out.push({blob:await new Promise(r=>c.toBlob(r,'image/jpeg',0.88)),name:file.name.replace(/\.pdf$/i,'')+' p'+i})}
+  return out}
+async function addPages(files){
+  const msg=$('#g-msg');
+  for(const f of files){
+    if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){msg.textContent='Reading the scanned PDF…';
+      try{gPages.push(...await pdfPages(f));msg.textContent=''}catch(e){msg.textContent='That PDF could not be read. Try scanning again or use photos.'}}
+    else if(/^image\//.test(f.type))gPages.push({blob:f,name:f.name||'Photo'});
+  }
+  drawPages()}
+function drawPages(){
+  gPages.forEach(x=>{if(!x.url)x.url=URL.createObjectURL(x.blob)});
+  $('#g-pages').innerHTML=gPages.map((x,i)=>`<figure><img src="${x.url}" alt="Page ${i+1}"><figcaption>Page ${i+1}</figcaption><button type="button" data-rm="${i}" aria-label="Remove page ${i+1}">×</button></figure>`).join('')}
+$('#g-files').addEventListener('change',e=>{addPages([...e.target.files]);e.target.value=''});
+$('#g-cam').addEventListener('change',e=>{addPages([...e.target.files]);e.target.value=''});
+$('#g-pages').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const x=gPages.splice(+b.dataset.rm,1)[0];if(x&&x.url)URL.revokeObjectURL(x.url);drawPages()});
+
+async function gradePaper(){
+  const name=$('#g-name').value.trim(),topicId=$('#g-topic').value,files=gPages.map(x=>x.blob),msg=$('#g-msg');
+  if(!name)return msg.textContent='Type the student’s name first.';
+  if(!files.length)return msg.textContent='Add the scanned pages or photos of the essay first.';
+  if(!demo&&!isTeacher)return msg.textContent='Only the teacher can grade paper copies.';
+  if(!sampleFn){
+    if(demo){openId=null;$('#g-out').innerHTML=gradeHtml(demoGraded[0],true);msg.textContent='Claude isn’t available in this view, so here is a sample graded paper.';return}
+    return msg.textContent='Claude isn’t available in this view. Open the page on claude.ai while signed in.';
+  }
+  const lim=await sampleFn.limits().catch(()=>null);
+  if(!lim||!lim.images)return msg.textContent='This view can’t send photos to Claude. Open the page on claude.ai while signed in.';
+  if(files.length>lim.images.maxCount)return msg.textContent=`Claude can read up to ${lim.images.maxCount} pages at a time. Remove ${files.length-lim.images.maxCount} page${files.length-lim.images.maxCount===1?'':'s'}.`;
+  gctl=new AbortController();$('#g-go').disabled=true;$('#g-stop').hidden=false;
+  msg.textContent='Claude is reading the handwriting and grading. This can take a minute or two…';$('#g-out').innerHTML='';
+  try{
+    const j=await sampleFn.json(gradePrompt(name,topicById(topicId)),{images:files,modelTier:'complex',signal:gctl.signal,cache:false});
+    const r=cleanResult(j);if(!r)throw {code:'invalid_json'};
+    const g={id:'g-'+rid(),name,topicId,created:Date.now(),result:r};
+    if(demo)demoGraded.push(g);
+    else{try{const {id,...rest}=g;await db.doc('graded/'+id).set(rest);graded.push(g)}catch(err){msg.textContent='Graded, but the result could not be saved. Download the PDF to keep it.'}}
+    if(!msg.textContent.startsWith('Graded, but'))msg.textContent=demo?'Graded! (Demo mode: this result is not saved.)':'Graded and saved. You can find it in the student’s row below.';
+    $('#g-out').innerHTML=gradeHtml(g,true);gPages.forEach(x=>x.url&&URL.revokeObjectURL(x.url));gPages=[];drawPages();renderDashRows();
+  }catch(e){
+    const c=e&&e.code;
+    msg.textContent=c==='cancelled'?'Stopped.':c==='not_granted'?'Claude wasn’t allowed for this page.':c==='rate_limited'?'Claude is busy or you’ve reached your usage limit. Try again later.':c==='image_rejected'?'One of the photos couldn’t be used. Try a JPG or PNG photo.':c==='invalid_json'?'Claude’s answer came back in the wrong shape. Press Grade it to try again.':'Something went wrong. Press Grade it to try again.';
+  }finally{$('#g-go').disabled=false;$('#g-stop').hidden=true}
+}
+$('#g-go').addEventListener('click',gradePaper);
+$('#g-stop').addEventListener('click',()=>gctl&&gctl.abort());
+$('#g-out').addEventListener('click',e=>{const b=e.target.closest('[data-gpdf]');if(!b)return;const g=allGraded().find(x=>x.id===b.dataset.gpdf);if(g)savePdf([{id:'paper-'+g.id,name:g.name,topicId:g.topicId,parts:{},status:'paper'}],fileName(g.name+' paper'))});
+function renderDashRows(){if(view==='dash')renderDash()}
+
+/* ---------- topics ---------- */
+const canManage=()=>demo||isTeacher;
+function renderTopics(){
+  $('#addform').hidden=!canManage();
+  document.querySelector('.upload').hidden=!canManage();
+  $('#tlist').innerHTML=topics().map(t=>{const L=paraList(t),n=L.filter(p=>t.examples&&t.examples[p.k]).length;return `<div class="tcard"><h3>${esc(t.title)}</h3>
+   <p>${esc(t.kind||'Opinion')} · ${L.length} paragraphs · ${n} of ${L.length} examples</p><p>${esc(t.prompt)}</p>
+   <div class="row">${t.builtin?'<span class="tag">Built in</span>':canManage()?`<button class="ghost" data-del="${esc(t.id)}">Remove</button>`:''}
+   <button class="ghost" data-use="${esc(t.id)}">Write on this topic</button></div></div>`}).join('');
+}
+$('#tlist').addEventListener('click',async e=>{const d=e.target.closest('[data-del]'),u=e.target.closest('[data-use]');
+  if(u){$('#tp').value=u.dataset.use;document.querySelector('nav [data-v=write]').click();if($('#nm').value.trim())openEssay();else{renderPrompt();$('#nm').focus()}}
+  if(d){const id=d.dataset.del;
+    if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Tap again to remove';return}
+    if(memTopics.some(t=>t.id===id)){memTopics=memTopics.filter(t=>t.id!==id);renderAll();return}
+    if(ON_SITE){if(await siteSaveTopics(dbTopics.filter(t=>t.id!==id)))toast('Topic removed.');return}
+    try{await db.doc('topics/'+id).delete();toast('Topic removed.')}catch(err){toast('Could not remove that topic.')}}});
+
+function cleanTopic(o){
+  const s=v=>typeof v==='string'?v.trim().slice(0,3000):'';
+  const ex={};PARAS.forEach(p=>{const v=s((o.examples||{})[p.k]);if(v)ex[p.k]=v});
+  const four=+o.paragraphs===4;if(four)delete ex.body3;
+  const focus={};if(o.focus&&typeof o.focus==='object')Object.entries(o.focus).slice(0,4).forEach(([h,l])=>{const items=(Array.isArray(l)?l:[l]).map(s).filter(Boolean).slice(0,8);if(s(h)&&items.length)focus[s(h).slice(0,60)]=items});
+  const t={id:'t-'+rid(),title:s(o.title).slice(0,140),kind:['Opinion','Informative','Narrative'].includes(o.kind)?o.kind:'Opinion',paragraphs:four?4:5,focus,prompt:s(o.prompt),examples:ex,created:Date.now()};
+  return t.title&&t.prompt?t:null;
+}
+async function addTopics(list){
+  const good=list.map(cleanTopic).filter(Boolean);
+  if(!good.length)return toast('No topics found. Each topic needs a title and a prompt.');
+  if(demo){memTopics.push(...good);renderAll();return toast(`Added ${good.length} topic${good.length>1?'s':''} (demo only).`)}
+  if(!isTeacher)return toast('Only the teacher can add topics.');
+  if(ON_SITE){if(await siteSaveTopics([...dbTopics,...good]))toast(`Added ${good.length} topic${good.length>1?'s':''}. Students see it the next time they open the app.`);return}
+  if(!db)return toast('Only the teacher can add topics.');
+  let ok=0;for(const t of good){try{const {id,...rest}=t;await db.doc('topics/'+id).set(rest);ok++}catch(err){}}
+  toast(ok?`Added ${ok} topic${ok>1?'s':''}.`:'Could not save the topics. Please try again.');
+}
+$('#addform').addEventListener('submit',async e=>{e.preventDefault();
+  const fl=$('#a-focus').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const o={title:$('#a-title').value,kind:$('#a-kind').value,paragraphs:$('#a-paragraphs').value,focus:fl.length?{'Things to watch for':fl}:{},prompt:$('#a-prompt').value,examples:{}};
+  PARAS.forEach(p=>o.examples[p.k]=$('#a-'+p.k).value);
+  await addTopics([o]);e.target.reset()});
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());await addTopics(Array.isArray(j)?j:[j])}catch(err){toast('That file could not be read. Check that it matches the sample.')}
+  e.target.value=''});
+const TPL=JSON.stringify([{title:'Should students wear uniforms?',kind:'Opinion',paragraphs:5,focus:{'Things to watch for':['Put a comma after a transition word.','Start each body paragraph with a transition.']},prompt:'Should students at our school wear uniforms? Tell your opinion and give three reasons.',examples:{intro:'Example introduction paragraph…',body1:'Example body paragraph 1…',body2:'Example body paragraph 2…',body3:'Example body paragraph 3…',conclusion:'Example conclusion…'}}],null,2);
+$('#tpl').textContent=TPL;
+$('#copytpl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(TPL);toast('Sample copied. Paste it into a text file and save it as topics.json.')}catch(err){toast('Copy was blocked. Select the sample text and copy it.')}});
+
+/* ---------- class website (derwood67.github.io) ---------- */
+let watchUrlP=null;
+function watchUrl(){if(!watchUrlP)watchUrlP=fetch('/classgate.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(j&&j.watchUrl||'')?j.watchUrl:'').catch(()=>'');return watchUrlP}
+const essayText=e=>PL(e).map(p=>p.name+':\n'+(paraText(e,p)||'(not written yet)')).join('\n\n');
+async function sendToTeacher(){
+  const u=await watchUrl();if(!u)return toast('Saved on this Chromebook. It could not be sent to Mr. Echols right now.');
+  const t=topicById(cur.topicId);
+  try{await fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'essay',name:cur.name,app:'essay-builder',title:t.title,essay:essayText(cur),words:words(cur),passive:0}),keepalive:true})}catch(e){}
+  if(window.ECGrades){const L=PL(cur);ECGrades.report({quiz:'Essay turned in: '+t.title,score:L.filter(p=>paraDone(cur,p)).length,total:L.length,kind:'app quiz'})}
+}
+async function loadSiteEssays(){
+  const u=await watchUrl(),c=ss('eb-tcode');
+  if(!u){$('#status').textContent='The class Google Sheet is not set up in Control Center, so turned-in essays can\u2019t load.';return}
+  if(!c){$('#status').textContent='Enter the teacher code again to load turned-in essays.';return}
+  try{const j=await fetch(u+'?'+new URLSearchParams({kind:'essays',code:c,t:Date.now()}),{cache:'no-store'}).then(r=>r.json());
+    if(!j.ok)throw 0;
+    const byId={};(j.rows||[]).filter(r=>r.app==='essay-builder').forEach(r=>{
+      const t=topics().find(x=>x.title===r.title),pt={};
+      String(r.essay||'').split(/\n\n/).forEach(b=>{const m=/^([^:\n]+):\n([\s\S]*)$/.exec(b);if(!m)return;const p=PARAS.find(x=>x.name===m[1].trim());if(p)pt[p.k]=m[2].trim()==='(not written yet)'?'':m[2].trim()});
+      const id='s-'+String(r.name).toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+(t?t.id:String(r.title).toLowerCase().replace(/[^a-z0-9]+/g,'-'));
+      if(!byId[id]||byId[id].updated<r.at)byId[id]={id,name:String(r.name),topicId:t?t.id:'',paraTexts:pt,parts:{},status:'in',updated:r.at}});
+    essays=Object.values(byId);toast(`Loaded ${essays.length} turned-in essay${essays.length===1?'':'s'}.`);if(view==='dash')renderDash();
+  }catch(e){$('#status').textContent='Turned-in essays could not load. Check the teacher code or try again.'}
+}
+const GH_API='https://api.github.com/repos/Derwood67/derwood67.github.io/contents/essay-builder/topics.json';
+async function siteSaveTopics(list){
+  let key=null;try{key=localStorage.getItem('ec-assign-ghkey')}catch(e){}
+  if(!key){toast('To save topics to the site, open Control Center on this computer and add your GitHub key there first.');return false}
+  const H={Authorization:'Bearer '+key,Accept:'application/vnd.github+json','Content-Type':'application/json'};
+  try{
+    const cur0=await fetch(GH_API+'?ref=main&t='+Date.now(),{headers:H,cache:'no-store'}).then(r=>r.ok?r.json():null);
+    const text=JSON.stringify(list.map(t=>({id:t.id,title:t.title,kind:t.kind,paragraphs:t.paragraphs,focus:t.focus||{},prompt:t.prompt,examples:t.examples||{}})),null,2)+'\n';
+    const body={message:'Essay Builder: update topics',content:btoa(unescape(encodeURIComponent(text))),branch:'main'};if(cur0&&cur0.sha)body.sha=cur0.sha;
+    const r=await fetch(GH_API,{method:'PUT',headers:H,body:JSON.stringify(body)});
+    if(!r.ok)throw 0;dbTopics=list;renderAll();return true;
+  }catch(e){toast('The topics could not be saved to the site. Check your GitHub key in Control Center.');return false}
+}
+function siteName(){try{return (window.ClassGate&&ClassGate.name&&ClassGate.name())||''}catch(e){return ''}}
+
+/* ---------- start ---------- */
+const last=LS.get('essay:last');
+renderTopicSelects();
+if(last){$('#nm').value=last.name;if(topics().some(t=>t.id===last.topicId))$('#tp').value=last.topicId;openEssay()}else renderWrite();
+$('#demo').checked=true;setStatus();
+$('#siterefresh').addEventListener('click',()=>loadSiteEssays());
+$('#dg-code').addEventListener('click',()=>askCode('Enter the teacher code to open the dashboard.'));
+
+(async()=>{
+  if(ON_SITE){
+    demo=VISITOR;$('#demo').checked=demo;isTeacher=siteTeacher();
+    feedback=LS.get('eb-feedback')||{};
+    fetch('topics.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(j=>{dbTopics=(Array.isArray(j)?j:[]).filter(t=>t&&t.id&&t.title&&t.prompt);renderAll()}).catch(()=>{});
+    if(isTeacher)loadSiteEssays();
+    /* the class sign-in gate gives the student's first name */
+    const fill=()=>{const n=siteName();if(!n)return false;const box=$('#nm');
+      if(!isTeacher&&!demo){box.readOnly=true}
+      if(box.value.trim().toLowerCase()!==n.toLowerCase()&&!isTeacher&&!demo){box.value=n;openEssay()}else if(!box.value){box.value=n;openEssay()}
+      return true};
+    if(!fill()){const iv=setInterval(()=>{if(fill())clearInterval(iv)},800)}
+    setStatus();renderAll();return}
+  const [u,d,w,sm]=await Promise.all([claude.use('user').catch(()=>null),claude.use('db').catch(()=>null),claude.use('downloads').catch(()=>null),claude.use('sample').catch(()=>null)]);
+  dl=w;db=d;sampleFn=sm;
+  if(u){try{isTeacher=!!(await u.canEdit())}catch(e){}}
+  if(db){
+    demo=false;$('#demo').checked=false;
+    db.collection('topics').onSnapshot(s=>{dbTopics=s.docs.map(x=>({...x.data(),id:x.id}));renderAll()},()=>{});
+    if(isTeacher){
+      db.collection('essays').onSnapshot(s=>{essays=s.docs.map(x=>({...x.data(),id:x.id}));if(view==='dash')renderDash()},()=>{});
+      db.collection('graded').onSnapshot(s=>{graded=s.docs.map(x=>({...x.data(),id:x.id})).filter(g=>g.result&&Array.isArray(g.result.paragraphs));if(view==='dash')renderDash()},()=>{});
+      db.collection('feedback').onSnapshot(s=>{feedback={};s.docs.forEach(x=>feedback[x.id]=x.data());if(view==='dash')renderDash()},()=>{});
+    }
+  }
+  setStatus();renderAll();
+  if(cur&&!demo&&cur.updated)saveNow();
+})();
+}
+</script>
+</body>
+</html>
