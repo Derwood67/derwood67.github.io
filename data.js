@@ -277,6 +277,7 @@ const GALLERY = [
   ["Literacy","Voice Detectives","A Storyline-style course on active and passive voice with scored checks.","active-passive-voice/course/",true],
   ["Writing","Paragraph Quest","Students build a strong paragraph one step at a time.","paragraph-quest/",true],
   ["Writing","Story Lab","Students plan and draft stories using story structure.","story-lab/",true],
+  ["Writing","Essay Builder","First essays one small part at a time: brainstorming, sentence starters, punctuation checks and a teacher dashboard.","essay-builder/",true],
   ["Math","Fraction Summit","Mastery-gated fractions with head-to-head play and a teacher dashboard.","fraction-summit/",true],
   ["Math","Frog Hop Fractions","The number line and other fraction models, taught through play.","frog-hop-fractions/",true],
   ["Math","Fernando’s Fraction Pond","A Storyline-style course built around a student’s fraction misconception.","fraction-pond-course/",true],
