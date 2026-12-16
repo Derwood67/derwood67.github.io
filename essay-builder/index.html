@@ -768,6 +768,7 @@ function openEssay(resume){
   renderWrite(true);showSaved();renderResume();
   if(resume===true&&cur.updated)goToSpot();
   if(!local&&db&&!demo)fetchSaved(name,topicId,resume===true);
+  if(ON_SITE)pullDrafts(name);
 }
 /* every essay this student saved on this computer, newest first */
 function savedList(name){
@@ -1062,16 +1063,17 @@ function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,2500)}
 async function saveNow(){
   if(!cur)return;clearTimeout(saveTimer);
   cur.updated=Date.now();LS.set(lsKey(cur.name,cur.topicId),cur);showSaved();
+  if(ON_SITE)pushDraft(false);
   if(demo||!db)return;
   try{await db.doc('essays/'+cur.id).set({name:cur.name,topicId:cur.topicId,parts:cur.parts,brain:cur.brain||{},research:cur.research||[],status:cur.status,updated:cur.updated})}
   catch(err){$('#status').textContent='Could not reach the class dashboard. Your work is still saved on this computer.'}
 }
-$('#save').addEventListener('click',async()=>{if(!cur)return toast('Start your essay first.');await saveNow();
+$('#save').addEventListener('click',async()=>{if(!cur)return toast('Start your essay first.');await saveNow();pushDraft(true);
   toast(demo?'Saved on this computer (demo).':'Saved! Next time, type your name and press your essay under “Welcome back” to keep going.')});
 $('#turnin').addEventListener('click',async()=>{if(!cur)return toast('Start your essay first.');
   const left=PL(cur).filter(p=>!paraDone(cur,p)).map(p=>p.name);
   cur.status='in';await saveNow();updateChecks();
-  if(ON_SITE&&!demo)sendToTeacher();
+  if(ON_SITE&&!demo){sendToTeacher();pushDraft(true)}
   toast((left.length?`Turned in! Still empty: ${left.join(', ')}. You can keep working on it.`:'Turned in! Great work.')+' Don’t forget to turn in your written copy on paper for grading.');if(demo)renderDash()});
 $('#read').addEventListener('click',()=>{if(!cur)return toast('Start your essay first.');const r=$('#readall');
   r.hidden=!r.hidden;if(r.hidden)return;const t=topicById(cur.topicId);
@@ -1383,8 +1385,38 @@ $('#tpl').textContent=TPL;
 $('#copytpl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(TPL);toast('Sample copied. Paste it into a text file and save it as topics.json.')}catch(err){toast('Copy was blocked. Select the sample text and copy it.')}});
 
 /* ---------- class website (derwood67.github.io) ---------- */
-let watchUrlP=null;
-function watchUrl(){if(!watchUrlP)watchUrlP=fetch('/classgate.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(j&&j.watchUrl||'')?j.watchUrl:'').catch(()=>'');return watchUrlP}
+let cfgP=null;
+function siteCfg(){if(!cfgP)cfgP=fetch('/classgate.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>({url:/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(j&&j.watchUrl||'')?j.watchUrl:'',drafts:!!(j&&j.drafts)})).catch(()=>({url:'',drafts:false}));return cfgP}
+function watchUrl(){return siteCfg().then(c=>c.url)}
+/* Saved work follows the student to any Chromebook (the "Drafts" tab of the Teacher Watch sheet) */
+let lastPush=0;
+async function pushDraft(force){
+  if(!ON_SITE||demo||!cur||!cur.name)return false;
+  if(!force&&Date.now()-lastPush<90000)return false;
+  const c=await siteCfg();if(!c.url||!c.drafts)return false;
+  lastPush=Date.now();
+  const data=JSON.stringify({id:cur.id,topicId:cur.topicId,parts:cur.parts,brain:cur.brain||{},research:cur.research||[],status:cur.status,updated:cur.updated});
+  if(data.length>45000)return false;
+  try{await fetch(c.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'draft',name:cur.name,app:'essay-builder',key:cur.topicId,title:topicById(cur.topicId).title,data}),keepalive:true});return true}catch(e){return false}
+}
+const pulled={};
+async function pullDrafts(name){
+  const n=String(name||'').trim();if(!ON_SITE||demo||!n||pulled[n.toLowerCase()])return;
+  pulled[n.toLowerCase()]=1;
+  const c=await siteCfg();if(!c.url||!c.drafts)return;
+  let j;try{j=await fetch(c.url+'?'+new URLSearchParams({kind:'drafts',app:'essay-builder',name:n,t:Date.now()}),{cache:'no-store'}).then(r=>r.json())}catch(e){return}
+  if(!j||!j.ok)return;
+  let reopen=false;
+  (j.rows||[]).forEach(r=>{let d;try{d=JSON.parse(r.data)}catch(e){return}
+    if(!d||!d.topicId||!d.parts)return;
+    const k=lsKey(n,d.topicId),mine=LS.get(k);
+    if(mine&&(mine.updated||0)>=(d.updated||0))return;
+    const e={id:(mine&&mine.id)||d.id||rid(),name:n,topicId:d.topicId,parts:d.parts,brain:d.brain,research:Array.isArray(d.research)?d.research:[],status:d.status==='in'?'in':'draft',updated:d.updated||r.at};
+    LS.set(k,e);
+    if(cur&&cur.name.toLowerCase()===n.toLowerCase()&&cur.topicId===d.topicId){cur=e;reopen=true}});
+  if(reopen){renderWrite(true);showSaved();goToSpot();toast('Found your saved essay from another Chromebook. Keep going!')}
+  renderResume();
+}
 const essayText=e=>PL(e).map(p=>p.name+':\n'+(paraText(e,p)||'(not written yet)')).join('\n\n')+(sourcesOf(e).length?'\n\nSources:\n'+sourcesOf(e).join('\n'):'');
 async function sendToTeacher(){
   const u=await watchUrl();if(!u)return toast('Saved on this Chromebook. It could not be sent to Mr. Echols right now.');

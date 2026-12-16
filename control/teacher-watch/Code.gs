@@ -6,6 +6,7 @@
  *                   in a folder named "Room 2 Student Videos". Only you can open them.
  *   Tab "Essays":   essays students write in apps (Active & Passive Voice "My Essay").
  *   Tab "Messages": messages you send to students from an app's teacher view, and when each student read it.
+ *   Tab "Drafts":   students' saved work (Essay Builder), so a student can keep going on any Chromebook.
  *
  * NEW (videos + messages): after pasting this version, Google asks you to allow access to Google Drive
  * the first time you deploy. Click Allow. That is how the videos get saved in your Drive.
@@ -28,6 +29,7 @@ var HEAD = ["When", "Student", "App", "What they tried", "Chromebook", "Page"];
 var VHEAD = ["When", "Student", "App", "Sentence", "Seconds", "File ID", "Open in Drive"];
 var EHEAD = ["When", "Student", "App", "Title", "Essay", "Words", "Possible passive"];
 var MHEAD = ["When", "To", "App", "Message", "ID", "Read by"];
+var DHEAD = ["Saved", "Student", "App", "Essay", "Topic key", "Saved work (used by the app)"];
 var VID_FOLDER = "Room 2 Student Videos", MAX_B64 = 14000000; // about 10 MB of video
 var GHEAD = ["When", "Student", "App", "App name", "Quiz", "Score", "Out of", "Percent", "Passed", "Kind", "Chromebook"];
 
@@ -98,6 +100,17 @@ function doPost(e) {
       tab_("Essays", EHEAD).appendRow([new Date(), ew, clip_(d.app, 60), clip_(d.title, 100), /^[=+\-@]/.test(body) ? "'" + body : body, num_(d.words, 5000), num_(d.passive, 200)]);
       return json_({ ok: true });
     }
+    if (d.type === "draft") { // a student's saved work: one row per student, app and essay, replaced on each save
+      var dw = first_(d.name), dk = clip_(d.key, 60), dapp = clip_(d.app, 60), data = String(d.data || "");
+      if (!dw || !dk || !data || data.length > 45000 || data.charAt(0) !== "{") return json_({ ok: false });
+      var dc = "d:" + dw, dn = Number(cache.get(dc) || 0); if (dn >= 40) return json_({ ok: false, why: "too many" });
+      cache.put(dc, String(dn + 1), 600);
+      var dt = tab_("Drafts", DHEAD), dv = dt.getDataRange().getValues(), row = [new Date(), clip_(d.name, 40), dapp, clip_(d.title, 100), dk, data];
+      for (var j = 1; j < dv.length; j++) if (first_(dv[j][1]) === dw && String(dv[j][2]) === dapp && String(dv[j][4]) === dk) {
+        dt.getRange(j + 1, 1, 1, row.length).setValues([row]); return json_({ ok: true }); }
+      dt.appendRow(row);
+      return json_({ ok: true });
+    }
     if (d.type === "read") { // a student opened a message
       var ms = tab_("Messages", MHEAD), mv = ms.getDataRange().getValues(), rn = first_(d.name);
       for (var i = 1; i < mv.length; i++) if (String(mv[i][4]) === String(d.id) && (String(mv[i][1]) === "*" || first_(mv[i][1]) === rn)) {
@@ -128,6 +141,13 @@ function doGet(e) {
     return json_({ ok: true, rows: mv.filter(function (r) { return new Date(r[0]).getTime() > since && (String(r[1]) === "*" || first_(r[1]) === me) && (!P.app || !r[2] || String(r[2]) === P.app); })
       .map(function (r) { return { at: new Date(r[0]).getTime(), id: String(r[4]), text: String(r[3]), all: String(r[1]) === "*",
         read: String(r[5] || "").split(", ").map(first_).indexOf(me) > -1 }; }) });
+  }
+  if (P.kind === "drafts") { // a student's app loads their saved work for one app
+    var dme = first_(P.name);
+    if (!dme || !P.app) return json_({ ok: true, rows: [] });
+    var dr = tab_("Drafts", DHEAD).getDataRange().getValues().slice(1);
+    return json_({ ok: true, rows: dr.filter(function (r) { return first_(r[1]) === dme && String(r[2]) === String(P.app); })
+      .map(function (r) { return { at: new Date(r[0]).getTime(), key: String(r[4]), title: String(r[3]), data: String(r[5]) }; }) });
   }
   if (bad >= 10) return json_({ ok: false, wait: true });
   var code = String((e && e.parameter && e.parameter.code) || "").trim();
