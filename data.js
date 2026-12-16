@@ -286,6 +286,7 @@ const GALLERY = [
   ["Review","Road Trip Review","End-of-grade review as a road trip, stop by stop.","eog-road-trip/",true],
   ["Review","Check-In Challenge","EOG-style checks in science, fractions and long division, scored by standard.","check-in-challenge/",true],
   ["Review","Brain Blast Live","A whole-class game show review with team buzzers and a voice host.","brain-blast/",true],
+  ["Review","Q3 Review Rally","Live game-show review of third-quarter math, ELA and science for grades 4 and 5 (NC standards): students join on Chromebooks with a game code, tap colored answers and race up a leaderboard.","q3-review-rally/",true],
   ["Literacy","Phonics Practice & Sprint","Phonics practice followed by timed one-minute sprints.","phonics-sprint/"],
   ["Literacy","Phonics Voice Sprint","Phonics practice that students read aloud.","phonics-voice/"],
   ["Literacy","Fluency Sprints","Short timed readings that build reading fluency.","fluency-sprints/"],

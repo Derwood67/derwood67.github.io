@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q3 Review Rally Live</title>
+<meta name="claude:search" content="A live classroom quiz game. The teacher projects a host screen with a game code and students join on their own devices to answer for reviewing 4th and 5th grade math, ELA and science. Players race a timer to pick one of four colorful answer tiles, earn more points for faster answers, and climb a leaderboard. Teachers pick the grade, subjects and up to 40 randomly drawn questions, play solo or with teams, and see a review of missed standards at the end. Similar to a live trivia or game-show style review.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2547d9,#0f1a52);--bg2:light-dark(#1b37b5,#0a1240);--card:light-dark(#ffffff,#1a2468);--ink:light-dark(#13183a,#f3f5ff);--mute:light-dark(#5a6182,#b6bde6);--on:#fff;
+--t0:#e8513d;--t1:#0e9f9a;--t2:#ffc632;--t3:#8a4fe0;--good:#20b36b;--bad:#e8513d;--hi:#ffc632}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M30 40h28M44 26v28'/%3E%3Cpath d='M150 40h28M164 30v0M164 50v0' stroke-width='6'/%3E%3Ccircle cx='60' cy='160' r='16'/%3E%3Cellipse cx='60' cy='160' rx='30' ry='10'/%3E%3Cpath d='M140 150l14-14 14 14M154 136v40'/%3E%3Cpath d='M100 100l10 10M110 100l-10 10'/%3E%3Cpath d='M180 190h26'/%3E%3C/svg%3E")}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px}
+:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px) max(16px,4vw)}
+.hide{display:none!important}
+/* setup */
+#setup .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+@media(max-width:820px){#setup .top{grid-template-columns:minmax(0,1fr)}}
+.brand h1{font-size:clamp(40px,7vw,68px);letter-spacing:-.5px}
+.brand p{margin:.6em 0 0;font-size:18px;max-width:34ch;color:#dfe5ff}
+.hero{position:relative;aspect-ratio:16/11;max-height:340px;width:100%}
+.hero svg{width:100%;height:100%}
+.panel{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,30px);margin-top:clamp(18px,3vw,30px);box-shadow:0 10px 0 var(--bg2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px 28px}
+.field>label,.field>.lab{display:block;font-weight:800;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{background:light-dark(#eef1ff,#26317a);color:var(--ink);padding:8px 16px;font-weight:800;border:2px solid transparent}
+.seg button[aria-pressed=true]{background:var(--bg);color:#fff;border-color:var(--bg2)}
+input[type=range]{width:100%;accent-color:#2547d9;height:44px}
+.big{font:800 28px "Baloo 2",sans-serif}
+.teams{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.teams input{width:150px;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid light-dark(#d3d8f2,#3a4590);background:transparent;color:var(--ink);min-height:44px}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+.btn{background:var(--hi);color:#13183a;font-weight:800;font-size:20px;padding:12px 28px;box-shadow:0 5px 0 #c8920a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c8920a}
+.ghost{background:light-dark(#eef1ff,#26317a);color:var(--ink);font-weight:800;padding:8px 16px}
+.note{font-size:14px;color:var(--mute)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.stdl{columns:2 260px;font-size:14px;color:var(--mute)}.stdl div{break-inside:avoid;padding:2px 0}
+.lb{list-style:none;margin:0;padding:0;counter-reset:r}
+.lb li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid light-dark(#e6e9f7,#2b3680);counter-increment:r}
+.lb li::before{content:counter(r);font-weight:800;width:1.6em;color:var(--mute)}
+.lb b{margin-left:auto}
+/* play */
+#play{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-weight:800}
+.chip{background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;font-size:14px}
+.bar .sp{margin-left:auto}
+.timer{height:12px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin:14px 0}
+.timer i{display:block;height:100%;background:var(--hi);width:100%;transform-origin:left}
+.qcard{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,34px);box-shadow:0 10px 0 var(--bg2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.clock{width:74px;height:74px;border-radius:50%;background:var(--bg);color:#fff;display:grid;place-items:center;font:800 32px "Baloo 2",sans-serif}
+.qtext{font:700 clamp(20px,2.6vw,30px)/1.3 Nunito,sans-serif}
+.qx{grid-column:1/-1}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}.clock{width:56px;height:56px;font-size:24px}}
+.tile{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;min-height:86px;color:#fff;font:800 clamp(18px,2.2vw,24px)/1.25 Nunito,sans-serif;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .12s,opacity .2s}
+.tile:hover{transform:translateY(-2px)}
+.tile svg{flex:none;width:40px;height:40px}
+.tile.t2{color:#13183a}
+.t0{background:var(--t0)}.t1{background:var(--t1)}.t2{background:var(--t2)}.t3{background:var(--t3)}
+.tile.dim{opacity:.3}.tile.right{outline:5px solid #fff;outline-offset:-5px;opacity:1}
+.tile .mk{margin-left:auto;font-size:28px}
+.fb{margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-height:56px}
+.fb .msg{font:800 26px "Baloo 2",sans-serif}
+.teamsel{display:flex;flex-wrap:wrap;gap:8px}
+.teamsel button{background:rgba(255,255,255,.16);color:#fff;font-weight:800;padding:8px 14px}
+.teamsel button.on{background:var(--good)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.82em;margin:0 .12em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.lp{display:flex;gap:6px;justify-content:center;align-items:flex-end;margin-top:12px;border-bottom:3px solid currentColor;padding:0 10px}
+.lpc{display:flex;flex-direction:column;align-items:center;width:64px}
+.lpx{font-weight:800;line-height:1.05;text-align:center;min-height:20px;color:var(--bg)}
+.lpl{position:relative;top:30px;height:0;font-weight:800;font-size:15px}
+.qx .lp{margin-bottom:34px}
+/* board */
+.board{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 0 var(--bg2)}
+.rows{display:grid;gap:10px;margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 5em;gap:12px;align-items:center;font-weight:800}
+.row .track{height:34px;background:light-dark(#eef1ff,#26317a);border-radius:10px;overflow:hidden}
+.row .track i{display:block;height:100%;border-radius:10px;transition:width .6s}
+.row span:last-child{text-align:right}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:16px 0}
+.res div{background:light-dark(#eef1ff,#26317a);border-radius:16px;padding:14px}
+.res b{display:block;font:800 40px/1 "Baloo 2",sans-serif;color:light-dark(#2547d9,#ffc632)}
+.miss{list-style:none;padding:0;margin:0}.miss li{padding:10px 0;border-bottom:1px solid light-dark(#e6e9f7,#2b3680)}
+.miss small{display:block;color:var(--mute)}
+.namebox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.namebox input{font-size:16px;padding:10px;border-radius:10px;border:2px solid light-dark(#d3d8f2,#3a4590);background:transparent;color:var(--ink);min-height:44px}
+
+.center{min-height:100%;display:grid;place-items:center;padding:16px}
+.joinbox{background:var(--card);color:var(--ink);border-radius:24px;padding:28px;width:min(440px,100%);box-shadow:0 10px 0 var(--bg2);display:grid;gap:14px;text-align:center}
+.joinbox input{font:800 26px Nunito,sans-serif;text-align:center;padding:12px;border-radius:14px;border:3px solid light-dark(#d3d8f2,#3a4590);background:transparent;color:var(--ink);min-height:56px;width:100%}
+.joinbox .btn{width:100%}
+.link{background:none;color:#dfe5ff;text-decoration:underline;font-weight:700;min-height:44px}
+.codebig{font:800 clamp(56px,10vw,110px)/1 "Baloo 2",sans-serif;letter-spacing:6px;color:var(--hi)}
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:800px){.lobby{grid-template-columns:minmax(0,1fr)}}
+.howjoin{background:rgba(0,0,0,.18);border-radius:20px;padding:20px}
+.howjoin .url{font:800 22px Nunito,sans-serif;word-break:break-all;color:#fff}
+.pl{display:flex;flex-wrap:wrap;gap:10px}
+.pl button{background:#fff;color:#13183a;font-weight:800;padding:8px 16px;font-size:18px}
+.pl button:hover{background:#ffd7d1;text-decoration:line-through}
+.cnt{font:800 26px "Baloo 2",sans-serif}
+.dist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;height:120px;margin-top:14px}
+.dist div{border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-weight:800;min-height:28px;padding-top:4px}
+.ptiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;height:min(70vh,560px)}
+.ptiles .tile{flex-direction:column;justify-content:center;text-align:center;min-height:0;height:100%}
+.ptiles .tile svg{width:56px;height:56px}
+.pmsg{font:800 clamp(34px,7vw,60px)/1.1 "Baloo 2",sans-serif;text-align:center}
+.pfull{min-height:100%;display:grid;place-items:center;text-align:center;padding:24px}
+.pfull.good{background:var(--good)}.pfull.bad{background:var(--bad)}
+.status{position:fixed;right:12px;bottom:12px;background:rgba(0,0,0,.45);color:#fff;font-size:13px;padding:6px 10px;border-radius:99px}
+.pod{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin:20px 0}
+.pod div{background:#fff;color:#13183a;border-radius:16px 16px 0 0;width:min(30%,200px);text-align:center;padding:12px 8px;font-weight:800}
+.pod b{display:block;font:800 40px "Baloo 2",sans-serif}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px;border-bottom:1px solid light-dark(#e6e9f7,#2b3680);text-align:left}
+.scroll{overflow-x:auto}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .3s ease-out}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){var go=function(){try{if(r==="ok"){if(window.ECWatch.note)window.ECWatch.note(APP,"teacher code used (teacher mode on)")}else window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-tmode";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  /* Teacher mode: the teacher code opens EVERY app on this browser for 1 hour (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
+  var TEACH_UNTIL="echols-classgate-tmode-until";function teachLs(){var u=+(lsGet(TEACH_UNTIL)||0);if(u-Date.now()>36e5){u=Date.now()+36e5;lsSet(TEACH_UNTIL,String(u))}if(u&&TRESET&&u-36e5<TRESET){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);u=0}return u>Date.now()}
+  /* Sign out everywhere: teacher mode started before "teacherReset" in /classgate.json ends on every computer */
+  var TRESET=+(lsGet("echols-classgate-treset")||0);
+  function teacher(){return teachLs()||ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();if(teachLs()){b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>Teacher mode · all apps</span><button type="button">Turn off</button>';b.querySelector("button").onclick=function(){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);location.reload()};document.body.appendChild(b);return}var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><span class="cg-small">Mr. Echols: type your teacher code here to open every app.</span><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      /* the teacher code typed in the name box turns on teacher mode for every app (same as Teacher preview) */
+      if(/^\d{3,8}$/.test(raw)){busy=true;checkCode(raw).then(function(r){busy=false;if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}o.querySelector("#cg-name").value="";msg.textContent=CODE_MSG[r]||"That code is not right."});return}
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  /* Kick out (Control Center → Kick out): classgate.json "kick" = {"firstname": until-time, "*": until-time for everyone}.
+     A kicked student is signed out of every app and can't sign back in until that time. Mr. Echols (teacher preview) is never kicked. */
+  var KICK={}, KICKED_KEY="echols-classgate-kicked";
+  function kickUntil(n){var f=first(n),now=Date.now(),u=0;if(!f)return 0;[KICK["*"],KICK[f]].forEach(function(t){t=+t||0;if(t>now&&t>u)u=t});return u}
+  function kickCheck(){if(teacher()||demoOn())return false;
+    var names=[ssGet(NAME_KEY),current,ssGet(KICKED_KEY)].concat(saved(),watched()),u=0,who="";
+    for(var i=0;i<names.length;i++){var t=kickUntil(names[i]);if(t>u){u=t;who=names[i]}}
+    if(!u){if(shown==="kicked"){ssSet(KICKED_KEY,null);location.reload()}return false}
+    if(shown!=="kicked"){shown="kicked";ssSet(KICKED_KEY,who);ssSet(NAME_KEY,null);try{clearSaved()}catch(e){}current="";
+      var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
+      var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
+    return true}
+  /* Pause (Control Center → Pause everyone): {"*" or app folder: time paused} in /classgate.json; a pause older than 12 hours is ignored.
+     The Paused screen sits on top of the app and lifts by itself, so nothing the student was doing is lost. */
+  var PAUSE={},OWN_PAUSE=["math-module-review","tomb-of-world-treasures"];
+  function pzLive(t){t=+t||0;return t>0&&Date.now()-t<43200000}
+  function pausedNow(){if(teacher()||demoOn()||OWN_PAUSE.indexOf(APP)>-1)return false;return pzLive(PAUSE["*"])||pzLive(PAUSE[APP])||(!!BOOK&&pzLive(PAUSE[APP+":"+BOOK]))}
+  function pzBlock(e){if(document.getElementById("cg-pz")){e.preventDefault();e.stopImmediatePropagation()}}
+  function pauseCheck(){var p=document.getElementById("cg-pz"),on=pausedNow();
+    if(on&&!p){p=document.createElement("div");p.id="cg-pz";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-live","assertive");
+      p.innerHTML='<div class="cg-card"><div style="font-size:3rem;line-height:1" aria-hidden="true">⏸️</div><h2>Paused</h2><p><b>Mr. Echols paused the apps.</b> Eyes up front, please!</p><p class="cg-saved">✅ Your work is saved. This screen goes away by itself when Mr. Echols starts the apps again.</p></div>';
+      document.body.appendChild(p);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}
+      Array.prototype.forEach.call(document.querySelectorAll("audio,video"),function(m){try{m.pause()}catch(x){}});try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(x){}}
+    else if(!on&&p)p.remove()}
+  function sweep(){pauseCheck();if(locked)return;if(kickCheck())return;
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      var tr=+j.teacherReset||0;if(tr!==TRESET){var was=teachLs();TRESET=tr;lsSet("echols-classgate-treset",String(tr));if(was&&!teachLs()){location.reload();return}}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};PAUSE=(j.pause&&typeof j.pause==="object")?j.pause:{};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    ["keydown","keypress","click","submit","input","pointerdown","mousedown","touchstart"].forEach(function(t){document.addEventListener(t,pzBlock,true)});
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,15000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Q3 Review Rally" data-subject="rev" data-tags="Grades 4–5|Live game|Math|ELA|Science"></script>
+</head><body>
+
+<main id="join" class="center hide">
+ <div style="width:min(440px,100%)">
+  <h1 style="font-size:clamp(36px,8vw,56px);text-align:center;margin-bottom:18px">Q3 Review Rally</h1>
+  <form class="joinbox" id="jform">
+   <label for="jcode"><b>Game code</b></label>
+   <input id="jcode" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="123456">
+   <label for="jname"><b>Your name</b></label>
+   <input id="jname" autocomplete="off" maxlength="16" placeholder="First name">
+   <button class="btn" id="jgo" type="submit">Join game</button>
+   <div class="note" id="jerr" role="status"></div>
+  </form>
+  <div style="text-align:center;margin-top:14px"><button class="link" id="tohost">Teacher? Host a game</button></div>
+ </div>
+</main>
+
+<main id="pwait" class="pfull hide"><div><div class="pmsg" id="pwmsg">You're in!</div><p id="pwsub" style="font-size:20px">Look for your name on the board.</p></div></main>
+<main id="pq" class="wrap hide">
+ <div class="bar"><span class="chip" id="pqn"></span><span class="sp" id="pscore"></span></div>
+ <div class="qtext" id="pqtext" style="margin:14px 0;color:#fff"></div>
+ <div class="ptiles" id="ptiles"></div>
+</main>
+<main id="pres" class="pfull hide"><div><div class="pmsg" id="prmsg"></div><p id="prsub" style="font-size:22px;font-weight:800"></p></div></main>
+
+<main id="hset" class="wrap hide">
+ <div class="top" style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center">
+  <div class="brand"><h1>Q3 Review Rally</h1><p>Project this screen. Students join on their Chromebooks with a game code and race to answer.</p></div>
+  <div class="hero" aria-hidden="true">
+   <svg viewBox="0 0 400 275">
+    <ellipse cx="205" cy="258" rx="170" ry="12" fill="#0b1a6e" opacity=".35"/>
+    <g transform="rotate(-4 200 140)">
+     <rect x="40" y="22" width="320" height="226" rx="22" fill="#1b37b5"/>
+     <rect x="36" y="14" width="320" height="226" rx="22" fill="#fff"/>
+     <rect x="60" y="34" width="200" height="14" rx="7" fill="#d9defa"/>
+     <rect x="60" y="56" width="150" height="14" rx="7" fill="#d9defa"/>
+     <rect x="60" y="80" width="272" height="9" rx="4.5" fill="#eef1ff"/><rect x="60" y="80" width="170" height="9" rx="4.5" fill="#ffc632"/>
+     <rect x="56" y="104" width="134" height="56" rx="12" fill="#e8513d"/><rect x="200" y="104" width="134" height="56" rx="12" fill="#0e9f9a"/>
+     <rect x="56" y="170" width="134" height="56" rx="12" fill="#ffc632"/><rect x="200" y="170" width="134" height="56" rx="12" fill="#8a4fe0"/>
+     <path transform="translate(66 118) scale(1.15)" fill="#fff" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/>
+     <path transform="translate(210 118) scale(1.15)" fill="#fff" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>
+     <path transform="translate(66 184) scale(1.15)" fill="#13183a" d="M13 2L4 14h7l-1 8 9-12h-7z"/>
+     <path transform="translate(210 184) scale(1.15)" fill="#fff" d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>
+     <rect x="104" y="127" width="70" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="248" y="127" width="70" height="10" rx="5" fill="#fff" opacity=".85"/>
+     <rect x="104" y="193" width="70" height="10" rx="5" fill="#13183a" opacity=".7"/><rect x="248" y="193" width="70" height="10" rx="5" fill="#fff" opacity=".85"/>
+    </g>
+    <g transform="translate(330 46)">
+     <circle r="40" fill="#13183a" opacity=".25" cx="4" cy="6"/>
+     <rect x="-8" y="-52" width="16" height="12" rx="3" fill="#ffc632"/>
+     <circle r="40" fill="#ffc632"/><circle r="31" fill="#fff"/>
+     <path d="M0 0V-22M0 0l14 9" stroke="#13183a" stroke-width="5" stroke-linecap="round"/>
+     <circle r="4" fill="#e8513d"/>
+    </g>
+    <g transform="translate(6 262) rotate(-14)">
+     <rect width="92" height="16" rx="4" fill="#ffc632"/><path d="M92 0l18 8-18 8z" fill="#f6d7a8"/><path d="M104 5.3l6 2.7-6 2.7z" fill="#13183a"/><rect width="14" height="16" rx="4" fill="#e8513d"/>
+    </g>
+   </svg>
+  </div>
+ </div>
+ <section class="panel" aria-label="Game settings">
+  <div class="grid">
+   <div class="field"><span class="lab">Grade</span><div class="seg" id="grade"><button data-v="4">Grade 4</button><button data-v="5">Grade 5</button><button data-v="mix">Mixed</button></div></div>
+   <div class="field"><span class="lab">Subjects</span><div class="seg" id="subj"><button data-v="math">Math</button><button data-v="ela">ELA</button><button data-v="sci">Science</button></div></div>
+   <div class="field"><label for="num">Questions: <span class="big" id="numv">20</span></label><input type="range" id="num" min="5" max="40" step="1" value="20"></div>
+   <div class="field"><span class="lab">Seconds per question</span><div class="seg" id="time"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div><div class="note">Long reading questions get 10 extra seconds.</div></div>
+   <div class="field"><span class="lab">Show question and answers on student screens</span><div class="seg" id="stext"><button data-v="1">Yes</button><button data-v="0">Shapes only</button></div><div class="note">Shapes only works like a classic game show: students read the board.</div></div>
+  </div>
+
+  <div class="go"><button class="btn" id="create">Create game</button><span class="note" id="herr" role="status"></span></div>
+  <details><summary>Standards covered in the question bank</summary><div class="stdl" id="stds"></div></details>
+ </section>
+</main>
+
+<main id="hlobby" class="wrap hide">
+ <div class="lobby">
+  <div class="howjoin">
+   <div style="font-weight:800;font-size:20px">Go to</div>
+   <div class="url" id="hurl"></div>
+   <div style="font-weight:800;font-size:20px;margin-top:14px">and enter game code</div>
+   <div class="codebig" id="hcode">······</div>
+  </div>
+  <div>
+   <div class="cnt"><span id="pcount">0</span> players</div>
+   <div class="note" style="color:#dfe5ff">Tap a name to remove it.</div>
+   <div class="pl" id="plist" style="margin-top:12px"></div>
+   <div class="go"><button class="btn" id="hstart" disabled>Start game</button><button class="ghost" id="hcancel">Cancel</button></div>
+  </div>
+ </div>
+</main>
+
+<main id="hq" class="wrap hide">
+ <div class="bar"><span class="chip" id="qn"></span><span class="chip" id="tag"></span><span class="sp cnt" id="acount"></span><button class="ghost" id="snd" aria-pressed="true">Sound on</button><button class="ghost" id="skip">Skip timer</button></div>
+ <div class="timer"><i id="tbar"></i></div>
+ <div class="qcard"><div class="clock" id="clock">20</div><div class="qtext" id="qtext"></div><div class="qx" id="qx"></div></div>
+ <div class="tiles" id="tiles"></div>
+ <div class="dist hide" id="dist"></div>
+ <div class="fb" id="fb"></div>
+</main>
+
+<main id="hboard" class="wrap hide"><div class="board" id="boardin"></div></main>
+<div class="status hide" id="net"></div>
+<script src="/shared/peerjs.min.js"></script>
+<script>
+// [standard, question, correct, wrong, wrong, wrong]
+const BANK={
+"4ela":[
+["RL.4.2","Lena practices her violin every day, even when friends are playing outside. At the spring concert, she plays her solo perfectly. What is the theme?","Hard work pays off.","Friends are more important than music.","Concerts are always in the spring.","Violins are hard to play."],
+["RL.4.2","A slow tortoise keeps walking while a speedy hare takes a nap. The tortoise wins the race. What lesson does this fable teach?","Slow and steady wins the race.","Rabbits are lazy animals.","Never race against a friend.","Naps are good for you."],
+["RL.4.2","Marcus finds a wallet on the bus and returns it to the driver, even though no one saw him pick it up. What is the theme?","Honesty matters even when no one is watching.","Buses are a safe way to travel.","Finders keepers.","Always ride in the front seat."],
+["RL.4.2","Two friends argue over the last swing. They decide to take turns and end up laughing together. What is the theme?","Sharing can solve problems.","Swings are the best part of recess.","Arguing is always fun.","Never go to the playground."],
+["RL.4.2","Which detail BEST belongs in a summary of a story?","The main character's problem and how it is solved","The color of the main character's shoes","The reader's favorite part","Every line of dialogue"],
+["RL.4.2","What is the theme of a story?","The message or lesson the author wants readers to learn","The time and place where the story happens","The person telling the story","The most exciting event"],
+["RL.4.2","A good summary of a story should be…","short, in order, and about the most important events","longer than the story","full of the reader's opinions","only about the ending"],
+["RL.4.3","“The wind howled through the empty streets as snow piled against the doors.” This sentence mainly describes the…","setting","theme","narrator","solution"],
+["RL.4.3","Jada gave half of her lunch to a new student who forgot hers. Which word BEST describes Jada?","generous","selfish","nervous","bored"],
+["RL.4.3","Tom stomped his feet and slammed the door behind him. How does Tom MOST LIKELY feel?","angry","sleepy","proud","calm"],
+["RL.4.3","Which question helps a reader understand a character's motivation?","Why does the character act this way?","What year was the book printed?","How many pages are in the book?","What color is the cover?"],
+["RL.4.4","“It was a Herculean effort to move the piano up the stairs.” What does Herculean mean?","needing great strength","quick and easy","very quiet","done by accident"],
+["RL.4.4","“Opening that email was like opening Pandora's box.” What does this mean?","It caused many unexpected problems.","It was full of gifts.","It was locked tight.","It was a very old message."],
+["RL.4.4","“Spelling was Sam's Achilles' heel.” What does this mean?","Spelling was Sam's weak spot.","Sam's foot hurt.","Spelling was Sam's best subject.","Sam ran very fast."],
+["RL.4.4","“The trip across the country became a true odyssey.” An odyssey is…","a long journey full of adventures","a short walk","a kind of map","a fast race"],
+["RL.4.4","“Everything she sells turns into money. She has the Midas touch.” What does the Midas touch mean?","the ability to make everything successful","a gentle touch","a gold-colored hand","bad luck"],
+["RL.4.5","In a drama, the words in parentheses that tell actors how to move or speak are called…","stage directions","stanzas","chapters","captions"],
+["RL.4.5","A group of lines in a poem is called a…","stanza","paragraph","scene","chapter"],
+["RL.4.5","Which type of writing is organized into sentences and paragraphs?","prose","poetry","drama","song lyrics"],
+["RL.4.5","The list of people who appear at the start of a play is the…","cast of characters","table of contents","glossary","rhyme scheme"],
+["RL.4.5","The pattern of beats in a poem is called…","rhythm","setting","dialogue","plot"],
+["RL.4.6","“I couldn't believe my eyes when I opened the box.” This is told from which point of view?","first person","second person","third person","no point of view"],
+["RL.4.6","“She wondered if anyone would notice she was gone.” The narrator is not in the story. What point of view is this?","third person","first person","second person","author's note"],
+["RL.4.6","Which words are clues that a story is told in first person?","I, me, my, we","he, she, they","you, your","it, its"],
+["RI.4.5","“First, mix the flour. Next, add the eggs. Finally, bake for 20 minutes.” What text structure is this?","sequence","compare and contrast","problem and solution","description"],
+["RI.4.5","“Because the river flooded, many farms were damaged.” What text structure is this?","cause and effect","sequence","description","compare and contrast"],
+["RI.4.5","“Frogs and toads are both amphibians, but toads have drier, bumpier skin.” What text structure is this?","compare and contrast","cause and effect","sequence","problem and solution"],
+["RI.4.5","“Litter is a problem in our parks. One fix is to add more trash cans.” What text structure is this?","problem and solution","sequence","compare and contrast","description"],
+["RI.4.5","A paragraph tells about a cheetah's spots, long legs, and small head. What text structure is this?","description","sequence","cause and effect","problem and solution"],
+["RI.4.5","Which signal words often show compare and contrast?","alike, different, both, however","first, next, last","because, so, as a result","problem, solution, fix"],
+["RI.4.8","An author claims students should have recess every day. Which sentence BEST supports this claim?","Studies show exercise helps students focus in class.","Recess happens outside.","Some schools have big playgrounds.","Recess starts at noon."],
+["RI.4.8","Which sentence is an opinion?","Summer is the best season.","Summer comes after spring.","Some days in summer are hot.","Summer has about 90 days."],
+["RI.4.8","Which sentence is a fact?","North Carolina has 100 counties.","North Carolina is the prettiest state.","Everyone loves the beach.","Mountains are more fun than beaches."],
+["RI.4.8","Why does an author include reasons and evidence in an article?","To support a point","To tell a made-up story","To list the page numbers","To make the article longer"],
+["RI.4.7","Which text feature tells you what the bold words in a book mean?","glossary","index","caption","title"],
+["RI.4.7","Which text feature helps you find the page where a topic is mentioned?","index","glossary","caption","heading"],
+["RI.4.7","A caption is…","words that explain a picture","the name of the author","a list of chapters","a word's meaning"],
+["RI.4.7","How do headings help a reader?","They tell what a section is about.","They show the author's name.","They give the meaning of words.","They show the page numbers."],
+["RI.4.2","“Bees carry pollen from flower to flower. This helps plants make seeds. Many of our fruits need bees.” What is the main idea?","Bees are important for helping plants grow fruit and seeds.","Bees can sting.","Flowers are colorful.","Fruit tastes sweet."],
+["RI.4.6","A diary written by a soldier during a war is a…","firsthand account","secondhand account","fairy tale","fable"],
+["RI.4.6","An encyclopedia article about the Wright brothers' first flight is a…","secondhand account","firsthand account","poem","drama"],
+["RI.4.6","A firsthand account is written by…","someone who was there","someone who read about it","someone who made it up","a cartoon character"],
+["L.4.1","Choose the relative pronoun: “The girl ___ won the race is my cousin.”","who","which","whose","where"],
+["L.4.1","Choose the relative pronoun: “The book ___ I borrowed is overdue.”","that","who","whose","where"],
+["L.4.1","Choose the progressive verb: “Right now, the dog ___ in the yard.”","is running","ran","runs","will run"],
+["L.4.1","Choose the progressive verb: “Yesterday at 5:00, we ___ dinner.”","were eating","are eating","will be eating","eat"],
+["L.4.1","Choose the progressive verb: “Tomorrow afternoon, I ___ my grandmother.”","will be visiting","was visiting","am visiting","visited"],
+["L.4.1","Choose the modal auxiliary: “You ___ wear a helmet when you ride a bike. It's the rule.”","must","might","could","may"],
+["L.4.1","What is the prepositional phrase in “The cat hid under the porch”?","under the porch","the cat","hid under","the porch hid"],
+["L.4.1","Which shows adjectives in the correct order?","a beautiful little red ball","a red little beautiful ball","a little red beautiful ball","a red beautiful little ball"],
+["L.4.1","Which is a complete sentence?","The team practiced after school.","After school on Monday.","Practiced after school.","The team after school."],
+["L.4.1","Which sentence uses the correct word? ","They're going to their house over there.","Their going to there house over they're.","There going to they're house over their.","They're going to there house over their."],
+["L.4.1","Which sentence fixes this run-on? “I like pizza my brother likes tacos.”","I like pizza, but my brother likes tacos.","I like pizza my brother, likes tacos.","I like, pizza my brother likes tacos.","I like pizza my brother likes, tacos."],
+["L.4.2","Which sentence is capitalized correctly?","We visited Raleigh, North Carolina, in May.","we visited raleigh, north carolina, in may.","We Visited Raleigh, North Carolina, In May.","We visited raleigh, North carolina, in May."],
+["L.4.2","Which sentence is punctuated correctly?","“Let's go to the park,” said Maria.","“Let's go to the park” said Maria.","Let's go to the park, said Maria.","“Let's go to the park, said Maria.”"],
+["L.4.2","Which compound sentence is punctuated correctly?","I wanted to play outside, but it rained.","I wanted to play outside but, it rained.","I wanted, to play outside but it rained.","I wanted to play, outside but it rained."],
+["L.4.4","In the word telescope, the Greek root tele means…","far","light","small","write"],
+["L.4.4","In the word photograph, the Greek root photo means…","light","picture frame","far","sound"],
+["L.4.4","The Latin root aud in audience and audible means…","hear","see","carry","write"],
+["L.4.4","The Latin root port in transport and portable means…","carry","break","build","look"],
+["L.4.4","The Greek root bio in biology means…","life","earth","book","water"],
+["L.4.4","The Greek root auto in autograph means…","self","car","many","far"],
+["L.4.4","The prefix sub in submarine means…","under","over","again","not"],
+["L.4.4","The Latin root dict in dictate and predict means…","say or speak","hear","see","carry"],
+["L.4.5","“Her smile was as bright as the sun.” This is an example of a…","simile","metaphor","proverb","heading"],
+["L.4.5","“The classroom was a zoo.” This is an example of a…","metaphor","simile","adage","caption"],
+["L.4.5","“It's raining cats and dogs!” means…","It is raining very hard.","Pets are falling from the sky.","It is a little cloudy.","The animals are playing outside."],
+["L.4.5","“Let's play a game to break the ice.” What does break the ice mean?","help people feel comfortable","smash frozen water","stop a game","make it colder"],
+["L.4.5","“The early bird catches the worm.” This adage means…","people who start early often succeed","birds like worms","get up late","worms come out early"],
+["L.4.5","“Don't count your chickens before they hatch.” This proverb means…","don't plan on something before it happens","chickens are hard to count","eggs hatch slowly","always count carefully"],
+["L.4.5","“Actions speak louder than words.” This means…","what you do matters more than what you say","you should speak loudly","talking is better than doing","words are noisy"],
+["L.4.5","“That test was a piece of cake!” What does this idiom mean?","The test was easy.","The test was about cake.","The test was very hard.","The test was messy."],
+["L.4.5","Which word is an antonym of ancient?","modern","old","broken","huge"],
+["L.4.5","Which word is a synonym of enormous?","huge","tiny","quiet","fast"]
+],
+"5ela":[
+["RL.5.2","Ava wanted to win the science fair alone. After her volcano kept failing, she asked her neighbor for help, and together they built a winner. What is the theme?","Working together can help us succeed.","Volcanoes are dangerous.","Science fairs are boring.","Never ask for help."],
+["RL.5.2","Kai loses his starting spot on the team. He practices extra every morning and earns it back by spring. What is the theme?","Perseverance helps you reach your goals.","Sports are only for the best players.","Mornings are the best time to practice.","Coaches are unfair."],
+["RL.5.2","Readers figure out a story's theme MOSTLY by looking at…","how characters respond to challenges","the number of chapters","the font size","the book's price"],
+["RL.5.2","Which should be left OUT of a summary?","your personal opinions","the main character","the main problem","how the problem is solved"],
+["RL.5.2","A poem's speaker describes a tiny seed that slowly grows into a tall oak. What theme is the poem MOST LIKELY about?","Small beginnings can lead to great things.","Trees are tall.","Seeds are hard to find.","Oaks lose their leaves."],
+["RL.5.3","Mia rushes into things without thinking. Her brother Leo plans every step. How are they different?","Mia is impulsive, and Leo is careful.","Mia is careful, and Leo is impulsive.","Both are careful.","Both are impulsive."],
+["RL.5.3","Two characters face the same storm. One panics, and the other calmly finds shelter. Comparing them shows…","how characters respond differently to the same event","that storms are scary","that the setting changes","who the author is"],
+["RL.5.4","“The stars winked at us from the night sky.” What type of figurative language is this?","personification","simile","onomatopoeia","alliteration"],
+["RL.5.4","“I've told you a million times to clean your room!” What type of figurative language is this?","hyperbole","personification","simile","onomatopoeia"],
+["RL.5.4","“Buzz! Crash! Hiss!” Words that imitate sounds are called…","onomatopoeia","hyperbole","metaphors","idioms"],
+["RL.5.4","“Seven silly snakes slid slowly south.” This is an example of…","alliteration","hyperbole","personification","simile"],
+["RL.5.4","“Time is a thief.” What does this metaphor suggest?","Time passes and takes moments away from us.","Time steals money.","Clocks are dangerous.","Time stands still."],
+["RL.5.4","“The leaves danced in the autumn wind.” What type of figurative language is this?","personification","simile","hyperbole","onomatopoeia"],
+["RL.5.4","“The puppy was as quiet as a mouse.” What type of figurative language is this?","simile","metaphor","hyperbole","alliteration"],
+["RL.5.5","When a story pauses to show an event from the past, it is called a…","flashback","resolution","stanza","climax"],
+["RL.5.5","The turning point of a story, when the tension is highest, is the…","climax","exposition","resolution","setting"],
+["RL.5.5","How the problem in a story is finally solved is called the…","resolution","rising action","climax","exposition"],
+["RL.5.5","When an author gives hints about what will happen later, it is called…","foreshadowing","flashback","dialogue","rhyme"],
+["RL.5.5","How does a new chapter or scene usually help a story?","It moves the plot forward or shifts time or place.","It repeats the last chapter.","It lists vocabulary words.","It ends the story every time."],
+["RL.5.6","A narrator who knows the thoughts and feelings of ALL the characters is…","third-person omniscient","third-person limited","first person","second person"],
+["RL.5.6","A narrator who shares the thoughts of only ONE character, using he or she, is…","third-person limited","third-person omniscient","first person","second person"],
+["RL.5.6","A story is told by Jamal using I and me. What can readers know?","only Jamal's thoughts and feelings","every character's thoughts","nothing about Jamal","only the setting"],
+["RL.5.6","A nervous new student narrates a story about her first day. She would MOST LIKELY describe the school as…","big and confusing","boring and small","exactly like her old school","her favorite place"],
+["RI.5.1","Quoting accurately from a text means…","using the author's exact words in quotation marks","telling the text in your own words","guessing what the author meant","writing your opinion"],
+["RI.5.1","“Dark clouds rolled in, and people quickly opened their umbrellas.” What can you infer?","It is starting to rain.","It is a sunny day.","It is snowing.","People are at the beach."],
+["RI.5.2","An article explains that rain forests provide oxygen AND are home to millions of species. A text with two main ideas should be summarized by…","stating both main ideas","choosing only one idea","listing every detail","giving your opinion"],
+["RI.5.3","“When the colonists refused to pay the tax, Britain sent more soldiers.” What relationship does this show?","cause and effect","compare and contrast","sequence of a recipe","description"],
+["RI.5.5","Article A tells about the telephone in time order. Article B shows how the telephone and telegraph are alike and different. What is Article B's structure?","compare and contrast","chronological","cause and effect","problem and solution"],
+["RI.5.5","An article explains how a town's stream was polluted and how volunteers cleaned it up. What is its structure?","problem and solution","compare and contrast","chronological","description"],
+["RI.5.6","A scientist and a family who lived through a hurricane both wrote about it. The family's account would MOST LIKELY include…","personal feelings and experiences","wind-speed charts only","no details about the storm","only scientific words"],
+["RI.5.6","Why is it helpful to read several accounts of the same event?","To see different points of view","To find the longest one","Because they are always the same","To skip reading the details"],
+["RI.5.8","Claim: Schools should plant gardens. Which evidence BEST supports it?","A study found students in garden programs ate more vegetables.","Gardens can be different sizes.","Some schools have gyms.","Vegetables come in many colors."],
+["RI.5.8","Claim: Dogs make good pets. Which reason does NOT support the claim?","Dogs come in many breeds.","Dogs can be loyal friends.","Walking a dog gives you exercise.","Dogs can help people feel calm."],
+["RI.5.7","Which source is BEST for finding today's weather forecast?","a weather website","an old encyclopedia","a novel","a dictionary"],
+["L.5.1","What is the interjection? “Wow! That building is tall.”","Wow","building","tall","That"],
+["L.5.1","What is the conjunction? “I was tired, so I went to bed early.”","so","tired","bed","early"],
+["L.5.1","Choose the correlative conjunctions: “We can go ___ to the park ___ to the library.”","either / or","neither / or","both / or","not only / nor"],
+["L.5.1","Choose the correct word: “Neither Sam ___ Ava wanted to leave.”","nor","or","and","but"],
+["L.5.1","Choose the perfect tense: “By the time we arrived, the movie ___.”","had started","starts","will start","is starting"],
+["L.5.1","Choose the perfect tense: “I ___ my homework already.”","have finished","finish","will finish","finishing"],
+["L.5.1","Choose the perfect tense: “By next June, she ___ here for three years.”","will have lived","has lived","lived","lives"],
+["L.5.1","Which sentence uses verb tense correctly?","Yesterday I walked to school and saw a fox.","Yesterday I walk to school and saw a fox.","Yesterday I walked to school and see a fox.","Yesterday I will walk to school and saw a fox."],
+["L.5.1","What is the preposition? “The ball rolled across the field.”","across","ball","rolled","field"],
+["L.5.2","Which sentence uses a comma correctly after an introductory element?","After lunch, we went outside.","After, lunch we went outside.","After lunch we, went outside.","After lunch we went, outside."],
+["L.5.2","Which sentence is punctuated correctly?","Yes, I can help you.","Yes I, can help you.","Yes I can, help you.","Yes I can help, you."],
+["L.5.2","Which tag question is punctuated correctly?","It's cold today, isn't it?","It's cold today isn't it?","It's cold, today isn't it?","It's cold today isn't, it?"],
+["L.5.2","Which sentence correctly uses a comma for direct address?","Sam, please close the door.","Sam please, close the door.","Sam please close, the door.","Sam please close the, door."],
+["L.5.2","How should a book title be written when you type it?","in italics","in quotation marks","in all capital letters","in parentheses"],
+["L.5.2","How should the title of a short story or song be written?","in quotation marks","in italics only","in all capital letters","with no punctuation"],
+["L.5.2","Which sentence uses commas in a series correctly?","We packed apples, grapes, and crackers.","We packed apples grapes, and crackers.","We packed, apples grapes and crackers.","We packed apples, grapes and, crackers."],
+["L.5.4","The Greek root geo in geology and geography means…","earth","life","time","water"],
+["L.5.4","The Greek root chron in chronological means…","time","color","sound","heat"],
+["L.5.4","The Latin root spect in spectator and inspect means…","look or see","carry","build","write"],
+["L.5.4","The Latin root struct in construct means…","build","break","pull","speak"],
+["L.5.4","The Greek root therm in thermometer means…","heat","measure","sound","earth"],
+["L.5.4","The Latin root script in manuscript means…","write","hand","read","speak"],
+["L.5.4","The Greek root phon in telephone and phonics means…","sound","far","light","write"],
+["L.5.4","The Latin root rupt in erupt and interrupt means…","break or burst","carry","look","build"],
+["L.5.4","The prefix mal in malfunction means…","bad","good","again","before"],
+["L.5.4","“The arid desert had not seen rain in months.” What does arid mean?","very dry","very cold","very green","very wet"],
+["L.5.4","“The ravenous dog gobbled two bowls of food.” What does ravenous mean?","very hungry","very sleepy","very small","very kind"],
+["L.5.5","“I need to hit the books tonight.” What does this idiom mean?","study hard","punch a book","throw books","go to the library to play"],
+["L.5.5","“We go to the beach once in a blue moon.” What does this mean?","rarely","every night","when the moon is blue","every weekend"],
+["L.5.5","“Look before you leap.” What does this adage mean?","think before you act","jump high","watch where you walk","leap carefully over puddles"],
+["L.5.5","“Two heads are better than one.” What does this proverb mean?","working together helps solve problems","two hats are better","people should have two heads","it's better to work alone"],
+["L.5.5","“I will lead the team” and “The pencil has lead.” The word lead is a…","homograph","simile","antonym","synonym"],
+["L.5.5","Which word is a synonym of reluctant?","unwilling","eager","happy","quick"],
+["L.5.5","Which word is an antonym of generous?","selfish","kind","giving","helpful"]
+],
+"4sci":[
+["LS.4.1.1","A duck's webbed feet help it…","swim","climb trees","dig tunnels","catch insects in the air"],
+["LS.4.1.1","A cactus has a thick, waxy stem. This structure helps it…","store water and lose less of it","attract bees","grow in cold water","make seeds faster"],
+["LS.4.1.1","How do thorns help a rose plant survive?","They protect it from animals that eat it.","They help it make food.","They soak up water.","They attract butterflies."],
+["LS.4.1.1","An eagle's sharp talons help it…","catch and hold prey","swim underwater","stay warm","make nests out of mud"],
+["LS.4.1.1","A giraffe's long neck helps it…","reach leaves high in trees","hide from predators","stay cool","swim across rivers"],
+["LS.4.1.1","A polar bear's thick fur and layer of fat help it…","stay warm in the cold Arctic","run faster","see in the dark","climb trees"],
+["LS.4.1.1","An owl's large eyes help it…","see in dim light","smell food","fly faster","stay warm"],
+["LS.4.1.1","A woodpecker's strong, pointed beak helps it…","drill into wood to find insects","crack nuts open","catch fish","drink nectar"],
+["LS.4.1.1","A fish's gills help it…","take in oxygen from water","see in the dark","swim faster","find food"],
+["LS.4.1.2","Animals receive information about their surroundings through their…","senses","bones","fur","shells"],
+["LS.4.1.2","A rabbit hears a hawk and quickly runs into its burrow. This shows the rabbit…","responding to information from its senses","hibernating","migrating","growing"],
+["LS.4.1.2","Bats find insects in the dark by…","using echoes of sounds they make","smelling flowers","seeing colors","feeling the wind"],
+["LS.4.1.2","What does an animal's brain do with information from its senses?","processes it so the animal can respond","stores food","pumps blood","digests it"],
+["LS.4.1.3","A forest's tree bark turns dark from soot. Which moths are MOST likely to survive?","dark-colored moths","light-colored moths","white moths","bright yellow moths"],
+["LS.4.1.3","Variation in a population means…","individuals of the same kind have differences","all individuals are exactly the same","animals move to new places","plants make food"],
+["LS.4.1.3","During a very cold winter, which rabbits are MOST likely to survive and have babies?","rabbits with thicker fur","rabbits with thinner fur","rabbits with shorter ears","rabbits that are smaller"],
+["LS.4.1","Hibernation is…","a deep sleep that saves energy through the winter","moving to a warmer place","blending in with surroundings","shedding skin"],
+["LS.4.1","Many birds fly south in the fall. This behavior is called…","migration","hibernation","camouflage","mimicry"],
+["LS.4.1","A green katydid looks just like a leaf. This adaptation is called…","camouflage","migration","hibernation","pollination"],
+["LS.4.1","A harmless king snake has colors like a dangerous coral snake. This adaptation is called…","mimicry","migration","hibernation","erosion"],
+["LS.4.2","A fossil is…","the remains or traces of a living thing from long ago","a type of mineral","a kind of volcano","a living plant"],
+["LS.4.2","Most fossils are found in which type of rock?","sedimentary","igneous","metamorphic","lava rock"],
+["LS.4.2","A dinosaur footprint preserved in rock is a…","trace fossil","cast fossil","mineral","living fossil"],
+["LS.4.2.2","Fish fossils are found on top of a mountain. What does this suggest?","The area was once covered by water.","Fish used to climb mountains.","The mountain is a volcano.","Birds dropped the fish there."],
+["LS.4.2.2","Fossils of palm trees are found in a place that is now very cold. What does this suggest?","The climate there was once warm.","Palm trees grow best in snow.","The fossils were carried by people.","It has always been cold there."],
+["LS.4.2.1","Why do scientists compare fossils with living organisms?","to learn how life on Earth has changed","to make new animals","to find gold","to predict the weather"],
+["LS.4.2","When minerals fill a mold left by a shell and harden, the result is a…","cast fossil","trace fossil","igneous rock","crystal"],
+["LS.4.2","Insects trapped long ago can be preserved in amber, which is hardened…","tree sap","lava","ice","mud"],
+["LS.4.2","A scientist who studies fossils is called a…","paleontologist","meteorologist","astronomer","botanist"],
+["LS.4.2","In layers of sedimentary rock, the oldest fossils are usually found…","in the bottom layers","in the top layers","in the middle only","floating on the surface"],
+["LS.4.2.1","A mammoth fossil is from an animal that is extinct. Extinct means…","no longer living anywhere on Earth","living only in zoos","hibernating","very large"],
+["ESS.4.2.1","Which test helps you find a mineral's hardness?","scratch test","streak test","magnet test","taste test"],
+["ESS.4.2.1","The color of a mineral's powder when rubbed on a tile is its…","streak","luster","hardness","cleavage"],
+["ESS.4.2.1","Luster describes how a mineral…","reflects light","breaks","smells","weighs"],
+["ESS.4.2.1","Which mineral is the HARDEST on the Mohs scale?","diamond","talc","quartz","gypsum"],
+["ESS.4.2.1","Which mineral is the SOFTEST on the Mohs scale?","talc","diamond","quartz","topaz"],
+["ESS.4.2.1","A mineral that breaks along smooth, flat surfaces has…","cleavage","streak","luster","fracture only"],
+["ESS.4.2.2","Igneous rock forms when…","melted rock (magma or lava) cools and hardens","sand is pressed into layers","heat and pressure change a rock","shells pile up"],
+["ESS.4.2.2","Sedimentary rock forms when…","layers of sediment are pressed and cemented together","lava cools quickly","rocks melt deep underground","heat and pressure change a rock"],
+["ESS.4.2.2","Metamorphic rock forms when…","heat and pressure change an existing rock","lava cools on the surface","sand is cemented in layers","water freezes"],
+["ESS.4.2.2","Granite, North Carolina's state rock, is which type of rock?","igneous","sedimentary","metamorphic","fossil"],
+["ESS.4.2.2","Marble forms when limestone is changed by heat and pressure. Marble is…","metamorphic","igneous","sedimentary","a mineral"],
+["ESS.4.2.1","Rocks are made of…","one or more minerals","only fossils","only water","only soil"],
+["ESS.4.2.3","The breaking down of rock into smaller pieces is called…","weathering","erosion","deposition","melting"],
+["ESS.4.2.3","The moving of soil and rock pieces by water, wind, or ice is called…","erosion","weathering","deposition","freezing"],
+["ESS.4.2.3","When a river drops sand and soil in a new place, it is called…","deposition","weathering","erosion","eruption"],
+["ESS.4.2.3","Which changes Earth's surface QUICKLY?","an earthquake","a river carving a canyon","wind wearing down a mountain","roots slowly cracking rock"],
+["ESS.4.2.3","Which changes Earth's surface SLOWLY?","a river carving a canyon","a volcano erupting","a landslide","an earthquake"],
+["ESS.4.3.1","Which change would be HARMFUL to a forest habitat?","cutting down the trees to build a parking lot","planting native trees","building bird houses","picking up litter"],
+["ESS.4.3.1","Which change would be HELPFUL to a habitat?","planting native plants","dumping trash in a stream","paving a meadow","spraying too much pesticide"],
+["ESS.4.3.1","Oil spills into a stream. How might this affect the fish?","It can harm or kill them.","It helps them grow.","It gives them more food.","It has no effect."],
+["ESS.4.3.3","How does using less plastic help sea turtles?","Turtles may eat plastic, thinking it is food.","Plastic makes turtles swim faster.","Turtles build nests with plastic.","Plastic keeps the ocean warm."],
+["ESS.4.3.3","Recycling helps the environment by…","reducing waste in landfills","making more trash","using more trees","polluting water"],
+["ESS.4.3.1","Beavers build a dam that floods a stream. Which is TRUE?","It creates a pond habitat for some animals but changes the stream for others.","It helps every living thing.","It harms every living thing.","It has no effect on the habitat."],
+["ESS.4.3.1","Kudzu is a plant from another continent that covers and kills NC trees. It is an example of…","an invasive species","a native species","a decomposer","a fossil"],
+["ESS.4.3.3","Wildlife bridges over highways help animals by…","letting them cross roads safely","giving them food","keeping them warm","helping them hibernate"],
+["ESS.4.3.2","During a drought, how can people adapt their behavior?","use less water","water lawns more","wash cars every day","leave faucets running"],
+["ESS.4.3.3","Which is the BEST way to reduce soil and fertilizer washing into a creek?","plant grass and trees along the creek","remove all plants near the creek","add more pavement","dump leaves in the creek"],
+["LS.4.1","A chameleon changes color to match the branch it sits on. This is an example of…","camouflage","migration","hibernation","pollination"],
+["ESS.4.2.3","Plant roots growing into cracks can split rocks apart. This is an example of…","weathering","deposition","an eruption","an earthquake"],
+["LS.4.2.2","Fossils of seashells are found in a desert. This suggests the desert was once…","covered by an ocean","covered by ice","burned by a forest fire","the top of a volcano"],
+["PS.4.2.1","Which is a form of energy?","light","rock","water bottle","pencil"]
+],
+"5sci":[
+["LS.5.1.1","Which list shows levels of organization from SMALLEST to LARGEST?","cell, tissue, organ, organ system, organism","organism, organ, tissue, cell, organ system","tissue, cell, organ, organism, organ system","organ, cell, tissue, organ system, organism"],
+["LS.5.1.1","The basic unit of all living things is the…","cell","tissue","organ","organ system"],
+["LS.5.1.1","A group of similar cells working together is a…","tissue","organ","organism","system"],
+["LS.5.1.1","The heart is an example of a(n)…","organ","cell","tissue","organism"],
+["LS.5.1.1","A group of organs working together is a(n)…","organ system","tissue","cell","population"],
+["LS.5.1.2","Which organ pumps blood through the body?","heart","lungs","stomach","brain"],
+["LS.5.1.2","When you breathe in, your lungs take in…","oxygen","carbon dioxide","food","water only"],
+["LS.5.1.2","When you breathe out, your body gets rid of…","carbon dioxide","oxygen","blood","nutrients"],
+["LS.5.1.2","Which body system breaks food down into nutrients?","digestive system","skeletal system","nervous system","respiratory system"],
+["LS.5.1.2","Where are MOST nutrients absorbed into the blood?","small intestine","stomach","mouth","large intestine"],
+["LS.5.1.2","Which system supports the body and protects organs?","skeletal system","digestive system","respiratory system","circulatory system"],
+["LS.5.1.2","The brain, spinal cord, and nerves make up the…","nervous system","muscular system","digestive system","skeletal system"],
+["LS.5.1.2","Muscles work with bones to help the body…","move","digest food","breathe in oxygen","pump blood"],
+["LS.5.1.2","Why does your heart beat faster when you exercise?","Your muscles need more oxygen.","Your bones are growing.","Your stomach is empty.","Your brain is sleeping."],
+["LS.5.1.2","The skull protects the…","brain","heart","lungs","stomach"],
+["LS.5.1.2","The ribs protect the…","heart and lungs","brain","stomach only","leg muscles"],
+["LS.5.1.2","Blood vessels that carry blood AWAY from the heart are…","arteries","veins","nerves","tendons"],
+["LS.5.1.2","The diaphragm is a muscle that helps you…","breathe","digest","think","see"],
+["LS.5.1.2","Where does digestion begin?","in the mouth","in the small intestine","in the lungs","in the heart"],
+["LS.5.1.2","The respiratory and circulatory systems work together to…","deliver oxygen to the body's cells","break down food","move bones","send messages from the brain"],
+["LS.5.1.2","Which two body systems work together when you kick a ball?","muscular and skeletal","digestive and respiratory","circulatory and digestive","respiratory and skeletal only"],
+["LS.5.2.2","A producer is an organism that…","makes its own food using sunlight","eats only meat","breaks down dead things","eats plants and animals"],
+["LS.5.2.2","A consumer is an organism that…","gets energy by eating other organisms","makes its own food","uses sunlight to make sugar","lives only in water"],
+["LS.5.2.2","Mushrooms and bacteria that break down dead matter are…","decomposers","producers","herbivores","predators"],
+["LS.5.2.2","An animal that eats ONLY plants is a(n)…","herbivore","carnivore","omnivore","decomposer"],
+["LS.5.2.2","An animal that eats ONLY other animals is a(n)…","carnivore","herbivore","omnivore","producer"],
+["LS.5.2.2","A black bear eats berries and fish. It is a(n)…","omnivore","herbivore","carnivore","producer"],
+["LS.5.2.3","The energy in almost every food chain begins with the…","sun","producer's roots","top predator","decomposers"],
+["LS.5.2.3","In a food chain, the arrows show…","the direction energy flows","which animal is biggest","where animals live","the order animals were born"],
+["LS.5.2.2","In the food chain grass → rabbit → fox, the rabbit is a…","primary consumer (herbivore)","producer","decomposer","top predator"],
+["LS.5.2.3","In grass → rabbit → fox, what would MOST LIKELY happen if all the foxes were removed?","The rabbit population would increase.","The grass would grow more.","The rabbits would disappear.","Nothing would change."],
+["LS.5.2.3","In grass → rabbit → fox, what would MOST LIKELY happen if a drought killed much of the grass?","The rabbit population would decrease.","The rabbit population would increase.","The foxes would eat grass.","The grass would make more food."],
+["LS.5.2.3","A food web is…","many connected food chains in an ecosystem","one single food chain","a spider's home","a list of producers"],
+["LS.5.2.1","Which are limiting factors for a population?","food, water, space, and shelter","colors and sounds","the days of the week","the names of animals"],
+["LS.5.2.1","An ecosystem is made up of…","living and nonliving things interacting","only animals","only plants","only water and rocks"],
+["LS.5.2.1","Which is a NONLIVING part of an ecosystem?","sunlight","a deer","a tree","a mushroom"],
+["LS.5.2.1","A pond gets more rain and more plants grow. The pond can MOST LIKELY support…","more animals","fewer animals","no animals","only decomposers"],
+["LS.5.2.1","The Venus flytrap grows wild in NC's coastal bogs. It traps insects because…","the boggy soil has few nutrients","it has no leaves","it cannot use sunlight","insects are its only water source"],
+["LS.5.2.2","A vulture eats animals that are already dead. It is a…","scavenger","producer","herbivore","decomposer only"],
+["LS.5.2.1","All the members of ONE species living in an area make up a…","population","community","ecosystem","food web"],
+["LS.5.2.1","All the different populations living in an area make up a…","community","population","organism","cell"],
+["LS.5.2.3","An owl hunts and eats a mouse. The owl is the…","predator","prey","producer","decomposer"],
+["LS.5.2.3","Bees drink nectar and carry pollen between flowers. This shows that…","organisms can depend on each other","bees are producers","flowers are consumers","plants do not need animals"],
+["LS.5.2.3","In an energy pyramid, where is the LEAST energy available?","at the top consumers","at the producers","at the sun","in the soil"],
+["LS.5.3.2","Which is an INHERITED trait?","eye color","riding a bike","a scar","speaking Spanish"],
+["LS.5.3.2","Which is an ACQUIRED trait?","a scar from a fall","natural hair color","dimples","the shape of your ears"],
+["LS.5.3.1","Which is a LEARNED behavior?","a dog sitting when told","a spider spinning a web","a baby crying when hungry","a bird building a nest"],
+["LS.5.3.1","A spider spins a web without being taught. This is an…","instinct","learned behavior","acquired trait","adaptation to a city"],
+["LS.5.3.1","Sea turtle hatchlings crawl toward the ocean as soon as they hatch. This is an…","instinct","learned behavior","acquired trait","inherited scar"],
+["LS.5.3.1","A bear hibernating in winter is an example of…","an instinct","a learned behavior","an acquired trait","a tissue"],
+["LS.5.3.1","An elephant performs a trick it was trained to do. This is a…","learned behavior","instinct","inherited trait","reflex"],
+["LS.5.3.2","Inherited traits are passed from…","parents to offspring","friends to friends","teachers to students","offspring to parents"],
+["LS.5.3.2","A puppy has the same spotted coat as its mother because…","it inherited the trait","it learned it","it acquired it by playing","it chose it"],
+["LS.5.3.2","Knowing how to speak a language is…","acquired (learned)","inherited","an instinct","a body system"],
+["LS.5.3.2","Which is an ACQUIRED trait?","hair dyed purple","natural curly hair","eye color","freckles you were born with"],
+["LS.5.3.2","Larger muscles from lifting weights are…","acquired","inherited","an instinct","a tissue"],
+["LS.5.3.2","A tall plant grows short because it got too little water. Its height was affected by…","the environment","only its parents","an instinct","a learned behavior"],
+["LS.5.3.2","Which trait is inherited?","natural hair color","a tattoo","a sunburn","the ability to read"],
+["LS.5.1.2","Veins carry blood…","back to the heart","away from the heart","into the stomach","to the bones only"],
+["LS.5.1.2","The stomach uses acids and muscle movements to…","break down food","pump blood","take in oxygen","send nerve messages"],
+["LS.5.2.2","Earthworms and fungi help an ecosystem by…","breaking dead material down into nutrients for soil","making food from sunlight","eating only live animals","hunting birds"],
+["LS.5.3.1","A baby grabbing your finger without being taught is an example of…","an instinct","a learned behavior","an acquired trait","a skill learned at school"]
+]};
+const NAMES=["Maya","Jalen","Sofia","Diego","Aaliyah","Liam","Zoe","Mateo","Ava","Noah","Kiara","Eli","Priya","Caleb","Lucia","Marcus"];
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const fr=(n,d)=>{const g=gcd(n,d)||1;return{n:n/g,d:d/g}};
+const add=(x,y)=>fr(x.n*y.d+y.n*x.d,x.d*y.d);
+const sub=(x,y)=>fr(x.n*y.d-y.n*x.d,x.d*y.d);
+const mul=(x,y)=>fr(x.n*y.n,x.d*y.d);
+const val=x=>x.n/x.d;
+const F=(x)=>{if(x.d===1)return ''+x.n;if(x.n>x.d){const w=Math.floor(x.n/x.d),r=x.n%x.d;return r?`${w} ${r}/${x.d}`:''+w}return `${x.n}/${x.d}`};
+const dec=v=>(+v.toFixed(3)).toString();
+// build question: wrongs deduped by text (and by value when vals given)
+function mk(std,q,a,ws,fill,extra){
+  a=''+a;const out=[],seen=new Set([a]);
+  for(const w of ws){const t=''+w;if(t&&!seen.has(t)&&!t.includes('NaN')&&!/(^|\s)-/.test(t)&&!/\/0\b/.test(t)){seen.add(t);out.push(t)}if(out.length===3)break}
+  let k=0;while(out.length<3&&fill&&k++<60){const t=''+fill();if(t&&!seen.has(t)&&!/(^|\s)-/.test(t)){seen.add(t);out.push(t)}}
+  return {std,q,a:''+a,w:out,s:'math',x:extra||''};
+}
+function fracW(std,q,ans,cands){ // value-dedupe rational wrongs
+  const v=val(ans),ws=[],vs=new Set([v.toFixed(6)]);
+  for(let c of cands){if(!c||c.n<=0||c.d<=0)continue;c=fr(c.n,c.d);const k=val(c).toFixed(6);if(vs.has(k))continue;vs.add(k);ws.push(F(c))}
+  return mk(std,q,F(ans),ws,()=>{const c=add(ans,fr(R(1,3),ans.d*P([1,2])));return vs.has(val(c).toFixed(6))?'':F(c)});
+}
+const UNITS4=[["feet","inches",12],["yards","feet",3],["yards","inches",36],["hours","minutes",60],["minutes","seconds",60],["days","hours",24],["kilograms","grams",1000],["kilometers","meters",1000],["meters","centimeters",100],["liters","milliliters",1000],["pounds","ounces",16],["gallons","quarts",4],["quarts","pints",2],["pints","cups",2]];
+const fmtN=n=>n.toLocaleString('en-US');
+const tstr=m=>{m=((m%1440)+1440)%1440;let h=Math.floor(m/60),mm=m%60,ap=h>=12?'p.m.':'a.m.';h=h%12||12;return `${h}:${String(mm).padStart(2,'0')} ${ap}`};
+const money=c=>'$'+(c/100).toFixed(2);
+const linePlot=(d,counts)=>{ // counts indexed by eighths/quarters
+  const cols=counts.map((c,i)=>`<div class=lpc><div class=lpx>${'×<br>'.repeat(c)}</div><div class=lpt></div><div class=lpl>${i+1}/${d}</div></div>`).join('');
+  return `<div class=lp>${cols}</div>`};
+const MATH={
+4:[
+["NC.4.NF.1",()=>{const d=P([2,3,4,5,6]),n=R(1,d-1),k=R(2,5);return fracW("NC.4.NF.1",`Which fraction is equivalent to ${n}/${d}?`,{n:n*k,d:d*k},[{n:n+k,d:d+k},{n:n,d:d*k},{n:n*k,d:d*k+k},{n:n*k+1,d:d*k}])}],
+["NC.4.NF.1",()=>{const d=P([2,3,4,5,6,10]),n=R(1,d-1),k=R(2,6);const a=n*k;return mk("NC.4.NF.1",`Find the missing number: ${n}/${d} = ? / ${d*k}`.replace('? / ','?/'),a,[n+k,a+1,a-1,d*k-a,n*k+k],()=>R(1,d*k))}],
+["NC.4.NF.2",()=>{const big=Math.random()<.5;const fs=[],vs=new Set();while(fs.length<4){const d=P([2,3,4,5,6,8,10,12]),n=R(1,d-1),f=fr(n,d),k=val(f).toFixed(5);if(vs.has(k))continue;vs.add(k);fs.push({n,d})}
+  const s=[...fs].sort((a,b)=>val(a)-val(b)),a=big?s[3]:s[0];return mk("NC.4.NF.2",`Which fraction is the ${big?'GREATEST':'LEAST'}?`,`${a.n}/${a.d}`,fs.filter(f=>f!==a).map(f=>`${f.n}/${f.d}`))}],
+["NC.4.NF.2",()=>{let a,b;do{const d1=P([2,3,4,5,6,8,10,12]),d2=P([2,3,4,5,6,8,10,12]);a={n:R(1,d1-1),d:d1};b={n:R(1,d2-1),d:d2}}while(a.d===b.d);const c=val(a)>val(b)?'>':val(a)<val(b)?'<':'=';return mk("NC.4.NF.2",`Which symbol makes this true?  ${a.n}/${a.d} ___ ${b.n}/${b.d}`,c,['>','<','='].filter(x=>x!==c))}],
+["NC.4.NF.3",()=>{const d=P([4,5,6,8,10,12]),a=R(1,d-1),b=R(1,d-1);return mk("NC.4.NF.3",`${a}/${d} + ${b}/${d} = ?`,`${a+b}/${d}`,[`${a+b}/${2*d}`,`${a+b+1}/${d}`,`${Math.abs(a-b)}/${d}`,`${a*b}/${d}`,`${a+b-1}/${d}`])}],
+["NC.4.NF.3",()=>{const d=P([4,5,6,8,10,12]),a=R(2,d),b=R(1,a-1);return mk("NC.4.NF.3",`${a}/${d} − ${b}/${d} = ?`,`${a-b}/${d}`,[`${a-b}/0`,`${a+b}/${d}`,`${a-b+1}/${d}`,`${a-b}/${2*d}`,`${Math.max(a-b-1,1)}/${d}`].filter(x=>!x.endsWith('/0')))}],
+["NC.4.NF.3",()=>{const d=P([3,4,5,6,8,10]);let n1=R(1,d-2),n2=R(1,d-1-n1);const w1=R(1,5),w2=R(1,4),s=n1+n2;return mk("NC.4.NF.3",`${w1} ${n1}/${d} + ${w2} ${n2}/${d} = ?`,`${w1+w2} ${s}/${d}`,[`${w1+w2} ${s}/${2*d}`,`${w1+w2+1} ${s}/${d}`,`${w1+w2} ${s+1}/${d}`,`${w1+w2-1} ${s}/${d}`])}],
+["NC.4.NF.3",()=>{const d=P([3,4,5,6,8,10]);const n1=R(2,d-1),n2=R(1,n1-1),w2=R(1,3),w1=w2+R(1,4);return mk("NC.4.NF.3",`${w1} ${n1}/${d} − ${w2} ${n2}/${d} = ?`,`${w1-w2} ${n1-n2}/${d}`,[`${w1-w2} ${n1+n2}/${d}`,`${w1-w2+1} ${n1-n2}/${d}`,`${w1+w2} ${n1-n2}/${d}`,`${w1-w2} ${n1-n2}/${2*d}`].map(x=>x.replace(/^0 /,'')))}],
+["NC.4.NF.3",()=>{const d=P([5,6,8,10,12]),n=R(3,d-1),a=R(1,n-1);return mk("NC.4.NF.3",`Which shows ${n}/${d} as a sum of fractions?`,`${a}/${d} + ${n-a}/${d}`,[`${a}/${d} + ${n-a+1}/${d}`,`${a}/${d} + ${n-a}/${2*d}`,`${a+1}/${d} + ${n-a+1}/${d}`,`${a}/${d} + ${n}/${d}`])}],
+["NC.4.NF.3",()=>{const d=P([4,6,8,10,12]),a=R(1,d-2),b=R(1,d-1-a),nm=P(NAMES),it=P([['ran','mile'],['read','of the book'],['painted','of the fence']]);return mk("NC.4.NF.3",`${nm} ${it[0]} ${a}/${d} ${it[1]} on Monday and ${b}/${d} ${it[1]} on Tuesday. How much in all?`,`${a+b}/${d}`,[`${a+b}/${2*d}`,`${Math.abs(a-b)||a+b+1}/${d}`,`${a+b+1}/${d}`,`${a*b}/${d}`])}],
+["NC.4.NF.4",()=>{const b=P([3,4,5,6,8,10]),a=R(1,b-1),n=R(2,9);return mk("NC.4.NF.4",`${n} × ${a}/${b} = ?`,`${n*a}/${b}`,[`${n*a}/${n*b}`,`${a}/${n*b}`,`${n+a}/${b}`,`${n*a+1}/${b}`])}],
+["NC.4.NF.4",()=>{const b=P([3,4,8]),a=R(1,b-1),n=R(2,8),nm=P(NAMES);return mk("NC.4.NF.4",`${nm} uses ${a}/${b} cup of milk for each batch of pancakes. How much milk for ${n} batches?`,`${n*a}/${b} cups`,[`${n*a}/${n*b} cups`,`${n+a}/${b} cups`,`${a}/${n*b} cups`,`${n*a+b}/${b} cups`])}],
+["NC.4.NF.4",()=>{const b=P([3,4,5,6,8]),a=R(2,b-1),n=R(2,6);return mk("NC.4.NF.4",`Which is equal to ${n} × ${a}/${b}?`,`${n*a} × 1/${b}`,[`${n} × 1/${b}`,`${a} × 1/${n*b}`,`${n+a} × 1/${b}`,`${n*a} × 1/${n*b}`])}],
+["NC.4.NF.5",()=>{const a=R(1,8),b=R(1,9);return mk("NC.4.NF.5",`${a}/10 + ${b}/100 = ?`,`${10*a+b}/100`,[`${a+b}/110`,`${a+b}/100`,`${a+b}/10`,`${10*b+a}/100`])}],
+["NC.4.NF.5",()=>{const a=R(1,9);return mk("NC.4.NF.5",`${a}/10 is equal to how many hundredths?`,`${a*10}/100`,[`${a}/100`,`${a+10}/100`,`${a*100}/100`])}],
+["NC.4.NF.6",()=>{let n;do n=R(11,98);while(n%10===0||Math.floor(n/10)===n%10);const r=''+(n%10)+Math.floor(n/10);return mk("NC.4.NF.6",`Which decimal is equal to ${n}/100?`,`0.${n}`,[`${n/10}`,`0.${r}`,`${n}.0`,`0.0${n%10}`])}],
+["NC.4.NF.6",()=>{const n=R(1,9);return mk("NC.4.NF.6",`Which fraction is equal to 0.${n}?`,`${n}/10`,[`${n}/100`,`1/${n}`,`${n*10}/10`])}],
+["NC.4.NF.6",()=>{const w=R(1,9),n=R(1,99);const s=String(n).padStart(2,'0');return mk("NC.4.NF.6",`Write ${w} ${n}/100 as a decimal.`,`${w}.${s}`,[`${w}.${n}0`.replace(/^(\d)\.(\d\d)0$/,'$1.$2'),`${w+n/100*0}${''}.${s.split('').reverse().join('')}`,`${n}.${w}`,`${w}.${s}0`.length>5?`${w}.0${s}`:`${w}.0${s}`],()=>`${w}.${R(10,99)}`)}],
+["NC.4.NF.7",()=>{let a,b;do{a=R(1,9);b=R(1,9)}while(a===b);const vals=[a/10+b/100,b/10+a/100,a/10,a/100];const big=Math.random()<.5;const t=vals.map(dec),s=[...vals].sort((x,y)=>x-y),ans=dec(big?s[3]:s[0]);return mk("NC.4.NF.7",`Which decimal is the ${big?'GREATEST':'LEAST'}?`,ans,t.filter(x=>x!==ans))}],
+["NC.4.NF.7",()=>{const a=R(1,9),b=R(1,9),x=dec(a/10),y=dec(a/100+b/1000*0+b/100);const vx=+x,vy=+y;const c=vx>vy?'>':vx<vy?'<':'=';return mk("NC.4.NF.7",`Which symbol makes this true?  ${x} ___ ${y}`,c,['>','<','='].filter(z=>z!==c))}],
+["NC.4.MD.1",()=>{const u=P(UNITS4),n=R(2,9),a=n*u[2];return mk("NC.4.MD.1",`${n} ${u[0]} = ___ ${u[1]}`,fmtN(a),[fmtN(a+u[2]),fmtN(a-u[2]),fmtN(n+u[2]),fmtN(n*u[2]*10)])}],
+["NC.4.MD.1",()=>{const u=P(UNITS4.filter(x=>x[2]<100)),n=R(2,6),k=R(1,u[2]-1);return mk("NC.4.MD.1",`${n} ${u[0]} ${k} ${u[1]} = ___ ${u[1]}`,fmtN(n*u[2]+k),[fmtN(n+k),fmtN(n*u[2]),fmtN(n*10+k),fmtN((n+1)*u[2]+k)])}],
+["NC.4.MD.2",()=>{const st=R(16,34)*30+P([0,15,30,45])%30,du=R(5,30)*5;const e=st+du;const h=Math.floor(du/60),m=du%60;const ds=(h?`${h} hour${h>1?'s':''} `:'')+(m?`${m} minutes`:'');return mk("NC.4.MD.2",`A field trip starts at ${tstr(st)} and lasts ${ds.trim()}. What time does it end?`,tstr(e),[tstr(e+60),tstr(e-10),tstr(e+10),tstr(st+m),tstr(e-60)])}],
+["NC.4.MD.2",()=>{const have=P([500,1000,2000]),cost=R(105,have/100*100-50);const c=cost-cost%5;return mk("NC.4.MD.2",`${P(NAMES)} pays for a ${money(c)} book with a ${money(have)} bill. How much change?`,money(have-c),[money(have-c+100),money(have-c-10),money(have-c+10),money(c)])}],
+["NC.4.MD.2",()=>{const n=R(2,6),m=P([250,500,750]),tot=n*m;return mk("NC.4.MD.2",`A water bottle holds ${m} mL. How many milliliters are in ${n} bottles?`,`${fmtN(tot)} mL`,[`${fmtN(tot+m)} mL`,`${fmtN(n+m)} mL`,`${fmtN(tot*10)} mL`,`${fmtN(tot-m)} mL`])}]
+],
+5:[
+["NC.5.NF.1",()=>{const [b,d]=P([[2,3],[2,5],[3,4],[4,6],[3,5],[2,8],[4,8],[5,10],[3,6],[6,8],[4,10],[2,7],[3,8]]);const x={n:R(1,b-1),d:b},y={n:R(1,d-1),d:d},s=add(x,y),l=b*d/gcd(b,d);return fracW("NC.5.NF.1",`${x.n}/${b} + ${y.n}/${d} = ?`,s,[{n:x.n+y.n,d:b+d},fr(x.n+y.n,l),add(s,fr(1,l)),mul(x,y),fr(x.n+y.n,b*d)])}],
+["NC.5.NF.1",()=>{let x,y,b,d;do{[b,d]=P([[2,3],[2,5],[3,4],[4,6],[3,5],[2,8],[4,8],[5,10],[3,6],[6,8],[2,6]]);x={n:R(1,b-1),d:b};y={n:R(1,d-1),d:d};if(val(x)<val(y))[x,y]=[y,x]}while(val(x)===val(y));const s=sub(x,y),l=x.d*y.d/gcd(x.d,y.d);return fracW("NC.5.NF.1",`${x.n}/${x.d} − ${y.n}/${y.d} = ?`,s,[{n:Math.abs(x.n-y.n)||1,d:Math.abs(x.d-y.d)||l},fr(Math.abs(x.n-y.n)||1,l),add(s,fr(1,l)),add(x,y)])}],
+["NC.5.NF.1",()=>{const [b,d]=P([[2,4],[3,6],[2,3],[4,8],[2,5],[3,4]]);const w1=R(1,5),w2=R(1,4),x={n:R(1,b-1),d:b},y={n:R(1,d-1),d:d};const s=add(add(x,y),fr(w1+w2,1));return fracW("NC.5.NF.1",`${w1} ${x.n}/${b} + ${w2} ${y.n}/${d} = ?`,s,[add(fr(w1+w2,1),{n:x.n+y.n,d:b+d}),add(s,fr(1,1)),add(s,fr(-1,1)),add(s,fr(1,b*d))])}],
+["NC.5.NF.2",()=>{const nm=P(NAMES),[b,d]=P([[3,4],[2,3],[4,6],[2,5],[3,8]]);const x={n:R(1,b-1),d:b},y={n:R(1,d-1),d:d},s=add(x,y);return fracW("NC.5.NF.2",`${nm} uses ${x.n}/${b} cup of flour and ${y.n}/${d} cup of sugar. How many cups is that in all?`,s,[{n:x.n+y.n,d:b+d},add(s,fr(1,b*d)),mul(x,y),fr(x.n+y.n,b*d)])}],
+["NC.5.NF.2",()=>{const [x,y]=P([[[1,2],[3,5]],[[2,3],[1,4]],[[1,3],[1,4]],[[3,4],[1,8]],[[1,2],[2,5]],[[5,6],[1,3]],[[2,5],[1,3]],[[3,8],[3,4]]]);const s=x[0]/x[1]+y[0]/y[1];const a=s>1?'greater than 1':'less than 1';return mk("NC.5.NF.2",`Use benchmarks to estimate: is ${x[0]}/${x[1]} + ${y[0]}/${y[1]} greater than or less than 1?`,a,['greater than 1','less than 1','exactly 1'].filter(z=>z!==a))}],
+["NC.5.NF.3",()=>{const b=R(3,9),a=R(1,b-1);return fracW("NC.5.NF.3",`Which fraction is equal to ${a} ÷ ${b}?`,fr(a,b),[{n:b,d:a},{n:a,d:a+b},{n:1,d:b},{n:b-a,d:b}])}],
+["NC.5.NF.3",()=>{const k=R(3,8);let p;do p=R(2,12);while(p%k===0);const nm=P(NAMES);return fracW("NC.5.NF.3",`${p} pizzas are shared equally among ${k} friends. How much pizza does each friend get?`,fr(p,k),[{n:k,d:p},{n:1,d:k},{n:p,d:k+p},add(fr(p,k),fr(1,k))])}],
+["NC.5.NF.4",()=>{const b=P([2,3,4,5,6,8]),d=P([2,3,4,5,6]),x={n:R(1,b-1),d:b},y={n:R(1,d-1),d:d};return fracW("NC.5.NF.4",`${x.n}/${b} × ${y.n}/${d} = ?`,mul(x,y),[{n:x.n+y.n,d:b+d},{n:x.n*d,d:b*y.n},{n:x.n*y.n,d:b+d},add(x,y)])}],
+["NC.5.NF.4",()=>{const d=P([2,3,4,5,6,8]),n=R(1,d-1),w=d*R(2,6);const a=w*n/d;return mk("NC.5.NF.4",`What is ${n}/${d} of ${w}?`,a,[w/d,w*n,w-a,a+n,w/n|0])}],
+["NC.5.NF.4",()=>{const b=P([2,3,4]),d=P([2,3,4,5]),x={n:R(1,b-1),d:b},y={n:R(1,d-1),d:d};const m=mul(x,y);const r=fracW("NC.5.NF.4",`A garden is ${x.n}/${b} yard long and ${y.n}/${d} yard wide. What is its area?`,m,[add(x,y),{n:x.n+y.n,d:b*d},add(m,fr(1,b*d)),{n:2*(x.n*d+y.n*b),d:b*d}]);r.a+=' sq yd';r.w=r.w.map(w=>w+' sq yd');return r}],
+["NC.5.NF.4",()=>{const w=R(2,7),d=P([3,4,5,6]),n=R(1,d-1);return fracW("NC.5.NF.4",`${w} × ${n}/${d} = ?`,fr(w*n,d),[fr(n,w*d),fr(w*n,w*d===w*n?d+1:w*d),fr(w+n,d),add(fr(w*n,d),fr(1,d))])}],
+["NC.5.NF.5",()=>{const w=P([12,15,18,24,30,36,40]);const t=P(['lt','gt','eq']);const f=t==='lt'?P(['3/4','2/3','5/8','1/2','4/5']):t==='gt'?P(['5/4','3/2','1 1/3','7/6','2 1/2']):P(['4/4','3/3','6/6']);const a=t==='lt'?`less than ${w}`:t==='gt'?`greater than ${w}`:`equal to ${w}`;return mk("NC.5.NF.5",`Without multiplying, how does ${f} × ${w} compare to ${w}?`,a,[`less than ${w}`,`greater than ${w}`,`equal to ${w}`].filter(z=>z!==a))}],
+["NC.5.NF.7",()=>{const a=R(2,8),n=R(2,6);return fracW("NC.5.NF.7",`1/${a} ÷ ${n} = ?`,fr(1,a*n),[{n:n,d:a},{n:a,d:n},{n:1,d:a+n},{n:a*n,d:1}])}],
+["NC.5.NF.7",()=>{const a=R(2,8),n=R(2,9);return mk("NC.5.NF.7",`${n} ÷ 1/${a} = ?`,''+n*a,[F(fr(n,a)),''+(n+a),''+a,''+(n*a+a)])}],
+["NC.5.NF.7",()=>{const a=P([2,3,4,5,6,8]),n=R(2,9),nm=P(NAMES);return mk("NC.5.NF.7",`${nm} has ${n} feet of ribbon and cuts it into pieces that are 1/${a} foot long. How many pieces?`,`${n*a} pieces`,[`${n+a} pieces`,`${F(fr(n,a))} pieces`,`${a} pieces`,`${n*a+n} pieces`])}],
+["NC.5.NF.7",()=>{const n=R(2,5),a=P([2,3,4]),nm=P(NAMES);return fracW("NC.5.NF.7",`${n} friends share 1/${a} of a pan of brownies equally. What fraction of the whole pan does each friend get?`,fr(1,a*n),[{n:n,d:a},{n:1,d:a+n},{n:a,d:n},{n:1,d:n}])}],
+["NC.5.MD.1",()=>{const t=P([["meters","centimeters",100],["kilometers","meters",1000],["kilograms","grams",1000],["liters","milliliters",1000]]);const v=R(11,95)/10;const a=+(v*t[2]).toFixed(0);return mk("NC.5.MD.1",`${v} ${t[0]} = ___ ${t[1]}`,fmtN(a),[fmtN(a/10),fmtN(a*10),dec(v/t[2]),fmtN(a+t[2])])}],
+["NC.5.MD.1",()=>{const t=P([["centimeters","meters",100],["meters","kilometers",1000],["grams","kilograms",1000],["milliliters","liters",1000]]);const big=R(11,95)/10,n=Math.round(big*t[2]);return mk("NC.5.MD.1",`${fmtN(n)} ${t[0]} = ___ ${t[1]}`,dec(big),[dec(big*10),dec(big/10),fmtN(n*t[2]),dec(big+1)])}],
+["NC.5.MD.1",()=>{const t=P([["pounds","ounces",16],["feet","inches",12],["yards","feet",3],["gallons","quarts",4],["hours","minutes",60]]),n=R(2,8);return mk("NC.5.MD.1",`${fmtN(n*t[2])} ${t[1]} = ___ ${t[0]}`,''+n,[fmtN(n*t[2]*t[2]),''+(n+1),''+(n*t[2]-t[2]),''+(n*2)])}],
+["NC.5.MD.2",()=>{const d=P([4,8]);let c;do{c=Array.from({length:d-1},()=>R(0,3))}while(c.reduce((a,b)=>a+b)<3);let tot=fr(0,1);c.forEach((k,i)=>{if(k)tot=add(tot,fr(k*(i+1),d))});const xs=c.reduce((a,b)=>a+b);return fracW("NC.5.MD.2",`The line plot shows lengths of pencils (in inches beyond 5 in.) Wait`,tot,[])}]
+]};
+// replace placeholder line plot generator with a cleaner one
+MATH[5][MATH[5].length-1]=["NC.5.MD.2",()=>{const d=P([4,8]);let c;do{c=Array.from({length:d-1},()=>R(0,3))}while(c.reduce((a,b)=>a+b)<3);let tot=fr(0,1);c.forEach((k,i)=>{if(k)tot=add(tot,fr(k*(i+1),d))});const xs=c.reduce((a,b)=>a+b);
+  const q=fracW("NC.5.MD.2",`The line plot shows the lengths of ${xs} leaves (in inches). Each × is one leaf. What is the TOTAL length of all the leaves?`,tot,[fr(xs,d),add(tot,fr(1,d)),add(tot,fr(-1,d)),fr(c.reduce((a,k,i)=>a+(k?i+1:0),0),d)]);q.a+=' in.';q.w=q.w.map(w=>w+' in.');q.x=linePlot(d,c);return q}];
+MATH[4].push(["NC.4.MD.4",()=>{const d=P([4,8]);let c;do{c=Array.from({length:d-1},()=>R(0,4))}while(c.reduce((a,b)=>a+b)<4);const xs=c.reduce((a,b)=>a+b);const mx=Math.max(...c);const i=c.indexOf(mx);if(c.filter(k=>k===mx).length>1)c[i]++;const best=c.indexOf(Math.max(...c));const q=mk("NC.4.MD.4",`The line plot shows how far (in miles) students walked. Each × is one student. Which distance did the MOST students walk?`,`${best+1}/${d} mile`,c.map((k,j)=>`${j+1}/${d} mile`).filter((s,j)=>j!==best));q.x=linePlot(d,c);return q}]);
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(s,math)=>{let t=esc(s);if(math)t=t.replace(/(\d+|\?)\/(\d+)/g,'<span class=fr><span>$1</span><span>$2</span></span>');return t};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SHAPES=['M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z','M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z','M13 2L4 14h7l-1 8 9-12h-7z','M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z'];
+const COL=['#e8513d','#0e9f9a','#ffc632','#8a4fe0'];
+const SUBJ={math:'Math',ela:'ELA',sci:'Science'};
+const PREFIX='q3rally-live-';
+const PO=()=>Object.assign({debug:0},window.PEER_OPTS||{});
+const icon=i=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${SHAPES[i]}"/></svg>`;
+const screens=['join','pwait','pq','pres','hset','hlobby','hq','hboard'];
+function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
+function net(t){$('net').textContent=t;$('net').classList.toggle('hide',!t)}
+const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+let ac=null;
+function tone(fs,dur=.12){if(!cfg.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);t+=dur*.9}}catch(e){}}
+
+let cfg=Object.assign({grade:'4',subj:['math','ela','sci'],n:20,time:20,stext:'1',sound:true},store.get('q3rl-cfg',{}));
+
+/* =============== HOST =============== */
+let H=null,tick=null;
+function segs(){
+  for(const [id,key] of [['grade','grade'],['time','time'],['stext','stext']])
+    for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===String(cfg[key])));
+  for(const b of $('subj').children)b.setAttribute('aria-pressed',String(cfg.subj.includes(b.dataset.v)));
+  $('num').value=cfg.n;$('numv').textContent=cfg.n;store.set('q3rl-cfg',cfg);
+}
+for(const [id,key] of [['grade','grade'],['time','time'],['stext','stext']])
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[key]=key==='time'?+b.dataset.v:b.dataset.v;segs()});
+$('subj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;cfg.subj=cfg.subj.includes(v)?cfg.subj.filter(x=>x!==v):[...cfg.subj,v];segs()});
+$('num').addEventListener('input',e=>{cfg.n=+e.target.value;$('numv').textContent=cfg.n;store.set('q3rl-cfg',cfg)});
+(function(){const out=[];for(const g of [4,5]){out.push(`<div><b>Grade ${g} math</b> (new numbers every game): ${[...new Set(MATH[g].map(x=>x[0]))].join(', ')}</div>`);for(const s of ['ela','sci']){const r=BANK[g+s];out.push(`<div><b>Grade ${g} ${SUBJ[s]}</b> (${r.length} questions): ${[...new Set(r.map(x=>x[0]))].join(', ')}</div>`)}}$('stds').innerHTML=out.join('')})();
+
+function build(){
+  const grades=cfg.grade==='mix'?[4,5]:[+cfg.grade];
+  const combos=[];for(const g of grades)for(const s of cfg.subj)combos.push([g,s]);
+  const seen=new Set(store.get('q3r-seen',[]));const pools={},gens={},texts=new Set(),qs=[];
+  for(const [g,s] of combos){if(s==='math'){gens[g]=[];continue}const sh=shuf(BANK[g+s].map((r,i)=>({id:g+s+i,r})));pools[g+s]=[...sh.filter(x=>!seen.has(x.id)),...sh.filter(x=>seen.has(x.id))]}
+  const order=[];while(order.length<cfg.n)order.push(...shuf(combos));
+  for(const [g,s] of order.slice(0,cfg.n)){
+    let q;
+    if(s==='math'){for(let k=0;k<30;k++){if(!gens[g].length)gens[g]=shuf(MATH[g]);q=gens[g].pop()[1]();if(!texts.has(q.q+q.x))break}texts.add(q.q+q.x)}
+    else{let p=pools[g+s];if(!p.length)p=pools[g+s]=shuf(BANK[g+s].map((r,i)=>({id:g+s+i,r})));const {id,r}=p.shift();seen.add(id);q={std:r[0],q:r[1],a:r[2],w:r.slice(3),x:''}}
+    const opts=shuf([q.a,...q.w]);qs.push({g,s,std:q.std,q:q.q,x:q.x||'',opts,ans:opts.indexOf(q.a)});
+  }
+  store.set('q3r-seen',[...seen].slice(-220));return shuf(qs);
+}
+const players=()=>Object.values(H.P).filter(p=>!p.kicked);
+const online=()=>players().filter(p=>p.conn&&p.conn.open);
+function send(p,m){try{if(p.conn&&p.conn.open)p.conn.send(m)}catch(e){}}
+function bcast(m){for(const p of players())send(p,m)}
+
+$('create').addEventListener('click',()=>{
+  if(!cfg.subj.length){$('herr').textContent='Pick at least one subject.';return}
+  if(typeof Peer==='undefined'){$('herr').textContent='The connection library did not load.';return}
+  $('herr').textContent='Creating game…';$('create').disabled=true;
+  H={P:{},qs:build(),i:-1,phase:'lobby',stats:[]};
+  openHost(0);
+});
+function openHost(tries){
+  const code=String(100000+Math.floor(Math.random()*900000));
+  const peer=new Peer(PREFIX+code,PO());
+  peer.on('open',()=>{H.peer=peer;H.code=code;$('create').disabled=false;$('herr').textContent='';lobby();net('')});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'&&tries<5){peer.destroy();openHost(tries+1);return}
+    if(!H.peer){$('create').disabled=false;$('herr').textContent='Could not reach the game server ('+e.type+'). Check the internet connection and try again.';peer.destroy();return}
+    net('Connection issue: '+e.type);
+  });
+  peer.on('disconnected',()=>{net('Reconnecting…');setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
+  peer.on('connection',conn=>{
+    conn.on('data',m=>hostMsg(conn,m));
+    conn.on('close',()=>{for(const p of Object.values(H.P))if(p.conn===conn)p.conn=null;drawLobby();acount()});
+  });
+}
+function hostMsg(conn,m){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='join'){
+    let name=String(m.name||'').replace(/\s+/g,' ').trim().slice(0,16)||'Player';
+    const key=String(m.key||'').slice(0,40);
+    let p=H.P[key];
+    if(p&&p.kicked){conn.send({t:'err',msg:'You were removed from this game.'});return}
+    if(!p){
+      const names=new Set(players().map(x=>x.name.toLowerCase()));let n=name,k=2;while(names.has(n.toLowerCase()))n=name+' '+k++;
+      p=H.P[key]={key,name:n,score:0,streak:0,right:0,ans:{}};
+    }
+    p.conn=conn;conn.send({t:'hi',name:p.name,score:p.score});
+    if(H.phase==='q'){const q=H.qs[H.i];if(!(H.i in p.ans))send(p,qMsg(q))}
+    drawLobby();acount();
+  }else if(m.t==='ans'){
+    const p=Object.values(H.P).find(x=>x.conn===conn);
+    if(!p||p.kicked||H.phase!=='q'||m.i!==H.i||(H.i in p.ans))return;
+    const c=+m.c;if(!(c>=0&&c<H.qs[H.i].opts.length))return;
+    p.ans[H.i]={c,ms:performance.now()-H.t0};send(p,{t:'got'});acount();
+    if(online().every(x=>H.i in x.ans))setTimeout(()=>reveal(),400);
+  }
+}
+function lobby(){
+  H.phase='lobby';
+  const base=location.href.split('#')[0].split('?')[0];
+  $('hurl').textContent=base.replace(/^https?:\/\//,'');$('hcode').textContent=H.code;
+  drawLobby();show('hlobby');
+}
+function drawLobby(){
+  if(!H||H.phase!=='lobby')return;
+  const ps=players();$('pcount').textContent=ps.length;$('hstart').disabled=!ps.length;
+  $('plist').innerHTML=ps.map(p=>`<button data-k="${esc(p.key)}" title="Remove">${esc(p.name)}</button>`).join('')||'<span class=note style="color:#dfe5ff">Waiting for players…</span>';
+}
+$('plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=H.P[b.dataset.k];if(!p)return;p.kicked=true;send(p,{t:'err',msg:'You were removed from this game. Check your name with your teacher.'});drawLobby()});
+$('hcancel').addEventListener('click',()=>{try{H.peer.destroy()}catch(e){}H=null;show('hset')});
+$('hstart').addEventListener('click',()=>{tone([523,659,784]);nextQ()});
+function qMsg(q){return {t:'q',i:H.i,N:H.qs.length,n:q.opts.length,math:q.s==='math',q:cfg.stext==='1'?q.q:'',opts:cfg.stext==='1'?q.opts:null,T:H.T}}
+function limit(q){return cfg.time+((q.q.length>150||q.x)?10:0)}
+function acount(){if(H&&H.phase==='q'){const on=online().length,a=online().filter(p=>H.i in p.ans).length;$('acount').textContent=`${a}/${on} answered`}}
+function nextQ(){
+  H.i++;if(H.i>=H.qs.length){final();return}
+  const q=H.qs[H.i],math=q.s==='math';H.phase='q';H.T=limit(q);
+  $('qn').textContent=`Question ${H.i+1} of ${H.qs.length}`;$('tag').textContent=`Grade ${q.g} · ${SUBJ[q.s]} · ${q.std}`;
+  $('qtext').innerHTML=fmt(q.q,math);$('qx').innerHTML=q.x;
+  $('tiles').innerHTML=q.opts.map((o,i)=>`<div class="tile t${i} pop">${icon(i)}<span>${fmt(o,math)}</span><span class=mk></span></div>`).join('');
+  $('dist').classList.add('hide');$('fb').innerHTML='';$('skip').classList.remove('hide');
+  show('hq');H.t0=performance.now();bcast(qMsg(q));acount();
+  clearInterval(tick);tick=setInterval(run,100);run();
+}
+function run(){const left=Math.max(0,H.T-(performance.now()-H.t0)/1000);$('clock').textContent=Math.ceil(left);$('tbar').style.transform=`scaleX(${left/H.T})`;if(left<=0)reveal()}
+$('skip').addEventListener('click',()=>reveal());
+function reveal(){
+  if(!H||H.phase!=='q')return;clearInterval(tick);H.phase='reveal';$('skip').classList.add('hide');
+  const q=H.qs[H.i],T=H.T*1000,cnt=q.opts.map(()=>0);let right=0,answered=0;
+  [...$('tiles').children].forEach((t,i)=>{t.classList.toggle('dim',i!==q.ans);t.classList.toggle('right',i===q.ans);if(i===q.ans)t.querySelector('.mk').textContent='✓'});
+  const ps=players();
+  for(const p of ps){const a=p.ans[H.i];let pts=0,ok=false;
+    if(a){answered++;cnt[a.c]++;ok=a.c===q.ans}
+    if(ok){right++;p.streak++;p.right++;pts=Math.round(1000*(1-Math.min(a.ms,T)/T/2))+Math.min(p.streak-1,5)*100;p.score+=pts}else p.streak=0;
+    p.last={ok,pts,answered:!!a};
+  }
+  const rank=[...ps].sort((a,b)=>b.score-a.score);
+  rank.forEach((p,i)=>send(p,{t:'res',ok:p.last.ok,answered:p.last.answered,pts:p.last.pts,score:p.score,rank:i+1,of:rank.length,streak:p.streak,ans:cfg.stext==='1'?q.opts[q.ans]:'',ai:q.ans}));
+  H.stats[H.i]={right,answered,n:ps.length};
+  const mx=Math.max(1,...cnt);
+  $('dist').innerHTML=cnt.map((c,i)=>`<div style="height:${Math.max(c/mx*100,22)}%;background:${COL[i]};${i===2?'color:#13183a':''}">${icon(i).replace('<svg','<svg style="width:18px;height:18px;margin-right:4px"')}${c}</div>`).join('');
+  $('dist').style.gridTemplateColumns=`repeat(${cnt.length},minmax(0,1fr))`;$('dist').classList.remove('hide');
+  $('fb').innerHTML=`<span class="msg">${right} of ${ps.length} got it right</span><span style="margin-left:auto"></span><button class="btn" id="toboard">${H.i+1<H.qs.length?'Scoreboard':'Final results'}</button>`;
+  $('toboard').onclick=()=>H.i+1<H.qs.length?board():final();tone([520,700]);
+}
+function rows(list,mx){return `<div class=rows>${list.map((p,i)=>`<div class=row><span>${esc(p.name)}</span><span class=track><i style="width:${p.score/mx*100}%;background:${COL[i%4]}"></i></span><span>${p.score.toLocaleString('en-US')}</span></div>`).join('')}</div>`}
+function board(){
+  H.phase='board';const list=players().sort((a,b)=>b.score-a.score);const mx=Math.max(1,...list.map(p=>p.score));
+  $('boardin').innerHTML=`<h2 style="font-size:clamp(30px,5vw,46px)">Scoreboard</h2><p class=note>Top 5 after question ${H.i+1} of ${H.qs.length}</p>${rows(list.slice(0,5),mx)}<div class=go><button class=btn id=cont>Next question</button></div>`;
+  show('hboard');$('cont').onclick=nextQ;$('cont').focus();
+}
+function final(){
+  H.phase='end';clearInterval(tick);tone([523,659,784,1046],.14);
+  const list=players().sort((a,b)=>b.score-a.score);const mx=Math.max(1,...list.map(p=>p.score));
+  list.forEach((p,i)=>send(p,{t:'end',rank:i+1,of:list.length,score:p.score,right:p.right,n:H.qs.length}));
+  const asked=H.stats.length;
+  const by={};H.qs.slice(0,asked).forEach((q,i)=>{const s=H.stats[i]||{right:0,answered:0};const k=`Grade ${q.g} ${SUBJ[q.s]} · ${q.std}`;(by[k]=by[k]||{k,r:0,a:0});by[k].r+=s.right;by[k].a+=s.answered});
+  const st=Object.values(by).filter(s=>s.a).sort((a,b)=>a.r/a.a-b.r/b.a);
+  const top=list.slice(0,3);const podOrder=[top[1],top[0],top[2]].filter(Boolean);
+  const qrows=H.qs.slice(0,asked).map((q,i)=>{const s=H.stats[i]||{right:0,answered:0,n:0};return {q,s,pct:s.n?Math.round(s.right/s.n*100):0}}).sort((a,b)=>a.pct-b.pct);
+  H.csv=[['Rank','Name','Score','Correct','Questions'],...list.map((p,i)=>[i+1,p.name,p.score,p.right,asked])].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')
+    +'\n\n'+[['Question','Grade','Subject','Standard','Correct answer','% correct'],...qrows.map(r=>[r.q.q,r.q.g,SUBJ[r.q.s],r.q.std,r.q.opts[r.q.ans],r.pct])].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  $('boardin').innerHTML=`<h2 style="font-size:clamp(32px,5vw,50px)">${top[0]?esc(top[0].name)+' wins!':'Game over'}</h2>
+   <div class=pod>${podOrder.map(p=>{const r=list.indexOf(p)+1;return `<div style="height:${r===1?190:r===2?150:120}px;background:${COL[r-1]};color:${r===3?'#13183a':'#fff'}"><b>${ord(r)}</b>${esc(p.name)}<br>${p.score.toLocaleString('en-US')}</div>`}).join('')}</div>
+   <h3 style="font-size:26px">All players</h3>${rows(list,mx)}
+   <h3 style="margin-top:26px;font-size:26px">Class results by standard</h3><p class=note>Weakest first, share of answers that were correct.</p>
+   <div class=rows>${st.map(s=>`<div class=row style="grid-template-columns:minmax(0,15em) minmax(0,1fr) 4em"><span style="font-size:14px">${esc(s.k)}</span><span class=track><i style="width:${s.r/s.a*100}%;background:${s.r/s.a>=.8?'var(--good)':s.r/s.a>=.5?'var(--t2)':'var(--bad)'}"></i></span><span>${Math.round(s.r/s.a*100)}%</span></div>`).join('')}</div>
+   <h3 style="margin-top:26px;font-size:26px">Questions, hardest first</h3>
+   <div class=scroll><table><thead><tr><th>Question</th><th>Answer</th><th>Standard</th><th>Correct</th></tr></thead><tbody>${qrows.map(r=>`<tr><td>${fmt(r.q.q,r.q.s==='math')}</td><td>${fmt(r.q.opts[r.q.ans],r.q.s==='math')}</td><td>${esc(r.q.std)}</td><td>${r.pct}%</td></tr>`).join('')}</tbody></table></div>
+   <div class=go><button class=btn id=dl>Download results (CSV)</button><button class=ghost id=copy>Copy results</button><button class=ghost id=again>New game</button><span class=note id=dlmsg></span></div>`;
+  show('hboard');
+  $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([H.csv],{type:'text/csv'}));a.download=`q3-rally-results-${new Date().toLocaleDateString('en-CA')}.csv`;document.body.appendChild(a);a.click();a.remove()};
+  $('copy').onclick=()=>{navigator.clipboard.writeText(H.csv).then(()=>$('dlmsg').textContent='Copied. Paste into a spreadsheet.',()=>$('dlmsg').textContent='Copy was blocked. Use Download instead.')};
+  $('again').onclick=()=>{try{H.peer.destroy()}catch(e){}H=null;show('hset')};
+}
+$('snd').addEventListener('click',()=>{cfg.sound=!cfg.sound;$('snd').textContent=cfg.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',String(cfg.sound));store.set('q3rl-cfg',cfg)});
+window.addEventListener('beforeunload',e=>{if(H&&H.phase!=='lobby'&&H.phase!=='end'){e.preventDefault();e.returnValue=''}});
+
+/* =============== PLAYER =============== */
+let S=null;
+const myKey=(()=>{let k=store.get('q3rl-key','');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('q3rl-key',k)}return k})();
+$('jform').addEventListener('submit',e=>{e.preventDefault();
+  const code=$('jcode').value.replace(/\D/g,''),name=$('jname').value.trim();
+  if(code.length!==6){$('jerr').textContent='Enter the 6-digit code from the board.';return}
+  if(!name){$('jerr').textContent='Type your name.';return}
+  if(typeof Peer==='undefined'){$('jerr').textContent='The game could not load. Refresh the page.';return}
+  store.set('q3rl-name',name);$('jerr').textContent='Joining…';$('jgo').disabled=true;
+  join(code,name);
+});
+function join(code,name){
+  if(S&&S.peer)try{S.peer.destroy()}catch(e){}
+  S={code,name,score:0,peer:new Peer(PO()),tries:0};
+  const s=S;
+  s.peer.on('open',()=>connect(s));
+  s.peer.on('error',e=>{
+    if(e.type==='peer-unavailable'){if(s.joined){net('Lost the game. Retrying…');setTimeout(()=>connect(s),2500)}else{$('jgo').disabled=false;$('jerr').textContent='No game with that code. Check the board.';show('join')}return}
+    if(!s.joined){$('jgo').disabled=false;$('jerr').textContent='Could not connect ('+e.type+'). Try again.'}else net('Connection issue. Retrying…');
+  });
+  s.peer.on('disconnected',()=>setTimeout(()=>{try{s.peer.reconnect()}catch(e){}},1500));
+}
+function connect(s){
+  if(s!==S)return;
+  const conn=s.peer.connect(PREFIX+s.code,{reliable:true});s.conn=conn;
+  conn.on('open',()=>{conn.send({t:'join',name:s.name,key:myKey});net('')});
+  conn.on('data',m=>playerMsg(s,m));
+  conn.on('close',()=>{if(s===S&&!s.over&&!s.kicked){net('Reconnecting…');setTimeout(()=>{if(s===S&&(!s.conn||!s.conn.open))connect(s)},2000)}});
+}
+function playerMsg(s,m){
+  if(s!==S||!m||typeof m!=='object')return;
+  if(m.t==='hi'){s.joined=true;s.name=m.name;s.score=m.score||0;$('jgo').disabled=false;$('jerr').textContent='';
+    $('pwmsg').textContent=`You're in, ${m.name}!`;$('pwsub').textContent='Look for your name on the board.';show('pwait')}
+  else if(m.t==='err'){s.kicked=true;$('jgo').disabled=false;$('jerr').textContent=m.msg;show('join');try{s.peer.destroy()}catch(e){}}
+  else if(m.t==='q'){s.i=m.i;s.locked=false;
+    $('pqn').textContent=`Question ${m.i+1} of ${m.N}`;$('pscore').textContent=`${s.name} · ${s.score.toLocaleString('en-US')}`;
+    $('pqtext').innerHTML=m.q?fmt(m.q,m.math):'Look at the board and pick an answer.';
+    $('ptiles').innerHTML=Array.from({length:m.n},(_,i)=>`<button class="tile t${i}" data-i="${i}" aria-label="Answer ${i+1}${m.opts?': '+esc(m.opts[i]):''}">${icon(i)}${m.opts?`<span>${fmt(m.opts[i],m.math)}</span>`:''}</button>`).join('');
+    show('pq')}
+  else if(m.t==='got'){$('pwmsg').textContent='Answer locked in!';$('pwsub').textContent='Waiting for everyone else…';show('pwait')}
+  else if(m.t==='res'){const el=$('pres');el.classList.toggle('good',m.ok);el.classList.toggle('bad',!m.ok);s.score=m.score;
+    $('prmsg').textContent=m.ok?`Correct! +${m.pts.toLocaleString('en-US')}`:m.answered?'Not quite':'Time is up';
+    $('prsub').textContent=(m.ans&&!m.ok?`Answer: ${m.ans}. `:'')+`Score ${m.score.toLocaleString('en-US')} · ${ord(m.rank)} of ${m.of}`+(m.streak>1?` · Streak ${m.streak}`:'');show('pres')}
+  else if(m.t==='end'){s.over=true;const el=$('pres');el.classList.remove('good','bad');
+    $('prmsg').textContent=`You finished ${ord(m.rank)}!`;$('prsub').textContent=`${m.score.toLocaleString('en-US')} points · ${m.right} of ${m.n} correct`;show('pres')}
+}
+$('ptiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||!S||S.locked)return;S.locked=true;
+  [...$('ptiles').children].forEach(t=>t.classList.toggle('dim',t!==b));try{S.conn.send({t:'ans',i:S.i,c:+b.dataset.i})}catch(err){S.locked=false}});
+
+/* =============== BOOT =============== */
+$('tohost').addEventListener('click',()=>{location.hash='host';});
+function route(){if(location.hash==='#host'){if(!H){segs();show('hset')}}else if(!S||!S.joined)show('join')}
+window.addEventListener('hashchange',route);
+$('jname').value=(()=>{try{return sessionStorage.getItem('echols-classgate-name')||localStorage.getItem('echols-classgate-name')}catch(e){return ''}})()||store.get('q3rl-name','');
+const cm=location.hash.match(/^#(\d{6})$/);if(cm)$('jcode').value=cm[1];
+$('snd').textContent=cfg.sound?'Sound on':'Sound off';
+route();
+}
+</script></body></html>
