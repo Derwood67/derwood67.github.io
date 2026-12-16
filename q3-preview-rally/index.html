@@ -58,9 +58,9 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:800;min-height:44px;d
 .clock{width:74px;height:74px;border-radius:50%;background:var(--bg);color:#fff;display:grid;place-items:center;font:800 32px "Baloo 2",sans-serif}
 .qtext{font:700 clamp(20px,2.6vw,30px)/1.3 Nunito,sans-serif}
 .qx{grid-column:1/-1}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,34px);margin-top:clamp(22px,3vw,34px)}
 @media(max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}.clock{width:56px;height:56px;font-size:24px}}
-.tile{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;min-height:86px;color:#fff;font:800 clamp(18px,2.2vw,24px)/1.25 Nunito,sans-serif;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .12s,opacity .2s}
+.tile{display:flex;align-items:center;gap:16px;text-align:left;padding:20px 24px;min-height:96px;color:#fff;font:800 clamp(18px,2.2vw,24px)/1.25 Nunito,sans-serif;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .12s,opacity .2s}
 .tile:hover{transform:translateY(-2px)}
 .tile svg{flex:none;width:40px;height:40px}
 .tile.t2{color:#13183a}
@@ -110,7 +110,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:800;min-height:44px;d
 .cnt{font:800 26px "Baloo 2",sans-serif}
 .dist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;height:120px;margin-top:14px}
 .dist div{border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-weight:800;min-height:28px;padding-top:4px}
-.ptiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;height:min(70vh,560px)}
+.ptiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:14px;height:min(70vh,560px)}
 .ptiles .tile{flex-direction:column;justify-content:center;text-align:center;min-height:0;height:100%}
 .ptiles .tile svg{width:56px;height:56px}
 .pmsg{font:800 clamp(34px,7vw,60px)/1.1 "Baloo 2",sans-serif;text-align:center}
@@ -842,15 +842,20 @@ function spoken(t){t=String(t).trim();
    .replace(/_{2,}/g,' blank ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus ').replace(/ = /g,' equals ')
    .replace(/→/g,', then ').replace(/…/g,'...').replace(/[“”]/g,'').replace(/\bsq yd\b/g,'square yards').replace(/ in\.$/,' inches').replace(/·/g,',')}
 /* reads parts in order (short pieces, so Chrome never cuts off a long one); onend runs once, even if speech fails */
-function speakAll(parts,onend,force){
+function speakAll(parts,onend,force,gap){
   let done=false,fb=0;const fin=()=>{if(done)return;done=true;clearTimeout(fb);onend&&onend()};
   if(!synth||!window.SpeechSynthesisUtterance||(!force&&cfg.voiceon!=='1')){fin();return}
-  const rate=+cfg.vrate||1,txt=parts.filter(Boolean).map(spoken);
-  fb=setTimeout(fin,txt.join(' ').length/12*1000/rate+3000);
+  const rate=+cfg.vrate||1,txt=parts.filter(Boolean).map(spoken),pause=gap||0;
+  fb=setTimeout(fin,txt.join(' ').length/12*1000/rate+txt.length*pause+3000);
+  const run=++speakRun;
   try{synth.cancel();const v=pickVoice();
-    txt.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=rate;if(i===txt.length-1){u.onend=fin;u.onerror=fin}synth.speak(u)})}catch(e){fin()}
+    const say=i=>{if(run!==speakRun)return;if(i>=txt.length){fin();return}
+      const u=new SpeechSynthesisUtterance(txt[i]);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=rate;
+      let next=false;const nx=()=>{if(next)return;next=true;setTimeout(()=>say(i+1),i<txt.length-1?pause:0)};u.onend=nx;u.onerror=nx;synth.speak(u)};
+    say(0)}catch(e){fin()}
 }
-function hush(){try{synth&&synth.cancel()}catch(e){}}
+let speakRun=0;
+function hush(){speakRun++;try{synth&&synth.cancel()}catch(e){}}
 
 /* =============== HOST =============== */
 let H=null,tick=null;
@@ -866,7 +871,7 @@ $('subj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('vsel').addEventListener('change',e=>{cfg.voice=e.target.value;store.set('q3rl-cfg',cfg);speakAll(['Hi! I will read the questions.'],null,true)});
 function vbtn(){$('vbtn').textContent=cfg.voiceon==='1'?'Voice on':'Voice off';$('vbtn').setAttribute('aria-pressed',String(cfg.voiceon==='1'))}
 $('vbtn').addEventListener('click',()=>{cfg.voiceon=cfg.voiceon==='1'?'0':'1';if(cfg.voiceon!=='1')hush();vbtn();segs()});
-$('vrep').addEventListener('click',()=>{if(!H||!H.qs||H.i<0)return;const q=H.qs[H.i];if(H.phase==='reveal')speakAll(H.revealSay,null,true);else speakAll([q.q,...q.opts.map((o,i)=>`${SHAPE_NAMES[i]}: ${String(o).replace(/[.?!]$/,'')}.`)],null,true)});
+$('vrep').addEventListener('click',()=>{if(!H||!H.qs||H.i<0)return;const q=H.qs[H.i];if(H.phase==='reveal')speakAll(H.revealSay,null,true);else speakAll([q.q,...q.opts.map((o,i)=>`${SHAPE_NAMES[i]}: ${String(o).replace(/[.?!]$/,'')}.`)],null,true,800)});
 $('num').addEventListener('input',e=>{cfg.n=+e.target.value;$('numv').textContent=cfg.n;store.set('q3rl-cfg',cfg)});
 (function(){const out=[];for(const g of [4,5]){out.push(`<div><b>Grade ${g} math</b> (new numbers every game): ${[...new Set(MATH[g].map(x=>x[0]))].join(', ')}</div>`);for(const s of ['ela','sci']){const r=BANK[g+s];out.push(`<div><b>Grade ${g} ${SUBJ[s]}</b> (${r.length} questions): ${[...new Set(r.map(x=>x[0]))].join(', ')}</div>`)}}$('stds').innerHTML=out.join('')})();
 
@@ -968,7 +973,7 @@ function nextQ(){
 function go(){
   const q=H.qs[H.i];H.phase='q';$('tiles').classList.remove('hide');$('skip').textContent='Skip timer';
   H.t0=performance.now();bcast(qMsg(q));acount();
-  if(cfg.voiceon==='1')speakAll(q.opts.map((o,i)=>`${SHAPE_NAMES[i]}: ${String(o).replace(/[.?!]$/,'')}.`));
+  if(cfg.voiceon==='1')speakAll(q.opts.map((o,i)=>`${SHAPE_NAMES[i]}: ${String(o).replace(/[.?!]$/,'')}.`),null,false,800);
   clearInterval(tick);tick=setInterval(run,100);run();
 }
 function run(){const left=Math.max(0,H.T-(performance.now()-H.t0)/1000);$('clock').textContent=Math.ceil(left);$('tbar').style.transform=`scaleX(${left/H.T})`;if(left<=0)reveal(true)}
@@ -1099,7 +1104,7 @@ function playerMsg(s,m){
 function choose(c){if(!S||S.locked)return;const b=$('ptiles').children[c];if(!b)return;S.locked=true;if(rec)rec.abort();
   [...$('ptiles').children].forEach(t=>t.classList.toggle('dim',t!==b));try{S.conn.send({t:'ans',i:S.i,c})}catch(err){S.locked=false}}
 $('ptiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)choose(+b.dataset.i)});
-const readMine=()=>{if(S&&S.cur&&S.cur.q)speakAll([S.cur.q,...(S.cur.opts||[]).map((o,i)=>`${SHAPE_NAMES[i]}: ${String(o).replace(/[.?!]$/,'')}.`)],null,true)};
+const readMine=()=>{if(S&&S.cur&&S.cur.q)speakAll([S.cur.q,...(S.cur.opts||[]).map((o,i)=>`${SHAPE_NAMES[i]}: ${String(o).replace(/[.?!]$/,'')}.`)],null,true,800)};
 $('pread').addEventListener('click',readMine);$('pwread').addEventListener('click',readMine);
 /* answer by voice: say the shape (star, moon, lightning, heart) or the answer itself */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
