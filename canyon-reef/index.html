@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canyon to Reef Expedition</title>
+<meta name="claude:search" content="A live team game for grades 4 and 5. Partners join on their own Chromebooks with a game code and a team name, then move through a Grand Canyon maze toward the Great Barrier Reef. At message stones one partner gets directions written backwards or up and down and the other partner picks the way and spells the misspelled word. A wrong spelling drops the team into a pit of fraction, multiplication, division and exponent problems and grade 5 science questions, then a new maze. The teacher controls the maze, timer, messages and teams from a dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#8c3a1c;--bg2:#5e2410;--sun:#ffc632;--card:#fff8ee;--ink:#2a1a12;--mute:#6f5446;--sea:#1aa6c4;--good:#1f9e5c;--bad:#d63c2f;--rock1:#b5502b;--rock2:#c9683a;--rock3:#9c3f22;--sand:#f3d6a4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{background:#7a2c14}
+body{margin:0;color:#fff;font:17px/1.5 Nunito,system-ui,sans-serif;background:linear-gradient(180deg,#e9773f 0%,#b44a24 40%,#7a2c14 100%) fixed;overflow-x:clip}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.hide{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(14px,3vw,30px) max(14px,4vw)}
+.wrap.wide{max-width:1400px}
+.center{text-align:center}
+.sp{flex:1}
+.note{font-size:15px;color:var(--mute)}
+.note.light{color:#ffe8d6}
+.err{color:var(--bad);font-weight:800}
+.panel{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(16px,3vw,28px);margin-top:20px;box-shadow:0 8px 0 var(--bg2)}
+.panel.tight{margin-top:0;padding:16px}
+.btn{background:var(--sun);color:#2a1a12;font-weight:800;font-size:20px;padding:10px 26px;box-shadow:0 5px 0 #c8920a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c8920a}
+.btn.sm{font-size:16px;padding:6px 16px}
+.btn:disabled{opacity:.5;cursor:default}
+.ghost{background:#fff3e4;color:var(--ink);font-weight:800;padding:6px 14px;border:2px solid #e8c9a8}
+.ghost.sm{min-height:36px;padding:4px 12px;font-size:15px}
+.ghost[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ghost.danger{color:var(--bad);border-color:#f0b4ad}
+.link{background:none;color:#7a2c14;text-decoration:underline;font-weight:800;padding:4px 6px}
+.jtop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:820px){.jtop{grid-template-columns:1fr}}
+.brand h1{font-size:clamp(38px,6.5vw,62px);text-shadow:0 3px 0 rgba(0,0,0,.2)}
+.brand p{font-size:19px;max-width:38ch;color:#fff3e4;margin:.5em 0 0}
+.hero{width:100%;max-height:300px}
+.jform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 22px;align-items:end}
+.field label,.field .lab{display:block;font-weight:800;margin-bottom:6px}
+.field input,.ctrls select,.ctrls input[type=text],#rtext{width:100%;font-size:20px;padding:8px 12px;border-radius:12px;border:2px solid #e2c4a4;background:#fff;color:var(--ink);min-height:48px}
+.rowlinks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px}
+.how{margin-top:16px}.how summary{font-weight:800;cursor:pointer}.how ol{margin:.5em 0 0;padding-left:1.3em}.how li{margin:.25em 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 26px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{background:#f7e6d2;color:var(--ink);padding:6px 14px;font-weight:800;border:2px solid transparent}
+.seg button[aria-pressed=true]{background:var(--bg);color:#fff;border-color:var(--bg2)}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+details summary{cursor:pointer;font-weight:800;margin-top:14px}
+.stdl{font-size:15px;columns:2 280px;margin-top:6px}.stdl div{break-inside:avoid;margin:3px 0}
+/* game */
+#game{display:flex;flex-direction:column;min-height:100vh;padding:10px max(10px,2vw)}
+.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.chip{background:rgba(0,0,0,.28);border-radius:999px;padding:4px 14px;font-weight:800}
+.chip.timer{font:800 22px "Baloo 2",sans-serif;background:#2a1a12;min-width:84px;text-align:center}
+.chip.timer.low{background:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.chip.timer.low{animation:none}}
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;flex:1}
+@media(max-width:760px){.gwrap{grid-template-columns:1fr}}
+.mapbox{position:relative;background:#5e2410;border-radius:18px;padding:8px;display:flex;align-items:flex-start;justify-content:center;min-height:300px}
+#cv{display:block;max-width:100%;border-radius:10px;touch-action:none}
+.mnote{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(42,26,18,.92);padding:8px 16px;border-radius:14px;font-weight:800;max-width:90%;text-align:center;pointer-events:none;transition:opacity .3s}
+.mnote:empty{opacity:0}
+.side{display:flex;flex-direction:column;gap:12px}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:6px;justify-content:center}
+.dpad button{background:var(--sun);color:#2a1a12;font-size:30px;font-weight:800;box-shadow:0 4px 0 #c8920a}
+.dpad button:active{transform:translateY(3px);box-shadow:0 1px 0 #c8920a}
+.dpad [data-d="0"]{grid-column:2}.dpad [data-d="3"]{grid-column:1;grid-row:2}.dpad [data-d="1"]{grid-column:3;grid-row:2}.dpad [data-d="2"]{grid-column:2;grid-row:3}
+.compass{text-align:center;font-weight:800;line-height:1.2;color:#ffe8d6}.compass span{display:block}
+.radio{background:#fff8ee;color:var(--ink);border-radius:16px;padding:10px 12px;border:3px dashed var(--sea)}
+.rh{font-weight:800;margin-bottom:6px}
+.key{background:rgba(0,0,0,.22);border-radius:14px;padding:10px 12px;font-size:15px;display:grid;gap:4px}
+.k{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:6px}
+.k.stone{background:#8a8f99}.k.done{background:var(--good)}.k.portal{background:var(--sea);border-radius:50%}.k.tent{background:#2f9e6a;clip-path:polygon(50% 0,100% 100%,0 100%)}
+/* overlay */
+.ov{position:fixed;inset:0;z-index:2147483002!important;background:rgba(30,12,4,.66);display:grid;place-items:center;padding:14px;z-index:50}
+.ovbox{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(16px,3vw,28px);width:min(820px,100%);max-height:94vh;overflow:auto;box-shadow:0 10px 0 var(--bg2)}
+.ovbox.small{width:min(460px,100%)}
+.ovbox.pit{background:#2b1b3d;color:#fff;box-shadow:0 10px 0 #120a1c}
+.ovbox.pit .note{color:#d9c8f0}
+.ovhead{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.ovhead h2{font-size:clamp(26px,4vw,36px)}
+.role{background:var(--sea);color:#fff;border-radius:12px;padding:8px 14px;font-weight:800;margin:6px 0 12px;font-size:18px}
+.role.w{background:#7a4fd6}
+.code{background:#3b2417;color:#ffe9c7;border-radius:16px;padding:14px;font:800 clamp(20px,3vw,28px)/1.3 "Courier New",ui-monospace,monospace;letter-spacing:.06em;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start;justify-content:center;margin:10px 0}
+.code .cw{white-space:nowrap}
+.code .cw.back{border-bottom:3px dotted #ffb26b}
+.vcol{display:inline-flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.07);border-radius:10px;padding:4px 8px;line-height:.92;font-size:.82em;letter-spacing:0}
+.vcol b{display:block}
+.vcol i{font-style:normal;color:#ffb26b;font-size:.55em;line-height:1.3;white-space:nowrap}
+.vcol.up{flex-direction:column}
+.dirs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.dirs button{background:var(--sun);font-size:22px;font-weight:800;padding:8px 20px;box-shadow:0 4px 0 #c8920a;color:#2a1a12}
+.plain{display:flex;flex-wrap:wrap;gap:8px;font-size:clamp(20px,3vw,26px);margin:12px 0}
+.plain button{background:#f3e3cf;color:var(--ink);font-weight:800;padding:4px 12px;border:2px solid #e2c4a4;font-size:inherit}
+.plain button.hit{background:#ffe08a;border-color:#c8920a}
+.plain span{padding:4px 2px;font-weight:700}
+.spell{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spell input{font-size:26px;padding:8px 12px;border-radius:12px;border:3px solid #7a4fd6;min-height:52px;width:min(320px,100%)}
+.fb{margin-top:12px;font-weight:800;min-height:1.5em}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.pitq{font-size:clamp(20px,3vw,26px);font-weight:800;margin:10px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.opts button{background:#fff;color:#2b1b3d;font-weight:800;font-size:20px;text-align:left;padding:12px 16px;border:3px solid #b79be0}
+.opts button b{display:inline-block;width:1.6em;color:#7a4fd6}
+.pbar{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.pbar i{width:26px;height:10px;border-radius:6px;background:#53406e}.pbar i.on{background:#ffc632}.pbar i.now{background:#fff}
+.pitart{width:100%;max-height:120px}
+.wordtip{background:#fff3c4;color:#2a1a12;border-radius:12px;padding:8px 12px;font-weight:800;margin-bottom:8px}
+/* reef */
+#reef{min-height:100vh;background:linear-gradient(180deg,#36c9de,#0a5f8c)}
+.reefart{display:block;width:min(900px,100%);margin:0 auto}
+.big1{font-size:clamp(34px,6vw,58px);margin-top:12px}
+.lead{font-size:21px;font-weight:800}
+.cover{position:fixed;inset:0;z-index:2147483002!important;background:rgba(30,12,4,.78);display:grid;place-items:center;text-align:center;z-index:40;padding:20px}
+.cmsg{font:800 clamp(32px,6vw,54px) "Baloo 2",sans-serif}
+.cover p{font-size:20px;max-width:34ch;margin:8px auto}
+/* teacher */
+.dtop{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.dtop{grid-template-columns:1fr}}
+.howjoin{background:rgba(0,0,0,.25);border-radius:20px;padding:14px;text-align:center;font-weight:800}
+.codebig{font:800 clamp(44px,6vw,64px) "Baloo 2",sans-serif;letter-spacing:.08em;color:var(--sun)}
+.ctrls{background:rgba(0,0,0,.25);border-radius:20px;padding:12px 14px;display:grid;gap:10px}
+.crow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ctrls label{font-weight:800;display:flex;gap:6px;align-items:center}
+.ctrls select{width:auto;font-size:16px;min-height:40px;padding:4px 8px}
+#rtext{width:min(280px,100%);font-size:16px;min-height:40px}
+.dmain{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:1000px){.dmain{grid-template-columns:1fr}}
+.phead{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid #ecd6bd;text-align:left;vertical-align:middle}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+td .acts{display:flex;flex-wrap:wrap;gap:4px}
+td .acts button{min-height:32px;padding:2px 8px;font-size:13px;border-radius:9px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:4px}.dot.on{background:var(--good)}
+.where{font-weight:800}.where.pit{color:#7a4fd6}.where.reef{color:var(--sea)}.where.stone{color:#b5502b}
+tr.watching{background:#fff0d2}
+#hcv{display:block;width:100%;border-radius:12px;background:#5e2410}
+.status{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#2a1a12;color:#fff;padding:8px 16px;border-radius:12px;font-weight:800;z-index:70}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){var go=function(){try{if(r==="ok"){if(window.ECWatch.note)window.ECWatch.note(APP,"teacher code used (teacher mode on)")}else window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-tmode";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  /* Teacher mode: the teacher code opens EVERY app on this browser for 1 hour (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
+  var TEACH_UNTIL="echols-classgate-tmode-until";function teachLs(){var u=+(lsGet(TEACH_UNTIL)||0);if(u-Date.now()>36e5){u=Date.now()+36e5;lsSet(TEACH_UNTIL,String(u))}if(u&&TRESET&&u-36e5<TRESET){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);u=0}return u>Date.now()}
+  /* Sign out everywhere: teacher mode started before "teacherReset" in /classgate.json ends on every computer */
+  var TRESET=+(lsGet("echols-classgate-treset")||0);
+  function teacher(){return teachLs()||ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();if(teachLs()){b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>Teacher mode · all apps</span><button type="button">Turn off</button>';b.querySelector("button").onclick=function(){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);location.reload()};document.body.appendChild(b);return}var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><span class="cg-small">Mr. Echols: type your teacher code here to open every app.</span><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      /* the teacher code typed in the name box turns on teacher mode for every app (same as Teacher preview) */
+      if(/^\d{3,8}$/.test(raw)){busy=true;checkCode(raw).then(function(r){busy=false;if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}o.querySelector("#cg-name").value="";msg.textContent=CODE_MSG[r]||"That code is not right."});return}
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  /* Kick out (Control Center → Kick out): classgate.json "kick" = {"firstname": until-time, "*": until-time for everyone}.
+     A kicked student is signed out of every app and can't sign back in until that time. Mr. Echols (teacher preview) is never kicked. */
+  var KICK={}, KICKED_KEY="echols-classgate-kicked";
+  function kickUntil(n){var f=first(n),now=Date.now(),u=0;if(!f)return 0;[KICK["*"],KICK[f]].forEach(function(t){t=+t||0;if(t>now&&t>u)u=t});return u}
+  function kickCheck(){if(teacher()||demoOn())return false;
+    var names=[ssGet(NAME_KEY),current,ssGet(KICKED_KEY)].concat(saved(),watched()),u=0,who="";
+    for(var i=0;i<names.length;i++){var t=kickUntil(names[i]);if(t>u){u=t;who=names[i]}}
+    if(!u){if(shown==="kicked"){ssSet(KICKED_KEY,null);location.reload()}return false}
+    if(shown!=="kicked"){shown="kicked";ssSet(KICKED_KEY,who);ssSet(NAME_KEY,null);try{clearSaved()}catch(e){}current="";
+      var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
+      var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
+    return true}
+  /* Pause (Control Center → Pause everyone): {"*" or app folder: time paused} in /classgate.json; a pause older than 12 hours is ignored.
+     The Paused screen sits on top of the app and lifts by itself, so nothing the student was doing is lost. */
+  var PAUSE={},OWN_PAUSE=["math-module-review","tomb-of-world-treasures"];
+  function pzLive(t){t=+t||0;return t>0&&Date.now()-t<43200000}
+  function pausedNow(){if(teacher()||demoOn()||OWN_PAUSE.indexOf(APP)>-1)return false;return pzLive(PAUSE["*"])||pzLive(PAUSE[APP])||(!!BOOK&&pzLive(PAUSE[APP+":"+BOOK]))}
+  function pzBlock(e){if(document.getElementById("cg-pz")){e.preventDefault();e.stopImmediatePropagation()}}
+  function pauseCheck(){var p=document.getElementById("cg-pz"),on=pausedNow();
+    if(on&&!p){p=document.createElement("div");p.id="cg-pz";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-live","assertive");
+      p.innerHTML='<div class="cg-card"><div style="font-size:3rem;line-height:1" aria-hidden="true">⏸️</div><h2>Paused</h2><p><b>Mr. Echols paused the apps.</b> Eyes up front, please!</p><p class="cg-saved">✅ Your work is saved. This screen goes away by itself when Mr. Echols starts the apps again.</p></div>';
+      document.body.appendChild(p);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}
+      Array.prototype.forEach.call(document.querySelectorAll("audio,video"),function(m){try{m.pause()}catch(x){}});try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(x){}}
+    else if(!on&&p)p.remove()}
+  function sweep(){pauseCheck();if(locked)return;if(kickCheck())return;
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      var tr=+j.teacherReset||0;if(tr!==TRESET){var was=teachLs();TRESET=tr;lsSet("echols-classgate-treset",String(tr));if(was&&!teachLs()){location.reload();return}}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};PAUSE=(j.pause&&typeof j.pause==="object")?j.pause:{};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    ["keydown","keypress","click","submit","input","pointerdown","mousedown","touchstart"].forEach(function(t){document.addEventListener(t,pzBlock,true)});
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,15000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Canyon to Reef Expedition" data-subject="ela" data-tags="Grades 4–5|Live team game|Reading|Spelling|Math|Science"></script>
+</head><body>
+
+<main id="join" class="wrap scr">
+ <div class="jtop">
+  <div class="brand">
+   <h1>Canyon to Reef Expedition</h1>
+   <p>Team up with a partner. Crack coded messages to find your way out of the Grand Canyon maze and reach the Great Barrier Reef.</p>
+  </div>
+  <svg class="hero" viewBox="0 0 400 250" aria-hidden="true">
+   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a5a"/></linearGradient>
+   <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc6d8"/><stop offset="1" stop-color="#0b6d9a"/></linearGradient></defs>
+   <rect width="400" height="250" rx="22" fill="url(#sky)"/>
+   <circle cx="300" cy="62" r="26" fill="#fff3c4"/>
+   <path d="M0 110h70v20h40v-28h50v40h30v-18h40v120H0z" fill="#c8572f"/>
+   <path d="M0 140h80v14h60v-10h70v20h20v86H0z" fill="#a8401f"/>
+   <path d="M0 178h120v10h80v62H0z" fill="#7d2f17"/>
+   <path d="M150 250c20-30 40-46 60-52" stroke="#4fb7e0" stroke-width="9" fill="none" stroke-linecap="round"/>
+   <path d="M230 150q40-14 85 0t85 0v100H230z" fill="url(#sea)"/>
+   <g fill="#ff6f91"><path d="M270 250v-34m0 12l-12-12m12 6l12-14" stroke="#ff6f91" stroke-width="7" stroke-linecap="round"/></g>
+   <path d="M330 250v-26m0 8l10-10" stroke="#ffb03b" stroke-width="7" stroke-linecap="round"/>
+   <path d="M360 200q10-8 20 0q-10 8-20 0zm20 0l8-6v12z" fill="#ffd23f"/>
+   <path d="M290 186q8-6 16 0q-8 6-16 0zm16 0l6-5v10z" fill="#fff"/>
+   <g transform="translate(96 74)"><circle cx="0" cy="0" r="11" fill="#8d5524"/><path d="M-14-6h28l-4-8h-20z" fill="#2c7a4b"/><rect x="-9" y="10" width="18" height="22" rx="6" fill="#ffc632"/></g>
+   <g transform="translate(124 78)"><circle cx="0" cy="0" r="10" fill="#f1c27d"/><path d="M-13-5h26l-4-8h-18z" fill="#1f6fd1"/><rect x="-8" y="9" width="16" height="20" rx="6" fill="#e8513d"/></g>
+  </svg>
+ </div>
+ <section class="panel">
+  <form id="jform" class="jform">
+   <div class="field"><label for="jcode">Game code</label><input id="jcode" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="123456"></div>
+   <div class="field"><label for="jteam">Team name</label><input id="jteam" autocomplete="off" maxlength="20" placeholder="The Canyon Crew"><div class="note">You and your partner type the <b>same</b> team name.</div></div>
+   <button class="btn" id="jgo" type="submit">Join my team</button>
+   <div class="note err" id="jerr" role="status"></div>
+  </form>
+  <div class="rowlinks"><button class="link" id="practice" type="button">Practice alone (no game code)</button><button class="link" id="tohost" type="button">Mr. Echols: open the teacher dashboard</button></div>
+  <form class="jform hide" id="tform">
+   <div class="field"><label for="tcode">Teacher code</label><input id="tcode" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
+   <button class="btn" type="submit">Open dashboard</button>
+   <div class="note err" id="tmsg" role="status"></div>
+  </form>
+  <details class="how"><summary>How to play</summary>
+   <ol>
+    <li>Find a partner. Both of you join with the game code and the same team name.</li>
+    <li>Move your explorers through the canyon with the arrow keys or the arrow buttons.</li>
+    <li>Gray stones hold coded messages. One partner gets the code, written backwards or up and down. The other partner taps the way to go. <b>Talk to each other!</b></li>
+    <li>One word in every message is misspelled. Find it and spell it the right way.</li>
+    <li>Spell it wrong and your team falls into the pit. Solve math problems, then science questions, to climb out into a new maze.</li>
+    <li>Not out in 5 minutes? The canyon shifts into a new maze.</li>
+    <li>Crack every stone, then step into the blue portal to reach the Great Barrier Reef.</li>
+   </ol>
+  </details>
+ </section>
+</main>
+
+<!-- ============ STUDENT GAME ============ -->
+<main id="game" class="scr hide">
+ <div class="hud">
+  <span class="chip" id="gteam"></span>
+  <span class="chip" id="gmates"></span>
+  <span class="sp"></span>
+  <span class="chip" id="gstones" title="Message stones cracked"></span>
+  <span class="chip timer" id="gtime" title="Time left before the maze changes">5:00</span>
+ </div>
+ <div class="gwrap">
+  <div class="mapbox"><canvas id="cv" aria-label="Canyon maze. Use the arrow keys or arrow buttons to move."></canvas><div class="mnote" id="gnote" role="status" aria-live="polite"></div></div>
+  <aside class="side">
+   <div class="dpad" aria-label="Move">
+    <button data-d="0" aria-label="Move north">↑</button>
+    <button data-d="3" aria-label="Move west">←</button><button data-d="1" aria-label="Move east">→</button>
+    <button data-d="2" aria-label="Move south">↓</button>
+   </div>
+   <div class="compass" aria-hidden="true"><b>N</b><span>W ✛ E</span><b>S</b></div>
+   <div class="radio hide" id="radio"><div class="rh">📻 Radio from Mr. Echols</div><div id="rcode"></div><div class="note">Decode it with your partner.</div></div>
+   <div class="key">
+    <div><i class="k stone"></i> Message stone</div><div><i class="k done"></i> Cracked</div><div><i class="k portal"></i> Portal to the reef</div><div><i class="k tent"></i> Base camp (start)</div>
+   </div>
+   <button class="ghost" id="ghelp" type="button">Read the rules to me</button>
+  </aside>
+ </div>
+</main>
+
+<!-- stone + pit overlays -->
+<div id="ov" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="ovt">
+ <div class="ovbox" id="ovbox">
+  <div class="ovhead"><h2 id="ovt"></h2><span class="sp"></span><button class="ghost sm" id="ovread" type="button">Read to me</button></div>
+  <div id="ovbody"></div>
+ </div>
+</div>
+
+<main id="reef" class="scr hide">
+ <svg class="reefart" viewBox="0 0 600 260" aria-hidden="true">
+  <defs><linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#41d3e6"/><stop offset="1" stop-color="#075a86"/></linearGradient></defs>
+  <rect width="600" height="260" rx="24" fill="url(#sea2)"/>
+  <g opacity=".35" fill="#fff"><circle cx="80" cy="60" r="6"/><circle cx="96" cy="40" r="4"/><circle cx="520" cy="70" r="7"/><circle cx="500" cy="44" r="4"/></g>
+  <path d="M0 220q60-30 120 0t120 0t120 0t120 0t120 0v40H0z" fill="#f3d49b"/>
+  <g stroke-linecap="round" fill="none" stroke-width="12"><path d="M90 230v-70m0 30l-26-26m26 12l24-30" stroke="#ff6f91"/><path d="M470 230v-60m0 20l26-22m-26 4l-20-20" stroke="#ffb03b"/><path d="M300 230v-46m0 16l18-18" stroke="#b07cff"/></g>
+  <g><path d="M200 110q24-18 48 0q-24 18-48 0zm48 0l18-14v28z" fill="#ffd23f"/><circle cx="212" cy="106" r="3" fill="#13183a"/></g>
+  <g><path d="M380 150q18-14 36 0q-18 14-36 0zm36 0l14-10v20z" fill="#ff7a3c"/><path d="M392 140v20M402 142v16" stroke="#fff" stroke-width="4"/></g>
+  <g transform="translate(150 160)"><ellipse rx="34" ry="22" fill="#2f9e6a"/><circle cx="36" cy="-4" r="10" fill="#3fb27b"/><path d="M-30 14l-12 10M24 14l12 10M-26-14l-12-10" stroke="#3fb27b" stroke-width="8" stroke-linecap="round"/></g>
+ </svg>
+ <div class="wrap center">
+  <h1 class="big1">You reached the Great Barrier Reef!</h1>
+  <p id="reefmsg" class="lead"></p>
+  <p class="note light">Your score went to Mr. Echols. Wait here, or play another maze.</p>
+  <button class="btn" id="again" type="button">Explore a new maze</button>
+ </div>
+</main>
+
+<div id="cover" class="cover hide" role="status"><div><div class="cmsg" id="cmsg"></div><p id="csub"></p></div></div>
+
+<!-- ============ TEACHER ============ -->
+<main id="hset" class="wrap scr hide">
+ <div class="brand"><h1>Canyon to Reef Expedition</h1><p>Teacher dashboard. Set up the game, then project the game code. You can change everything while teams play.</p></div>
+ <section class="panel">
+  <div class="grid">
+   <div class="field"><span class="lab">Spelling words for</span><div class="seg" id="s-grade"><button data-v="4">Grade 4</button><button data-v="5">Grade 5</button><button data-v="mix">Mixed</button></div></div>
+   <div class="field"><span class="lab">Maze size</span><div class="seg" id="s-size"><button data-v="s">Small</button><button data-v="m">Medium</button><button data-v="l">Large</button></div></div>
+   <div class="field"><span class="lab">Minutes before the maze changes</span><div class="seg" id="s-timer"><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button></div></div>
+   <div class="field"><span class="lab">Message stones per maze</span><div class="seg" id="s-cps"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
+   <div class="field"><span class="lab">How messages are written</span><div class="seg" id="s-style"><button data-v="back">Backwards</button><button data-v="updown">Up and down</button><button data-v="mixed">Mixed</button></div></div>
+   <div class="field"><span class="lab">Where the reef portal is</span><div class="seg" id="s-exit"><button data-v="far">Far corner</button><button data-v="east">East side</button><button data-v="south">South side</button><button data-v="random">Surprise</button></div></div>
+   <div class="field"><span class="lab">Pit: math problems</span><div class="seg" id="s-math"><button data-v="1">1 of each (4)</button><button data-v="2">2 of each (8)</button></div><div class="note">Fractions, multiplication, division and exponents.</div></div>
+   <div class="field"><span class="lab">Pit: science questions</span><div class="seg" id="s-sci"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+   <div class="field" style="grid-column:1/-1"><span class="lab">Pit science topics (Quarters 1–2, NC 2023 standards)</span><div class="seg" id="s-topics"><button data-v="w">Water cycle</button><button data-v="x">Weather &amp; climate</button><button data-v="c">Matter &amp; chemical change</button><button data-v="o">Traits &amp; behaviors</button></div></div>
+   <div class="field"><span class="lab">Voice reads the directions</span><div class="seg" id="s-voice"><button data-v="1">Voice on</button><button data-v="0">Voice off</button></div><div class="note">Only you can turn it on or off. It never reads the coded message.</div></div>
+   <div class="field"><span class="lab">Teams with one player</span><div class="seg" id="s-solo"><button data-v="0">Wait for a partner</button><button data-v="1">Let them play</button></div></div>
+  </div>
+  <div class="go"><button class="btn" id="create">Create game</button><span class="note err" id="herr" role="status"></span></div>
+  <details><summary>NCDPI standards in this game</summary><div class="stdl" id="stds"></div></details>
+ </section>
+</main>
+
+<main id="hdash" class="wrap wide scr hide">
+ <div class="dtop">
+  <div class="howjoin"><div>Go to <b id="hurl"></b></div><div>Game code</div><div class="codebig" id="hcode">······</div><div class="note light">Partners type the same team name.</div></div>
+  <div class="ctrls">
+   <div class="crow"><button class="ghost" id="dpause" aria-pressed="false">Pause everyone</button><button class="ghost" id="dnew">New maze for everyone</button><button class="ghost" id="drot">Turn the maze ↻</button><span class="note light" id="drotn"></span></div>
+   <div class="crow"><label>Reef portal <select id="dexit"><option value="far">Far corner</option><option value="east">East side</option><option value="south">South side</option><option value="random">Surprise</option></select></label>
+    <label>Messages <select id="dstyle"><option value="back">Backwards</option><option value="updown">Up and down</option><option value="mixed">Mixed</option></select></label>
+    <label>Timer <select id="dtimer"><option value="3">3 min</option><option value="5">5 min</option><option value="7">7 min</option><option value="10">10 min</option></select></label>
+    <label>Stones <select id="dcps"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+    <label>Words <select id="dgrade"><option value="4">Grade 4</option><option value="5">Grade 5</option><option value="mix">Mixed</option></select></label>
+    <label><input type="checkbox" id="dvoice"> Voice reads directions</label>
+    <label><input type="checkbox" id="dsolo"> One-player teams can play</label>
+    <label><input type="checkbox" id="dlock"> Lock joining</label></div>
+   <div class="crow radio-send"><b>Send a coded direction:</b>
+    <select id="rdir" aria-label="Direction"><option value="0">north</option><option value="1">east</option><option value="2">south</option><option value="3">west</option></select>
+    <select id="rn" aria-label="Steps"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select> steps
+    <input id="rtext" maxlength="80" placeholder="or type your own message" aria-label="Your own message">
+    <select id="rto" aria-label="Send to"><option value="">All teams</option></select>
+    <button class="btn sm" id="rsend">Send</button></div>
+  </div>
+ </div>
+ <div class="dmain">
+  <section class="panel tight">
+   <div class="phead"><h2>Teams</h2><span class="note" id="tcount"></span><span class="sp"></span><button class="ghost danger sm" id="dend">End game</button></div>
+   <div class="scroll"><table><thead><tr><th>Team</th><th>Players</th><th>Where</th><th>Stones</th><th>Falls</th><th>Words</th><th>Pit</th><th>Time</th><th></th></tr></thead><tbody id="ttable"></tbody></table></div>
+   <p class="note">Watch shows a team's maze on the right. Pit drops a team into the pit. Lift out sends them to a new maze. Remove takes the team out of the game.</p>
+  </section>
+  <section class="panel tight">
+   <div class="phead"><h2 id="wtitle">Watching</h2><span class="sp"></span><select id="wsel" aria-label="Team to watch"></select></div>
+   <canvas id="hcv" aria-label="The watched team's maze"></canvas>
+   <div class="note" id="wnote"></div>
+  </section>
+ </div>
+</main>
+
+<div class="status hide" id="net"></div>
+<div id="modal" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="ovbox small"><h2 id="mt"></h2><p id="mb"></p><div id="mbtns" class="crow"></div></div></div>
+<script src="/shared/peerjs.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const fmtN=n=>Number(n).toLocaleString('en-US');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const APPNAME='Canyon to Reef Expedition';
+const PREFIX='canyonreef-live-';
+const PO=()=>Object.assign({debug:0},window.PEER_OPTS||{});
+const DIRN=['north','east','south','west'],ARW=['↑','→','↓','←'],DV=[[0,-1],[1,0],[0,1],[-1,0]];
+
+/* ================= WORDS (spelling) =================
+   Each word has misspellings and a sentence frame. {W} = the word, {GO}/{Go} = "walk 3 steps east". */
+const W4=[
+{w:'canyon',b:['canyan','cannyon','kanyon'],s:'Look down into the {W} and {GO}.'},
+{w:'river',b:['rivver','rever','rivr'],s:'The {W} is far below, so {GO}.'},
+{w:'fossil',b:['fossel','fosil','fossle'],s:'A shell {W} marks this rock. Now {GO}.'},
+{w:'layers',b:['layres','laiyers','layerz'],s:'Count the rock {W}, then {GO}.'},
+{w:'trail',b:['trayl','trale','tral'],s:'Stay on the {W} and {GO}.'},
+{w:'desert',b:['desirt','dezert','desart'],s:'The {W} sun is hot! {Go}.'},
+{w:'coral',b:['corel','corale','koral'],s:'Bright {W} waits at the reef. {Go}.'},
+{w:'ocean',b:['ocian','oshun','ocaen'],s:'The {W} is closer now. {Go}.'},
+{w:'turtle',b:['turtel','tertle','turttle'],s:'A sea {W} sent this note: {GO}.'},
+{w:'message',b:['mesage','messege','messaje'],s:'Read this {W} and {GO}.'},
+{w:'signal',b:['signle','signel','sygnal'],s:'Our {W} says to {GO}.'},
+{w:'travel',b:['travle','travil','travvel'],s:'Explorers {W} far. {Go}.'},
+{w:'water',b:['watter','wator','warter'],s:'Rushing {W} carved this path. {Go}.'},
+{w:'million',b:['milion','millon','millyon'],s:'This rock took a {W} years to form. {Go}.'},
+{w:'island',b:['iland','ilsand','islend'],s:'The reef is near an {W}. {Go}.'},
+{w:'listen',b:['lisen','lissen','listin'],s:'Stop and {W}, then {GO}.'},
+{w:'animals',b:['animels','aminals','anamals'],s:'Reef {W} are cheering for you! {Go}.'},
+{w:'explore',b:['explor','exsplore','explour'],s:'Keep going to {W} and {GO}.'},
+{w:'beautiful',b:['beutiful','beautifull','butiful'],s:'The canyon is {W}! {Go}.'},
+{w:'careful',b:['carefull','carful','cairful'],s:'Be {W} and {GO}.'},
+{w:'scientist',b:['sientist','scientest','scintist'],s:'A {W} left this clue. {Go}.'},
+{w:'family',b:['famly','familly','fambly'],s:'A {W} of fish swims by. {Go}.'}
+];
+const W5=[
+{w:'erosion',b:['errosion','erotion','erosian'],s:'Wind and water cause {W}. {Go}.'},
+{w:'sediment',b:['sedament','sedimint','sedement'],s:'Rivers carry {W} downstream. {Go}.'},
+{w:'geologist',b:['geoligist','jeologist','geologest'],s:'A {W} studies these rocks. {Go}.'},
+{w:'limestone',b:['lymestone','limestown','limstone'],s:'The top layer is {W}. {Go}.'},
+{w:'sandstone',b:['sandston','sanstone','sandstoan'],s:'Pass the red {W} cliff and {GO}.'},
+{w:'plateau',b:['plato','platteau','plataeu'],s:'Climb onto the {W} and {GO}.'},
+{w:'ancient',b:['anchient','ancent','ainshent'],s:'These {W} rocks hold clues. {Go}.'},
+{w:'ecosystem',b:['ecosistem','ekosystem','ecosytem'],s:'A reef is a busy {W}. {Go}.'},
+{w:'species',b:['speceis','spesies','speshies'],s:'Many {W} live on the reef. {Go}.'},
+{w:'Australia',b:['Austrailia','Australa','Ostralia'],s:'The reef is near {W}. {Go}.'},
+{w:'communicate',b:['comunicate','communacate','comunnicate'],s:'We {W} with codes. {Go}.'},
+{w:'telegraph',b:['telagraph','telegraf','tellegraph'],s:'Tap it out like a {W}. {Go}.'},
+{w:'satellite',b:['sattelite','satelite','satellight'],s:'A {W} sends our signal. {Go}.'},
+{w:'language',b:['langauge','languige','langwage'],s:'Signs are a {W} too. {Go}.'},
+{w:'alphabet',b:['alfabet','alphebet','alphabit'],s:'Use the {W} to decode. {Go}.'},
+{w:'through',b:['thru','throgh','thrugh'],s:'Squeeze {W} the narrow gap and {GO}.'},
+{w:'necessary',b:['neccessary','necesary','nessesary'],s:'It is {W} to {GO}.'},
+{w:'environment',b:['enviroment','environmint','envirnment'],s:'Protect the reef {W}. {Go}.'},
+{w:'temperature',b:['temprature','temperture','tempurature'],s:'The {W} drops at night. {Go}.'},
+{w:'underwater',b:['underwatter','undrwater','underwoter'],s:'An {W} world waits. {Go}.'},
+{w:'definitely',b:['definately','definitly','defenitely'],s:'You will {W} make it. {Go}.'},
+{w:'technology',b:['tecnology','technolagy','teknology'],s:'New {W} helps us talk. {Go}.'}
+];
+const rev=s=>[...s].reverse().join('');
+
+/* ================= PIT: math + science ================= */
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;if(d===1)return ''+n;if(n>d){const w=Math.floor(n/d);return `${w} ${n%d}/${d}`}return `${n}/${d}`};
+function mq(kind,std,q,a,ws,why){a=''+a;const seen=new Set([a]),w=[];for(const x of ws){const t=''+x;if(t&&!seen.has(t)&&!/NaN|undefined|-/.test(t)){seen.add(t);w.push(t)}if(w.length===3)break}
+  let k=0;while(w.length<3&&k++<50){const t=''+(parseInt(a.replace(/\D/g,''))+R(1,9));if(!seen.has(t)){seen.add(t);w.push(t)}}
+  const opts=shuf([a,...w]);return {kind,std,q,opts,ci:opts.indexOf(a),why}}
+const MATH={
+frac(g){
+  if(g==='4'||(g==='mix'&&Math.random()<.5)){const d=P([3,4,5,6,8,10,12]),a=R(1,d-1),b=R(1,d-a);
+    if(Math.random()<.5)return mq('frac','NC.4.NF.3',`${a}/${d} + ${b}/${d} = ?`,`${a+b}/${d}`,[`${a+b}/${d*2}`,`${a+b+1}/${d}`,`${a*b}/${d}`,`${Math.abs(a-b)||1}/${d}`],`The denominators match, so add the numerators: ${a} + ${b} = ${a+b}. Keep the denominator ${d}.`);
+    const n=R(2,6),x=R(1,d-1);return mq('frac','NC.4.NF.4',`${n} × ${x}/${d} = ?`,`${n*x}/${d}`,[`${n*x}/${n*d}`,`${x}/${n*d}`,`${n+x}/${d}`,`${n*x+1}/${d}`],`Multiply the numerator by ${n}: ${n} × ${x} = ${n*x}. The denominator stays ${d}.`)}
+  if(Math.random()<.6){const pr=P([[2,3],[2,4],[3,4],[2,5],[3,6],[4,8],[2,6],[3,5],[4,6]]),[d1,d2]=pr,a=R(1,d1-1),b=R(1,d2-1),L=d1*d2/gcd(d1,d2),num=a*L/d1+b*L/d2;
+    return mq('frac','NC.5.NF.1',`${a}/${d1} + ${b}/${d2} = ?`,fr(num,L),[`${a+b}/${d1+d2}`,`${a+b}/${L}`,fr(num+1,L),fr(a*b,d1*d2)],`Make like denominators: ${a}/${d1} = ${a*L/d1}/${L} and ${b}/${d2} = ${b*L/d2}/${L}. Add the numerators to get ${num}/${L}${fr(num,L)!==num+'/'+L?' = '+fr(num,L):''}.`)}
+  const d=P([3,4,5,6,8]),x=R(1,d-1),n=d*R(2,6);return mq('frac','NC.5.NF.4',`${x}/${d} of ${n} = ?`,n/d*x,[n/d,n*x,n/x|0,n/d*x+d],`Divide ${n} into ${d} equal groups: ${n} ÷ ${d} = ${n/d}. Take ${x} of them: ${n/d} × ${x} = ${n/d*x}.`)},
+mult(g){
+  let a,b;if(g==='4'){a=R(23,98);b=R(3,9)}else if(g==='5'){a=R(102,489);b=R(12,48)}else{a=R(23,299);b=R(4,29)}
+  const p=a*b,t=Math.floor(b/10),o=b%10;
+  return mq('mult',b<10?'NC.4.NBT.5':'NC.5.NBT.5',`${fmtN(a)} × ${b} = ?`,fmtN(p),[fmtN(t?a*o+a*t:p+10),fmtN(p+100),fmtN(p-a),fmtN(p+b)],b<10?`Break it apart: ${a-a%10} × ${b} = ${(a-a%10)*b} and ${a%10} × ${b} = ${a%10*b}. Add them: ${fmtN(p)}.`:`Multiply by the ones (${a} × ${o} = ${fmtN(a*o)}) and by the tens (${a} × ${t*10} = ${fmtN(a*t*10)}). Add them: ${fmtN(p)}.`)},
+div(g){
+  if(g==='4'||(g==='mix'&&Math.random()<.5)){const d=R(3,9),q=R(Math.ceil(100/d),Math.floor(999/d));return mq('div','NC.4.NBT.6',`${d*q} ÷ ${d} = ?`,q,[q+1,q-1,q+10,q*10],`Think: ${d} × ? = ${d*q}. ${d} × ${q} = ${d*q}, so the answer is ${q}.`)}
+  const d=R(12,35),q=R(24,R(60,280));return mq('div','NC.5.NBT.6',`${fmtN(d*q)} ÷ ${d} = ?`,fmtN(q),[fmtN(q+1),fmtN(q-1),fmtN(q+10),fmtN(q*10)],`Check with multiplication: ${d} × ${q} = ${fmtN(d*q)}, so ${fmtN(d*q)} ÷ ${d} = ${q}.`)},
+exp(g){
+  const t=R(0,4),n=R(2,5);
+  if(t===0)return mq('exp','NC.5.NBT.2',`10${'⁰¹²³⁴⁵⁶'[n]} = ?`,fmtN(10**n),[fmtN(10**(n-1)),fmtN(10**(n+1)),fmtN(10*n),fmtN(n*n)],`The exponent ${n} means ${n} tens multiplied: ${Array(n).fill(10).join(' × ')} = ${fmtN(10**n)}. That's a 1 with ${n} zeros.`);
+  if(t===1){const x=R(2,9);return mq('exp','NC.5.NBT.2',`${x} × 10${'⁰¹²³⁴⁵⁶'[n]} = ?`,fmtN(x*10**n),[fmtN(x*10**(n-1)),fmtN(x*10**(n+1)),fmtN(x*n*10),fmtN(x+10**n)],`10${'⁰¹²³⁴⁵⁶'[n]} = ${fmtN(10**n)}. ${x} × ${fmtN(10**n)} = ${fmtN(x*10**n)}. The ${x} moves ${n} places to the left.`)}
+  if(t===2){const x=R(11,99)/10;const k=R(1,3);const ans=+(x*10**k).toFixed(2);return mq('exp','NC.5.NBT.2',`${x} × 10${'⁰¹²³'[k]} = ?`,fmtN(ans),[fmtN(+(x*10**(k-1)).toFixed(2)),fmtN(+(x*10**(k+1)).toFixed(2)),fmtN(+(x+10**k).toFixed(1))],`Multiplying by 10${'⁰¹²³'[k]} moves each digit ${k} place${k>1?'s':''} to the left: ${x} becomes ${fmtN(ans)}.`)}
+  if(t===3)return mq('exp','NC.5.NBT.2',`Which is the same as ${Array(n).fill(10).join(' × ')}?`,`10${'⁰¹²³⁴⁵⁶'[n]}`,[`${n} × 10`,`10${'⁰¹²³⁴⁵⁶'[n-1]}`,`${n}¹⁰`,`10${'⁰¹²³⁴⁵⁶'[n+1]}`],`Count the tens being multiplied: there are ${n}, so it's 10 with an exponent of ${n}.`);
+  const b=R(2,5),e=b<4?R(2,3):2;return mq('exp','Exponents',`${b}${'⁰¹²³'[e]} = ?`,b**e,[b*e,b+e,b**e+b,b**(e+1)],`${b}${'⁰¹²³'[e]} means ${Array(e).fill(b).join(' × ')} = ${b**e}. It is not ${b} × ${e}.`)}
+};
+/* Grade 5 science, Quarters 1–2 (NC 2023 standards). [topic, standard, question, options, correct, why] */
+const SCI=[
+["w","ESS.5.1.4","What gives the water cycle the energy it needs to keep going?",["The sun","The moon","Ocean waves","The wind"],0,"The sun's energy heats water so it evaporates. Without that energy the cycle would stop."],
+["w","ESS.5.1.4","Water vapor high in the sky cools and forms tiny droplets that make a cloud. What is this step called?",["Evaporation","Condensation","Precipitation","Transpiration"],1,"Condensation is when a gas cools and turns back into a liquid."],
+["w","ESS.5.1.4","On a hot, humid day, water droplets form on the outside of a glass of ice water. Where did the water come from?",["It leaked through the glass","Water vapor in the air condensed on the cold glass","The ice melted through the glass","The glass made water"],1,"Warm air touching the cold glass cools, and its water vapor condenses into drops."],
+["w","ESS.5.1.4","Two puddles are the same size. One is in the sun and one is in the shade. Which dries first and why?",["The shady one, because it is cooler","The sunny one, because the sun's energy speeds up evaporation","Both at the same time","Neither will dry"],1,"More energy from the sun means faster evaporation."],
+["w","ESS.5.1.4","Which list shows the water cycle in order?",["Precipitation, evaporation, collection, condensation","Evaporation, condensation, precipitation, collection","Condensation, collection, evaporation, precipitation","Collection, precipitation, condensation, evaporation"],1,"Water evaporates, condenses into clouds, falls as precipitation, and collects."],
+["w","ESS.5.1.4","A plant gives off water vapor through its leaves. This is called",["transpiration","precipitation","condensation","collection"],0,"Transpiration is evaporation from plants."],
+["x","ESS.5.1.2","Which tool measures air pressure?",["Thermometer","Anemometer","Barometer","Rain gauge"],2,"A barometer measures air pressure. An anemometer measures wind speed."],
+["x","ESS.5.1.2","The air pressure is falling quickly, humidity is 90%, and tall cumulonimbus clouds are building. What is most likely?",["Clear skies","Thunderstorms","A cold, dry day","Snow"],1,"Falling pressure plus moist air and cumulonimbus clouds usually means storms."],
+["x","ESS.5.1.2","Data: Monday 30.2 in pressure, 40% humidity. Tuesday 29.9 in, 70%. Wednesday 29.6 in, 95%. Which day is most likely to have rain?",["Monday","Tuesday","Wednesday","All the same"],2,"Wednesday has the lowest pressure and the most moisture in the air."],
+["x","ESS.5.1.2","What usually happens after a cold front passes?",["It gets warmer and more humid","It gets cooler and drier","A hurricane forms","Nothing changes"],1,"Cold, drier air moves in behind a cold front."],
+["x","ESS.5.1.2","How is a hurricane different from a tornado?",["A hurricane forms over warm ocean water and is much larger","A hurricane forms over land and lasts minutes","A tornado is hundreds of miles wide","They are the same thing"],0,"Hurricanes form over warm oceans, are huge and last days. Tornadoes are small and short-lived."],
+["x","ESS.5.1.3","How does the Gulf Stream affect North Carolina?",["It makes the coast colder in winter","It carries warm water past the coast, giving milder winters and fuel for hurricanes","It causes earthquakes","It stops all rain"],1,"The Gulf Stream is a warm current. It warms the coast and can strengthen hurricanes."],
+["x","ESS.5.1.1","On a normal sunny day, when is the temperature usually highest?",["Sunrise","Midafternoon","Midnight","Just before sunrise"],1,"The ground keeps heating up after noon, so the warmest time is usually midafternoon."],
+["x","ESS.5.1.1","Why are summers in North Carolina hotter than winters?",["Earth is closer to the sun","The sun's rays are more direct and days are longer","The ocean is warmer","There are more clouds"],1,"Direct rays and longer days give more energy to the ground and air."],
+["x","ESS.5.1","Which statement describes climate, not weather?",["It is raining right now","It will be windy tomorrow","Mebane usually has hot, humid summers","A storm is coming tonight"],2,"Climate is the usual pattern over many years. The others describe weather."],
+["c","PS.5.1.2","Which is a chemical change?",["Ice melting","An iron nail rusting","Paper being cut","Sugar dissolving"],1,"Rust is a new substance. The others make no new substance."],
+["c","PS.5.1.1","Baking soda and vinegar weigh 200 g in a sealed bag. They fizz and the bag puffs up. What does the bag weigh now?",["Less than 200 g","200 g","More than 200 g","0 g"],1,"In a sealed bag nothing escapes, so the total weight stays the same."],
+["c","PS.5.1.1","The same mix weighed 300 g in an open cup, and 296 g after fizzing. What best explains this?",["Matter was destroyed","The gas that formed escaped into the air","The scale broke","The vinegar got lighter"],1,"The matter still exists. Some left the cup as a gas."],
+["c","PS.5.1.2","Which is the best evidence that a new substance formed?",["The material changed shape","Bubbles formed and the mix got colder when two liquids were combined","The material was cut in half","Water froze"],1,"Gas forming on its own and a temperature change are signs of a chemical change."],
+["c","PS.5.1.2","Salt is stirred into water until you can't see it. How can you get the salt back?",["You can't, it's gone","Let the water evaporate","Freeze it","Shake it"],1,"Dissolving is physical. When the water evaporates, the salt is left behind."],
+["c","PS.5.1.3","Why do bridges have small gaps called expansion joints?",["To let rain drain","Metal expands when heated, so it needs room in hot weather","To make the bridge lighter","To slow cars down"],1,"Heating makes most materials expand. The gaps keep the bridge from buckling."],
+["c","PS.5.1.2","Which change can NOT easily be undone?",["Melting butter","Freezing juice","Burning wood","Folding paper"],2,"Burning makes ash, smoke and gases: new substances."],
+["o","PS.5.2.1","A ball rolls farther on a wooden floor than on carpet. Why?",["The floor has less friction","The carpet has less gravity","The ball is heavier on carpet","Wood pushes the ball"],0,"Smooth surfaces have less friction, so the ball slows down less."],
+["o","PS.5.2.2","A toy car travels 100 meters in 20 seconds. What is its speed?",["2,000 m/s","80 m/s","5 m/s","120 m/s"],2,"Speed = distance ÷ time. 100 ÷ 20 = 5 meters per second."],
+["o","LS.5.2.2","What is the job of a decomposer, like a mushroom?",["Make food from sunlight","Hunt other animals","Break down dead things and return nutrients to the soil","Pollinate flowers"],2,"Decomposers recycle nutrients so producers can use them again."],
+["o","LS.5.1.2","Which body system carries oxygen from the lungs to all your cells?",["Digestive","Circulatory","Skeletal","Nervous"],1,"The circulatory system (heart and blood vessels) delivers oxygen."],
+["o","LS.5.1.1","Which shows the levels of organization from smallest to largest?",["Organ, cell, tissue, system","Cell, tissue, organ, system","Tissue, cell, system, organ","System, organ, tissue, cell"],1,"Cells form tissues, tissues form organs, organs form systems."],
+["o","LS.5.3.2","Which is an inherited trait?",["A scar","Eye color","Knowing how to swim","Short hair from a haircut"],1,"Eye color is passed from parents. The others happen during life."],
+["o","LS.5.3.1","Which is an instinct?",["A dog fetching a ball","A spider spinning its first web","A child riding a bike","A parrot saying hello"],1,"Spiders aren't taught. They're born knowing how to spin webs."]
+];
+function sciQ(topics,used){let pool=SCI.filter(q=>topics.includes(q[0])&&!used.includes(q[2]));if(!pool.length)pool=SCI.filter(q=>topics.includes(q[0]));if(!pool.length)pool=SCI;
+  const q=P(pool),ord=shuf([0,1,2,3]);return {kind:'sci',std:q[1],q:q[2],opts:ord.map(i=>q[3][i]),ci:ord.indexOf(q[4]),why:q[5]}}
+
+/* ================= MAZE ================= */
+function rng(s){let a=s>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SIZES={s:[7,5],m:[9,7],l:[12,8]};
+const vcache=new Map();
+function view(mz,round){
+  const key=[mz.seed,round,mz.size,mz.exit,mz.rot,mz.cps].join('|');if(vcache.has(key))return vcache.get(key);
+  const [W,H]=SIZES[mz.size]||SIZES.m,r=rng((mz.seed+round*7919)>>>0),TW=2*W+1,TH=2*H+1;
+  const T=Array.from({length:TH},()=>Array(TW).fill(1)),vis=Array.from({length:H},()=>Array(W).fill(false));
+  const st=[[0,0]];vis[0][0]=true;T[1][1]=0;
+  while(st.length){const [x,y]=st[st.length-1],nb=[];
+    for(let d=0;d<4;d++){const nx=x+DV[d][0],ny=y+DV[d][1];if(nx>=0&&ny>=0&&nx<W&&ny<H&&!vis[ny][nx])nb.push(d)}
+    if(!nb.length){st.pop();continue}
+    const d=nb[Math.floor(r()*nb.length)],nx=x+DV[d][0],ny=y+DV[d][1];vis[ny][nx]=true;T[2*y+1+DV[d][1]][2*x+1+DV[d][0]]=0;T[2*ny+1][2*nx+1]=0;st.push([nx,ny])}
+  let loops=Math.floor(W*H/10),g=0;
+  while(loops>0&&g++<600){const x=1+Math.floor(r()*(TW-2)),y=1+Math.floor(r()*(TH-2));if(T[y][x]===1&&((x%2===0&&y%2===1)||(x%2===1&&y%2===0))){T[y][x]=0;loops--}}
+  let ex;
+  if(mz.exit==='east')ex=[W-1,H>>1];else if(mz.exit==='south')ex=[W>>1,H-1];
+  else if(mz.exit==='random'){const er=rng((mz.seed*31+round*101+7)>>>0),o=[];for(let x=0;x<W;x++)for(let y=0;y<H;y++)if((x===W-1||y===H-1)&&x+y>=(W+H)/2)o.push([x,y]);ex=o[Math.floor(er()*o.length)]}
+  else ex=[W-1,H-1];
+  const path=bfs(T,W,H,[0,0],ex);
+  const n=Math.max(1,Math.min(mz.cps,path.length-3)),stones=[];
+  for(let k=1;k<=n;k++){const i=Math.round(k*(path.length-1)/(n+1));if(!stones.includes(i)&&i>0&&i<path.length-1)stones.push(i)}
+  const v={W,H,T,TW,TH,ex,path,stones,rot:((mz.rot%4)+4)%4};
+  if(vcache.size>60)vcache.clear();vcache.set(key,v);return v}
+const open=(v,x,y,d)=>v.T[2*y+1+DV[d][1]][2*x+1+DV[d][0]]===0;
+function bfs(T,W,H,s,e){const prev={},q=[s],k=p=>p[0]+','+p[1];prev[k(s)]=null;
+  while(q.length){const p=q.shift();if(p[0]===e[0]&&p[1]===e[1])break;
+    for(let d=0;d<4;d++){if(T[2*p[1]+1+DV[d][1]][2*p[0]+1+DV[d][0]])continue;const n=[p[0]+DV[d][0],p[1]+DV[d][1]];if(!(k(n) in prev)){prev[k(n)]=p;q.push(n)}}}
+  const out=[];let c=e;while(c){out.unshift(c);c=prev[k(c)]}return out}
+/* base (unturned) tile → screen tile, turned clockwise rot times */
+function toScr(x,y,w,h,r){for(let i=0;i<r;i++){[x,y]=[h-1-y,x];[w,h]=[h,w]}return [x,y,w,h]}
+function cellScr(v,c){const [x,y]=toScr(2*c[0]+1,2*c[1]+1,v.TW,v.TH,v.rot);return [x,y]}
+/* the leg of the path that starts at path index i, in screen directions */
+function leg(v,i){const p=v.path;if(i>=p.length-1)return null;const dir=a=>DV.findIndex(d=>d[0]===p[a+1][0]-p[a][0]&&d[1]===p[a+1][1]-p[a][1]);
+  const d0=dir(i);let n=1;while(i+n<p.length-1&&dir(i+n)===d0)n++;return {d:(d0+v.rot)%4,n}}
+
+/* ================= DRAWING ================= */
+const SKIN=['#8d5524','#f1c27d','#c68642','#5c3a21'];
+function drawMaze(cv,v,st,opt={}){
+  const [,,SW,SH]=toScr(0,0,v.TW,v.TH,v.rot);
+  const box=cv.parentElement,maxW=(opt.w||box.clientWidth-16),maxH=opt.h||Math.max(260,window.innerHeight-Math.max(0,box.getBoundingClientRect().top)-28);
+  const ts=Math.max(8,Math.floor(Math.min(maxW/SW,maxH/SH))),dpr=window.devicePixelRatio||1;
+  cv.width=SW*ts*dpr;cv.height=SH*ts*dpr;cv.style.width=SW*ts+'px';cv.style.height=SH*ts+'px';
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const band=['#b5502b','#c9683a','#9c3f22','#d7814a','#a8471f'];
+  for(let y=0;y<v.TH;y++)for(let x=0;x<v.TW;x++){const [sx,sy]=toScr(x,y,v.TW,v.TH,v.rot);
+    if(v.T[y][x]){c.fillStyle=band[Math.floor(sy/2)%band.length];c.fillRect(sx*ts,sy*ts,ts+.5,ts+.5);
+      c.fillStyle='rgba(0,0,0,.12)';c.fillRect(sx*ts,sy*ts+ts*.72,ts+.5,ts*.28)}
+    else{c.fillStyle=(sx+sy)%2?'#f3d6a4':'#efcf98';c.fillRect(sx*ts,sy*ts,ts+.5,ts+.5)}}
+  const ctr=cell=>{const [x,y]=cellScr(v,cell);return [(x+.5)*ts,(y+.5)*ts]};
+  /* base camp */
+  {const [x,y]=ctr([0,0]);c.fillStyle='#2f9e6a';c.beginPath();c.moveTo(x,y-ts*.42);c.lineTo(x+ts*.45,y+ts*.36);c.lineTo(x-ts*.45,y+ts*.36);c.fill();c.fillStyle='#1d6b46';c.beginPath();c.moveTo(x,y-ts*.1);c.lineTo(x+ts*.14,y+ts*.36);c.lineTo(x-ts*.14,y+ts*.36);c.fill()}
+  /* portal */
+  {const [x,y]=ctr(v.ex),solvedAll=st&&v.stones.every(i=>st.solved.includes(i));const g=c.createRadialGradient(x,y,2,x,y,ts*.5);
+    g.addColorStop(0,'#c9f6ff');g.addColorStop(.6,'#1aa6c4');g.addColorStop(1,'#075a86');c.fillStyle=g;c.beginPath();c.arc(x,y,ts*.46,0,7);c.fill();
+    c.strokeStyle=solvedAll?'#fff':'rgba(255,255,255,.35)';c.lineWidth=Math.max(2,ts*.08);c.beginPath();c.arc(x,y,ts*.28,.4,5.6);c.stroke();
+    if(!solvedAll){c.fillStyle='#2a1a12';c.font=`800 ${Math.round(ts*.42)}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.fillText('🔒',x,y+1)}}
+  /* stones */
+  for(const i of v.stones){const [x,y]=ctr(v.path[i]),done=st&&st.solved.includes(i);
+    c.fillStyle=done?'#1f9e5c':'#8a8f99';c.beginPath();c.moveTo(x-ts*.3,y+ts*.38);c.lineTo(x-ts*.26,y-ts*.2);c.quadraticCurveTo(x,y-ts*.5,x+ts*.26,y-ts*.2);c.lineTo(x+ts*.3,y+ts*.38);c.fill();
+    c.fillStyle='#fff';c.font=`800 ${Math.round(ts*.4)}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.fillText(done?'✓':'✉',x,y+ts*.06)}
+  /* team(s) */
+  const teams=opt.teams||(st?[st]:[]);
+  for(const t of teams){if(!t.pos)continue;const [x,y]=ctr(t.pos);kids(c,x,y,ts);
+    if(opt.label){c.fillStyle='rgba(42,26,18,.85)';c.font=`800 ${Math.max(11,Math.round(ts*.35))}px Nunito`;c.textAlign='center';c.fillText(t.name,x,y-ts*.6)}}
+}
+function kids(c,x,y,ts){const s=ts/40;[[-8,0,1,'#2c7a4b','#ffc632'],[8,1,0,'#1f6fd1','#e8513d']].forEach(([dx,sk,_,hat,shirt],i)=>{
+  const kx=x+dx*s,ky=y+2*s;c.fillStyle=shirt;c.beginPath();c.roundRect?c.roundRect(kx-6*s,ky+2*s,12*s,13*s,4*s):c.rect(kx-6*s,ky+2*s,12*s,13*s);c.fill();
+  c.fillStyle=SKIN[i?1:0];c.beginPath();c.arc(kx,ky-5*s,7.5*s,0,7);c.fill();
+  c.fillStyle=hat;c.fillRect(kx-10*s,ky-11*s,20*s,3*s);c.fillRect(kx-6*s,ky-15*s,12*s,5*s);
+  c.fillStyle='#2a1a12';c.beginPath();c.arc(kx-2.5*s,ky-5*s,1.2*s,0,7);c.arc(kx+2.5*s,ky-5*s,1.2*s,0,7);c.fill()})}
+
+/* coded text: tokens [{w,k}] k = back | down | up | plain | whole */
+function encode(text,style,grade){
+  const words=text.split(' ');
+  if(style==='back'){if(grade==='4')return words.map(w=>({w:rev(w),k:'back'}));return [{w:rev(text),k:'whole'}]}
+  if(style==='updown')return words.map((w,i)=>({w,k:i%2?'up':'down'}));
+  const kinds=grade==='4'?['back','down','up','plain']:['back','down','up'];
+  return words.map(w=>({w,k:P(kinds)}));
+}
+function codeHTML(tok){return tok.map(t=>{
+  if(t.k==='whole')return `<span class="cw">${esc(t.w)}</span>`;
+  if(t.k==='back'||t.k==='plain')return `<span class="cw${t.k==='back'?' back':''}">${esc(t.w)}</span>`;
+  const L=[...(t.k==='up'?rev(t.w):t.w)].map(ch=>`<b>${esc(ch)}</b>`).join('');
+  return t.k==='up'?`<span class="vcol up">${L}<i>↑ read up</i></span>`:`<span class="vcol"><i>↓ read down</i>${L}</span>`}).join('')}
+function makeMessage(dir,n,grade){
+  const bank=grade==='5'?W5:grade==='4'?W4:(Math.random()<.5?W4:W5),e=P(bank),bad=P(e.b);
+  const go=`walk ${n} ${n===1?'step':'steps'} ${DIRN[dir]}`;
+  const frame=e.s.replace('{GO}',go).replace('{Go}',cap(go));
+  const toks=frame.split(' '),bi=toks.findIndex(t=>t.includes('{W}'));
+  return {word:e.w,bad,badIdx:bi,shown:toks.map(t=>t.replace('{W}',bad)),plain:toks.map(t=>t.replace('{W}',e.w)).join(' ')}}
+
+/* ================= SPEECH ================= */
+let voice=null;function loadVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/female|samantha|google us/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+try{speechSynthesis.onvoiceschanged=loadVoice;loadVoice()}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+let ac=null;function tone(fs,dur=.1){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);t+=dur*.9}}catch(e){}}
+
+const screens=['join','game','reef','hset','hdash'];
+function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
+function net(t){$('net').textContent=t;$('net').classList.toggle('hide',!t)}
+function modal(title,body,btns){$('mt').textContent=title;$('mb').textContent=body;$('mbtns').innerHTML='';
+  for(const [label,fn,cls] of btns){const b=document.createElement('button');b.className=cls||'ghost';b.textContent=label;b.onclick=()=>{$('modal').classList.add('hide');fn&&fn()};$('mbtns').appendChild(b)}
+  $('modal').classList.remove('hide');$('mbtns').firstChild&&$('mbtns').firstChild.focus()}
+
+/* ======================================================================
+   HOST (teacher's computer). The host runs the whole game: every team's
+   maze, stones, pit and timer. Students' Chromebooks just show it.
+   ====================================================================== */
+let H=null;
+const DEF={grade:'5',size:'m',timer:'5',cps:'3',style:'mixed',exit:'far',math:'1',sci:'3',topics:['w','x','c','o'],solo:'0',voice:'1'};
+let cfg=Object.assign({},DEF,store.get('canyonreef-cfg',{}));
+function newHost(ui){return {ui,P:{},T:{},locked:false,watch:null,
+  c:{grade:cfg.grade,size:cfg.size,timer:+cfg.timer,cps:+cfg.cps,style:cfg.style,exit:cfg.exit,math:+cfg.math,sci:+cfg.sci,topics:[...cfg.topics],solo:cfg.solo==='1',voice:cfg.voice!=='0',seed:Math.floor(Math.random()*1e9),rot:0,paused:false,pausedAt:0}}}
+const mzOf=c=>({seed:c.seed,size:c.size,exit:c.exit,rot:c.rot,cps:c.cps});
+const tkey=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
+function online(t){return t.members.filter(k=>H.P[k]&&H.P[k].conn&&!H.P[k].kicked)}
+function members(t){return t.members.map(k=>H.P[k]).filter(Boolean)}
+function canPlay(t){return online(t).length>=2||H.c.solo||t.members.length>=2&&online(t).length>=1&&t.started}
+function hsend(p,m){try{if(p&&p.conn&&p.conn.open!==false)p.conn.send(m)}catch(e){}}
+function startTeam(t){if(!t.started){t.started=true;t.t0=Date.now();t.mode='maze';t.note='Your team is here. Find the message stones!'}}
+function newRound(t,note){t.round++;t.pos=[0,0];t.solved=[];t.stone=null;t.pit=null;t.mode='maze';t.t0=Date.now();t.note=note;t.reef=null}
+function teamView(t){return view(mzOf(H.c),t.round)}
+function roles(t){const on=online(t);if(on.length<2)return {reader:on[0],writer:on[0],both:true};const i=t.roleIdx%2;return {reader:on[i],writer:on[1-i],both:false}}
+function startStone(t,i){const v=teamView(t),l=leg(v,i);if(!l)return;const m=makeMessage(l.d,l.n,H.c.grade);
+  t.stone={i,dir:l.d,n:l.n,msg:m,code:encode(m.shown.join(' '),H.c.style,H.c.grade),step:1,fb:'',fbOk:false,dirMiss:0,tapMiss:0};t.mode='stone';tone([440,660],.08)}
+function timeLeft(t){if(!t.t0||t.mode==='pit'||t.mode==='reef'||t.mode==='wait')return null;const now=H.c.paused?H.c.pausedAt:Date.now();return Math.max(0,H.c.timer*60000-(now-t.t0))}
+function pitFor(t){const p=t.pit;if(!p)return null;const q=p.list[p.i];return {i:p.i,n:p.list.length,stage:q.kind==='sci'?'sci':'math',kind:q.kind,std:q.std,q:q.q,opts:q.opts,fb:p.fb,fbOk:p.fbOk,word:p.word,kinds:p.list.map(x=>x.kind)}}
+function stoneFor(t,key){const s=t.stone;if(!s)return null;const r=roles(t),role=r.both?'both':key===r.reader?'reader':'writer';
+  const pName=k=>k&&H.P[k]?(H.P[k].real||'your partner'):'your partner';
+  const o={miss:s.dirMiss+s.tapMiss,step:s.step,role,partner:role==='reader'?pName(r.writer):pName(r.reader),fb:s.fb,fbOk:s.fbOk,n:s.n};
+  if(role!=='writer'||s.step>1)o.code=s.code;
+  if(s.step>=2)o.shown=s.msg.shown;
+  if(s.step===3)o.tapped=s.msg.badIdx;
+  return o}
+function payload(t,key){const v=teamView(t);return {team:t.name,mates:members(t).map(p=>({n:p.real||'Explorer',on:!!(p.conn&&!p.kicked),me:p.key===key})),
+  mode:H.c.paused?'paused':t.mode,round:t.round,mz:mzOf(H.c),pos:t.pos,solved:t.solved,left:timeLeft(t),timer:H.c.timer,note:t.note,
+  stone:t.mode==='stone'?stoneFor(t,key):null,pit:t.mode==='pit'?pitFor(t):null,reef:t.reef,radio:t.radio,score:{right:t.right,tries:t.tries,falls:t.falls},voice:H.c.voice,stones:v.stones.length,need:H.c.solo?1:2}}
+function push(t){for(const k of t.members){const p=H.P[k];if(p&&p.conn)hsend(p,{t:'st',s:payload(t,k)})}t.note='';if(H.ui)drawDash()}
+function pushAll(){for(const t of Object.values(H.T))push(t)}
+
+function hostMsg(conn,m){
+  if(!H||!m||typeof m!=='object')return;
+  if(m.t==='join'){
+    const key=String(m.key||'').slice(0,40);let p=H.P[key];
+    if(p&&p.kicked){hsend({conn},{t:'err',msg:'You were removed from this game. Check with Mr. Echols.'});return}
+    let tname=String(m.team||'').replace(/[^A-Za-z0-9 '!-]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
+    if(!tname){hsend({conn},{t:'err',msg:'Type a team name.'});return}
+    let t=p&&H.T[p.team];
+    if(!t||tkey(t.name)!==tkey(tname)){
+      if(t){t.members=t.members.filter(k=>k!==key)}
+      t=H.T[tkey(tname)];
+      if(!t){if(H.locked){hsend({conn},{t:'err',msg:'Joining is locked. Ask Mr. Echols.'});return}
+        t=H.T[tkey(tname)]={id:tkey(tname),name:tname,members:[],round:0,pos:[0,0],solved:[],mode:'wait',t0:null,started:false,roleIdx:0,right:0,tries:0,falls:0,pitRight:0,pitTries:0,stone:null,pit:null,note:'',radio:null,order:Object.keys(H.T).length}}
+      else if(t.members.length>=2&&!t.members.includes(key)){hsend({conn},{t:'err',msg:`Team "${t.name}" already has two players. Pick another team name.`});return}
+    }
+    if(!p)p=H.P[key]={key};
+    p.real=String(m.real||'').replace(/[^A-Za-z' -]/g,'').slice(0,20);p.conn=conn;p.team=t.id;
+    if(!t.members.includes(key))t.members.push(key);
+    if(!t.started&&canPlay(t))startTeam(t);
+    hsend(p,{t:'hi'});push(t);return}
+  const p=Object.values(H.P).find(x=>x.conn===conn);if(!p||p.kicked)return;
+  const t=H.T[p.team];if(!t)return;
+  if(H.c.paused)return;
+  if(m.t==='mv'&&t.mode==='maze'){
+    const v=teamView(t),sd=+m.d;if(!(sd>=0&&sd<4))return;const bd=(sd-v.rot+4)%4;
+    if(!open(v,t.pos[0],t.pos[1],bd)){push(t);return}
+    t.pos=[t.pos[0]+DV[bd][0],t.pos[1]+DV[bd][1]];
+    const pi=v.path.findIndex(c=>c[0]===t.pos[0]&&c[1]===t.pos[1]);
+    if(pi>-1&&v.stones.includes(pi)&&!t.solved.includes(pi))startStone(t,pi);
+    else if(t.pos[0]===v.ex[0]&&t.pos[1]===v.ex[1]){
+      const left=v.stones.filter(i=>!t.solved.includes(i)).length;
+      if(left)t.note=`The reef portal is sealed. Crack ${left} more message stone${left>1?'s':''} first.`;
+      else{t.mode='reef';t.reef={right:t.right,tries:t.tries,falls:t.falls,secs:Math.round((Date.now()-t.t0)/1000),at:Date.now()};t.finished=(t.finished||0)+1}}
+    push(t)}
+  else if(m.t==='dir'&&t.mode==='stone'&&t.stone.step===1){
+    const r=roles(t);if(!r.both&&p.key!==r.writer)return;const s=t.stone;
+    if(+m.d===s.dir){s.step=2;s.fb='Right way! Now find the misspelled word.';s.fbOk=true;tone([660,880],.08)}
+    else{s.dirMiss++;s.fb=`That's not the way the message says. Talk it over and try again.`;s.fbOk=false;tone([220],.15)}
+    push(t)}
+  else if(m.t==='tap'&&t.mode==='stone'&&t.stone.step===2){
+    const r=roles(t);if(!r.both&&p.key!==r.writer)return;const s=t.stone;
+    if(+m.i===s.msg.badIdx){s.step=3;s.fb='Yes, that word is misspelled. Now spell it the right way.';s.fbOk=true}
+    else{s.tapMiss++;s.fb='That word is spelled right. Look again.';s.fbOk=false}
+    push(t)}
+  else if(m.t==='spell'&&t.mode==='stone'&&t.stone.step===3){
+    const r=roles(t);if(!r.both&&p.key!==r.writer)return;const s=t.stone,typed=String(m.w||'').trim();if(!typed)return;
+    t.tries++;
+    if(typed.toLowerCase()===s.msg.word.toLowerCase()){t.right++;t.solved.push(s.i);t.stone=null;t.mode='maze';t.roleIdx++;
+      t.note=`Message cracked! "${s.msg.word}" is right. Now ${(s.msg.plain.match(/walk \d+ steps? \w+/i)||[''])[0].toLowerCase()}. Switch jobs for the next stone!`}
+    else fall(t,`You spelled "${typed}". The right spelling is "${s.msg.word}".`,s.msg.word);
+    push(t)}
+  else if(m.t==='pit'&&t.mode==='pit'){
+    const q=t.pit.list[t.pit.i];if(+m.i!==t.pit.i)return;t.pitTries++;
+    if(+m.c===q.ci){t.pitRight++;t.pit.fb='Correct! '+q.why;t.pit.fbOk=true;t.pit.i++;tone([660,880],.08);
+      if(t.pit.i>=t.pit.list.length){t.falls=t.falls;newRound(t,'You climbed out of the pit! The canyon changed. Find your way through the new maze.');}}
+    else{t.pit.fb=`Not quite. The answer was "${q.opts[q.ci]}". ${q.why} Try this new one.`;t.pit.fbOk=false;
+      t.pit.list[t.pit.i]=q.kind==='sci'?sciQ(H.c.topics,t.pit.list.map(x=>x.q)):MATH[q.kind](H.c.grade);tone([220],.15)}
+    push(t)}
+  else if(m.t==='again'&&t.mode==='reef'){newRound(t,'A new maze! Crack every stone again.');push(t)}
+}
+function fall(t,why,word){t.falls++;t.mode='pit';t.stone=null;t.roleIdx++;
+  const list=[];for(let i=0;i<H.c.math;i++)for(const k of ['frac','mult','div','exp'])list.push(MATH[k](H.c.grade));
+  const used=[];for(let i=0;i<H.c.sci;i++){const q=sciQ(H.c.topics,used);used.push(q.q);list.push(q)}
+  t.pit={list,i:0,fb:why,fbOk:false,word};}
+/* timers */
+function tick(){if(!H||H.c.paused)return;for(const t of Object.values(H.T)){
+  if(!t.started&&canPlay(t)){startTeam(t);push(t)}
+  const l=timeLeft(t);if(l===0&&(t.mode==='maze'||t.mode==='stone')){newRound(t,`Time's up! The canyon shifted into a new maze.`);push(t)}}}
+function openHost(tries){
+  const code=String(100000+Math.floor(Math.random()*900000)),peer=new Peer(PREFIX+code,PO());
+  peer.on('open',()=>{H.peer=peer;H.code=code;$('create').disabled=false;$('herr').textContent='';dashStart();net('')});
+  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<5){peer.destroy();openHost(tries+1);return}
+    if(!H.peer){$('create').disabled=false;$('herr').textContent='Could not reach the game connection ('+e.type+'). Check the internet and try again.';peer.destroy();H=null;return}
+    if(e.type!=='peer-unavailable')net('Connection issue: '+e.type)});
+  peer.on('disconnected',()=>{net('Reconnecting…');setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
+  peer.on('connection',conn=>{conn.on('data',m=>hostMsg(conn,m));
+    conn.on('close',()=>{if(!H)return;for(const p of Object.values(H.P))if(p.conn===conn){p.conn=null;const t=H.T[p.team];if(t)push(t)}})});
+}
+
+/* ---------- teacher dashboard ---------- */
+const SEGS={grade:'s-grade',size:'s-size',timer:'s-timer',cps:'s-cps',style:'s-style',exit:'s-exit',math:'s-math',sci:'s-sci',solo:'s-solo',voice:'s-voice'};
+function segs(){for(const [k,id] of Object.entries(SEGS))for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===String(cfg[k])));
+  for(const b of $('s-topics').children)b.setAttribute('aria-pressed',String(cfg.topics.includes(b.dataset.v)))}
+for(const [k,id] of Object.entries(SEGS))$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[k]=b.dataset.v;store.set('canyonreef-cfg',cfg);segs()});
+$('s-topics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v,i=cfg.topics.indexOf(v);
+  if(i>-1){if(cfg.topics.length>1)cfg.topics.splice(i,1)}else cfg.topics.push(v);store.set('canyonreef-cfg',cfg);segs()});
+$('stds').innerHTML=[['RF.4.3 / RF.5.3','Use phonics and word analysis skills to decode words (reading backwards and up-and-down codes).'],
+ ['L.4.2 / L.5.2','Spell grade-appropriate words correctly, consulting references as needed.'],
+ ['RI.4.4 / RI.5.4','Content words from Grand Canyon, the Great Barrier Reef and communication texts.'],
+ ['SL.4.1 / SL.5.1','Partners talk and listen to pass coded directions to each other.'],
+ ['NC.4.NF.3, NC.4.NF.4, NC.5.NF.1, NC.5.NF.4','Pit: fraction problems.'],
+ ['NC.4.NBT.5, NC.5.NBT.5','Pit: multiplication.'],['NC.4.NBT.6, NC.5.NBT.6','Pit: division.'],['NC.5.NBT.2','Pit: powers of 10 and exponents.'],
+ ['ESS.5.1, PS.5.1, LS.5.3 (NC 2023 science)','Pit: weather, the water cycle, chemical change, and traits and behaviors.']].map(([a,b])=>`<div><b>${a}</b>: ${b}</div>`).join('');
+
+$('create').addEventListener('click',()=>{
+  if(typeof Peer==='undefined'){$('herr').textContent='The connection library did not load. Refresh the page.';return}
+  $('herr').textContent='Creating game…';$('create').disabled=true;H=newHost(true);openHost(0)});
+let tickT=null;
+function dashStart(){
+  $('hcode').textContent=H.code;$('hurl').textContent=location.host+location.pathname.replace(/index\.html$/,'');
+  const c=H.c;$('dexit').value=c.exit;$('dstyle').value=c.style;$('dtimer').value=c.timer;$('dcps').value=c.cps;$('dgrade').value=c.grade;$('dsolo').checked=c.solo;$('dvoice').checked=c.voice;
+  show('hdash');drawDash();clearInterval(tickT);tickT=setInterval(()=>{tick();drawDash(true)},1000)}
+const WHERE={wait:'Waiting for partner',maze:'In the maze',stone:'At a message stone',pit:'In the pit',reef:'At the reef!'};
+const mmss=ms=>ms==null?'–':`${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}`;
+function drawDash(light){
+  if(!H||!H.ui)return;const T=Object.values(H.T).sort((a,b)=>a.order-b.order);
+  $('tcount').textContent=`${T.length} team${T.length===1?'':'s'}`;
+  if(!H.watch&&T[0])H.watch=T[0].id;
+  const rows=T.map(t=>{const mem=members(t).map(p=>`<span class="dot${p.conn?' on':''}"></span>${esc(p.real||'?')}`).join('<br>');
+    const pit=t.pit?`${t.pit.i}/${t.pit.list.length}`:'–';
+    return `<tr class="${t.id===H.watch?'watching':''}"><td><b>${esc(t.name)}</b>${t.finished?` 🐠×${t.finished}`:''}</td><td>${mem||'–'}</td><td class="where ${t.mode}">${H.c.paused?'Paused':WHERE[t.mode]}</td>
+      <td>${t.solved.length}/${teamView(t).stones.length}</td><td>${t.falls}</td><td>${t.right}/${t.tries}</td><td>${pit}</td><td>${mmss(timeLeft(t))}</td>
+      <td><div class="acts"><button class="ghost" data-a="watch" data-t="${t.id}">Watch</button><button class="ghost" data-a="pit" data-t="${t.id}">Pit</button><button class="ghost" data-a="lift" data-t="${t.id}">Lift out</button><button class="ghost" data-a="new" data-t="${t.id}">New maze</button><button class="ghost danger" data-a="rm" data-t="${t.id}">Remove</button></div></td></tr>`}).join('');
+  $('ttable').innerHTML=rows||'<tr><td colspan="9" class="note">No teams yet. Students join with the game code and a team name.</td></tr>';
+  if(!light){const sel=$('rto').value;$('rto').innerHTML='<option value="">All teams</option>'+T.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('rto').value=sel&&H.T[sel]?sel:''}
+  const ws=$('wsel'),wv=H.watch;ws.innerHTML=T.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')||'<option>No teams yet</option>';if(wv)ws.value=wv;
+  const t=H.T[H.watch],cv=$('hcv');
+  $('drotn').textContent=H.c.rot?`Turned ${H.c.rot*90}° (north on screen has moved)`:'';
+  if(t){const v=teamView(t);drawMaze(cv,v,{solved:t.solved,pos:t.pos,name:t.name},{w:cv.parentElement.clientWidth-32,h:Math.min(520,window.innerHeight*.55)});
+    $('wtitle').textContent='Watching '+t.name;
+    const s=t.stone;$('wnote').innerHTML=t.mode==='stone'?`Message: “${esc(s.msg.shown.join(' '))}” — misspelled <b>${esc(s.msg.bad)}</b> (${esc(s.msg.word)}). Step ${s.step} of 3.`:
+      t.mode==='pit'?`Pit question ${t.pit.i+1} of ${t.pit.list.length}${t.pit.word?` · fell on “${esc(t.pit.word)}”`:''}`:t.round?`Maze #${t.round+1} for this team`:'';}
+  else{cv.width=0;cv.height=0;$('wtitle').textContent='Watching';$('wnote').textContent=''}
+}
+$('wsel').addEventListener('change',e=>{H.watch=e.target.value;drawDash()});
+$('ttable').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!H)return;const t=H.T[b.dataset.t];if(!t)return;const a=b.dataset.a;
+  if(a==='watch'){H.watch=t.id;drawDash();return}
+  if(a==='pit'){if(t.mode==='pit')return;fall(t,'Mr. Echols sent your team into the pit!');push(t)}
+  else if(a==='lift'){newRound(t,'Mr. Echols lifted you out. Here is a new maze!');push(t)}
+  else if(a==='new'){newRound(t,'Mr. Echols changed your maze!');push(t)}
+  else if(a==='rm')modal('Remove '+t.name+'?','The players go back to the join screen and can\'t rejoin this game.',[['Remove team',()=>{for(const k of t.members){const p=H.P[k];if(p){p.kicked=true;hsend(p,{t:'err',msg:'Your team was removed from this game. Check with Mr. Echols.'})}}delete H.T[t.id];if(H.watch===t.id)H.watch=null;drawDash()},'btn'],['Cancel']])});
+function liveSet(k,v){if(!H)return;H.c[k]=v;cfg[k]=String(v);if(k==='topics')cfg.topics=v;store.set('canyonreef-cfg',cfg)}
+$('dpause').addEventListener('click',()=>{if(!H)return;const c=H.c;
+  if(!c.paused){c.paused=true;c.pausedAt=Date.now()}else{const d=Date.now()-c.pausedAt;for(const t of Object.values(H.T))if(t.t0)t.t0+=d;c.paused=false}
+  $('dpause').setAttribute('aria-pressed',String(c.paused));$('dpause').textContent=c.paused?'Resume everyone':'Pause everyone';pushAll()});
+$('dnew').addEventListener('click',()=>{if(!H)return;H.c.seed=Math.floor(Math.random()*1e9);for(const t of Object.values(H.T)){t.round=-1;if(t.started)newRound(t,'Mr. Echols built a brand-new maze for everyone!');else t.round=0}pushAll()});
+$('drot').addEventListener('click',()=>{if(!H)return;H.c.rot=(H.c.rot+1)%4;for(const t of Object.values(H.T)){if(t.mode==='stone'){const i=t.stone.i;startStone(t,i)}t.note='The canyon turned! North, east, south and west have moved.'}pushAll()});
+function resetStones(note){for(const t of Object.values(H.T)){t.solved=[];if(t.mode==='stone'){t.stone=null;t.mode='maze'}if(t.started&&t.mode!=='pit'&&t.mode!=='reef')t.note=note}pushAll()}
+$('dexit').addEventListener('change',e=>{liveSet('exit',e.target.value);resetStones('The reef portal moved! Message stones have new spots.')});
+$('dcps').addEventListener('change',e=>{liveSet('cps',+e.target.value);resetStones('The number of message stones changed.')});
+$('dstyle').addEventListener('change',e=>{liveSet('style',e.target.value);for(const t of Object.values(H.T))if(t.mode==='stone'&&t.stone.step===1)t.stone.code=encode(t.stone.msg.shown.join(' '),H.c.style,H.c.grade);pushAll()});
+$('dtimer').addEventListener('change',e=>{liveSet('timer',+e.target.value);pushAll()});
+$('dgrade').addEventListener('change',e=>liveSet('grade',e.target.value));
+$('dsolo').addEventListener('change',e=>{liveSet('solo',e.target.checked);if(H)cfg.solo=e.target.checked?'1':'0';store.set('canyonreef-cfg',cfg);tick();pushAll()});
+$('dvoice').addEventListener('change',e=>{if(!H)return;H.c.voice=e.target.checked;cfg.voice=e.target.checked?'1':'0';store.set('canyonreef-cfg',cfg);pushAll()});
+$('dlock').addEventListener('change',e=>{if(H)H.locked=e.target.checked});
+$('rsend').addEventListener('click',()=>{if(!H)return;const txt=$('rtext').value.replace(/[<>]/g,'').trim(),n=+$('rn').value;
+  const text=txt||`Walk ${n} ${n===1?'step':'steps'} ${DIRN[+$('rdir').value]}.`;const to=$('rto').value;
+  for(const t of Object.values(H.T))if(!to||t.id===to){t.radio={code:encode(text,H.c.style,H.c.grade),at:Date.now()};push(t)}
+  $('rtext').value='';net('Sent: '+text);setTimeout(()=>net(''),2500)});
+$('dend').addEventListener('click',()=>modal('End the game?','Every team is sent back to the join screen.',[['End game',()=>{for(const p of Object.values(H.P))hsend(p,{t:'err',msg:'Mr. Echols ended the game. Thanks for exploring!'});setTimeout(()=>{try{H.peer.destroy()}catch(e){}H=null;clearInterval(tickT);show('hset');segs()},400)},'btn'],['Keep playing']]));
+window.addEventListener('beforeunload',e=>{if(H&&H.ui&&Object.keys(H.T).length){e.preventDefault();e.returnValue=''}});
+
+/* ======================================================================
+   STUDENT
+   ====================================================================== */
+let S=null;
+const myKey=(()=>{let k=store.get('canyonreef-key','');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('canyonreef-key',k)}return k})();
+const realName=()=>{try{return (window.ClassGate&&(ClassGate.who()||ClassGate.name()))||sessionStorage.getItem('echols-classgate-name')||''}catch(e){return ''}};
+$('jteam').value=store.get('canyonreef-team','');
+const cm=location.hash.match(/^#(\d{6})$/);if(cm)$('jcode').value=cm[1];
+$('jform').addEventListener('submit',e=>{e.preventDefault();
+  const code=$('jcode').value.replace(/\D/g,''),team=$('jteam').value.trim();
+  if(code.length!==6){$('jerr').textContent='Enter the 6-digit code from the board.';return}
+  if(team.replace(/[^A-Za-z0-9]/g,'').length<2){$('jerr').textContent='Make up a team name with your partner.';return}
+  if(typeof Peer==='undefined'){$('jerr').textContent='The game could not load. Refresh the page.';return}
+  store.set('canyonreef-team',team);$('jerr').textContent='Joining…';$('jgo').disabled=true;join(code,team)});
+function join(code,team){
+  if(S&&S.peer)try{S.peer.destroy()}catch(e){}
+  S={code,team,peer:new Peer(PO())};const s=S;
+  s.peer.on('open',()=>connect(s));
+  s.peer.on('error',e=>{if(e.type==='peer-unavailable'){if(s.joined){net('Lost the game. Retrying…');setTimeout(()=>connect(s),2500)}else{$('jgo').disabled=false;$('jerr').textContent='No game with that code. Check the board.';show('join')}return}
+    if(!s.joined){$('jgo').disabled=false;$('jerr').textContent="Can't reach the game ("+e.type+'). Try again.'}else net('Connection issue. Retrying…')});
+  s.peer.on('disconnected',()=>setTimeout(()=>{try{s.peer.reconnect()}catch(e){}},1500));
+}
+function connect(s){if(s!==S)return;const conn=s.peer.connect(PREFIX+s.code,{reliable:true});s.conn=conn;
+  conn.on('open',()=>{conn.send({t:'join',team:s.team,real:realName(),key:myKey});net('')});
+  conn.on('data',m=>playerMsg(s,m));
+  conn.on('close',()=>{if(s===S&&!s.over){net('Reconnecting…');setTimeout(()=>{if(s===S&&(!s.conn||!s.conn.open))connect(s)},2000)}})}
+function out(m){if(!S)return;if(S.local)hostMsg(S.local,m);else try{S.conn&&S.conn.send(m)}catch(e){}}
+/* practice: the host runs right here on the student's computer */
+$('practice').addEventListener('click',()=>{const team=$('jteam').value.trim()||'Practice Team';
+  H=newHost(false);H.c.solo=true;H.c.timer=5;
+  const fake={send:m=>setTimeout(()=>playerMsg(S,m),0),open:true};S={local:fake,team,practice:true};hostMsg(fake,{t:'join',team,real:realName()||'You',key:myKey});
+  clearInterval(tickT);tickT=setInterval(tick,1000)});
+function playerMsg(s,m){
+  if(s!==S||!m||typeof m!=='object')return;
+  if(m.t==='hi'){s.joined=true;$('jgo').disabled=false;$('jerr').textContent='';show('game')}
+  else if(m.t==='err'){s.over=true;$('jgo').disabled=false;$('jerr').textContent=m.msg;$('ov').classList.add('hide');$('cover').classList.add('hide');show('join');try{s.peer&&s.peer.destroy()}catch(e){}}
+  else if(m.t==='st')render(s,m.s);
+}
+
+/* ---------- student rendering ---------- */
+let lastPitQ='',G=null,deadline=null,lastStoneKey='',lastPitKey='',lastRadio=0;
+function render(s,g){
+  const prev=G;G=g;
+  $('gteam').textContent='Team '+g.team;
+  $('gmates').innerHTML=g.mates.map(p=>`<span class="dot${p.on?' on':''}"></span>${esc(p.n)}${p.me?' (you)':''}`).join(' &nbsp; ');
+  $('gstones').textContent=`Stones ${g.solved.length}/${g.stones}`;
+  deadline=g.left==null?null:Date.now()+g.left;clock();
+  if(!g.voice)try{speechSynthesis.cancel()}catch(e){}
+  $('ghelp').classList.toggle('hide',!g.voice);$('ovread').classList.toggle('hide',!g.voice);
+  if(g.note){$('gnote').textContent=g.note;if(g.voice&&g.mode==='maze')say(g.note);clearTimeout(render.nt);render.nt=setTimeout(()=>$('gnote').textContent='',6000);if(/cracked|climbed/i.test(g.note))tone([523,659,784],.1);if(/Time's up|shifted/.test(g.note))tone([392,330,262],.18)}
+  if(g.radio&&g.radio.at!==lastRadio){lastRadio=g.radio.at;$('radio').classList.remove('hide');$('rcode').innerHTML=`<div class="code" style="font-size:20px">${codeHTML(g.radio.code)}</div>`;tone([880,660,880],.07)}
+  /* cover screens */
+  const cov=g.mode==='paused'?['Paused','Mr. Echols paused the game. Hang tight!']:g.mode==='wait'?['Waiting for your partner',`Your partner joins with the same team name: "${g.team}".`]:null;
+  $('cover').classList.toggle('hide',!cov);if(cov){$('cmsg').textContent=cov[0];$('csub').textContent=cov[1];if(g.voice&&(!prev||prev.mode!==g.mode))say(cov[0]+'. '+cov[1])}
+  if(g.mode==='reef'){$('ov').classList.add('hide');show('reef');const r=g.reef;
+    $('reefmsg').textContent=`Team ${g.team} spelled ${r.right} of ${r.tries} words right, fell into the pit ${r.falls} time${r.falls===1?'':'s'}, and made it in ${Math.floor(r.secs/60)} min ${r.secs%60} sec.`;
+    if(!s.reportedAt||s.reportedAt!==r.at){s.reportedAt=r.at;if(g.voice)say('You reached the Great Barrier Reef! '+$('reefmsg').textContent);tone([523,659,784,1047],.14);if(!s.practice&&r.tries)try{window.ECGrades&&ECGrades.report({quiz:APPNAME,score:r.right,total:r.tries})}catch(e){}}
+    return}
+  if(!$('reef').classList.contains('hide'))show('game');
+  drawMe();
+  if(g.mode!=='stone')lastStoneKey='';if(g.mode!=='pit')lastPitKey='';
+  if(g.mode==='stone')stoneUI(g.stone);else if(g.mode==='pit')pitUI(g.pit);else{$('ov').classList.add('hide');lastStoneKey='';lastPitKey=''}
+}
+function drawMe(){if(!G)return;const v=view(G.mz,G.round);drawMaze($('cv'),v,{solved:G.solved,pos:G.pos})}
+window.addEventListener('resize',()=>{drawMe();if(H&&H.ui)drawDash(true)});
+function clock(){const el=$('gtime');if(deadline==null||!G||G.mode==='paused'){el.textContent=G&&G.mode==='pit'?'Pit':G?`${G.timer}:00`:'';el.classList.remove('low');return}
+  const ms=Math.max(0,deadline-Date.now());el.textContent=mmss(ms);el.classList.toggle('low',ms<=30000)}
+setInterval(clock,250);
+
+function ovOpen(title,cls,html,readText){$('ovt').textContent=title;$('ovbox').className='ovbox'+(cls?' '+cls:'');$('ovbody').innerHTML=html;$('ov').classList.remove('hide');$('ovread').onclick=()=>say(readText)}
+function stoneUI(st){
+  const key=JSON.stringify(st);if(key===lastStoneKey)return;const fresh=!lastStoneKey||JSON.parse(lastStoneKey).step!==st.step;lastStoneKey=key;
+  let h='',read='';
+  const roleTxt=st.role==='reader'?`<div class="role">You are the Reader. Only you can see the code. Tell ${esc(st.partner)} which way the message says to go.</div>`:
+    st.role==='writer'?`<div class="role w">You are the Writer. ${esc(st.partner)} has the coded message. Ask them which way to go, then tap that arrow.</div>`:
+    `<div class="role">Your partner isn't here, so you do both jobs. Decode the message, then tap the way it says to go.</div>`;
+  if(st.step===1){
+    h+=roleTxt;
+    if(st.code)h+=`<p class="note">This message is written backwards or up and down. Read it carefully.</p><div class="code">${codeHTML(st.code)}</div>`;
+    else h+=`<div class="code" style="font-size:22px">🔒 The code is on your partner's screen.</div>`;
+    if(st.role!=='reader')h+=`<div class="dirs">${[0,1,2,3].map(d=>`<button data-dir="${d}">${ARW[d]} ${cap(DIRN[d])}</button>`).join('')}</div>`;
+    else h+=`<p class="note">Your partner taps the arrow. Spell out tricky words letter by letter.</p>`;
+    read=st.role==='reader'?'You are the reader. Only you can see the code. Some words are backwards, and some go up or down. Tell your partner which way to go.':st.role==='writer'?'You are the writer. Ask your partner which way the message says to go, then tap that arrow.':'Decode the message. Then tap the way it says to go.';
+  }else{
+    const canAct=st.role!=='reader';
+    h+=`<p class="note">${st.step===2?'Here is what the message says. One word is spelled wrong.':'Now spell the word the right way.'} ${canAct?'':'Your partner taps and types. Help them!'}</p>`;
+    h+=`<div class="plain">${st.shown.map((w,i)=>canAct&&st.step===2?`<button data-tap="${i}">${esc(w)}</button>`:`<span${st.tapped===i?' style="background:#ffe08a;border-radius:8px;padding:4px 10px"':''}>${esc(w)}</span>`).join('')}</div>`;
+    if(st.step===3&&canAct)h+=`<form class="spell ec-bar" id="spf"><label for="spin" class="note" style="width:100%">Type the correct spelling. Be careful: a wrong spelling drops your team into the pit!</label><input id="spin" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" maxlength="20"><button class="btn" type="submit">Check spelling</button></form>`;
+    read=st.step===2?'One word in the message is spelled wrong. Tap the misspelled word.':'Type the word the right way. A wrong spelling drops your team into the pit.';
+  }
+  h+=`<div class="fb ${st.fbOk?'good':'bad'}" role="status">${esc(st.fb||'')}</div>`;
+  ovOpen('Message stone','',h,read);
+  if(G&&G.voice)say(fresh?((st.fb?st.fb+' ':'')+read):(st.fb||''));
+  const sp=$('spin');if(sp&&fresh)setTimeout(()=>sp.focus(),50);
+}
+$('ovbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;
+  if(b.dataset.dir!=null){out({t:'dir',d:+b.dataset.dir});b.disabled=true}
+  else if(b.dataset.tap!=null){out({t:'tap',i:+b.dataset.tap})}
+  else if(b.dataset.opt!=null){out({t:'pit',i:+b.dataset.qi,c:+b.dataset.opt});[...b.parentElement.children].forEach(x=>x.disabled=true)}});
+$('ovbody').addEventListener('submit',e=>{e.preventDefault();const v=$('spin')&&$('spin').value.trim();if(!v)return;out({t:'spell',w:v});e.target.querySelector('button').disabled=true});
+const KIND={frac:'Fractions',mult:'Multiplication',div:'Division',exp:'Exponents',sci:'Science'};
+function pitUI(p){
+  const key=JSON.stringify(p);if(key===lastPitKey)return;lastPitKey=key;
+  const bar=`<div class="pbar" aria-label="Question ${p.i+1} of ${p.n}">${p.kinds.map((k,i)=>`<i class="${i<p.i?'on':i===p.i?'now':''}" title="${KIND[k]}"></i>`).join('')}</div>`;
+  const h=`<svg class="pitart" viewBox="0 0 600 120" aria-hidden="true"><path d="M0 0h600v40q-60 50-150 60H150Q60 90 0 40z" fill="#7d2f17"/><path d="M60 40q240 110 480 0" stroke="#4a1c0d" stroke-width="10" fill="none"/><g fill="#ffc632" opacity=".8"><circle cx="150" cy="70" r="4"/><circle cx="420" cy="60" r="3"/><circle cx="300" cy="90" r="5"/></g></svg>
+   ${p.word&&p.i===0?`<div class="wordtip">Remember: <b>${esc(p.word)}</b></div>`:''}
+   <p class="note">${p.stage==='math'?'Solve the math problems to start climbing.':'Answer the science questions to climb all the way out.'} Either partner can answer. Work together!</p>
+   ${bar}<div class="note">${KIND[p.kind]} · ${esc(p.std)} · ${p.i+1} of ${p.n}</div>
+   <div class="pitq">${esc(p.q)}</div>
+   <div class="opts">${p.opts.map((o,i)=>`<button data-opt="${i}" data-qi="${p.i}"><b>${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}</div>
+   <div class="fb ${p.fbOk?'good':'bad'}" role="status" style="color:${p.fbOk?'#7ee0a8':'#ffb4a8'}">${esc(p.fb||'')}</div>`;
+  const rd=`${p.q} ${p.opts.map((o,i)=>'ABCD'[i]+', '+o).join('. ')}`;ovOpen('You fell into the pit!','pit',h,rd);
+  if(G&&G.voice)say((p.fb?p.fb+' ':'')+(p.i===0?'Solve these to climb out of the pit. ':'')+rd);
+}
+/* movement */
+let lastMv=0;function mv(d){if(!G||G.mode!=='maze')return;const n=Date.now();if(n-lastMv<90)return;lastMv=n;out({t:'mv',d})}
+document.addEventListener('keydown',e=>{if($('game').classList.contains('hide')||!$('ov').classList.contains('hide'))return;if(e.target.closest&&e.target.closest('input,select,textarea'))return;
+  const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3,W:0,D:1,S:2,A:3}[e.key];if(d!=null){e.preventDefault();mv(d)}});
+document.querySelector('.dpad').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b)mv(+b.dataset.d)});
+/* swipe on the map */
+let sw=null;$('cv').addEventListener('pointerdown',e=>{sw=[e.clientX,e.clientY]});
+$('cv').addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1];sw=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;mv(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))});
+$('again').addEventListener('click',()=>out({t:'again'}));
+$('ghelp').addEventListener('click',()=>say('Move with the arrow keys or the arrow buttons. Gray stones hold coded messages. One partner reads the code and tells the other partner which way to go. Then find the misspelled word and spell it the right way. A wrong spelling drops your team into the pit. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.'));
+
+/* the spelling box sits in .ec-bar so the site reading tools (talk-to-type, read my writing) skip it: students must type the spelling themselves */
+/* teacher code before the dashboard */
+$('tohost').addEventListener('click',()=>{$('tform').classList.toggle('hide');$('tcode').focus()});
+$('tform').addEventListener('submit',e=>{e.preventDefault();const c=$('tcode').value.trim();
+  const chk=window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(c):Promise.resolve(location.protocol==='file:'?'ok':'wrong');
+  chk.then(r=>{if(r==='ok'){$('tcode').value='';$('tmsg').textContent='';try{sessionStorage.setItem('canyonreef-host','1')}catch(x){}location.hash='host';route()}
+    else $('tmsg').textContent=(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||'That code is not right.'})});
+const hostOk=()=>{try{return sessionStorage.getItem('canyonreef-host')==='1'}catch(e){return false}};
+function route(){if(location.hash==='#host'&&hostOk()){if(!H){segs();show('hset')}}else if(!S||!S.joined){if(location.hash==='#host')$('tform').classList.remove('hide');show('join')}}
+window.addEventListener('hashchange',route);
+window.CanyonReef={dash:()=>dashStart(),view,leg,makeMessage,encode,MATH,sciQ,hostMsg:(c,m)=>hostMsg(c,m),get H(){return H},set H(v){H=v},newHost};
+route();
+}
+</script></body></html>

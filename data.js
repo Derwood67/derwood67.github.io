@@ -288,6 +288,7 @@ const GALLERY = [
   ["Review","Check-In Challenge","EOG-style checks in science, fractions and long division, scored by standard.","check-in-challenge/",true],
   ["Review","Brain Blast Live","A whole-class game show review with team buzzers and a voice host.","brain-blast/",true],
   ["Math","Multiply & Divide Showdown","Live multiplication and division game for grades 4 and 5 (NCDPI): students join on Chromebooks with a game code and a crazy name, then race the clock or pick cards on a flip-card board while the teacher runs it from a dashboard.","multiply-divide-showdown/",true],
+  ["Literacy","Canyon to Reef Expedition","Live team game for grades 4 and 5: partners pass coded directions (backwards and up-and-down) through a Grand Canyon maze, fix misspelled words, and climb out of a math and science pit to reach the Great Barrier Reef. The teacher controls the maze from a dashboard.","canyon-reef/",true],
   ["Review","Q3 Preview Rally","Live game-show preview of third-quarter math, ELA and science for grades 4 and 5 (NC standards): students join on Chromebooks with a game code, tap colored answers and race up a leaderboard.","q3-preview-rally/",true],
   ["Literacy","Phonics Practice & Sprint","Phonics practice followed by timed one-minute sprints.","phonics-sprint/"],
   ["Literacy","Phonics Voice Sprint","Phonics practice that students read aloud.","phonics-voice/"],
