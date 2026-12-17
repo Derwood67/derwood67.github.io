@@ -23,7 +23,7 @@
       .then(function (j) {
         G.busy = false;
         if (!j.ok) { G.err = j.wait ? "Too many wrong codes. Wait 10 minutes." : "The sheet did not accept that teacher code, or it still has the old script. Paste the new script (button below) and deploy a new version."; G.rows = null; }
-        else { G.rows = (j.rows || []).sort(function (a, b) { return b.at - a.at; }); G.t = Date.now(); }
+        else { var all = (j.rows || []).sort(function (a, b) { return b.at - a.at; }); G.rows = all.filter(function (r) { return r.kind !== "feedback"; }); G.fb = all.filter(function (r) { return r.kind === "feedback"; }); G.t = Date.now(); }
         draw();
       })
       .catch(function () { G.busy = false; G.err = "Could not reach the Grades sheet. Check that the web app was deployed with access for Anyone."; draw(); });
@@ -80,6 +80,22 @@
     var opts = '<option value="">All apps</option>' + apps().map(function (a) { return '<option value="' + esc(a.id) + '"' + (G.app === a.id ? " selected" : "") + '>' + esc(a.t) + '</option>'; }).join("");
     return '<label class="note">App <select id="g-app" style="font:15px var(--ec-body);border:2px solid var(--line);border-radius:8px;padding:8px;min-height:40px;max-width:100%">' + opts + '</select></label>' + list(rows);
   }
+  /* student feedback (shared/feedback.js): quiz text "Enjoyed 4/5 · Helped 3/5 · note" */
+  function fbParse(r) { var m = /Enjoyed (\d)\/5 · Helped (\d)\/5(?: · (.*))?/.exec(r.quiz || ""); return m ? { e: +m[1], h: +m[2], note: m[3] || "" } : null; }
+  function viewFeedback() {
+    var rows = (G.fb || []).map(function (r) { var f = fbParse(r); return f ? { r: r, f: f } : null; }).filter(Boolean);
+    if (!rows.length) return '<p class="note">No feedback yet. Students tap the <b>Feedback</b> tab on the right side of any app, and they are invited after finishing a quiz.</p>';
+    /* newest answer per student per app counts */
+    var latest = {}; rows.forEach(function (x) { var k = x.r.name.toLowerCase() + "|" + x.r.app; if (!latest[k]) latest[k] = x; });
+    var by = {}; Object.keys(latest).forEach(function (k) { var x = latest[k], a = x.r.app; (by[a] = by[a] || { n: 0, e: 0, h: 0, name: x.r.appName || appName(a) }); by[a].n++; by[a].e += x.f.e; by[a].h += x.f.h; });
+    var face = function (v) { return ["", "😞", "🙁", "😐", "🙂", "🤩"][Math.round(v)] || ""; };
+    var h = '<p class="note" style="margin:0">Averages use each student\'s newest answer per app. 5 = loved it / helped very much.</p><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14.5px"><thead><tr><th ' + TH + '>App</th><th ' + TH + '>Students</th><th ' + TH + '>Enjoyed it</th><th ' + TH + '>Helped them learn</th></tr></thead><tbody>' +
+      Object.keys(by).sort(function (a, b) { return by[b].n - by[a].n; }).map(function (a) { var x = by[a], e = x.e / x.n, hh = x.h / x.n;
+        return '<tr><td ' + TD + '>' + esc(x.name) + '</td><td ' + TD + '>' + x.n + '</td><td ' + TD + '>' + face(e) + ' ' + e.toFixed(1) + ' / 5</td><td ' + TD + '>' + face(hh) + ' ' + hh.toFixed(1) + ' / 5</td></tr>'; }).join("") + '</tbody></table></div>';
+    h += '<h3 style="margin:10px 0 0">Every answer</h3><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr><th ' + TH + '>When</th><th ' + TH + '>Student</th><th ' + TH + '>App</th><th ' + TH + '>Enjoyed</th><th ' + TH + '>Helped</th><th ' + TH + '>Note</th></tr></thead><tbody>' +
+      rows.slice(0, 400).map(function (x) { return '<tr><td ' + TD + '>' + esc(when(x.r.at)) + '</td><td ' + TD + '>' + esc(x.r.name) + '</td><td ' + TD + '>' + esc(x.r.appName || appName(x.r.app)) + '</td><td ' + TD + '>' + face(x.f.e) + ' ' + x.f.e + '/5</td><td ' + TD + '>' + face(x.f.h) + ' ' + x.f.h + '/5</td><td ' + TD + '>' + esc(x.f.note) + '</td></tr>'; }).join("") + '</tbody></table></div>';
+    return h;
+  }
   function csv() {
     var rows = [["When", "Student", "App", "Quiz", "Score", "Out of", "Percent", "Passed", "Kind"]].concat((G.rows || []).map(function (r) {
       return [new Date(r.at).toLocaleString(), r.name, r.appName || appName(r.app), r.quiz, r.score, r.total, r.pct, r.passed ? "Yes" : "No", r.kind];
@@ -104,12 +120,13 @@
     h += '<div class="links" style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<button class="btn ' + (G.view === "student" ? "pri" : "gh") + '" data-v="student">By student</button>' +
       '<button class="btn ' + (G.view === "app" ? "pri" : "gh") + '" data-v="app">By app</button>' +
+      '<button class="btn ' + (G.view === "feedback" ? "pri" : "gh") + '" data-v="feedback">Feedback' + (G.fb && G.fb.length ? " (" + G.fb.length + ")" : "") + '</button>' +
       '<button class="btn gh" id="g-ref">' + (G.busy ? "Loading…" : "Refresh") + '</button>' +
       '<button class="btn gh" id="g-csv"' + (n ? "" : " disabled") + '>Copy for a spreadsheet</button>' +
       '<button class="btn gh" id="g-copyrq">Copy the new sheet script</button></div>' +
       (G.t ? '<p class="note" style="margin:0">Updated ' + esc(when(G.t)) + '. Refreshes every minute.</p>' : "");
     if (G.err) h += '<p class="note" style="color:#a83226;font-weight:700">' + esc(G.err) + '</p>';
-    if (G.rows) h += G.view === "app" ? viewApp() : G.who ? viewOne(G.who) : viewStudents();
+    if (G.rows) h += G.view === "feedback" ? viewFeedback() : G.view === "app" ? viewApp() : G.who ? viewOne(G.who) : viewStudents();
     P.innerHTML = h;
   }
   P.addEventListener("click", function (e) {
