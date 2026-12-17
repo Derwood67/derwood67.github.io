@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canyon to Reef Expedition</title>
-<meta name="claude:search" content="A live team game for grades 4 and 5. Partners join on their own Chromebooks with a game code and a team name, then move through a Grand Canyon maze toward the Great Barrier Reef. At message stones one partner gets directions written backwards or up and down and the other partner picks the way and spells the misspelled word. A wrong spelling drops the team into a pit of fraction, multiplication, division and exponent problems and grade 5 science questions, then a new maze. The teacher controls the maze, timer, messages and teams from a dashboard.">
+<meta name="claude:search" content="A live team game for grades 4 and 5. Teams of three join on their own Chromebooks with a game code and a team name, then move through a Grand Canyon maze toward the Great Barrier Reef. At message stones the Reader gets directions written backwards or up and down, the Navigator picks the way, and the Speller spells the misspelled word. A wrong spelling drops the team into a pit of fraction, multiplication, division and exponent problems and grade 5 science questions, then a new maze. The teacher controls the maze, timer, messages and teams from a dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -387,7 +387,7 @@ tr.watching{background:#fff0d2}
  <div class="jtop">
   <div class="brand">
    <h1>Canyon to Reef Expedition</h1>
-   <p>Team up with a partner. Crack coded messages to find your way out of the Grand Canyon maze and reach the Great Barrier Reef.</p>
+   <p>Team up in a group of three. Crack coded messages to find your way out of the Grand Canyon maze and reach the Great Barrier Reef.</p>
   </div>
   <svg class="hero" viewBox="0 0 400 250" aria-hidden="true">
    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a5a"/></linearGradient>
@@ -410,7 +410,7 @@ tr.watching{background:#fff0d2}
  <section class="panel">
   <form id="jform" class="jform">
    <div class="field"><label for="jcode">Game code</label><input id="jcode" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="123456"></div>
-   <div class="field"><label for="jteam">Team name</label><input id="jteam" autocomplete="off" maxlength="20" placeholder="The Canyon Crew"><div class="note">You and your partner type the <b>same</b> team name.</div></div>
+   <div class="field"><label for="jteam">Team name</label><input id="jteam" autocomplete="off" maxlength="20" placeholder="The Canyon Crew"><div class="note">All three of you type the <b>same</b> team name.</div></div>
    <button class="btn" id="jgo" type="submit">Join my team</button>
    <div class="note err" id="jerr" role="status"></div>
   </form>
@@ -423,9 +423,9 @@ tr.watching{background:#fff0d2}
   <div class="rowlinks"><button class="btn" id="jdemo" type="button">▶ Watch how to play</button><button class="ghost" id="jread" type="button">🔊 Read the directions to me</button></div>
   <details class="how"><summary>How to play</summary>
    <ol>
-    <li>Find a partner. Both of you join with the game code and the same team name. (If Mr. Echols unlocks it, you can tap Play alone instead.)</li>
+    <li>Get in a team of three. All three of you join with the game code and the same team name. (If Mr. Echols unlocks it, you can tap Play alone instead.)</li>
     <li>Move your explorers through the canyon with the arrow keys or the arrow buttons.</li>
-    <li>Gray stones hold coded messages. One partner gets the code, written backwards or up and down. The other partner taps the way to go. <b>Talk to each other!</b></li>
+    <li>Gray stones hold coded messages. The <b>Reader</b> gets the code, written backwards or up and down. The <b>Navigator</b> taps the way to go. The <b>Speller</b> finds the misspelled word and spells it right. <b>Talk to each other!</b> You switch jobs after every stone.</li>
     <li>One word in every message is misspelled. Find it and spell it the right way.</li>
     <li>Spell it wrong and your team falls into the pit. Solve 7 math problems, then science questions, to climb out into a new maze.</li>
     <li>Every few minutes a progress board shows how every team is doing. You keep your spot!</li>
@@ -453,7 +453,7 @@ tr.watching{background:#fff0d2}
     <button data-d="2" aria-label="Move south">↓</button>
    </div>
    <div class="compass" aria-hidden="true"><b>N</b><span>W ✛ E</span><b>S</b></div>
-   <div class="radio hide" id="radio"><div class="rh">📻 Radio from Mr. Echols</div><div id="rcode"></div><div class="note">Decode it with your partner.</div></div>
+   <div class="radio hide" id="radio"><div class="rh">📻 Radio from Mr. Echols</div><div id="rcode"></div><div class="note">Decode it with your team.</div></div>
    <div class="key">
     <div><i class="k stone"></i> Message stone</div><div><i class="k done"></i> Cracked</div><div><i class="k portal"></i> Portal to the reef</div><div><i class="k tent"></i> Base camp (start)</div>
    </div>
@@ -513,9 +513,9 @@ tr.watching{background:#fff0d2}
    <div class="field"><span class="lab">Pit: science questions</span><div class="seg" id="s-sci"><button data-v="0">None</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
    <div class="field" style="grid-column:1/-1"><span class="lab">Pit science topics (Quarters 1–2, NC 2023 standards)</span><div class="seg" id="s-topics"><button data-v="w">Water cycle</button><button data-v="x">Weather &amp; climate</button><button data-v="c">Matter &amp; chemical change</button><button data-v="o">Traits &amp; behaviors</button></div></div>
    <div class="field"><span class="lab">Voice reads the directions</span><div class="seg" id="s-voice"><button data-v="1">Voice on</button><button data-v="0">Voice off</button></div><div class="note">Only you can turn it on or off.</div></div>
-   <div class="field"><span class="lab">Voice reads the message to the Reader</span><div class="seg" id="s-vmsg"><button data-v="1">Yes</button><button data-v="0">No, they decode it</button></div><div class="note">Only the Reader hears it. The Writer still has to listen to their partner.</div></div>
+   <div class="field"><span class="lab">Voice reads the message to the Reader</span><div class="seg" id="s-vmsg"><button data-v="1">Yes</button><button data-v="0">No, they decode it</button></div><div class="note">Only the Reader hears it. The Navigator and Speller still have to listen to the Reader.</div></div>
    <div class="field"><span class="lab">When the timer runs out</span><div class="seg" id="s-ontime"><button data-v="board">Show the progress board and keep going</button><button data-v="maze">New maze (start over)</button></div><div class="note">The progress board keeps every team's spot and cracked stones.</div></div>
-   <div class="field"><span class="lab">Students can play alone</span><div class="seg" id="s-solo"><button data-v="0">Locked</button><button data-v="1">Unlocked</button></div><div class="note">Unlocked lets students tap Play alone, and lets a team start before the partner joins.</div></div>
+   <div class="field"><span class="lab">Students can play alone</span><div class="seg" id="s-solo"><button data-v="0">Locked</button><button data-v="1">Unlocked</button></div><div class="note">Unlocked lets students tap Play alone, and lets a team start before all three players join.</div></div>
   </div>
   <div class="go"><button class="btn" id="create">Create game</button><span class="note err" id="herr" role="status"></span></div>
   <details><summary>NCDPI standards in this game</summary><div class="stdl" id="stds"></div></details>
@@ -524,7 +524,7 @@ tr.watching{background:#fff0d2}
 
 <main id="hdash" class="wrap wide scr hide">
  <div class="dtop">
-  <div class="howjoin"><div>Go to <b id="hurl"></b></div><div>Game code</div><div class="codebig" id="hcode">······</div><div class="note light">Partners type the same team name.</div></div>
+  <div class="howjoin"><div>Go to <b id="hurl"></b></div><div>Game code</div><div class="codebig" id="hcode">······</div><div class="note light">Teams of three type the same team name.</div></div>
   <div class="ctrls">
    <div class="crow"><button class="ghost" id="dpause" aria-pressed="false">Pause everyone</button><button class="ghost" id="dnew">New maze for everyone</button><button class="ghost" id="drot">Turn the maze ↻</button><button class="ghost" id="dboard">Show progress board now</button><button class="ghost" id="ddemo">▶ Show the how-to-play demo</button><span class="note light" id="drotn"></span></div>
    <div class="crow"><label>Reef portal <select id="dexit"><option value="far">Far corner</option><option value="east">East side</option><option value="south">South side</option><option value="random">Surprise</option></select></label>
@@ -792,7 +792,7 @@ try{speechSynthesis.onvoiceschanged=loadVoice;loadVoice()}catch(e){}
 let introOn=false;
 function say(t,intro){try{if(!t)return;if(!introOn||intro)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=.95;
   if(intro){introOn=true;u.onend=u.onerror=()=>{introOn=false}}speechSynthesis.speak(u)}catch(e){introOn=false}}
-const RULES='Canyon to Reef Expedition. Find a partner. Both of you type the game code and the same team name, then tap Join my team. Move through the canyon with the arrow keys or the arrow buttons. At each gray message stone, one partner, the Reader, gets the coded directions and tells the other partner, the Writer, which way to go. The Writer taps that arrow. Then find the misspelled word and spell it the right way. A wrong spelling drops your team into the pit. Solve 7 math problems, then science questions, to climb out into a new maze. Every few minutes, a progress board shows how every team is doing. You keep your spot. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.';
+const RULES='Canyon to Reef Expedition. Get in a team of three. All three of you type the game code and the same team name, then tap Join my team. Move through the canyon with the arrow keys or the arrow buttons. At each gray message stone, the Reader gets the coded directions and tells the Navigator which way to go. The Navigator taps that arrow. Then the Speller finds the misspelled word and spells it the right way. You switch jobs after every stone. A wrong spelling drops your team into the pit. Solve 7 math problems, then science questions, to climb out into a new maze. Every few minutes, a progress board shows how every team is doing. You keep your spot. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.';
 let ac=null;function tone(fs,dur=.1){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);t+=dur*.9}}catch(e){}}
 
 const screens=['join','game','reef','hset','hdash'];
@@ -817,29 +817,33 @@ const tkey=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 function online(t){return t.members.filter(k=>H.P[k]&&H.P[k].conn&&!H.P[k].kicked)}
 function members(t){return t.members.map(k=>H.P[k]).filter(Boolean)}
 /* team name + each player's first initial (from their sign-in name), so Mr. Echols always knows who is on a team */
-function disp(t){const i=members(t).map(p=>(String(p.real||'').replace(/[^A-Za-z]/g,'')[0]||'').toUpperCase()).filter(Boolean).map(c=>c+'.').join(' & ');return t.name+(i?` (${i})`:'')}
-function canPlay(t){return online(t).length>=2||H.c.solo||t.solo||t.members.length>=2&&online(t).length>=1&&t.started}
+function disp(t){const i=members(t).map(p=>(String(p.real||'').replace(/[^A-Za-z]/g,'')[0]||'').toUpperCase()).filter(Boolean).map(c=>c+'.');const j=i.length>1?i.slice(0,-1).join(', ')+' & '+i[i.length-1]:i.join('');return t.name+(j?` (${j})`:'')}
+function canPlay(t){return online(t).length>=3||H.c.solo||t.solo||t.members.length>=3&&online(t).length>=1&&t.started}
 function hsend(p,m){try{if(p&&p.conn&&p.conn.open!==false)p.conn.send(m)}catch(e){}}
 function startTeam(t){if(!t.started){t.started=true;t.t0=Date.now();t.mode='maze';t.note='Your team is here. Find the message stones!'}}
 function newRound(t,note){t.round++;t.pos=[0,0];t.solved=[];t.stone=null;t.pit=null;t.mode='maze';t.t0=Date.now();t.note=note;t.reef=null}
 function teamView(t){return view(mzOf(H.c),t.round)}
-function roles(t){const on=online(t);if(on.length<2)return {reader:on[0],writer:on[0],both:true};const i=t.roleIdx%2;return {reader:on[i],writer:on[1-i],both:false}}
+/* three jobs at a stone: the Reader sees the code, the Navigator taps the arrow, the Speller finds and fixes the misspelled word.
+   With two players on, one player does both the Navigator and Speller jobs; alone, one player does everything. Jobs rotate each stone. */
+function roles(t){const on=online(t);if(on.length<2)return {reader:on[0],nav:on[0],speller:on[0],both:true};
+  if(on.length===2){const i=t.roleIdx%2;return {reader:on[i],nav:on[1-i],speller:on[1-i],both:false}}
+  const i=t.roleIdx%3;return {reader:on[i],nav:on[(i+1)%3],speller:on[(i+2)%3],both:false}}
 function startStone(t,i){const v=teamView(t),l=leg(v,i);if(!l)return;const m=makeMessage(l.d,l.n,H.c.grade);
   t.stone={i,dir:l.d,n:l.n,msg:m,code:encode(m.shown.join(' '),H.c.style,H.c.grade),step:1,fb:'',fbOk:false,dirMiss:0,tapMiss:0};t.mode='stone';tone([440,660],.08)}
 function timeLeft(t){if(H.c.ontime==='board'){if(!t.started||!H.c.nextBoard)return null;const now=H.c.paused?H.c.pausedAt:Date.now();return Math.max(0,H.c.nextBoard-now)}
   if(!t.t0||t.mode==='pit'||t.mode==='reef'||t.mode==='wait')return null;const now=H.c.paused?H.c.pausedAt:Date.now();return Math.max(0,H.c.timer*60000-(now-t.t0))}
 function pitFor(t){const p=t.pit;if(!p)return null;const q=p.list[p.i];return {i:p.i,n:p.list.length,stage:q.kind==='sci'?'sci':'math',kind:q.kind,std:q.std,q:q.q,opts:q.opts,fb:p.fb,fbOk:p.fbOk,word:p.word,kinds:p.list.map(x=>x.kind)}}
-function stoneFor(t,key){const s=t.stone;if(!s)return null;const r=roles(t),role=r.both?'both':key===r.reader?'reader':'writer';
-  const pName=k=>k&&H.P[k]?(H.P[k].real||'your partner'):'your partner';
-  const o={miss:s.dirMiss+s.tapMiss,step:s.step,role,partner:role==='reader'?pName(r.writer):pName(r.reader),fb:s.fb,fbOk:s.fbOk,n:s.n};
-  if(role!=='writer'||s.step>1)o.code=s.code;
-  if(role!=='writer'&&s.step===1&&H.c.vmsg)o.hear=s.msg.plain;
+function stoneFor(t,key){const s=t.stone;if(!s)return null;const r=roles(t),role=r.both?'both':key===r.reader?'reader':key===r.nav&&key===r.speller?'writer':key===r.nav?'nav':key===r.speller?'speller':'reader';
+  const pName=k=>k&&H.P[k]?(H.P[k].real||'your teammate'):'your teammate';
+  const o={miss:s.dirMiss+s.tapMiss,step:s.step,role,partner:role==='reader'?pName(r.nav):pName(r.reader),rn:pName(r.reader),nn:pName(r.nav),sn:pName(r.speller),fb:s.fb,fbOk:s.fbOk,n:s.n};
+  if(role==='reader'||role==='both'||s.step>1)o.code=s.code;
+  if((role==='reader'||role==='both')&&s.step===1&&H.c.vmsg)o.hear=s.msg.plain;
   if(s.step>=2)o.shown=s.msg.shown;
   if(s.step===3)o.tapped=s.msg.badIdx;
   return o}
 function payload(t,key){const v=teamView(t);return {team:disp(t),mates:members(t).map(p=>({n:p.real||'Explorer',on:!!(p.conn&&!p.kicked),me:p.key===key})),
   mode:H.c.paused?'paused':t.mode,round:t.round,mz:mzOf(H.c),pos:t.pos,solved:t.solved,left:timeLeft(t),timer:H.c.timer,note:t.note,
-  stone:t.mode==='stone'?stoneFor(t,key):null,pit:t.mode==='pit'?pitFor(t):null,reef:t.reef,radio:t.radio,score:{right:t.right,tries:t.tries,falls:t.falls},voice:H.c.voice,board:H.board?{rows:H.board.rows,at:H.board.at,mine:t.id}:null,ontime:H.c.ontime,stones:v.stones.length,need:H.c.solo?1:2}}
+  stone:t.mode==='stone'?stoneFor(t,key):null,pit:t.mode==='pit'?pitFor(t):null,reef:t.reef,radio:t.radio,score:{right:t.right,tries:t.tries,falls:t.falls},voice:H.c.voice,board:H.board?{rows:H.board.rows,at:H.board.at,mine:t.id}:null,ontime:H.c.ontime,stones:v.stones.length,need:H.c.solo?1:3}}
 function push(t){for(const k of t.members){const p=H.P[k];if(p&&p.conn)hsend(p,{t:'st',s:payload(t,k)})}t.note='';if(H.ui)drawDash()}
 function pushAll(){for(const t of Object.values(H.T))push(t)}
 
@@ -849,7 +853,7 @@ function hostMsg(conn,m){
     const key=String(m.key||'').slice(0,40);let p=H.P[key];
     if(p&&p.kicked){hsend({conn},{t:'err',msg:'You were removed from this game. Check with Mr. Echols.'});return}
     const real0=String(m.real||'').replace(/[^A-Za-z' -]/g,'').slice(0,20);
-    if(m.solo&&!H.c.solo){hsend({conn},{t:'err',msg:'Playing alone is locked right now. Ask Mr. Echols, or join a team with a partner.'});return}
+    if(m.solo&&!H.c.solo){hsend({conn},{t:'err',msg:'Playing alone is locked right now. Ask Mr. Echols, or join a team of three.'});return}
     let tname=m.solo?'Solo explorer':String(m.team||'').replace(/[^A-Za-z0-9 '!-]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
     const tid=m.solo?'solo-'+key:tkey(tname);
     if(!tname){hsend({conn},{t:'err',msg:'Type a team name.'});return}
@@ -859,7 +863,7 @@ function hostMsg(conn,m){
       t=H.T[tid];
       if(!t){if(H.locked){hsend({conn},{t:'err',msg:'Joining is locked. Ask Mr. Echols.'});return}
         t=H.T[tid]={id:tid,solo:!!m.solo,name:tname,members:[],round:0,pos:[0,0],solved:[],mode:'wait',t0:null,started:false,roleIdx:0,right:0,tries:0,falls:0,pitRight:0,pitTries:0,stone:null,pit:null,note:'',radio:null,order:Object.keys(H.T).length}}
-      else if((t.solo||t.members.length>=2)&&!t.members.includes(key)){hsend({conn},{t:'err',msg:`Team "${t.name}" already has two players. Pick another team name.`});return}
+      else if((t.solo||t.members.length>=3)&&!t.members.includes(key)){hsend({conn},{t:'err',msg:`Team "${t.name}" already has three players. Pick another team name.`});return}
     }
     if(!p)p=H.P[key]={key};
     p.real=String(m.real||'').replace(/[^A-Za-z' -]/g,'').slice(0,20);p.conn=conn;p.team=t.id;
@@ -881,17 +885,17 @@ function hostMsg(conn,m){
       else{t.mode='reef';t.reef={right:t.right,tries:t.tries,falls:t.falls,secs:Math.round((Date.now()-t.t0)/1000),at:Date.now()};t.finished=(t.finished||0)+1}}
     push(t)}
   else if(m.t==='dir'&&t.mode==='stone'&&t.stone.step===1){
-    const r=roles(t);if(!r.both&&p.key!==r.writer)return;const s=t.stone;
+    const r=roles(t);if(!r.both&&p.key!==r.nav)return;const s=t.stone;
     if(+m.d===s.dir){s.step=2;s.fb='Right way! Now find the misspelled word.';s.fbOk=true;tone([660,880],.08)}
     else{s.dirMiss++;s.fb=`That's not the way the message says. Talk it over and try again.`;s.fbOk=false;tone([220],.15)}
     push(t)}
   else if(m.t==='tap'&&t.mode==='stone'&&t.stone.step===2){
-    const r=roles(t);if(!r.both&&p.key!==r.writer)return;const s=t.stone;
+    const r=roles(t);if(!r.both&&p.key!==r.speller)return;const s=t.stone;
     if(+m.i===s.msg.badIdx){s.step=3;s.fb='Yes, that word is misspelled. Now spell it the right way.';s.fbOk=true}
     else{s.tapMiss++;s.fb='That word is spelled right. Look again.';s.fbOk=false}
     push(t)}
   else if(m.t==='spell'&&t.mode==='stone'&&t.stone.step===3){
-    const r=roles(t);if(!r.both&&p.key!==r.writer)return;const s=t.stone,typed=String(m.w||'').trim();if(!typed)return;
+    const r=roles(t);if(!r.both&&p.key!==r.speller)return;const s=t.stone,typed=String(m.w||'').trim();if(!typed)return;
     t.tries++;
     if(typed.toLowerCase()===s.msg.word.toLowerCase()){t.right++;t.cracked=(t.cracked||0)+1;t.solved.push(s.i);t.stone=null;t.mode='maze';t.roleIdx++;
       t.note=`Message cracked! "${s.msg.word}" is right. Now ${(s.msg.plain.match(/walk \d+ steps? \w+/i)||[''])[0].toLowerCase()}. Switch jobs for the next stone!`}
@@ -922,7 +926,7 @@ function tick(){if(!H||H.c.paused)return;const now=Date.now();
   const l=H.c.ontime==='maze'?timeLeft(t):null;if(l===0&&(t.mode==='maze'||t.mode==='stone')){newRound(t,`Time's up! The canyon shifted into a new maze.`);push(t)}}}
 /* Progress board: every few minutes (and when Mr. Echols taps the button) every screen shows each team's progress for 12 seconds.
    Nothing is erased: teams keep their maze, their spot and their cracked stones. */
-function boardRows(){const rows=Object.values(H.T).filter(t=>t.started).map(t=>({id:t.id,team:disp(t),names:members(t).map(p=>p.real||'Explorer').join(' & '),reefs:t.finished||0,stones:t.cracked||0,now:t.solved.length,of:teamView(t).stones.length,right:t.right,tries:t.tries,falls:t.falls,where:t.mode}));
+function boardRows(){const rows=Object.values(H.T).filter(t=>t.started).map(t=>({id:t.id,team:disp(t),names:members(t).map(p=>p.real||'Explorer').join(', '),reefs:t.finished||0,stones:t.cracked||0,now:t.solved.length,of:teamView(t).stones.length,right:t.right,tries:t.tries,falls:t.falls,where:t.mode}));
   rows.sort((a,b)=>b.reefs-a.reefs||b.stones-a.stones||b.right-a.right||a.falls-b.falls);rows.forEach((r,i)=>{const p=rows[i-1];r.rank=p&&p.reefs===r.reefs&&p.stones===r.stones&&p.right===r.right&&p.falls===r.falls?p.rank:i+1});return rows}
 function showBoard(){H.board={rows:boardRows(),until:Date.now()+12000,at:Date.now()};pushAll()}
 function openHost(tries){
@@ -946,7 +950,7 @@ $('s-topics').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('stds').innerHTML=[['RF.4.3 / RF.5.3','Use phonics and word analysis skills to decode words (reading backwards and up-and-down codes).'],
  ['L.4.2 / L.5.2','Spell grade-appropriate words correctly, consulting references as needed.'],
  ['RI.4.4 / RI.5.4','Content words from Grand Canyon, the Great Barrier Reef and communication texts.'],
- ['SL.4.1 / SL.5.1','Partners talk and listen to pass coded directions to each other.'],
+ ['SL.4.1 / SL.5.1','Teammates talk and listen to pass coded directions to each other.'],
  ['NC.4.NF.3, NC.4.NF.4, NC.5.NF.1, NC.5.NF.4','Pit: fraction problems.'],
  ['NC.4.NBT.5, NC.5.NBT.5','Pit: multiplication.'],['NC.4.NBT.6, NC.5.NBT.6','Pit: division.'],['NC.5.NBT.2','Pit: powers of 10 and exponents.'],
  ['ESS.5.1, PS.5.1, LS.5.3 (NC 2023 science)','Pit: weather, the water cycle, chemical change, and traits and behaviors.']].map(([a,b])=>`<div><b>${a}</b>: ${b}</div>`).join('');
@@ -959,7 +963,7 @@ function dashStart(){
   $('hcode').textContent=H.code;$('hurl').textContent=location.host+location.pathname.replace(/index\.html$/,'');
   const c=H.c;$('dexit').value=c.exit;$('dstyle').value=c.style;$('dtimer').value=c.timer;$('dcps').value=c.cps;$('dgrade').value=c.grade;$('dsolo').checked=c.solo;$('dvoice').checked=c.voice;$('dvmsg').checked=c.vmsg;$('dontime').value=c.ontime;
   show('hdash');drawDash();clearInterval(tickT);tickT=setInterval(()=>{tick();drawDash(true)},1000)}
-const WHERE={wait:'Waiting for partner',maze:'In the maze',stone:'At a message stone',pit:'In the pit',reef:'At the reef!'};
+const WHERE={wait:'Waiting for teammates',maze:'In the maze',stone:'At a message stone',pit:'In the pit',reef:'At the reef!'};
 const mmss=ms=>ms==null?'–':`${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}`;
 function drawDash(light){
   if(!H||!H.ui)return;
@@ -985,7 +989,7 @@ function drawDash(light){
 $('wsel').addEventListener('change',e=>{H.watch=e.target.value;drawDash()});
 $('ttable').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!H)return;const t=H.T[b.dataset.t];if(!t)return;const a=b.dataset.a;
   if(a==='watch'){H.watch=t.id;drawDash();return}
-  if(a==='kick'){const p=H.P[b.dataset.k];if(!p)return;modal('Kick '+(p.real||'this player')+' out?',`They leave team ${disp(t)} and can't rejoin this game. Their partner keeps playing.`,[['Kick out',()=>{p.kicked=true;hsend(p,{t:'err',msg:'You were removed from this game. Check with Mr. Echols.'});const cn=p.conn;setTimeout(()=>{try{cn&&cn.close()}catch(e){}},300);p.conn=null;t.members=t.members.filter(k=>k!==p.key);if(!t.members.length){delete H.T[t.id];if(H.watch===t.id)H.watch=null;drawDash()}else push(t)},'btn'],['Cancel']]);return}
+  if(a==='kick'){const p=H.P[b.dataset.k];if(!p)return;modal('Kick '+(p.real||'this player')+' out?',`They leave team ${disp(t)} and can't rejoin this game. Their teammates keep playing.`,[['Kick out',()=>{p.kicked=true;hsend(p,{t:'err',msg:'You were removed from this game. Check with Mr. Echols.'});const cn=p.conn;setTimeout(()=>{try{cn&&cn.close()}catch(e){}},300);p.conn=null;t.members=t.members.filter(k=>k!==p.key);if(!t.members.length){delete H.T[t.id];if(H.watch===t.id)H.watch=null;drawDash()}else push(t)},'btn'],['Cancel']]);return}
   if(a==='pit'){if(t.mode==='pit')return;fall(t,'Mr. Echols sent your team into the pit!');push(t)}
   else if(a==='lift'){newRound(t,'Mr. Echols lifted you out. Here is a new maze!');push(t)}
   else if(a==='new'){newRound(t,'Mr. Echols changed your maze!');push(t)}
@@ -1026,7 +1030,7 @@ const cm=location.hash.match(/^#(\d{6})$/);if(cm)$('jcode').value=cm[1];
 $('jform').addEventListener('submit',e=>{e.preventDefault();
   const code=$('jcode').value.replace(/\D/g,''),team=$('jteam').value.trim();
   if(code.length!==6){$('jerr').textContent='Enter the 6-digit code from the board.';return}
-  if(team.replace(/[^A-Za-z0-9]/g,'').length<2){$('jerr').textContent='Make up a team name with your partner.';return}
+  if(team.replace(/[^A-Za-z0-9]/g,'').length<2){$('jerr').textContent='Make up a team name with your team.';return}
   if(typeof Peer==='undefined'){$('jerr').textContent='The game could not load. Refresh the page.';return}
   store.set('canyonreef-team',team);$('jerr').textContent='Joining…';$('jgo').disabled=true;join(code,team)});
 function join(code,team,solo){
@@ -1059,7 +1063,7 @@ let lastPitQ='',G=null,deadline=null,lastStoneKey='',lastPitKey='',lastRadio=0;
 function render(s,g){
   const prev=G;G=g;
   /* the first time this student joins a game, read the directions out loud (when Mr. Echols has the voice on) */
-  if(!prev&&g.voice){const k='canyonreef-heard:'+(realName()||'x').toLowerCase();if(!store.get(k,false)){store.set(k,true);say(RULES.replace('Find a partner. Both of you type the game code and the same team name, then tap Join my team. ','Welcome! '),true)}}
+  if(!prev&&g.voice){const k='canyonreef-heard:'+(realName()||'x').toLowerCase();if(!store.get(k,false)){store.set(k,true);say(RULES.replace('Get in a team of three. All three of you type the game code and the same team name, then tap Join my team. ','Welcome! '),true)}}
   $('gteam').textContent='Team '+g.team;
   $('gmates').innerHTML=g.mates.map(p=>`<span class="dot${p.on?' on':''}"></span>${esc(p.n)}${p.me?' (you)':''}`).join(' &nbsp; ');
   $('gstones').textContent=`Stones ${g.solved.length}/${g.stones}`;
@@ -1069,7 +1073,7 @@ function render(s,g){
   if(g.note){$('gnote').textContent=g.note;if(g.voice&&g.mode==='maze')say(g.note);clearTimeout(render.nt);render.nt=setTimeout(()=>$('gnote').textContent='',6000);if(/cracked|climbed/i.test(g.note))tone([523,659,784],.1);if(/Time's up|shifted/.test(g.note))tone([392,330,262],.18)}
   if(g.radio&&g.radio.at!==lastRadio){lastRadio=g.radio.at;$('radio').classList.remove('hide');$('rcode').innerHTML=`<div class="code" style="font-size:20px">${codeHTML(g.radio.code)}</div>`;tone([880,660,880],.07)}
   /* cover screens */
-  const cov=g.mode==='paused'?['Paused','Mr. Echols paused the game. Hang tight!']:g.mode==='wait'?['Waiting for your partner',`Your partner joins with the same team name: "${g.team}".`]:null;
+  const cov=g.mode==='paused'?['Paused','Mr. Echols paused the game. Hang tight!']:g.mode==='wait'?['Waiting for your teammates',`${g.mates&&g.mates.length?g.mates.filter(x=>x.on).length+' of 3 here. ':''}Your teammates join with the same team name: "${String(g.team||'').replace(/ \([^)]*\)$/,'')}".`]:null;
   $('cover').classList.toggle('hide',!cov);if(cov){$('cmsg').textContent=cov[0];$('csub').textContent=cov[1];if(g.voice&&(!prev||prev.mode!==g.mode))say(cov[0]+'. '+cov[1])}
   boardUI(g);
   if(g.mode==='reef'){$('ov').classList.add('hide');show('reef');const r=g.reef;
@@ -1098,20 +1102,24 @@ function ovOpen(title,cls,html,readText){$('ovt').textContent=title;$('ovbox').c
 function stoneUI(st){
   const key=JSON.stringify(st);if(key===lastStoneKey)return;const fresh=!lastStoneKey||JSON.parse(lastStoneKey).step!==st.step;lastStoneKey=key;
   let h='',read='';
-  const roleTxt=st.role==='reader'?`<div class="role">You are the Reader. Only you can see the code. Tell ${esc(st.partner)} which way the message says to go.</div>`:
-    st.role==='writer'?`<div class="role w">You are the Writer. ${esc(st.partner)} has the coded message. Ask them which way to go, then tap that arrow.</div>`:
-    `<div class="role">You're playing alone right now, so you do both jobs. Decode the message, then tap the way it says to go.</div>`;
+  const rn=esc(st.rn||st.partner||'your teammate'),nn=esc(st.nn||st.partner||'your teammate'),sn=esc(st.sn||st.partner||'your teammate');
+  const roleTxt=st.role==='reader'?`<div class="role">You are the Reader. Only you can see the code. Tell ${nn} which way the message says to go.</div>`:
+    st.role==='nav'?`<div class="role w">You are the Navigator. ${rn} has the coded message. Ask which way to go, then tap that arrow.</div>`:
+    st.role==='speller'?`<div class="role" style="background:#c2410c">You are the Speller. Listen while ${rn} tells ${nn} which way to go. Next, you find the misspelled word and spell it right.</div>`:
+    st.role==='writer'?`<div class="role w">You are the Navigator and the Speller. ${rn} has the coded message. Ask which way to go and tap that arrow. Then find and fix the misspelled word.</div>`:
+    `<div class="role">You're playing alone right now, so you do every job. Decode the message, then tap the way it says to go.</div>`;
+  const canNav=st.role==='nav'||st.role==='writer'||st.role==='both', canSpell=st.role==='speller'||st.role==='writer'||st.role==='both';
   if(st.step===1){
     h+=roleTxt;
     if(st.code)h+=`<p class="note">This message is written backwards or up and down. Read it carefully.</p><div class="code">${codeHTML(st.code)}</div>`;
-    else h+=`<div class="code" style="font-size:22px">🔒 The code is on your partner's screen.</div>`;
-    if(st.role!=='reader')h+=`<div class="dirs">${[0,1,2,3].map(d=>`<button data-dir="${d}">${ARW[d]} ${cap(DIRN[d])}</button>`).join('')}</div>`;
-    else h+=`<p class="note">Your partner taps the arrow. Spell out tricky words letter by letter.</p>`;
-    read=st.role==='reader'?'You are the reader. Only you can see the code. Tell your partner which way to go.':st.role==='writer'?'You are the writer. Ask your partner which way the message says to go, then tap that arrow.':'Decode the message. Then tap the way it says to go.';
+    else h+=`<div class="code" style="font-size:22px">🔒 The code is on ${rn}'s screen.</div>`;
+    if(canNav)h+=`<div class="dirs">${[0,1,2,3].map(d=>`<button data-dir="${d}">${ARW[d]} ${cap(DIRN[d])}</button>`).join('')}</div>`;
+    else h+=`<p class="note">${nn} taps the arrow.${st.role==='speller'?' Get ready: you spell next!':' Spell out tricky words letter by letter.'}</p>`;
+    read=st.role==='reader'?'You are the reader. Only you can see the code. Tell the navigator which way to go.':st.role==='nav'?'You are the navigator. Ask the reader which way the message says to go, then tap that arrow.':st.role==='speller'?'You are the speller. Listen to the reader. Next, you find the misspelled word and spell it right.':st.role==='writer'?'You are the navigator and the speller. Ask the reader which way to go, then tap that arrow.':'Decode the message. Then tap the way it says to go.';
     if(st.hear){read+=' The message says: '+st.hear;h+=`<button class="ghost" type="button" data-hear="1">🔊 Read the message to me again</button>`}
   }else{
-    const canAct=st.role!=='reader';
-    h+=`<p class="note">${st.step===2?'Here is what the message says. One word is spelled wrong.':'Now spell the word the right way.'} ${canAct?'':'Your partner taps and types. Help them!'}</p>`;
+    const canAct=canSpell;
+    h+=`<p class="note">${st.step===2?'Here is what the message says. One word is spelled wrong.':'Now spell the word the right way.'} ${canAct?'':sn+' taps and types. Help them!'}</p>`;
     h+=`<div class="plain">${st.shown.map((w,i)=>canAct&&st.step===2?`<button data-tap="${i}">${esc(w)}</button>`:`<span${st.tapped===i?' style="background:#ffe08a;border-radius:8px;padding:4px 10px"':''}>${esc(w)}</span>`).join('')}</div>`;
     if(st.step===3&&canAct)h+=`<form class="spell ec-bar" id="spf"><label for="spin" class="note" style="width:100%">Type the correct spelling. Be careful: a wrong spelling drops your team into the pit!</label><input id="spin" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" maxlength="20"><button class="btn" type="submit">Check spelling</button></form>`;
     read=st.step===2?'One word in the message is spelled wrong. Tap the misspelled word.':'Type the word the right way. A wrong spelling drops your team into the pit.';
@@ -1133,7 +1141,7 @@ function pitUI(p){
   const bar=`<div class="pbar" aria-label="Question ${p.i+1} of ${p.n}">${p.kinds.map((k,i)=>`<i class="${i<p.i?'on':i===p.i?'now':''}" title="${KIND[k]}"></i>`).join('')}</div>`;
   const h=`<svg class="pitart" viewBox="0 0 600 120" aria-hidden="true"><path d="M0 0h600v40q-60 50-150 60H150Q60 90 0 40z" fill="#7d2f17"/><path d="M60 40q240 110 480 0" stroke="#4a1c0d" stroke-width="10" fill="none"/><g fill="#ffc632" opacity=".8"><circle cx="150" cy="70" r="4"/><circle cx="420" cy="60" r="3"/><circle cx="300" cy="90" r="5"/></g></svg>
    ${p.word&&p.i===0?`<div class="wordtip">Remember: <b>${esc(p.word)}</b></div>`:''}
-   <p class="note">${p.stage==='math'?'Solve the math problems to start climbing.':'Answer the science questions to climb all the way out.'} Either partner can answer. Work together!</p>
+   <p class="note">${p.stage==='math'?'Solve the math problems to start climbing.':'Answer the science questions to climb all the way out.'} Anyone on your team can answer. Work together!</p>
    ${bar}<div class="note">${KIND[p.kind]} · ${esc(p.std)} · ${p.i+1} of ${p.n}</div>
    <div class="pitq">${esc(p.q)}</div>
    <div class="opts">${p.opts.map((o,i)=>`<button data-opt="${i}" data-qi="${p.i}"><b>${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}</div>
@@ -1151,7 +1159,7 @@ let sw=null;$('cv').addEventListener('pointerdown',e=>{sw=[e.clientX,e.clientY]}
 $('cv').addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1];sw=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;mv(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))});
 $('again').addEventListener('click',()=>out({t:'again'}));
 $('jread').addEventListener('click',()=>say(RULES));
-$('ghelp').addEventListener('click',()=>say('Move with the arrow keys or the arrow buttons. Gray stones hold coded messages. One partner reads the code and tells the other partner which way to go. Then find the misspelled word and spell it the right way. A wrong spelling drops your team into the pit. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.'));
+$('ghelp').addEventListener('click',()=>say('Move with the arrow keys or the arrow buttons. Gray stones hold coded messages. The Reader reads the code and tells the Navigator which way to go. Then the Speller finds the misspelled word and spells it the right way. A wrong spelling drops your team into the pit. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.'));
 
 /* the spelling box sits in .ec-bar so the site reading tools (talk-to-type, read my writing) skip it: students must type the spelling themselves */
 
@@ -1173,27 +1181,27 @@ function dMsg(){const v=view(DMZ,0),l=leg(v,v.stones[0]);const go=`walk ${l.n} $
   return {d:l.d,n:l.n,shown:`Pass the red sandstoan cliff and ${go}.`.split(' '),bad:4,word:'sandstone'}}
 const scr=(who,cls,inner)=>`<div class="dscreen ${cls||''}"><div class="dsh">${who}</div>${inner}</div>`;
 const DSTEPS=[
- {t:'Join with a partner',say:"Here's how to play Canyon to Reef. First, find a partner. You both type the game code and the same team name, then tap Join my team. Your first initials show up next to your team name.",
+ {t:'Join as a team of three',say:"Here's how to play Canyon to Reef. First, get in a team of three. All three of you type the game code and the same team name, then tap Join my team. Your first initials show up next to your team name.",
   run(){dMaze([0,0]);$('dside').innerHTML=scr('Your Chromebook','',`<div class="dl">Game code</div><div class="dbox" id="dc1"></div><div class="dl">Team name</div><div class="dbox" id="dc2"></div><button class="btn sm" id="dj" style="margin-top:10px">Join my team</button><div class="dl" id="dj2" style="margin-top:8px"></div>`);
-   dType($('dc1'),'482913',()=>dType($('dc2'),'Canyon Crew',()=>{$('dj').classList.add('tap');$('dj2').textContent='✓ Team Canyon Crew (M. & T.) is in!'}))}},
+   dType($('dc1'),'482913',()=>dType($('dc2'),'Canyon Crew',()=>{$('dj').classList.add('tap');$('dj2').textContent='✓ Team Canyon Crew (M., T. & A.) is in!'}))}},
  {t:'Move through the canyon',say:'Move through the Grand Canyon maze with the arrow keys or the arrow buttons. You start at base camp, the green tent. Look for the gray message stones.',
   run(){const v=view(DMZ,0);$('dside').innerHTML=scr('Move','',`<div class="dpad dmini"><button data-d="0">↑</button><button data-d="3">←</button><button data-d="1">→</button><button data-d="2">↓</button></div><p class="dl">Arrow keys or arrow buttons</p>`);
    let last=0;const flash=k=>{if(k>=v.stones[0])return;const a=v.path[k],b=v.path[k+1],d=DV.findIndex(x=>x[0]===b[0]-a[0]&&x[1]===b[1]-a[1]);const bt=$('dside').querySelector(`[data-d="${d}"]`);if(bt){bt.classList.add('tap');dLater(250,()=>bt.classList.remove('tap'))}};
    for(let k=0;k<v.stones[0];k++)dLater(k*300,()=>flash(k));dWalk(0,v.stones[0],[])}},
- {t:'The Reader gets the code',say:'At a message stone, one partner is the Reader. Only the Reader can see the coded message. Some words are backwards, and some go up or down. The other partner is the Writer. The Writer cannot see the code.',
+ {t:'The Reader gets the code',say:'At a message stone, one teammate is the Reader. Only the Reader can see the coded message. Some words are backwards, and some go up or down. One teammate is the Navigator, and one is the Speller. They cannot see the code.',
   run(){const v=view(DMZ,0),m=dMsg();dMaze(v.path[v.stones[0]],[]);
-   $('dside').innerHTML=`<div class="dtwo">${scr('Reader (Mason)','r',`<div class="code dcode">${codeHTML(encode(m.shown.join(' '),'updown','5'))}</div>`)}${scr('Writer (Tate)','w',`<div class="code dcode" style="font-size:18px">🔒 The code is on your partner's screen.</div><div class="dirs dmd">${[0,1,2,3].map(d=>`<button data-dd="${d}">${ARW[d]} ${cap(DIRN[d])}</button>`).join('')}</div>`)}</div>`}},
- {t:'Talk to your partner',say:'The Reader decodes the message and tells the Writer which way to go. The Writer taps that arrow. You have to talk to each other!',
+   $('dside').innerHTML=`<div class="dtwo">${scr('Reader (Mason)','r',`<div class="code dcode">${codeHTML(encode(m.shown.join(' '),'updown','5'))}</div>`)}${scr('Navigator (Tate)','w',`<div class="code dcode" style="font-size:18px">🔒 The code is on Mason's screen.</div><div class="dirs dmd">${[0,1,2,3].map(d=>`<button data-dd="${d}">${ARW[d]} ${cap(DIRN[d])}</button>`).join('')}</div>`)}</div>`}},
+ {t:'Talk to your team',say:'The Reader decodes the message and tells the Navigator which way to go. The Navigator taps that arrow. The Speller listens and gets ready. You have to talk to each other!',
   run(){const v=view(DMZ,0),m=dMsg();dMaze(v.path[v.stones[0]],[]);
-   $('dside').innerHTML=`<div class="dtwo">${scr('Reader (Mason)','r',`<div class="code dcode">${codeHTML(encode(m.shown.join(' '),'updown','5'))}</div><div class="bubble" id="db1"></div>`)}${scr('Writer (Tate)','w',`<div class="code dcode" style="font-size:18px">🔒 Code is on Mason's screen.</div><div class="dirs dmd">${[0,1,2,3].map(d=>`<button data-dd="${d}">${ARW[d]} ${cap(DIRN[d])}</button>`).join('')}</div><div class="dl" id="db2"></div>`)}</div>`;
+   $('dside').innerHTML=`<div class="dtwo">${scr('Reader (Mason)','r',`<div class="code dcode">${codeHTML(encode(m.shown.join(' '),'updown','5'))}</div><div class="bubble" id="db1"></div>`)}${scr('Navigator (Tate)','w',`<div class="code dcode" style="font-size:18px">🔒 Code is on Mason's screen.</div><div class="dirs dmd">${[0,1,2,3].map(d=>`<button data-dd="${d}">${ARW[d]} ${cap(DIRN[d])}</button>`).join('')}</div><div class="dl" id="db2"></div>`)}</div>`;
    dLater(900,()=>dType($('db1'),`"It says walk ${m.n} ${m.n===1?'step':'steps'} ${DIRN[m.d]}!"`,()=>{const b=$('dside').querySelector(`[data-dd="${m.d}"]`);b&&b.classList.add('tap','on');$('db2').textContent='✓ Right way!'}))}},
- {t:'Find the misspelled word',say:'Next, you both see what the message says. One word is spelled wrong. The Writer taps the misspelled word.',
+ {t:'Find the misspelled word',say:'Next, all three of you see what the message says. One word is spelled wrong. The Speller taps the misspelled word.',
   run(){const v=view(DMZ,0),m=dMsg();dMaze(v.path[v.stones[0]],[]);
-   $('dside').innerHTML=scr('Both partners see','',`<div class="plain dplain">${m.shown.map((w,i)=>`<span data-w="${i}">${esc(w)}</span>`).join('')}</div><div class="dl" id="dm1">Which word is spelled wrong?</div>`);
+   $('dside').innerHTML=scr('All three see','',`<div class="plain dplain">${m.shown.map((w,i)=>`<span data-w="${i}">${esc(w)}</span>`).join('')}</div><div class="dl" id="dm1">Which word is spelled wrong?</div>`);
    dLater(2200,()=>{$('dside').querySelector(`[data-w="${m.bad}"]`).classList.add('hit');$('dm1').textContent='✓ "sandstoan" is misspelled!'})}},
- {t:'Spell it the right way',say:'Then the Writer types the word the right way. Your partner can help! If it is right, you crack the stone, and you switch jobs for the next stone.',
+ {t:'Spell it the right way',say:'Then the Speller types the word the right way. Your teammates can help! If it is right, you crack the stone, and you switch jobs for the next stone.',
   run(){const v=view(DMZ,0);dMaze(v.path[v.stones[0]],[]);
-   $('dside').innerHTML=scr('Writer (Tate)','w',`<div class="dl">Type the correct spelling</div><div class="dbox big" id="ds1"></div><button class="btn sm" id="ds2" style="margin-top:10px">Check spelling</button><div class="dl good" id="ds3" style="margin-top:8px"></div>`);
+   $('dside').innerHTML=scr('Speller (Abey)','w',`<div class="dl">Type the correct spelling</div><div class="dbox big" id="ds1"></div><button class="btn sm" id="ds2" style="margin-top:10px">Check spelling</button><div class="dl good" id="ds3" style="margin-top:8px"></div>`);
    dLater(600,()=>dType($('ds1'),'sandstone',()=>{$('ds2').classList.add('tap');$('ds3').textContent='✓ Message cracked! Now switch jobs.';dMaze(v.path[v.stones[0]],[v.stones[0]])}))}},
  {t:'Uh-oh: the pit',say:'If you spell the word wrong, your team falls into the pit! Solve 7 math problems: fractions, multiplication, division and exponents. Then answer science questions. Then you climb out into a brand-new maze.',
   run(){dMaze([0,0],[]);$('dside').innerHTML=`<div class="dscreen pitd"><div class="dsh">You fell into the pit!</div><div class="dl">Math · Fractions</div><div class="pitq" style="font-size:20px">1/2 + 1/4 = ?</div><div class="opts dop"><button>2/6</button><button id="dp1">3/4</button><button>1/8</button><button>2/4</button></div><div class="dl" style="margin-top:8px">Then science: “Which tool measures air pressure?”</div><div class="dl good" id="dp2"></div></div>`;
