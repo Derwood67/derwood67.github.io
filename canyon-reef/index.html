@@ -385,6 +385,7 @@ tr.watching{background:#fff0d2}
    <button class="btn" type="submit">Open dashboard</button>
    <div class="note err" id="tmsg" role="status"></div>
   </form>
+  <button class="ghost" id="jread" type="button" style="margin-top:12px">🔊 Read the directions to me</button>
   <details class="how"><summary>How to play</summary>
    <ol>
     <li>Find a partner. Both of you join with the game code and the same team name. (If Mr. Echols unlocks it, you can tap Play alone instead.)</li>
@@ -469,7 +470,8 @@ tr.watching{background:#fff0d2}
    <div class="field"><span class="lab">Pit: math problems</span><div class="seg" id="s-math"><button data-v="1">1 of each (4)</button><button data-v="2">2 of each (8)</button></div><div class="note">Fractions, multiplication, division and exponents.</div></div>
    <div class="field"><span class="lab">Pit: science questions</span><div class="seg" id="s-sci"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
    <div class="field" style="grid-column:1/-1"><span class="lab">Pit science topics (Quarters 1–2, NC 2023 standards)</span><div class="seg" id="s-topics"><button data-v="w">Water cycle</button><button data-v="x">Weather &amp; climate</button><button data-v="c">Matter &amp; chemical change</button><button data-v="o">Traits &amp; behaviors</button></div></div>
-   <div class="field"><span class="lab">Voice reads the directions</span><div class="seg" id="s-voice"><button data-v="1">Voice on</button><button data-v="0">Voice off</button></div><div class="note">Only you can turn it on or off. It never reads the coded message.</div></div>
+   <div class="field"><span class="lab">Voice reads the directions</span><div class="seg" id="s-voice"><button data-v="1">Voice on</button><button data-v="0">Voice off</button></div><div class="note">Only you can turn it on or off.</div></div>
+   <div class="field"><span class="lab">Voice reads the message to the Reader</span><div class="seg" id="s-vmsg"><button data-v="1">Yes</button><button data-v="0">No, they decode it</button></div><div class="note">Only the Reader hears it. The Writer still has to listen to their partner.</div></div>
    <div class="field"><span class="lab">Students can play alone</span><div class="seg" id="s-solo"><button data-v="0">Locked</button><button data-v="1">Unlocked</button></div><div class="note">Unlocked lets students tap Play alone, and lets a team start before the partner joins.</div></div>
   </div>
   <div class="go"><button class="btn" id="create">Create game</button><span class="note err" id="herr" role="status"></span></div>
@@ -488,6 +490,7 @@ tr.watching{background:#fff0d2}
     <label>Stones <select id="dcps"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
     <label>Words <select id="dgrade"><option value="4">Grade 4</option><option value="5">Grade 5</option><option value="mix">Mixed</option></select></label>
     <label><input type="checkbox" id="dvoice"> Voice reads directions</label>
+    <label><input type="checkbox" id="dvmsg"> Voice reads the message to the Reader</label>
     <label><input type="checkbox" id="dsolo"> Unlock "Play alone"</label>
     <label><input type="checkbox" id="dlock"> Lock joining</label></div>
    <div class="crow radio-send"><b>Send a coded direction:</b>
@@ -741,7 +744,11 @@ function makeMessage(dir,n,grade){
 /* ================= SPEECH ================= */
 let voice=null;function loadVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/female|samantha|google us/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
 try{speechSynthesis.onvoiceschanged=loadVoice;loadVoice()}catch(e){}
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+/* while the first-time directions are being read, other speech waits its turn instead of cutting them off */
+let introOn=false;
+function say(t,intro){try{if(!t)return;if(!introOn||intro)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=.95;
+  if(intro){introOn=true;u.onend=u.onerror=()=>{introOn=false}}speechSynthesis.speak(u)}catch(e){introOn=false}}
+const RULES='Canyon to Reef Expedition. Find a partner. Both of you type the game code and the same team name, then tap Join my team. Move through the canyon with the arrow keys or the arrow buttons. At each gray message stone, one partner, the Reader, gets the coded directions and tells the other partner, the Writer, which way to go. The Writer taps that arrow. Then find the misspelled word and spell it the right way. A wrong spelling drops your team into the pit. Solve math and science questions to climb out into a new maze. If you are not out in 5 minutes, the maze changes. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.';
 let ac=null;function tone(fs,dur=.1){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);t+=dur*.9}}catch(e){}}
 
 const screens=['join','game','reef','hset','hdash'];
@@ -756,10 +763,10 @@ function modal(title,body,btns){$('mt').textContent=title;$('mb').textContent=bo
    maze, stones, pit and timer. Students' Chromebooks just show it.
    ====================================================================== */
 let H=null;
-const DEF={grade:'5',size:'m',timer:'5',cps:'3',style:'mixed',exit:'far',math:'1',sci:'3',topics:['w','x','c','o'],solo:'0',voice:'1'};
+const DEF={grade:'5',size:'m',timer:'5',cps:'3',style:'mixed',exit:'far',math:'1',sci:'3',topics:['w','x','c','o'],solo:'0',voice:'1',vmsg:'1'};
 let cfg=Object.assign({},DEF,store.get('canyonreef-cfg',{}));
 function newHost(ui){return {ui,P:{},T:{},locked:false,watch:null,
-  c:{grade:cfg.grade,size:cfg.size,timer:+cfg.timer,cps:+cfg.cps,style:cfg.style,exit:cfg.exit,math:+cfg.math,sci:+cfg.sci,topics:[...cfg.topics],solo:cfg.solo==='1',voice:cfg.voice!=='0',seed:Math.floor(Math.random()*1e9),rot:0,paused:false,pausedAt:0}}}
+  c:{grade:cfg.grade,size:cfg.size,timer:+cfg.timer,cps:+cfg.cps,style:cfg.style,exit:cfg.exit,math:+cfg.math,sci:+cfg.sci,topics:[...cfg.topics],solo:cfg.solo==='1',voice:cfg.voice!=='0',vmsg:cfg.vmsg!=='0',seed:Math.floor(Math.random()*1e9),rot:0,paused:false,pausedAt:0}}}
 const mzOf=c=>({seed:c.seed,size:c.size,exit:c.exit,rot:c.rot,cps:c.cps});
 const tkey=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 function online(t){return t.members.filter(k=>H.P[k]&&H.P[k].conn&&!H.P[k].kicked)}
@@ -780,6 +787,7 @@ function stoneFor(t,key){const s=t.stone;if(!s)return null;const r=roles(t),role
   const pName=k=>k&&H.P[k]?(H.P[k].real||'your partner'):'your partner';
   const o={miss:s.dirMiss+s.tapMiss,step:s.step,role,partner:role==='reader'?pName(r.writer):pName(r.reader),fb:s.fb,fbOk:s.fbOk,n:s.n};
   if(role!=='writer'||s.step>1)o.code=s.code;
+  if(role!=='writer'&&s.step===1&&H.c.vmsg)o.hear=s.msg.plain;
   if(s.step>=2)o.shown=s.msg.shown;
   if(s.step===3)o.tapped=s.msg.badIdx;
   return o}
@@ -872,7 +880,7 @@ function openHost(tries){
 }
 
 /* ---------- teacher dashboard ---------- */
-const SEGS={grade:'s-grade',size:'s-size',timer:'s-timer',cps:'s-cps',style:'s-style',exit:'s-exit',math:'s-math',sci:'s-sci',solo:'s-solo',voice:'s-voice'};
+const SEGS={grade:'s-grade',size:'s-size',timer:'s-timer',cps:'s-cps',style:'s-style',exit:'s-exit',math:'s-math',sci:'s-sci',solo:'s-solo',voice:'s-voice',vmsg:'s-vmsg'};
 function segs(){for(const [k,id] of Object.entries(SEGS))for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===String(cfg[k])));
   for(const b of $('s-topics').children)b.setAttribute('aria-pressed',String(cfg.topics.includes(b.dataset.v)))}
 for(const [k,id] of Object.entries(SEGS))$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[k]=b.dataset.v;store.set('canyonreef-cfg',cfg);segs()});
@@ -892,7 +900,7 @@ $('create').addEventListener('click',()=>{
 let tickT=null;
 function dashStart(){
   $('hcode').textContent=H.code;$('hurl').textContent=location.host+location.pathname.replace(/index\.html$/,'');
-  const c=H.c;$('dexit').value=c.exit;$('dstyle').value=c.style;$('dtimer').value=c.timer;$('dcps').value=c.cps;$('dgrade').value=c.grade;$('dsolo').checked=c.solo;$('dvoice').checked=c.voice;
+  const c=H.c;$('dexit').value=c.exit;$('dstyle').value=c.style;$('dtimer').value=c.timer;$('dcps').value=c.cps;$('dgrade').value=c.grade;$('dsolo').checked=c.solo;$('dvoice').checked=c.voice;$('dvmsg').checked=c.vmsg;
   show('hdash');drawDash();clearInterval(tickT);tickT=setInterval(()=>{tick();drawDash(true)},1000)}
 const WHERE={wait:'Waiting for partner',maze:'In the maze',stone:'At a message stone',pit:'In the pit',reef:'At the reef!'};
 const mmss=ms=>ms==null?'–':`${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}`;
@@ -938,6 +946,7 @@ $('dtimer').addEventListener('change',e=>{liveSet('timer',+e.target.value);pushA
 $('dgrade').addEventListener('change',e=>liveSet('grade',e.target.value));
 $('dsolo').addEventListener('change',e=>{liveSet('solo',e.target.checked);if(H)cfg.solo=e.target.checked?'1':'0';store.set('canyonreef-cfg',cfg);tick();pushAll()});
 $('dvoice').addEventListener('change',e=>{if(!H)return;H.c.voice=e.target.checked;cfg.voice=e.target.checked?'1':'0';store.set('canyonreef-cfg',cfg);pushAll()});
+$('dvmsg').addEventListener('change',e=>{if(!H)return;H.c.vmsg=e.target.checked;cfg.vmsg=e.target.checked?'1':'0';store.set('canyonreef-cfg',cfg);pushAll()});
 $('dlock').addEventListener('change',e=>{if(H)H.locked=e.target.checked});
 $('rsend').addEventListener('click',()=>{if(!H)return;const txt=$('rtext').value.replace(/[<>]/g,'').trim(),n=+$('rn').value;
   const text=txt||`Walk ${n} ${n===1?'step':'steps'} ${DIRN[+$('rdir').value]}.`;const to=$('rto').value;
@@ -989,6 +998,8 @@ function playerMsg(s,m){
 let lastPitQ='',G=null,deadline=null,lastStoneKey='',lastPitKey='',lastRadio=0;
 function render(s,g){
   const prev=G;G=g;
+  /* the first time this student joins a game, read the directions out loud (when Mr. Echols has the voice on) */
+  if(!prev&&g.voice){const k='canyonreef-heard:'+(realName()||'x').toLowerCase();if(!store.get(k,false)){store.set(k,true);say(RULES.replace('Find a partner. Both of you type the game code and the same team name, then tap Join my team. ','Welcome! '),true)}}
   $('gteam').textContent='Team '+g.team;
   $('gmates').innerHTML=g.mates.map(p=>`<span class="dot${p.on?' on':''}"></span>${esc(p.n)}${p.me?' (you)':''}`).join(' &nbsp; ');
   $('gstones').textContent=`Stones ${g.solved.length}/${g.stones}`;
@@ -1028,7 +1039,8 @@ function stoneUI(st){
     else h+=`<div class="code" style="font-size:22px">🔒 The code is on your partner's screen.</div>`;
     if(st.role!=='reader')h+=`<div class="dirs">${[0,1,2,3].map(d=>`<button data-dir="${d}">${ARW[d]} ${cap(DIRN[d])}</button>`).join('')}</div>`;
     else h+=`<p class="note">Your partner taps the arrow. Spell out tricky words letter by letter.</p>`;
-    read=st.role==='reader'?'You are the reader. Only you can see the code. Some words are backwards, and some go up or down. Tell your partner which way to go.':st.role==='writer'?'You are the writer. Ask your partner which way the message says to go, then tap that arrow.':'Decode the message. Then tap the way it says to go.';
+    read=st.role==='reader'?'You are the reader. Only you can see the code. Tell your partner which way to go.':st.role==='writer'?'You are the writer. Ask your partner which way the message says to go, then tap that arrow.':'Decode the message. Then tap the way it says to go.';
+    if(st.hear){read+=' The message says: '+st.hear;h+=`<button class="ghost" type="button" data-hear="1">🔊 Read the message to me again</button>`}
   }else{
     const canAct=st.role!=='reader';
     h+=`<p class="note">${st.step===2?'Here is what the message says. One word is spelled wrong.':'Now spell the word the right way.'} ${canAct?'':'Your partner taps and types. Help them!'}</p>`;
@@ -1042,6 +1054,7 @@ function stoneUI(st){
   const sp=$('spin');if(sp&&fresh)setTimeout(()=>sp.focus(),50);
 }
 $('ovbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;
+  if(b.dataset.hear){const st=G.stone;if(st&&st.hear)say('The message says: '+st.hear);return}
   if(b.dataset.dir!=null){out({t:'dir',d:+b.dataset.dir});b.disabled=true}
   else if(b.dataset.tap!=null){out({t:'tap',i:+b.dataset.tap})}
   else if(b.dataset.opt!=null){out({t:'pit',i:+b.dataset.qi,c:+b.dataset.opt});[...b.parentElement.children].forEach(x=>x.disabled=true)}});
@@ -1069,6 +1082,7 @@ document.querySelector('.dpad').addEventListener('click',e=>{const b=e.target.cl
 let sw=null;$('cv').addEventListener('pointerdown',e=>{sw=[e.clientX,e.clientY]});
 $('cv').addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1];sw=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;mv(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))});
 $('again').addEventListener('click',()=>out({t:'again'}));
+$('jread').addEventListener('click',()=>say(RULES));
 $('ghelp').addEventListener('click',()=>say('Move with the arrow keys or the arrow buttons. Gray stones hold coded messages. One partner reads the code and tells the other partner which way to go. Then find the misspelled word and spell it the right way. A wrong spelling drops your team into the pit. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.'));
 
 /* the spelling box sits in .ec-bar so the site reading tools (talk-to-type, read my writing) skip it: students must type the spelling themselves */
