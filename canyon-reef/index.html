@@ -378,7 +378,7 @@ tr.watching{background:#fff0d2}
    <button class="btn" id="jgo" type="submit">Join my team</button>
    <div class="note err" id="jerr" role="status"></div>
   </form>
-  <div class="rowlinks"><button class="link" id="practice" type="button">Practice alone (no game code)</button><button class="link" id="tohost" type="button">Mr. Echols: open the teacher dashboard</button></div>
+  <div class="rowlinks"><button class="ghost" id="jsolo" type="button">🔒 Play alone</button><span class="note">Mr. Echols has to unlock playing alone.</span><button class="link hide" id="tohost" type="button">Mr. Echols: open the teacher dashboard</button></div>
   <form class="jform hide" id="tform">
    <div class="field"><label for="tcode">Teacher code</label><input id="tcode" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
    <button class="btn" type="submit">Open dashboard</button>
@@ -386,7 +386,7 @@ tr.watching{background:#fff0d2}
   </form>
   <details class="how"><summary>How to play</summary>
    <ol>
-    <li>Find a partner. Both of you join with the game code and the same team name.</li>
+    <li>Find a partner. Both of you join with the game code and the same team name. (If Mr. Echols unlocks it, you can tap Play alone instead.)</li>
     <li>Move your explorers through the canyon with the arrow keys or the arrow buttons.</li>
     <li>Gray stones hold coded messages. One partner gets the code, written backwards or up and down. The other partner taps the way to go. <b>Talk to each other!</b></li>
     <li>One word in every message is misspelled. Find it and spell it the right way.</li>
@@ -469,7 +469,7 @@ tr.watching{background:#fff0d2}
    <div class="field"><span class="lab">Pit: science questions</span><div class="seg" id="s-sci"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
    <div class="field" style="grid-column:1/-1"><span class="lab">Pit science topics (Quarters 1–2, NC 2023 standards)</span><div class="seg" id="s-topics"><button data-v="w">Water cycle</button><button data-v="x">Weather &amp; climate</button><button data-v="c">Matter &amp; chemical change</button><button data-v="o">Traits &amp; behaviors</button></div></div>
    <div class="field"><span class="lab">Voice reads the directions</span><div class="seg" id="s-voice"><button data-v="1">Voice on</button><button data-v="0">Voice off</button></div><div class="note">Only you can turn it on or off. It never reads the coded message.</div></div>
-   <div class="field"><span class="lab">Teams with one player</span><div class="seg" id="s-solo"><button data-v="0">Wait for a partner</button><button data-v="1">Let them play</button></div></div>
+   <div class="field"><span class="lab">Students can play alone</span><div class="seg" id="s-solo"><button data-v="0">Locked</button><button data-v="1">Unlocked</button></div><div class="note">Unlocked lets students tap Play alone, and lets a team start before the partner joins.</div></div>
   </div>
   <div class="go"><button class="btn" id="create">Create game</button><span class="note err" id="herr" role="status"></span></div>
   <details><summary>NCDPI standards in this game</summary><div class="stdl" id="stds"></div></details>
@@ -487,7 +487,7 @@ tr.watching{background:#fff0d2}
     <label>Stones <select id="dcps"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
     <label>Words <select id="dgrade"><option value="4">Grade 4</option><option value="5">Grade 5</option><option value="mix">Mixed</option></select></label>
     <label><input type="checkbox" id="dvoice"> Voice reads directions</label>
-    <label><input type="checkbox" id="dsolo"> One-player teams can play</label>
+    <label><input type="checkbox" id="dsolo"> Unlock "Play alone"</label>
     <label><input type="checkbox" id="dlock"> Lock joining</label></div>
    <div class="crow radio-send"><b>Send a coded direction:</b>
     <select id="rdir" aria-label="Direction"><option value="0">north</option><option value="1">east</option><option value="2">south</option><option value="3">west</option></select>
@@ -763,7 +763,7 @@ const mzOf=c=>({seed:c.seed,size:c.size,exit:c.exit,rot:c.rot,cps:c.cps});
 const tkey=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 function online(t){return t.members.filter(k=>H.P[k]&&H.P[k].conn&&!H.P[k].kicked)}
 function members(t){return t.members.map(k=>H.P[k]).filter(Boolean)}
-function canPlay(t){return online(t).length>=2||H.c.solo||t.members.length>=2&&online(t).length>=1&&t.started}
+function canPlay(t){return online(t).length>=2||H.c.solo||t.solo||t.members.length>=2&&online(t).length>=1&&t.started}
 function hsend(p,m){try{if(p&&p.conn&&p.conn.open!==false)p.conn.send(m)}catch(e){}}
 function startTeam(t){if(!t.started){t.started=true;t.t0=Date.now();t.mode='maze';t.note='Your team is here. Find the message stones!'}}
 function newRound(t,note){t.round++;t.pos=[0,0];t.solved=[];t.stone=null;t.pit=null;t.mode='maze';t.t0=Date.now();t.note=note;t.reef=null}
@@ -791,15 +791,18 @@ function hostMsg(conn,m){
   if(m.t==='join'){
     const key=String(m.key||'').slice(0,40);let p=H.P[key];
     if(p&&p.kicked){hsend({conn},{t:'err',msg:'You were removed from this game. Check with Mr. Echols.'});return}
-    let tname=String(m.team||'').replace(/[^A-Za-z0-9 '!-]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
+    const real0=String(m.real||'').replace(/[^A-Za-z' -]/g,'').slice(0,20);
+    if(m.solo&&!H.c.solo){hsend({conn},{t:'err',msg:'Playing alone is locked right now. Ask Mr. Echols, or join a team with a partner.'});return}
+    let tname=m.solo?((real0||'Explorer')+' (solo)').slice(0,20):String(m.team||'').replace(/[^A-Za-z0-9 '!-]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
+    const tid=m.solo?'solo-'+key:tkey(tname);
     if(!tname){hsend({conn},{t:'err',msg:'Type a team name.'});return}
     let t=p&&H.T[p.team];
-    if(!t||tkey(t.name)!==tkey(tname)){
+    if(!t||t.id!==tid){
       if(t){t.members=t.members.filter(k=>k!==key)}
-      t=H.T[tkey(tname)];
+      t=H.T[tid];
       if(!t){if(H.locked){hsend({conn},{t:'err',msg:'Joining is locked. Ask Mr. Echols.'});return}
-        t=H.T[tkey(tname)]={id:tkey(tname),name:tname,members:[],round:0,pos:[0,0],solved:[],mode:'wait',t0:null,started:false,roleIdx:0,right:0,tries:0,falls:0,pitRight:0,pitTries:0,stone:null,pit:null,note:'',radio:null,order:Object.keys(H.T).length}}
-      else if(t.members.length>=2&&!t.members.includes(key)){hsend({conn},{t:'err',msg:`Team "${t.name}" already has two players. Pick another team name.`});return}
+        t=H.T[tid]={id:tid,solo:!!m.solo,name:tname,members:[],round:0,pos:[0,0],solved:[],mode:'wait',t0:null,started:false,roleIdx:0,right:0,tries:0,falls:0,pitRight:0,pitTries:0,stone:null,pit:null,note:'',radio:null,order:Object.keys(H.T).length}}
+      else if((t.solo||t.members.length>=2)&&!t.members.includes(key)){hsend({conn},{t:'err',msg:`Team "${t.name}" already has two players. Pick another team name.`});return}
     }
     if(!p)p=H.P[key]={key};
     p.real=String(m.real||'').replace(/[^A-Za-z' -]/g,'').slice(0,20);p.conn=conn;p.team=t.id;
@@ -953,24 +956,24 @@ $('jform').addEventListener('submit',e=>{e.preventDefault();
   if(team.replace(/[^A-Za-z0-9]/g,'').length<2){$('jerr').textContent='Make up a team name with your partner.';return}
   if(typeof Peer==='undefined'){$('jerr').textContent='The game could not load. Refresh the page.';return}
   store.set('canyonreef-team',team);$('jerr').textContent='Joining…';$('jgo').disabled=true;join(code,team)});
-function join(code,team){
+function join(code,team,solo){
   if(S&&S.peer)try{S.peer.destroy()}catch(e){}
-  S={code,team,peer:new Peer(PO())};const s=S;
+  S={code,team,solo:!!solo,peer:new Peer(PO())};const s=S;
   s.peer.on('open',()=>connect(s));
   s.peer.on('error',e=>{if(e.type==='peer-unavailable'){if(s.joined){net('Lost the game. Retrying…');setTimeout(()=>connect(s),2500)}else{$('jgo').disabled=false;$('jerr').textContent='No game with that code. Check the board.';show('join')}return}
     if(!s.joined){$('jgo').disabled=false;$('jerr').textContent="Can't reach the game ("+e.type+'). Try again.'}else net('Connection issue. Retrying…')});
   s.peer.on('disconnected',()=>setTimeout(()=>{try{s.peer.reconnect()}catch(e){}},1500));
 }
 function connect(s){if(s!==S)return;const conn=s.peer.connect(PREFIX+s.code,{reliable:true});s.conn=conn;
-  conn.on('open',()=>{conn.send({t:'join',team:s.team,real:realName(),key:myKey});net('')});
+  conn.on('open',()=>{conn.send({t:'join',team:s.team,solo:s.solo,real:realName(),key:myKey});net('')});
   conn.on('data',m=>playerMsg(s,m));
   conn.on('close',()=>{if(s===S&&!s.over){net('Reconnecting…');setTimeout(()=>{if(s===S&&(!s.conn||!s.conn.open))connect(s)},2000)}})}
 function out(m){if(!S)return;if(S.local)hostMsg(S.local,m);else try{S.conn&&S.conn.send(m)}catch(e){}}
-/* practice: the host runs right here on the student's computer */
-$('practice').addEventListener('click',()=>{const team=$('jteam').value.trim()||'Practice Team';
-  H=newHost(false);H.c.solo=true;H.c.timer=5;
-  const fake={send:m=>setTimeout(()=>playerMsg(S,m),0),open:true};S={local:fake,team,practice:true};hostMsg(fake,{t:'join',team,real:realName()||'You',key:myKey});
-  clearInterval(tickT);tickT=setInterval(tick,1000)});
+/* play alone: only works when Mr. Echols unlocks it on the dashboard (the host checks) */
+$('jsolo').addEventListener('click',()=>{const code=$('jcode').value.replace(/\D/g,'');
+  if(code.length!==6){$('jerr').textContent='Enter the 6-digit code from the board, then tap Play alone.';return}
+  if(typeof Peer==='undefined'){$('jerr').textContent='The game could not load. Refresh the page.';return}
+  $('jerr').textContent='Joining…';$('jgo').disabled=true;join(code,'',true)});
 function playerMsg(s,m){
   if(s!==S||!m||typeof m!=='object')return;
   if(m.t==='hi'){s.joined=true;$('jgo').disabled=false;$('jerr').textContent='';show('game')}
@@ -1014,7 +1017,7 @@ function stoneUI(st){
   let h='',read='';
   const roleTxt=st.role==='reader'?`<div class="role">You are the Reader. Only you can see the code. Tell ${esc(st.partner)} which way the message says to go.</div>`:
     st.role==='writer'?`<div class="role w">You are the Writer. ${esc(st.partner)} has the coded message. Ask them which way to go, then tap that arrow.</div>`:
-    `<div class="role">Your partner isn't here, so you do both jobs. Decode the message, then tap the way it says to go.</div>`;
+    `<div class="role">You're playing alone right now, so you do both jobs. Decode the message, then tap the way it says to go.</div>`;
   if(st.step===1){
     h+=roleTxt;
     if(st.code)h+=`<p class="note">This message is written backwards or up and down. Read it carefully.</p><div class="code">${codeHTML(st.code)}</div>`;
@@ -1072,7 +1075,7 @@ $('tform').addEventListener('submit',e=>{e.preventDefault();const c=$('tcode').v
   chk.then(r=>{if(r==='ok'){$('tcode').value='';$('tmsg').textContent='';try{sessionStorage.setItem('canyonreef-host','1')}catch(x){}location.hash='host';route()}
     else $('tmsg').textContent=(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||'That code is not right.'})});
 const hostOk=()=>{try{return sessionStorage.getItem('canyonreef-host')==='1'}catch(e){return false}};
-function route(){if(location.hash==='#host'&&hostOk()){if(!H){segs();show('hset')}}else if(!S||!S.joined){if(location.hash==='#host')$('tform').classList.remove('hide');show('join')}}
+function route(){$('tohost').classList.toggle('hide',location.hash!=='#host');if(location.hash==='#host'&&hostOk()){if(!H){segs();show('hset')}}else if(!S||!S.joined){if(location.hash==='#host')$('tform').classList.remove('hide');show('join')}}
 window.addEventListener('hashchange',route);
 window.CanyonReef={dash:()=>dashStart(),view,leg,makeMessage,encode,MATH,sciQ,hostMsg:(c,m)=>hostMsg(c,m),get H(){return H},set H(v){H=v},newHost};
 route();
