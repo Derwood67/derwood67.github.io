@@ -137,6 +137,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:6px 8px;border-bottom:1px solid #ecd6bd;text-align:left;vertical-align:middle}
 th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
 td .acts{display:flex;flex-wrap:wrap;gap:4px}
+td .kick{min-height:26px;padding:0 7px;font-size:12px;border-radius:8px;margin-left:4px;vertical-align:middle}
 td .acts button{min-height:32px;padding:2px 8px;font-size:13px;border-radius:9px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:4px}.dot.on{background:var(--good)}
 .where{font-weight:800}.where.pit{color:#7a4fd6}.where.reef{color:var(--sea)}.where.stone{color:#b5502b}
@@ -763,6 +764,8 @@ const mzOf=c=>({seed:c.seed,size:c.size,exit:c.exit,rot:c.rot,cps:c.cps});
 const tkey=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 function online(t){return t.members.filter(k=>H.P[k]&&H.P[k].conn&&!H.P[k].kicked)}
 function members(t){return t.members.map(k=>H.P[k]).filter(Boolean)}
+/* team name + each player's first initial (from their sign-in name), so Mr. Echols always knows who is on a team */
+function disp(t){const i=members(t).map(p=>(String(p.real||'').replace(/[^A-Za-z]/g,'')[0]||'').toUpperCase()).filter(Boolean).map(c=>c+'.').join(' & ');return t.name+(i?` (${i})`:'')}
 function canPlay(t){return online(t).length>=2||H.c.solo||t.solo||t.members.length>=2&&online(t).length>=1&&t.started}
 function hsend(p,m){try{if(p&&p.conn&&p.conn.open!==false)p.conn.send(m)}catch(e){}}
 function startTeam(t){if(!t.started){t.started=true;t.t0=Date.now();t.mode='maze';t.note='Your team is here. Find the message stones!'}}
@@ -780,7 +783,7 @@ function stoneFor(t,key){const s=t.stone;if(!s)return null;const r=roles(t),role
   if(s.step>=2)o.shown=s.msg.shown;
   if(s.step===3)o.tapped=s.msg.badIdx;
   return o}
-function payload(t,key){const v=teamView(t);return {team:t.name,mates:members(t).map(p=>({n:p.real||'Explorer',on:!!(p.conn&&!p.kicked),me:p.key===key})),
+function payload(t,key){const v=teamView(t);return {team:disp(t),mates:members(t).map(p=>({n:p.real||'Explorer',on:!!(p.conn&&!p.kicked),me:p.key===key})),
   mode:H.c.paused?'paused':t.mode,round:t.round,mz:mzOf(H.c),pos:t.pos,solved:t.solved,left:timeLeft(t),timer:H.c.timer,note:t.note,
   stone:t.mode==='stone'?stoneFor(t,key):null,pit:t.mode==='pit'?pitFor(t):null,reef:t.reef,radio:t.radio,score:{right:t.right,tries:t.tries,falls:t.falls},voice:H.c.voice,stones:v.stones.length,need:H.c.solo?1:2}}
 function push(t){for(const k of t.members){const p=H.P[k];if(p&&p.conn)hsend(p,{t:'st',s:payload(t,k)})}t.note='';if(H.ui)drawDash()}
@@ -793,7 +796,7 @@ function hostMsg(conn,m){
     if(p&&p.kicked){hsend({conn},{t:'err',msg:'You were removed from this game. Check with Mr. Echols.'});return}
     const real0=String(m.real||'').replace(/[^A-Za-z' -]/g,'').slice(0,20);
     if(m.solo&&!H.c.solo){hsend({conn},{t:'err',msg:'Playing alone is locked right now. Ask Mr. Echols, or join a team with a partner.'});return}
-    let tname=m.solo?((real0||'Explorer')+' (solo)').slice(0,20):String(m.team||'').replace(/[^A-Za-z0-9 '!-]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
+    let tname=m.solo?'Solo explorer':String(m.team||'').replace(/[^A-Za-z0-9 '!-]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
     const tid=m.solo?'solo-'+key:tkey(tname);
     if(!tname){hsend({conn},{t:'err',msg:'Type a team name.'});return}
     let t=p&&H.T[p.team];
@@ -897,18 +900,18 @@ function drawDash(light){
   if(!H||!H.ui)return;const T=Object.values(H.T).sort((a,b)=>a.order-b.order);
   $('tcount').textContent=`${T.length} team${T.length===1?'':'s'}`;
   if(!H.watch&&T[0])H.watch=T[0].id;
-  const rows=T.map(t=>{const mem=members(t).map(p=>`<span class="dot${p.conn?' on':''}"></span>${esc(p.real||'?')}`).join('<br>');
+  const rows=T.map(t=>{const mem=members(t).map(p=>`<span class="dot${p.conn?' on':''}"></span>${esc(p.real||'?')} <button class="ghost danger kick" data-a="kick" data-t="${t.id}" data-k="${esc(p.key)}" aria-label="Kick ${esc(p.real||'this player')} out" title="Kick out">✕</button>`).join('<br>');
     const pit=t.pit?`${t.pit.i}/${t.pit.list.length}`:'–';
-    return `<tr class="${t.id===H.watch?'watching':''}"><td><b>${esc(t.name)}</b>${t.finished?` 🐠×${t.finished}`:''}</td><td>${mem||'–'}</td><td class="where ${t.mode}">${H.c.paused?'Paused':WHERE[t.mode]}</td>
+    return `<tr class="${t.id===H.watch?'watching':''}"><td><b>${esc(disp(t))}</b>${t.finished?` 🐠×${t.finished}`:''}</td><td>${mem||'–'}</td><td class="where ${t.mode}">${H.c.paused?'Paused':WHERE[t.mode]}</td>
       <td>${t.solved.length}/${teamView(t).stones.length}</td><td>${t.falls}</td><td>${t.right}/${t.tries}</td><td>${pit}</td><td>${mmss(timeLeft(t))}</td>
       <td><div class="acts"><button class="ghost" data-a="watch" data-t="${t.id}">Watch</button><button class="ghost" data-a="pit" data-t="${t.id}">Pit</button><button class="ghost" data-a="lift" data-t="${t.id}">Lift out</button><button class="ghost" data-a="new" data-t="${t.id}">New maze</button><button class="ghost danger" data-a="rm" data-t="${t.id}">Remove</button></div></td></tr>`}).join('');
   $('ttable').innerHTML=rows||'<tr><td colspan="9" class="note">No teams yet. Students join with the game code and a team name.</td></tr>';
-  if(!light){const sel=$('rto').value;$('rto').innerHTML='<option value="">All teams</option>'+T.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('rto').value=sel&&H.T[sel]?sel:''}
-  const ws=$('wsel'),wv=H.watch;ws.innerHTML=T.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')||'<option>No teams yet</option>';if(wv)ws.value=wv;
+  if(!light){const sel=$('rto').value;$('rto').innerHTML='<option value="">All teams</option>'+T.map(t=>`<option value="${t.id}">${esc(disp(t))}</option>`).join('');$('rto').value=sel&&H.T[sel]?sel:''}
+  const ws=$('wsel'),wv=H.watch;ws.innerHTML=T.map(t=>`<option value="${t.id}">${esc(disp(t))}</option>`).join('')||'<option>No teams yet</option>';if(wv)ws.value=wv;
   const t=H.T[H.watch],cv=$('hcv');
   $('drotn').textContent=H.c.rot?`Turned ${H.c.rot*90}° (north on screen has moved)`:'';
   if(t){const v=teamView(t);drawMaze(cv,v,{solved:t.solved,pos:t.pos,name:t.name},{w:cv.parentElement.clientWidth-32,h:Math.min(520,window.innerHeight*.55)});
-    $('wtitle').textContent='Watching '+t.name;
+    $('wtitle').textContent='Watching '+disp(t);
     const s=t.stone;$('wnote').innerHTML=t.mode==='stone'?`Message: “${esc(s.msg.shown.join(' '))}” — misspelled <b>${esc(s.msg.bad)}</b> (${esc(s.msg.word)}). Step ${s.step} of 3.`:
       t.mode==='pit'?`Pit question ${t.pit.i+1} of ${t.pit.list.length}${t.pit.word?` · fell on “${esc(t.pit.word)}”`:''}`:t.round?`Maze #${t.round+1} for this team`:'';}
   else{cv.width=0;cv.height=0;$('wtitle').textContent='Watching';$('wnote').textContent=''}
@@ -916,10 +919,11 @@ function drawDash(light){
 $('wsel').addEventListener('change',e=>{H.watch=e.target.value;drawDash()});
 $('ttable').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!H)return;const t=H.T[b.dataset.t];if(!t)return;const a=b.dataset.a;
   if(a==='watch'){H.watch=t.id;drawDash();return}
+  if(a==='kick'){const p=H.P[b.dataset.k];if(!p)return;modal('Kick '+(p.real||'this player')+' out?',`They leave team ${disp(t)} and can't rejoin this game. Their partner keeps playing.`,[['Kick out',()=>{p.kicked=true;hsend(p,{t:'err',msg:'You were removed from this game. Check with Mr. Echols.'});const cn=p.conn;setTimeout(()=>{try{cn&&cn.close()}catch(e){}},300);p.conn=null;t.members=t.members.filter(k=>k!==p.key);if(!t.members.length){delete H.T[t.id];if(H.watch===t.id)H.watch=null;drawDash()}else push(t)},'btn'],['Cancel']]);return}
   if(a==='pit'){if(t.mode==='pit')return;fall(t,'Mr. Echols sent your team into the pit!');push(t)}
   else if(a==='lift'){newRound(t,'Mr. Echols lifted you out. Here is a new maze!');push(t)}
   else if(a==='new'){newRound(t,'Mr. Echols changed your maze!');push(t)}
-  else if(a==='rm')modal('Remove '+t.name+'?','The players go back to the join screen and can\'t rejoin this game.',[['Remove team',()=>{for(const k of t.members){const p=H.P[k];if(p){p.kicked=true;hsend(p,{t:'err',msg:'Your team was removed from this game. Check with Mr. Echols.'})}}delete H.T[t.id];if(H.watch===t.id)H.watch=null;drawDash()},'btn'],['Cancel']])});
+  else if(a==='rm')modal('Remove '+disp(t)+'?','The players go back to the join screen and can\'t rejoin this game.',[['Remove team',()=>{for(const k of t.members){const p=H.P[k];if(p){p.kicked=true;hsend(p,{t:'err',msg:'Your team was removed from this game. Check with Mr. Echols.'})}}delete H.T[t.id];if(H.watch===t.id)H.watch=null;drawDash()},'btn'],['Cancel']])});
 function liveSet(k,v){if(!H)return;H.c[k]=v;cfg[k]=String(v);if(k==='topics')cfg.topics=v;store.set('canyonreef-cfg',cfg)}
 $('dpause').addEventListener('click',()=>{if(!H)return;const c=H.c;
   if(!c.paused){c.paused=true;c.pausedAt=Date.now()}else{const d=Date.now()-c.pausedAt;for(const t of Object.values(H.T))if(t.t0)t.t0+=d;c.paused=false}

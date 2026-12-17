@@ -733,8 +733,8 @@ function hostMsg(conn,m){
     if(p&&p.kicked){try{conn.send({t:'err',msg:'You were removed from this game.'})}catch(e){}return}
     if(!p&&H.locked){try{conn.send({t:'err',msg:'This game is closed to new players. Ask Mr. Echols.'})}catch(e){}return}
     if(!p){
-      const name=String(m.name||'').replace(/[^A-Za-z ]/g,'').replace(/\s+/g,' ').trim().slice(0,24)||crazyName();
-      const used=new Set(players().map(x=>x.name.toLowerCase()));let n=name,k=2;while(used.has(n.toLowerCase()))n=name+' '+k++;
+      const ini=(String(m.real||'').replace(/[^A-Za-z]/g,'')[0]||'').toUpperCase();/* the student's first initial (from their sign-in name) always goes on the end of the crazy name, so Mr. Echols knows who it is */const base=(String(m.name||'').replace(/[^A-Za-z ]/g,'').replace(/\s+/g,' ').trim().replace(/ [A-Z]$/,'').slice(0,20)||crazyName());const name=ini?base+' '+ini+'.':base;
+      const used=new Set(players().map(x=>x.name.toLowerCase()));let n=name,k=2;while(used.has(n.toLowerCase()))n=base+' '+(k++)+(ini?' '+ini+'.':'');
       p=H.P[key]={key,name:n,real:String(m.real||'').replace(/[^A-Za-z' -]/g,'').slice(0,20),score:0,streak:0,right:0,ans:{},order:Object.keys(H.P).length};
     }
     p.conn=conn;send(p,{t:'hi',name:p.name,score:p.score});syncPlayer(p);
@@ -974,7 +974,7 @@ let S=null;
 const myKey=(()=>{let k=store.get('mdshow-key','');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('mdshow-key',k)}return k})();
 const realName=()=>{try{return (window.ClassGate&&(ClassGate.who()||ClassGate.name()))||sessionStorage.getItem('echols-classgate-name')||''}catch(e){return ''}};
 let myCrazy=store.get('mdshow-crazy','')||crazyName();
-function drawCrazy(){$('crazy').textContent=myCrazy}
+function drawCrazy(){const i=(realName().replace(/[^A-Za-z]/g,'')[0]||'').toUpperCase();$('crazy').textContent=myCrazy+(i?' '+i+'.':'')}
 $('spin').addEventListener('click',()=>{let n;do n=crazyName();while(n===myCrazy);myCrazy=n;store.set('mdshow-crazy',n);drawCrazy();tone([660,880],.08)});
 $('jform').addEventListener('submit',e=>{e.preventDefault();
   const code=$('jcode').value.replace(/\D/g,'');

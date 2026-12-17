@@ -531,6 +531,7 @@ const online=()=>[...H.players.values()].filter(p=>p.online);
 function curQ(){if(H.i<0||H.i>=H.list.length)return null;const q=H.list[H.i];return{t:'q',i:H.i,n:H.list.length,text:q[2],opts:q[3],lim:H.lim}}
 function hData(c,d){
  if(d.t==='join'){const name=cap(d.name).slice(0,20);if(!name)return;
+  if(H.kicked&&H.kicked.has(name.toLowerCase())){c.send({t:'kicked'});return}
   let p=H.players.get(name.toLowerCase());
   if(p&&p.online&&p.conn!==c&&p.conn.open){c.send({t:'taken',name});return}
   if(!p){p={name,score:0,streak:0,right:0,ans:{}};H.players.set(name.toLowerCase(),p)}
@@ -548,9 +549,10 @@ function hData(c,d){
 function drawChips(){const ps=[...H.players.values()];
  $('#chips').innerHTML=ps.map(p=>`<button class="${p.online?'':'off'}" data-n="${esc(p.name.toLowerCase())}" aria-label="Remove ${esc(p.name)}">${esc(p.name)}</button>`).join('');
  const n=online().length;$('#pcount').textContent=n+(n===1?' player':' players');$('#startbtn').disabled=n<1}
-$('#newpin').addEventListener('click',()=>{H.players.forEach(p=>{try{p.conn&&p.conn.send({t:'newpin'})}catch(e){}});H.players.clear();drawChips();setTimeout(hostStart,300)});
+$('#newpin').addEventListener('click',()=>{H.players.forEach(p=>{try{p.conn&&p.conn.send({t:'newpin'})}catch(e){}});H.players.clear();H.kicked=new Set();drawChips();setTimeout(hostStart,300)});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=H.players.get(b.dataset.n);if(!p)return;
- try{p.conn&&p.conn.send({t:'kicked'})}catch(x){}H.players.delete(b.dataset.n);drawChips()});
+ if(!confirm('Kick '+p.name+' out of this game? They can\'t rejoin until you make a new PIN.'))return;
+ try{p.conn&&p.conn.send({t:'kicked'})}catch(x){}(H.kicked=H.kicked||new Set()).add(b.dataset.n);H.players.delete(b.dataset.n);drawChips()});
 $('#startbtn').addEventListener('click',()=>{
  const tp=$('#topic').value,n=+$('#howmany').value;H.lim=+$('#secs').value;
  H.list=shuffle(Q.filter(q=>tp==='all'||q[0]===tp)).slice(0,n);
