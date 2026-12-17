@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiply &amp; Divide Showdown</title>
+<meta name="claude:search" content="A live classroom multiplication and division game for grades 4 and 5. The teacher projects a dashboard with a game code; students join on their own devices with a silly made-up name. Two game types: a classic race-the-clock quiz with four colored answer tiles, and a flip-card board where categories and point values are picked like a TV quiz show. The teacher sets the number of questions, skills, timer and difficulty, can pause, reset, end the game and remove players, and sees each student's name under the answer they chose. Covers multi-digit multiplication, division with remainders, multiplicative comparison, factors and multiples, decimal multiplication and division, and expressions.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#5b2bd6,#1e0f52);--bg2:light-dark(#4a1fb8,#160a40);--card:light-dark(#ffffff,#24156b);--ink:light-dark(#13183a,#f3f5ff);--mute:light-dark(#5a6182,#b6bde6);--on:#fff;
+--t0:#e8513d;--t1:#0e9f9a;--t2:#ffc632;--t3:#8a4fe0;--good:#20b36b;--bad:#e8513d;--hi:#ffc632}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M30 40h28M44 26v28'/%3E%3Cpath d='M150 40h28M164 30v0M164 50v0' stroke-width='6'/%3E%3Ccircle cx='60' cy='160' r='16'/%3E%3Cellipse cx='60' cy='160' rx='30' ry='10'/%3E%3Cpath d='M140 150l14-14 14 14M154 136v40'/%3E%3Cpath d='M100 100l10 10M110 100l-10 10'/%3E%3Cpath d='M180 190h26'/%3E%3C/svg%3E")}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px}
+:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px) max(16px,4vw)}
+.hide{display:none!important}
+/* setup */
+#setup .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+@media(max-width:820px){#setup .top{grid-template-columns:minmax(0,1fr)}}
+.brand h1{font-size:clamp(40px,7vw,68px);letter-spacing:-.5px}
+.brand p{margin:.6em 0 0;font-size:18px;max-width:34ch;color:#dfe5ff}
+.hero{position:relative;aspect-ratio:16/11;max-height:340px;width:100%}
+.hero svg{width:100%;height:100%}
+.panel{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,30px);margin-top:clamp(18px,3vw,30px);box-shadow:0 10px 0 var(--bg2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px 28px}
+.field>label,.field>.lab{display:block;font-weight:800;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{background:light-dark(#eef1ff,#26317a);color:var(--ink);padding:8px 16px;font-weight:800;border:2px solid transparent}
+.seg button[aria-pressed=true]{background:var(--bg);color:#fff;border-color:var(--bg2)}
+input[type=range]{width:100%;accent-color:#5b2bd6;height:44px}
+.big{font:800 28px "Baloo 2",sans-serif}
+.teams{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.teams input{width:150px;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid light-dark(#d3d8f2,#3a4590);background:transparent;color:var(--ink);min-height:44px}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+.btn{background:var(--hi);color:#13183a;font-weight:800;font-size:20px;padding:12px 28px;box-shadow:0 5px 0 #c8920a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c8920a}
+.ghost{background:light-dark(#eef1ff,#26317a);color:var(--ink);font-weight:800;padding:8px 16px}
+.note{font-size:14px;color:var(--mute)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.stdl{columns:2 260px;font-size:14px;color:var(--mute)}.stdl div{break-inside:avoid;padding:2px 0}
+.lb{list-style:none;margin:0;padding:0;counter-reset:r}
+.lb li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid light-dark(#e6e9f7,#2b3680);counter-increment:r}
+.lb li::before{content:counter(r);font-weight:800;width:1.6em;color:var(--mute)}
+.lb b{margin-left:auto}
+/* play */
+#play{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-weight:800}
+.chip{background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;font-size:14px}
+.bar .sp{margin-left:auto}
+.timer{height:12px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin:14px 0}
+.timer i{display:block;height:100%;background:var(--hi);width:100%;transform-origin:left}
+.qcard{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,34px);box-shadow:0 10px 0 var(--bg2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.clock{width:74px;height:74px;border-radius:50%;background:var(--bg);color:#fff;display:grid;place-items:center;font:800 32px "Baloo 2",sans-serif}
+.qtext{font:700 clamp(20px,2.6vw,30px)/1.3 Nunito,sans-serif}
+.qx{grid-column:1/-1}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,34px);margin-top:clamp(22px,3vw,34px)}
+@media(max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}.clock{width:56px;height:56px;font-size:24px}}
+.tile{display:flex;align-items:center;gap:16px;text-align:left;padding:20px 24px;min-height:96px;color:#fff;font:800 clamp(18px,2.2vw,24px)/1.25 Nunito,sans-serif;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .12s,opacity .2s}
+.tile:hover{transform:translateY(-2px)}
+.tile svg{flex:none;width:40px;height:40px}
+.tile.t2{color:#13183a}
+.t0{background:var(--t0)}.t1{background:var(--t1)}.t2{background:var(--t2)}.t3{background:var(--t3)}
+.tile.dim{opacity:.3}.tile.right{outline:5px solid #fff;outline-offset:-5px;opacity:1}
+.tile .mk{margin-left:auto;font-size:28px}
+.fb{margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-height:56px}
+.fb .msg{font:800 26px "Baloo 2",sans-serif}
+.teamsel{display:flex;flex-wrap:wrap;gap:8px}
+.teamsel button{background:rgba(255,255,255,.16);color:#fff;font-weight:800;padding:8px 14px}
+.teamsel button.on{background:var(--good)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.82em;margin:0 .12em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.lp{display:flex;gap:6px;justify-content:center;align-items:flex-end;margin-top:12px;border-bottom:3px solid currentColor;padding:0 10px}
+.lpc{display:flex;flex-direction:column;align-items:center;width:64px}
+.lpx{font-weight:800;line-height:1.05;text-align:center;min-height:20px;color:var(--bg)}
+.lpl{position:relative;top:30px;height:0;font-weight:800;font-size:15px}
+.qx .lp{margin-bottom:34px}
+/* board */
+.board{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 0 var(--bg2)}
+.rows{display:grid;gap:10px;margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 5em;gap:12px;align-items:center;font-weight:800}
+.row .track{height:34px;background:light-dark(#eef1ff,#26317a);border-radius:10px;overflow:hidden}
+.row .track i{display:block;height:100%;border-radius:10px;transition:width .6s}
+.row span:last-child{text-align:right}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:16px 0}
+.res div{background:light-dark(#eef1ff,#26317a);border-radius:16px;padding:14px}
+.res b{display:block;font:800 40px/1 "Baloo 2",sans-serif;color:light-dark(#2547d9,#ffc632)}
+.miss{list-style:none;padding:0;margin:0}.miss li{padding:10px 0;border-bottom:1px solid light-dark(#e6e9f7,#2b3680)}
+.miss small{display:block;color:var(--mute)}
+.namebox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.namebox input{font-size:16px;padding:10px;border-radius:10px;border:2px solid light-dark(#d3d8f2,#3a4590);background:transparent;color:var(--ink);min-height:44px}
+
+.center{min-height:100%;display:grid;place-items:center;padding:16px}
+.joinbox{background:var(--card);color:var(--ink);border-radius:24px;padding:28px;width:min(440px,100%);box-shadow:0 10px 0 var(--bg2);display:grid;gap:14px;text-align:center}
+.joinbox input{font:800 26px Nunito,sans-serif;text-align:center;padding:12px;border-radius:14px;border:3px solid light-dark(#d3d8f2,#3a4590);background:transparent;color:var(--ink);min-height:56px;width:100%}
+.joinbox .btn{width:100%}
+.link{background:none;color:#dfe5ff;text-decoration:underline;font-weight:700;min-height:44px}
+.codebig{font:800 clamp(56px,10vw,110px)/1 "Baloo 2",sans-serif;letter-spacing:6px;color:var(--hi)}
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:800px){.lobby{grid-template-columns:minmax(0,1fr)}}
+.howjoin{background:rgba(0,0,0,.18);border-radius:20px;padding:20px}
+.howjoin .url{font:800 22px Nunito,sans-serif;word-break:break-all;color:#fff}
+.pl{display:flex;flex-wrap:wrap;gap:10px}
+.pl button{background:#fff;color:#13183a;font-weight:800;padding:8px 16px;font-size:18px}
+.pl button:hover{background:#ffd7d1;text-decoration:line-through}
+.cnt{font:800 26px "Baloo 2",sans-serif}
+.dist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;height:120px;margin-top:14px}
+.dist div{border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-weight:800;min-height:28px;padding-top:4px}
+.ptiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:14px;height:min(70vh,560px)}
+.ptiles .tile{flex-direction:column;justify-content:center;text-align:center;min-height:0;height:100%}
+.ptiles .tile svg{width:56px;height:56px}
+.pmsg{font:800 clamp(34px,7vw,60px)/1.1 "Baloo 2",sans-serif;text-align:center}
+.pfull{min-height:100%;display:grid;place-items:center;text-align:center;padding:24px}
+.pfull.good{background:var(--good)}.pfull.bad{background:var(--bad)}
+.status{position:fixed;right:12px;bottom:12px;background:rgba(0,0,0,.45);color:#fff;font-size:13px;padding:6px 10px;border-radius:99px}
+.pod{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin:20px 0}
+.pod div{background:#fff;color:#13183a;border-radius:16px 16px 0 0;width:min(30%,200px);text-align:center;padding:12px 8px;font-weight:800}
+.pod b{display:block;font:800 40px "Baloo 2",sans-serif}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px;border-bottom:1px solid light-dark(#e6e9f7,#2b3680);text-align:left}
+.scroll{overflow-x:auto}
+.who{display:grid;gap:clamp(20px,3vw,34px);margin-top:14px}
+.wcol{background:rgba(255,255,255,.12);border-top:6px solid;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.wh{width:100%;font-weight:800;font-size:15px;color:#dfe5ff;margin-bottom:2px}
+.wn{background:#fff;color:#13183a;border-radius:99px;padding:3px 10px;font-weight:800;font-size:15px}
+.wn.ok{background:var(--good);color:#fff}
+.wnil{color:#dfe5ff;font-size:14px}
+.wnone{grid-column:1/-1;font-weight:700;color:#dfe5ff}
+table.at td.ok{color:var(--good);font-weight:800}table.at td.no{color:var(--bad);font-weight:800}table.at td.na{color:var(--mute)}
+table.at td,table.at th{white-space:nowrap}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .3s ease-out}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.crazy{font:800 clamp(26px,6vw,34px)/1.1 "Baloo 2",sans-serif;color:light-dark(#5b2bd6,#ffc632);background:light-dark(#efeaff,#2e1d80);border-radius:14px;padding:14px 10px}
+.dash{position:sticky;top:0;z-index:20;background:var(--bg2);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px max(16px,4vw);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.dash .ghost{min-height:44px;padding:6px 12px;font-size:15px}
+.dash>.lab{font-weight:800;margin-right:6px}
+.ghost.danger{background:#ffd7d1;color:#7a1a0e}
+.fwrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:start}
+@media(max-width:900px){.fwrap{grid-template-columns:minmax(0,1fr)}}
+.fgrid{display:grid;gap:10px}
+.fcat{background:var(--bg2);border-radius:12px;padding:10px 6px;text-align:center;font:800 clamp(14px,1.6vw,19px)/1.15 "Baloo 2",sans-serif;min-height:64px;display:grid;place-items:center;color:#fff}
+.fcard{perspective:900px;height:clamp(64px,11vh,104px);background:none;padding:0;border-radius:14px}
+.fin{position:relative;display:block;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.fcard.flip .fin{transform:rotateY(180deg)}
+.ff,.fbk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:grid;place-items:center;font:800 clamp(24px,3.4vw,44px) "Baloo 2",sans-serif}
+.ff{background:var(--hi);color:#13183a;box-shadow:0 5px 0 #c8920a}
+.fbk{background:#fff;color:#13183a;transform:rotateY(180deg);font-size:clamp(16px,2vw,24px);padding:6px}
+.fcard:disabled{cursor:default}
+.fcard.done .ff{background:rgba(255,255,255,.1);color:#dfe5ff;box-shadow:none;font:700 14px/1.2 Nunito,sans-serif}
+.fcard:not(:disabled):hover .ff{transform:translateY(-2px)}
+.fmsg{font:800 clamp(22px,3vw,32px) "Baloo 2",sans-serif;margin:6px 0 14px}
+.mini{background:var(--card);color:var(--ink);border-radius:20px;padding:16px;box-shadow:0 8px 0 var(--bg2)}
+.mini .lb li span{min-width:0;overflow-wrap:anywhere}
+.dbl{font:800 clamp(34px,7vw,72px)/1 "Baloo 2",sans-serif;color:var(--hi);text-align:center;margin:10px 0}
+.pgrid .fcard{height:64px}.pgrid .ff{font-size:22px}.pgrid .fcat{font-size:13px;min-height:52px}
+.drawer td,.drawer th{padding:6px 8px}
+.real{font-weight:700;font-size:.8em;opacity:.8}
+.wn .real{opacity:.7}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){var go=function(){try{if(r==="ok"){if(window.ECWatch.note)window.ECWatch.note(APP,"teacher code used (teacher mode on)")}else window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-tmode";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  /* Teacher mode: the teacher code opens EVERY app on this browser for 1 hour (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
+  var TEACH_UNTIL="echols-classgate-tmode-until";function teachLs(){var u=+(lsGet(TEACH_UNTIL)||0);if(u-Date.now()>36e5){u=Date.now()+36e5;lsSet(TEACH_UNTIL,String(u))}if(u&&TRESET&&u-36e5<TRESET){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);u=0}return u>Date.now()}
+  /* Sign out everywhere: teacher mode started before "teacherReset" in /classgate.json ends on every computer */
+  var TRESET=+(lsGet("echols-classgate-treset")||0);
+  function teacher(){return teachLs()||ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();if(teachLs()){b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>Teacher mode · all apps</span><button type="button">Turn off</button>';b.querySelector("button").onclick=function(){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);location.reload()};document.body.appendChild(b);return}var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><span class="cg-small">Mr. Echols: type your teacher code here to open every app.</span><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      /* the teacher code typed in the name box turns on teacher mode for every app (same as Teacher preview) */
+      if(/^\d{3,8}$/.test(raw)){busy=true;checkCode(raw).then(function(r){busy=false;if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}o.querySelector("#cg-name").value="";msg.textContent=CODE_MSG[r]||"That code is not right."});return}
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  /* Kick out (Control Center → Kick out): classgate.json "kick" = {"firstname": until-time, "*": until-time for everyone}.
+     A kicked student is signed out of every app and can't sign back in until that time. Mr. Echols (teacher preview) is never kicked. */
+  var KICK={}, KICKED_KEY="echols-classgate-kicked";
+  function kickUntil(n){var f=first(n),now=Date.now(),u=0;if(!f)return 0;[KICK["*"],KICK[f]].forEach(function(t){t=+t||0;if(t>now&&t>u)u=t});return u}
+  function kickCheck(){if(teacher()||demoOn())return false;
+    var names=[ssGet(NAME_KEY),current,ssGet(KICKED_KEY)].concat(saved(),watched()),u=0,who="";
+    for(var i=0;i<names.length;i++){var t=kickUntil(names[i]);if(t>u){u=t;who=names[i]}}
+    if(!u){if(shown==="kicked"){ssSet(KICKED_KEY,null);location.reload()}return false}
+    if(shown!=="kicked"){shown="kicked";ssSet(KICKED_KEY,who);ssSet(NAME_KEY,null);try{clearSaved()}catch(e){}current="";
+      var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
+      var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
+    return true}
+  /* Pause (Control Center → Pause everyone): {"*" or app folder: time paused} in /classgate.json; a pause older than 12 hours is ignored.
+     The Paused screen sits on top of the app and lifts by itself, so nothing the student was doing is lost. */
+  var PAUSE={},OWN_PAUSE=["math-module-review","tomb-of-world-treasures"];
+  function pzLive(t){t=+t||0;return t>0&&Date.now()-t<43200000}
+  function pausedNow(){if(teacher()||demoOn()||OWN_PAUSE.indexOf(APP)>-1)return false;return pzLive(PAUSE["*"])||pzLive(PAUSE[APP])||(!!BOOK&&pzLive(PAUSE[APP+":"+BOOK]))}
+  function pzBlock(e){if(document.getElementById("cg-pz")){e.preventDefault();e.stopImmediatePropagation()}}
+  function pauseCheck(){var p=document.getElementById("cg-pz"),on=pausedNow();
+    if(on&&!p){p=document.createElement("div");p.id="cg-pz";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-live","assertive");
+      p.innerHTML='<div class="cg-card"><div style="font-size:3rem;line-height:1" aria-hidden="true">⏸️</div><h2>Paused</h2><p><b>Mr. Echols paused the apps.</b> Eyes up front, please!</p><p class="cg-saved">✅ Your work is saved. This screen goes away by itself when Mr. Echols starts the apps again.</p></div>';
+      document.body.appendChild(p);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}
+      Array.prototype.forEach.call(document.querySelectorAll("audio,video"),function(m){try{m.pause()}catch(x){}});try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(x){}}
+    else if(!on&&p)p.remove()}
+  function sweep(){pauseCheck();if(locked)return;if(kickCheck())return;
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      var tr=+j.teacherReset||0;if(tr!==TRESET){var was=teachLs();TRESET=tr;lsSet("echols-classgate-treset",String(tr));if(was&&!teachLs()){location.reload();return}}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};PAUSE=(j.pause&&typeof j.pause==="object")?j.pause:{};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    ["keydown","keypress","click","submit","input","pointerdown","mousedown","touchstart"].forEach(function(t){document.addEventListener(t,pzBlock,true)});
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,15000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Multiply &amp; Divide Showdown" data-subject="math" data-tags="Grades 4–5|Live game|Math|Multiplication|Division"></script>
+</head><body>
+
+<main id="join" class="center hide">
+ <div style="width:min(460px,100%)">
+  <h1 style="font-size:clamp(34px,7.5vw,52px);text-align:center;margin-bottom:18px">Multiply &amp; Divide Showdown</h1>
+  <form class="joinbox" id="jform">
+   <label for="jcode"><b>Game code</b></label>
+   <input id="jcode" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="123456">
+   <div><b>Your crazy name</b></div>
+   <div class="crazy" id="crazy" aria-live="polite"></div>
+   <button type="button" class="ghost" id="spin">Spin a new crazy name</button>
+   <button class="btn" id="jgo" type="submit">Join game</button>
+   <div class="note" id="jerr" role="status"></div>
+  </form>
+  <div style="text-align:center;margin-top:14px"><button class="link" id="tohost" type="button">Mr. Echols: host a game</button></div>
+  <form class="joinbox hide" id="tform" style="margin-top:14px">
+   <label for="tcode"><b>Teacher code</b></label>
+   <input id="tcode" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+   <button class="btn" type="submit">Open teacher dashboard</button>
+   <div class="note" id="tmsg" role="status"></div>
+  </form>
+ </div>
+</main>
+
+<main id="pwait" class="pfull hide"><div><div class="pmsg" id="pwmsg">You're in!</div><p id="pwsub" style="font-size:20px">Look for your crazy name on the board.</p><button class="ghost hide" id="pwread">Read to me</button></div></main>
+<main id="pq" class="wrap hide">
+ <div class="bar"><span class="chip" id="pqn"></span><span class="chip hide" id="pqv"></span><span class="sp" id="pscore"></span></div>
+ <div class="seg" style="margin-top:10px"><button class="ghost" id="pread">Read to me</button><button class="ghost hide" id="pmic">Say my answer</button><span class="note" id="pheard" role="status" style="color:#fff;align-self:center"></span></div>
+ <div class="qtext" id="pqtext" style="margin:14px 0;color:#fff"></div>
+ <div class="ptiles" id="ptiles"></div>
+</main>
+<main id="pres" class="pfull hide"><div><div class="pmsg" id="prmsg"></div><p id="prsub" style="font-size:22px;font-weight:800"></p></div></main>
+<main id="ppick" class="wrap hide">
+ <div class="pmsg" style="font-size:clamp(28px,6vw,44px)">Your pick!</div>
+ <p style="text-align:center;font-size:19px;margin:6px 0 14px">You had the fastest right answer. Tap a card for everyone.</p>
+ <div class="fgrid pgrid" id="pgrid"></div>
+</main>
+
+<main id="hset" class="wrap hide">
+ <div class="brand"><h1>Multiply &amp; Divide Showdown</h1><p>Teacher dashboard. Project this screen. Students join on their Chromebooks with the game code and a crazy name.</p></div>
+ <section class="panel" aria-label="Game settings">
+  <div class="grid">
+   <div class="field" style="grid-column:1/-1"><span class="lab">Game type</span><div class="seg" id="mode"><button data-v="classic">Classic: race the clock</button><button data-v="flip">Flip Board: pick a card</button></div>
+    <div class="note" id="modenote"></div></div>
+   <div class="field"><span class="lab">Grade</span><div class="seg" id="grade"><button data-v="4">Grade 4</button><button data-v="5">Grade 5</button><button data-v="mix">Mixed</button></div></div>
+   <div class="field"><label for="num" id="numlab">Questions: <span class="big" id="numv">20</span></label><input type="range" id="num" min="5" max="40" step="1" value="20"><div class="note" id="numnote"></div></div>
+   <div class="field" style="grid-column:1/-1"><span class="lab">Skills (tap to turn on or off)</span><div class="seg" id="skills"></div></div>
+   <div class="field" id="levelf"><span class="lab">How hard</span><div class="seg" id="level"><button data-v="1">Warm-up</button><button data-v="ramp">Gets harder</button><button data-v="3">Challenge</button></div></div>
+   <div class="field hide" id="pickerf"><span class="lab">Who picks the next card</span><div class="seg" id="picker"><button data-v="teacher">I pick</button><button data-v="fast">Fastest right answer picks</button></div><div class="note">You can always tap a card yourself, even when a student is picking.</div></div>
+   <div class="field"><span class="lab">Seconds per question</span><div class="seg" id="time"><button data-v="15">15</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button><button data-v="90">90</button></div><div class="note">Word problems get 10 extra seconds.</div></div>
+   <div class="field"><span class="lab">Voice host</span><div class="seg" id="voiceon"><button data-v="1">On</button><button data-v="0">Off</button></div>
+    <div class="seg" id="vrate" style="margin-top:8px"><button data-v="1">Normal speed</button><button data-v="0.85">Slower</button></div>
+    <label for="vsel" class="note" style="display:block;margin-top:8px">Voice</label><select id="vsel" style="min-height:44px;font-size:16px;border-radius:10px;padding:6px;max-width:100%"></select></div>
+   <div class="field"><span class="lab">After each question, show students' names under the answers they chose</span><div class="seg" id="names"><button data-v="1">Show names</button><button data-v="0">Hide names</button></div></div>
+   <div class="field"><span class="lab">Real first names on the big screen</span><div class="seg" id="real"><button data-v="0">Crazy names only</button><button data-v="1">Crazy + real names</button></div><div class="note">Real names are always in the Players list and the final results.</div></div>
+   <div class="field"><span class="lab">Show the question and answers on student screens</span><div class="seg" id="stext"><button data-v="1">Yes</button><button data-v="0">Shapes only</button></div></div>
+  </div>
+  <div class="go"><button class="btn" id="create">Create game</button><span class="note" id="herr" role="status"></span></div>
+  <details><summary>NCDPI standards in this game</summary><div class="stdl" id="stds"></div></details>
+ </section>
+</main>
+
+<div class="dash hide" id="dash" role="toolbar" aria-label="Teacher controls">
+ <span class="lab" id="dcode"></span>
+ <button class="ghost" id="dplayers">Players</button>
+ <button class="ghost" id="dpause" aria-pressed="false">Pause</button>
+ <button class="ghost" id="dreal" aria-pressed="false">Real names off</button>
+ <button class="ghost" id="vbtn" aria-pressed="true">Voice on</button>
+ <button class="ghost" id="snd" aria-pressed="true">Sound on</button>
+ <span style="margin-left:auto"></span>
+ <button class="ghost danger" id="dreset">Reset game</button>
+ <button class="ghost danger" id="dend">End game</button>
+</div>
+
+<main id="hlobby" class="wrap hide">
+ <div class="lobby">
+  <div class="howjoin">
+   <div style="font-weight:800;font-size:20px">Go to</div>
+   <div class="url" id="hurl"></div>
+   <div style="font-weight:800;font-size:20px;margin-top:14px">and enter game code</div>
+   <div class="codebig" id="hcode">······</div>
+   <p style="margin:12px 0 0;color:#dfe5ff">Then spin a crazy name and tap Join.</p>
+  </div>
+  <div>
+   <div class="cnt"><span id="pcount">0</span> players · <span id="lmode"></span></div>
+   <div class="note" style="color:#dfe5ff">Tap a name to remove that player.</div>
+   <div class="pl" id="plist" style="margin-top:12px"></div>
+   <div class="go"><button class="btn" id="hstart" disabled>Start game</button><button class="ghost" id="hlock" aria-pressed="false">Lock joining</button><button class="ghost" id="hcancel">Cancel</button></div>
+  </div>
+ </div>
+</main>
+
+<main id="hq" class="wrap hide">
+ <div class="bar"><span class="chip" id="qn"></span><span class="chip" id="tag"></span><span class="sp cnt" id="acount"></span><button class="ghost" id="vrep">Read again</button><button class="ghost" id="skip">Skip timer</button></div>
+ <div class="dbl hide" id="qdbl">Double points!</div>
+ <div class="timer"><i id="tbar"></i></div>
+ <div class="qcard"><div class="clock" id="clock">20</div><div class="qtext" id="qtext"></div></div>
+ <div class="tiles" id="tiles"></div>
+ <div class="dist hide" id="dist"></div>
+ <div class="who hide" id="who"></div>
+ <div class="fb" id="fb"></div>
+</main>
+
+<main id="hflip" class="wrap hide">
+ <div class="fwrap">
+  <div><div class="fmsg" id="fmsg">Pick a card</div><div class="fgrid" id="fgrid"></div>
+   <div class="go"><button class="ghost" id="frand">Random card</button><button class="ghost" id="fboard">Scoreboard</button><span class="note" id="fleft" style="color:#dfe5ff"></span></div></div>
+  <aside class="mini" aria-label="Top scores"><h3 style="font-size:24px">Top scores</h3><ol class="lb" id="fmini"></ol></aside>
+ </div>
+</main>
+
+<main id="hboard" class="wrap hide"><div class="board" id="boardin"></div></main>
+<div class="status hide" id="net"></div>
+
+<div id="modal" class="hide" style="position:fixed;inset:0;background:rgba(10,18,60,.6);display:grid;place-items:center;padding:16px;z-index:60">
+ <div class="joinbox" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt"></h2><p class="note" id="mb"></p><div id="mbtns" style="display:grid;gap:10px"></div></div>
+</div>
+<div id="pdrawer" class="hide" style="position:fixed;inset:0;background:rgba(10,18,60,.6);display:grid;place-items:center;padding:16px;z-index:55">
+ <div class="board drawer" role="dialog" aria-modal="true" aria-labelledby="pdt" style="width:min(760px,100%);max-height:88vh;overflow:auto">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 id="pdt" style="font-size:30px">Players</h2><span style="margin-left:auto"></span><button class="ghost" id="plock" aria-pressed="false">Lock joining</button><button class="btn" id="pclose">Close</button></div>
+  <p class="note">Only you see real names here. Kick removes a player from this game, and they can't rejoin it.</p>
+  <div class="scroll"><table><thead><tr><th>Crazy name</th><th>Real name</th><th>Score</th><th>This question</th><th></th></tr></thead><tbody id="ptable"></tbody></table></div>
+ </div>
+</div>
+
+<script src="/shared/peerjs.min.js"></script>
+<script>
+/* ===== Question bank: every question is made fresh each game. f(level) with level 1 (easier) to 3 (harder). ===== */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const fmtN=n=>Number(n).toLocaleString('en-US');
+const dec=v=>(+(+v).toFixed(4)).toString();
+const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const NAMES=['Ava','Mateo','Jada','Liam','Sofia','Malik','Priya','Diego','Zoe','Kofi','Mei','Omar','Lily','Andre','Nia','Carlos','Grace','Jamal','Elena','Theo'];
+function mk(std,q,a,ws,fill){
+  a=''+a;const out=[],seen=new Set([a]);
+  const ok=t=>t&&!seen.has(t)&&!/(^|[\s$(])-/.test(t)&&!/NaN|Infinity|undefined/.test(t)&&!/ R0$/.test(t);
+  for(const w of ws){const t=''+w;if(ok(t)){seen.add(t);out.push(t)}if(out.length===3)break}
+  let k=0;while(out.length<3&&fill&&k++<120){const t=''+fill();if(ok(t)){seen.add(t);out.push(t)}}
+  return {std,q,a,w:out};
+}
+const near=(n,s)=>()=>fmtN(Math.max(1,n+R(-s,s)));
+/* multiply each digit and drop the carries (a common mistake) */
+function noCarry(a,d){let s=0,pw=1;for(const ch of String(a).split('').reverse()){s+=((+ch*d)%10)*pw;pw*=10}return s}
+const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const rem=(q,r)=>r?`${fmtN(q)} R${r}`:fmtN(q);
+const PRIMES=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+const COMPOSITE=[9,15,21,25,27,33,35,39,45,49,51,55,57,63,65,69,77,81,85,87,91,93,95];
+const facs=n=>{const f=[];for(let i=1;i<=n;i++)if(n%i===0)f.push(i);return f};
+
+const G4=[
+{cat:'Multiply It',std:'NC.4.NBT.5',f:l=>{
+  if(l>=2&&Math.random()<.3){const t=R(2,9),o=R(1,9),d=R(3,9),a=10*t+o;
+    return mk('NC.4.NBT.5',`Which partial products show ${a} × ${d}?`,`${t*10*d} + ${o*d}`,[`${t*d} + ${o*d}`,`${t*10*d} + ${o*d*10}`,`${t*10*d} + ${o+d}`,`${t*10+d} + ${o*d}`])}
+  if(l===3&&Math.random()<.3){const a=10*R(1,4)+R(1,9),b=10*R(1,3)+R(1,9),at=a-a%10,ao=a%10,bt=b-b%10,bo=b%10;
+    return mk('NC.4.NBT.5',`An area model for ${a} × ${b} has four parts. Which shows the four partial products?`,`${at*bt} + ${at*bo} + ${ao*bt} + ${ao*bo}`,[`${at/10*bt/10} + ${at*bo} + ${ao*bt} + ${ao*bo}`,`${at+bt} + ${at+bo} + ${ao+bt} + ${ao+bo}`,`${at*bt} + ${ao*bo}`,`${at*bt} + ${at/10*bo} + ${ao*bt/10} + ${ao*bo}`])}
+  let a,b;if(l===1){a=R(12,99);b=R(3,9)}else if(l===2){a=R(102,999);b=R(3,9)}else{a=R(12,99);b=R(12,99)}
+  const p=a*b,ws=b<10?[noCarry(a,b),p+10*b,p-a,p+b]:[a*(b%10)+a*Math.floor(b/10),p+100,p-10,p+a];
+  return mk('NC.4.NBT.5',`${fmtN(a)} × ${b} = ?`,fmtN(p),ws.map(fmtN),near(p,40))}},
+{cat:'Divide It',std:'NC.4.NBT.6',f:l=>{
+  const d=R(l===1?2:3,9);
+  if(l>=2&&Math.random()<.4){const q=R(8,30),r=R(1,d-1),n=d*q+r,nm=P(NAMES),k=R(0,2);
+    if(k===0)return mk('NC.4.NBT.6',`${n} students are going on a field trip. Each van holds ${d} students. How many vans are needed so everyone can go?`,pl(q+1,'van'),[pl(q,'van'),pl(r,'van'),`${q} R${r} vans`,pl(q+2,'van')]);
+    if(k===1)return mk('NC.4.NBT.6',`${nm} has ${n} stickers and puts ${d} on each page. How many pages can be filled all the way?`,pl(q,'page'),[pl(q+1,'page'),pl(r,'page'),`${q} R${r} pages`,pl(q-1,'page')]);
+    return mk('NC.4.NBT.6',`A baker puts ${n} muffins into boxes of ${d}. How many muffins are left over?`,pl(r,'muffin'),[pl(q,'muffin'),pl(d-r,'muffin'),pl(q+1,'muffin'),pl(d,'muffin')],()=>pl(R(1,d+3),'muffin'))}
+  if(l===1){const q=R(11,30);return mk('NC.4.NBT.6',`${d*q} ÷ ${d} = ?`,q,[q+1,q-1,q+10,d*q-d],near(q,6))}
+  if(l===2){const q=R(Math.ceil(100/d),Math.floor(999/d)),n=d*q;return mk('NC.4.NBT.6',`${n} ÷ ${d} = ?`,q,[q+1,q-1,q+10,q-10,Math.floor(q/10)],near(q,12))}
+  const q=R(Math.ceil(100/d),Math.floor(990/d)),r=R(1,d-1),n=d*q+r;
+  return mk('NC.4.NBT.6',`${n} ÷ ${d} = ?`,rem(q,r),[rem(q+1,r),`${q-1} R${r+d}`,rem(q,r<d-1?r+1:r-1),rem(q+10,r)],()=>rem(q+R(-3,3),R(1,d-1)))}},
+{cat:'Times as Many',std:'NC.4.OA.1',f:l=>{
+  const k=R(2,l===1?5:10),b=R(2,l===1?9:12),nm=P(NAMES),nm2=P(NAMES.filter(x=>x!==nm)),t=l===1?R(0,1):R(0,3);
+  if(t===0)return mk('NC.4.OA.1',`${nm} has ${b} marbles. ${nm2} has ${k} times as many marbles. How many marbles does ${nm2} have?`,k*b,[k+b,k*b+b,(k-1)*b,k*b-1]);
+  if(t===1)return mk('NC.4.OA.1',`${k*b} is ${k} times as many as what number?`,b,[k*b-k,k*b+k,k*b*k,b+1]);
+  if(t===2)return mk('NC.4.OA.1',`Which equation shows “${k*b} is ${k} times as many as ${b}”?`,`${k*b} = ${k} × ${b}`,[`${k*b} = ${k} + ${b}`,`${b} = ${k} × ${k*b}`,`${k} = ${k*b} × ${b}`]);
+  return mk('NC.4.OA.1',`A blue ribbon is ${k*b} inches long. That is ${k} times as long as a red ribbon. How long is the red ribbon?`,`${b} inches`,[`${k*b*k} inches`,`${k*b-k} inches`,`${k*b+k} inches`],()=>`${R(1,k*b+k)} inches`)}},
+{cat:'Word Problems',std:'NC.4.OA.3',f:l=>{
+  const nm=P(NAMES),t=R(0,3);
+  if(t===0){const a=R(3,l===1?6:9),b=R(6,12),c=R(5,a*b-5);return mk('NC.4.OA.3',`Mr. Echols buys ${a} packs of markers with ${b} markers in each pack. He gives away ${c} markers. How many markers are left?`,a*b-c,[a*b,a*b+c,a*b-c+b,a*b-c-a])}
+  if(t===1){const s=R(4,l===1?9:15),w=R(3,9),c=R(5,s*w-3);return mk('NC.4.OA.3',`${nm} saves $${s} every week for ${w} weeks. Then ${nm} spends $${c} on a game. How much money is left?`,`$${s*w-c}`,[`$${s*w}`,`$${s*w+c}`,`$${s+w-c}`,`$${s*w-c+s}`])}
+  if(t===2){const r=R(3,8),q=R(4,l===1?8:12),x=R(2,6);return mk('NC.4.OA.3',`${r*q} chairs are set up in ${r} equal rows. Then ${x} more chairs are added to each row. How many chairs are in each row now?`,q+x,[q,r*q+x,q*x,q+x+r])}
+  const d=R(3,6),q=R(4,l===1?7:12),bl=R(2,5);return mk('NC.4.OA.3',`${d*q} students are split into teams of ${d}. Each team gets ${bl} balls. How many balls are needed?`,q*bl,[d*q*bl,q+bl,d*q+bl,d*bl])}},
+{cat:'Factors & Multiples',std:'NC.4.OA.4',f:l=>{
+  const t=R(0,3);
+  if(t===0){const N=P(l===1?[12,16,18,20,24,30]:[36,40,42,48,54,56,60,63,64,72,80,84,90,96,100]);const fs=facs(N).filter(x=>x>1&&x*x<=N);const a=P(fs),b=N/a;
+    return mk('NC.4.OA.4',`Which is a factor pair of ${N}?`,`${a} × ${b}`,[`${a+1} × ${b}`,`${a} × ${b+1}`,`${a+2} × ${b-1}`,`${a-1} × ${b+2}`].filter(s=>{const [x,y]=s.split(' × ').map(Number);return x*y!==N&&x>0&&y>0}))}
+  if(t===1){const comp=Math.random()<.5;const pr=PRIMES.filter(p=>l===1?p<30:p>10),co=l===1?[4,6,8,9,10,12,14,15,16,18,20,21]:COMPOSITE;
+    if(!comp){const ws=[...co].sort(()=>Math.random()-.5).slice(0,3);return mk('NC.4.OA.4','Which number is prime?',P(pr),ws)}
+    const ws=[...pr].sort(()=>Math.random()-.5).slice(0,3);return mk('NC.4.OA.4','Which number is composite?',P(co),ws)}
+  if(t===2){const k=R(3,9),m=R(3,l===1?6:12),a=k*m;return mk('NC.4.OA.4',`Which number is a multiple of ${k}?`,a,[a+1,a-1,a+2,a-2,a+k+1].filter(x=>x%k!==0))}
+  const N=P([24,30,36,40,48,60,72]),fs=facs(N).filter(x=>x>1&&x<N),non=[];for(let i=5;i<N/2;i++)if(N%i)non.push(i);
+  return mk('NC.4.OA.4',`Which number is NOT a factor of ${N}?`,P(non),[...fs].sort(()=>Math.random()-.5).slice(0,3))}}
+];
+
+const G5=[
+{cat:'Big Multiplying',std:'NC.5.NBT.5',f:l=>{
+  if(l>=2&&Math.random()<.25){const a=R(150,949),b=R(21,89),ar=Math.round(a/100)*100,br=Math.round(b/10)*10;
+    return mk('NC.5.NBT.5',`Which is the best estimate of ${a} × ${b}?`,fmtN(ar*br),[fmtN(ar*br/10),fmtN(ar*br*10),fmtN((ar+100)*br),fmtN(ar*(br+10))])}
+  let a,b;if(l===1){a=R(12,99);b=R(12,99)}else if(l===2){a=R(102,499);b=R(12,49)}else{a=R(300,999);b=R(51,99)}
+  const p=a*b;return mk('NC.5.NBT.5',`${fmtN(a)} × ${b} = ?`,fmtN(p),[a*(b%10)+a*Math.floor(b/10),p+1000,p-100,p+a,p+10*a].map(fmtN),near(p,90))}},
+{cat:'Long Division',std:'NC.5.NBT.6',f:l=>{
+  const d=R(11,l===1?25:48);
+  if(l===1){const q=R(12,Math.floor(999/d)),n=d*q;return mk('NC.5.NBT.6',`${n} ÷ ${d} = ?`,q,[q+1,q-1,q*10,q+10],near(q,6))}
+  const q=R(Math.ceil(1000/d),Math.min(250,Math.floor(9999/d)));
+  if(l===2)return mk('NC.5.NBT.6',`${fmtN(d*q)} ÷ ${d} = ?`,fmtN(q),[q+1,q-1,q+10,q*10,q-10].map(fmtN),near(q,15));
+  const r=R(1,d-1),n=d*q+r;return mk('NC.5.NBT.6',`${fmtN(n)} ÷ ${d} = ?`,rem(q,r),[rem(q+1,r),`${fmtN(q-1)} R${r+d}`,rem(q,r<d-1?r+1:r-1),rem(q+10,r)],()=>rem(q+R(-3,3),R(1,d-1)))}},
+{cat:'Decimal × and ÷',std:'NC.5.NBT.7',f:l=>{
+  const t=l===1?R(0,1):l===2?R(2,3):R(4,5);
+  if(t===0){const x=R(2,9),n=R(2,9);return mk('NC.5.NBT.7',`0.${x} × ${n} = ?`,dec(x*n/10),[x*n,dec(x*n/100),dec((x+n)/10),dec(x*n/10+1)])}
+  if(t===1){const xi=R(101,999),ops=[['×',10,1],['×',100,2],['×',1000,3],['÷',10,-1],['÷',100,-2]],o=P(ops),f=pw=>dec(xi*Math.pow(10,pw)/100);
+    return mk('NC.5.NBT.7',`${dec(xi/100)} ${o[0]} ${fmtN(o[1])} = ?`,f(o[2]),ops.filter(x=>x!==o).map(x=>f(x[2])))}
+  if(t===2){const a=R(2,9),b=R(2,9);return mk('NC.5.NBT.7',`0.${a} × 0.${b} = ?`,dec(a*b/100),[dec(a*b/10),dec(a*b/1000),dec((a+b)/10),dec(a*b)])}
+  if(t===3){const n=R(2,9),q=R(2,9);return mk('NC.5.NBT.7',`${dec(n*q/10)} ÷ ${n} = ?`,dec(q/10),[q,dec(q/100),dec(q/10+1),dec(n*q/100)])}
+  if(t===4){const a=R(2,9),dh=P([10,20,50,25]),ans=a*100/dh;return mk('NC.5.NBT.7',`${a} ÷ ${dec(dh/100)} = ?`,dec(ans),[dec(a*dh/100),dec(ans/10),dec(ans*10),dec(ans+a)])}
+  const ai=R(11,49),bi=R(11,29);return mk('NC.5.NBT.7',`${dec(ai/10)} × ${dec(bi/10)} = ?`,dec(ai*bi/100),[dec(ai*bi/10),dec(ai*bi/1000),dec(ai*bi/100+1),dec((ai+bi)/10)])}},
+{cat:'Word Problems',std:'NC.5.NBT.5',f:l=>{
+  const nm=P(NAMES),t=R(0,3);
+  if(t===0){const r=R(12,35),s=l===3?R(102,250):R(18,48),p=r*s;return mk('NC.5.NBT.5',`A theater has ${r} rows with ${s} seats in each row. How many seats are there in all?`,`${fmtN(p)} seats`,[s*(r%10)+s*Math.floor(r/10),r+s,p+100,p-r].map(x=>fmtN(x)+' seats'))}
+  if(t===1){const d=P([12,18,24]),q=R(l===1?20:45,l===1?60:200),r=R(1,d-1),n=d*q+r;return mk('NC.5.NBT.6',`A farm packs ${fmtN(n)} eggs into cartons that hold ${d} eggs each. How many cartons can be filled all the way?`,pl(q,'carton'),[pl(q+1,'carton'),pl(r,'carton'),`${q} R${r} cartons`,pl(q-1,'carton')])}
+  if(t===2){const c=5*R(21,99),n=R(3,l===1?5:12);return mk('NC.5.NBT.7',`One notebook costs ${money(c)}. How much do ${n} notebooks cost?`,money(c*n),[money(c*n*10),money(c*n+100),money(c+n*100),money(c*n-c)])}
+  const d=R(12,l===1?20:36),q=R(l===1?15:40,l===1?45:180);return mk('NC.5.NBT.6',`A school raised $${fmtN(d*q)} and splits it equally among ${d} classrooms. How much does each classroom get?`,`$${fmtN(q)}`,[`$${fmtN(q+1)}`,`$${fmtN(q*10)}`,`$${fmtN(q-1)}`,`$${fmtN(d*q-d)}`])}},
+{cat:'Expressions',std:'NC.5.OA.2',f:l=>{
+  const t=l===1?R(0,1):R(0,3),a=R(2,9),b=R(2,9),c=R(2,9);
+  if(t===0){const k=R(0,1);if(k===0)return mk('NC.5.OA.2',`${a} × (${b} + ${c}) = ?`,a*(b+c),[a*b+c,a+b+c,a*b*c,a*(b+c)+a],near(a*(b+c),6));
+    return mk('NC.5.OA.2',`${a} + ${b} × ${c} = ?`,a+b*c,[(a+b)*c,a+b+c,a*b+c,a+b*c+1],near(a+b*c,6))}
+  if(t===1){if(Math.random()<.5)return mk('NC.5.OA.2',`Which expression means “multiply ${a} by the sum of ${b} and ${c}”?`,`${a} × (${b} + ${c})`,[`${a} × ${b} + ${c}`,`(${a} + ${b}) × ${c}`,`${a} + ${b} × ${c}`]);
+    const x=a*b>c?c:1;return mk('NC.5.OA.2',`Which expression means “subtract ${x} from the product of ${a} and ${b}”?`,`(${a} × ${b}) − ${x}`,[`${x} − ${a} × ${b}`,`${a} × (${b} − ${x})`,`(${a} + ${b}) − ${x}`])}
+  if(t===2){const tt=R(2,9),o=R(1,9),n=10*tt+o;return mk('NC.5.OA.2',`Which expression is equal to ${a} × ${n}?`,`(${a} × ${tt*10}) + (${a} × ${o})`,[`(${a} × ${tt*10}) + ${o}`,`(${a} × ${tt}) + (${a} × ${o})`,`(${a} + ${tt*10}) × (${a} + ${o})`])}
+  const big=R(100,500),s=R(10,90),k=R(2,9);
+  return mk('NC.5.OA.2',`How does ${k} × (${big} + ${s}) compare with ${big} + ${s}?`,`It is ${k} times as large.`,[`It is ${k} more.`,`It is the same.`,`It is ${k} less.`])}}
+];
+const GEN={4:G4,5:G5};
+
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SHAPES=['M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z','M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z','M13 2L4 14h7l-1 8 9-12h-7z','M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z'];
+const SHAPE_NAMES=['Star','Moon','Lightning bolt','Heart'];
+const COL=['#e8513d','#0e9f9a','#ffc632','#8a4fe0'];
+const PREFIX='mdshow-live-';
+const APPNAME='Multiply & Divide Showdown';
+const PO=()=>Object.assign({debug:0},window.PEER_OPTS||{});
+const icon=i=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${SHAPES[i]}"/></svg>`;
+const screens=['join','pwait','pq','pres','ppick','hset','hlobby','hq','hflip','hboard'];
+const HOSTSCR=['hlobby','hq','hflip','hboard'];
+function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);$('dash').classList.toggle('hide',!HOSTSCR.includes(id));window.scrollTo(0,0)}
+function net(t){$('net').textContent=t;$('net').classList.toggle('hide',!t)}
+const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+let ac=null;
+function tone(fs,dur=.12){if(!cfg.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);t+=dur*.9}}catch(e){}}
+const isWord=q=>q.q.length>70;
+
+let cfg=Object.assign({mode:'classic',grade:'4',skills:{'4':[0,1,2,3,4],'5':[0,1,2,3,4],'mix':['4:0','4:1','5:0','5:1','5:2']},n:20,rows:4,time:30,level:'ramp',picker:'fast',stext:'1',names:'1',real:'0',sound:true,voiceon:'1',vrate:'1',voice:''},store.get('mdshow-cfg',{}));
+
+/* ===== crazy names (picked from kid-safe lists, so no one can type a rude name) ===== */
+const ADJ=['Wobbly','Sparkly','Funky','Giggly','Turbo','Zany','Fuzzy','Mighty','Sneaky','Bouncy','Cosmic','Jolly','Wacky','Dizzy','Spicy','Groovy','Speedy','Sleepy','Fancy','Crunchy','Silly','Jumbo','Tiny','Electric','Ninja','Squishy','Galactic','Zippy','Snazzy','Bubbly','Loopy','Rocket','Thunder','Wiggly','Puffy','Atomic'];
+const NOUN=['Pickle','Noodle','Taco','Penguin','Waffle','Llama','Meatball','Pancake','Narwhal','Burrito','Potato','Muffin','Walrus','Cupcake','Banana','Dumpling','Platypus','Nugget','Pretzel','Yeti','Unicorn','Dino','Sloth','Koala','Cactus','Donut','Moose','Robot','Wizard','Sprout','Gecko','Hamster','Meerkat','Burger','Jellybean','Toaster'];
+const TITLE=['Captain','Professor','Sir','Lady','Doctor','Agent','Chef','Major','Duke','Queen','King','Coach'];
+const crazyName=()=>Math.random()<.3?`${P(TITLE)} ${P(NOUN)}`:`${P(ADJ)} ${P(NOUN)}`;
+
+/* ===== voice ===== */
+const synth=window.speechSynthesis||null;let VOICES=[];
+function loadVoices(){VOICES=synth?(synth.getVoices()||[]).filter(v=>/^en/i.test(v.lang)):[];const sel=$('vsel');if(sel){sel.innerHTML='<option value="">Best available</option>'+VOICES.map(v=>`<option value="${esc(v.name)}">${esc(v.name)}</option>`).join('');sel.value=cfg.voice||''}}
+if(synth){try{synth.addEventListener('voiceschanged',loadVoices)}catch(e){}}
+function pickVoice(){if(cfg.voice){const v=VOICES.find(x=>x.name===cfg.voice);if(v)return v}
+  for(const w of ['Google US English','Samantha','Microsoft Aria','Microsoft Jenny','Microsoft Zira','Karen']){const v=VOICES.find(x=>x.name.indexOf(w)===0);if(v)return v}
+  return VOICES.find(v=>/^en[-_]US/i.test(v.lang))||VOICES[0]||null}
+function spoken(t){return String(t).trim().replace(/(\d) R(\d+)/g,'$1 remainder $2').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus ').replace(/ = \?/g,' equals what?').replace(/ = /g,' equals ').replace(/[“”]/g,'').replace(/…/g,'...')}
+let speakRun=0;
+function speakAll(parts,onend,force,gap){
+  let done=false,fb=0;const fin=()=>{if(done)return;done=true;clearTimeout(fb);onend&&onend()};
+  if(!synth||!window.SpeechSynthesisUtterance||(!force&&cfg.voiceon!=='1')){fin();return}
+  const rate=+cfg.vrate||1,txt=parts.filter(Boolean).map(spoken),pause=gap||0;
+  fb=setTimeout(fin,txt.join(' ').length/12*1000/rate+txt.length*pause+3000);
+  const run=++speakRun;
+  try{synth.cancel();const v=pickVoice();
+    const say=i=>{if(run!==speakRun)return;if(i>=txt.length){fin();return}
+      const u=new SpeechSynthesisUtterance(txt[i]);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=rate;
+      let next=false;const nx=()=>{if(next)return;next=true;setTimeout(()=>say(i+1),i<txt.length-1?pause:0)};u.onend=nx;u.onerror=nx;synth.speak(u)};
+    say(0)}catch(e){fin()}
+}
+function hush(){speakRun++;try{synth&&synth.cancel()}catch(e){}}
+const optSay=opts=>opts.map((o,i)=>`${SHAPE_NAMES[i]}: ${String(o).replace(/[.?!]$/,'')}.`);
+
+/* =============== HOST: settings =============== */
+let H=null,tick=null;
+const skillList=()=>cfg.grade==='mix'?[4,5].flatMap(g=>GEN[g].map((s,i)=>({k:g+':'+i,g,i,label:`Gr ${g}: ${s.cat}`}))):GEN[+cfg.grade].map((s,i)=>({k:i,g:+cfg.grade,i,label:s.cat}));
+const chosen=()=>{const on=cfg.skills[cfg.grade]||[];return skillList().filter(s=>on.includes(s.k))};
+function segs(){
+  for(const id of ['mode','grade','time','level','picker','stext','names','real','voiceon','vrate'])
+    for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===String(cfg[id])));
+  const on=cfg.skills[cfg.grade]||[];
+  $('skills').innerHTML=skillList().map(s=>`<button data-k="${s.k}" aria-pressed="${on.includes(s.k)}">${esc(s.label)}</button>`).join('');
+  const flip=cfg.mode==='flip',cols=chosen().length;
+  $('levelf').classList.toggle('hide',flip);$('pickerf').classList.toggle('hide',!flip);
+  $('modenote').textContent=flip?'A board of cards, one column per skill. Cards worth more points are harder. A card flips over and everyone answers on their Chromebook. One card is a secret Double Points card.':'Questions come one at a time. Students race the clock, and faster right answers earn more points.';
+  if(flip){$('num').min=1;$('num').max=6;$('num').step=1;$('num').value=cfg.rows;$('numlab').firstChild.textContent='Cards in each column: ';$('numv').textContent=cfg.rows;
+    $('numnote').textContent=`${cols} skill${cols===1?'':'s'} × ${cfg.rows} = ${cols*cfg.rows} questions`}
+  else{$('num').min=5;$('num').max=40;$('num').step=1;$('num').value=cfg.n;$('numlab').firstChild.textContent='Questions: ';$('numv').textContent=cfg.n;$('numnote').textContent=''}
+  store.set('mdshow-cfg',cfg);
+}
+for(const id of ['mode','grade','time','level','picker','stext','names','real','voiceon','vrate'])
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[id]=id==='time'?+b.dataset.v:b.dataset.v;segs()});
+$('skills').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=cfg.grade==='mix'?b.dataset.k:+b.dataset.k;const on=cfg.skills[cfg.grade]||[];
+  cfg.skills[cfg.grade]=on.includes(k)?on.filter(x=>x!==k):[...on,k];segs()});
+$('num').addEventListener('input',e=>{if(cfg.mode==='flip')cfg.rows=+e.target.value;else cfg.n=+e.target.value;segs()});
+$('vsel').addEventListener('change',e=>{cfg.voice=e.target.value;store.set('mdshow-cfg',cfg);speakAll(['Hi! I will read the questions.'],null,true)});
+$('stds').innerHTML=[4,5].map(g=>`<div><b>Grade ${g}</b></div>`+GEN[g].map(s=>`<div>${esc(s.std)} · ${esc(s.cat)}</div>`).join('')).join('')+'<div class=note style="margin-top:8px">Grade 5 word problems also use NC.5.NBT.6 and NC.5.NBT.7. Every question has new numbers each game.</div>';
+
+function makeQ(g,i,lvl){const s=GEN[g][i],q=s.f(lvl),opts=shuf([q.a,...q.w]);return {g,cat:s.cat,std:q.std,q:q.q,opts,ans:opts.indexOf(q.a),lvl}}
+function build(){
+  const sk=chosen();if(!sk.length)return null;
+  if(cfg.mode==='flip'){
+    const rows=cfg.rows,cols=sk.map(s=>({g:s.g,i:s.i,cat:GEN[s.g][s.i].cat,label:cfg.grade==='mix'?`Gr ${s.g}: ${GEN[s.g][s.i].cat}`:GEN[s.g][s.i].cat}));
+    const cells=[];for(let r=0;r<rows;r++){cells.push(cols.map(c=>{const lvl=rows===1?2:Math.min(3,1+Math.floor(r*3/rows));return {val:(r+1)*100,q:makeQ(c.g,c.i,lvl),done:false,dbl:false,pct:null}}))}
+    if(rows*cols.length>=4){const r=rows>1?R(1,rows-1):0,c=R(0,cols.length-1);cells[r][c].dbl=true}
+    return {board:{cols,rows,cells}};
+  }
+  const qs=[],seen=new Set();let order=[];
+  for(let k=0;k<cfg.n;k++){if(!order.length)order=shuf(sk);const s=order.pop();
+    const lvl=cfg.level==='ramp'?Math.min(3,1+Math.floor(k*3/cfg.n)):+cfg.level;let q;
+    for(let t=0;t<20;t++){q=makeQ(s.g,s.i,lvl);if(!seen.has(q.q))break}seen.add(q.q);qs.push(q)}
+  return {qs};
+}
+
+const players=()=>Object.values(H.P).filter(p=>!p.kicked);
+const online=()=>players().filter(p=>p.conn&&p.conn.open);
+function send(p,m){try{if(p.conn&&p.conn.open)p.conn.send(m)}catch(e){}}
+function bcast(m){for(const p of players())send(p,m)}
+const nm=p=>esc(p.name)+(cfg.real==='1'&&p.real?` <span class=real>(${esc(p.real)})</span>`:'');
+
+/* teacher code before the dashboard opens */
+$('tohost').addEventListener('click',()=>{$('tform').classList.toggle('hide');$('tcode').focus()});
+$('tform').addEventListener('submit',e=>{e.preventDefault();const c=$('tcode').value.trim();
+  const chk=window.ClassGate&&ClassGate.checkCode?ClassGate.checkCode(c):Promise.resolve(location.protocol==='file:'?'ok':'wrong');
+  chk.then(r=>{if(r==='ok'){$('tcode').value='';$('tmsg').textContent='';try{sessionStorage.setItem('mdshow-host','1')}catch(e){}location.hash='host';route()}
+    else $('tmsg').textContent=(window.ClassGate&&ClassGate.codeMsg&&ClassGate.codeMsg(r))||'That code is not right.'})});
+const hostOk=()=>{try{return sessionStorage.getItem('mdshow-host')==='1'}catch(e){return false}};
+
+$('create').addEventListener('click',()=>{
+  const b=build();if(!b){$('herr').textContent='Turn on at least one skill.';return}
+  if(typeof Peer==='undefined'){$('herr').textContent='The connection library did not load. Refresh the page.';return}
+  if(H&&H.phase==='setup'&&H.peer&&!H.peer.destroyed){Object.assign(H,freshGame(b));$('create').textContent='Create game';lobby();bcast({t:'reset'});return}
+  $('herr').textContent='Creating game…';$('create').disabled=true;
+  H=Object.assign({P:{},locked:false},freshGame(b));
+  openHost(0);
+});
+function freshGame(b){return {mode:cfg.mode,qs:b.qs||null,board:b.board||null,qi:-1,i:-1,asked:[],stats:[],cur:null,picker:null,phase:'lobby',paused:false}}
+function openHost(tries){
+  const code=String(100000+Math.floor(Math.random()*900000));
+  const peer=new Peer(PREFIX+code,PO());
+  peer.on('open',()=>{H.peer=peer;H.code=code;$('create').disabled=false;$('herr').textContent='';lobby();net('')});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'&&tries<5){peer.destroy();openHost(tries+1);return}
+    if(!H.peer){$('create').disabled=false;$('herr').textContent='Could not reach the game connection ('+e.type+'). Check the internet and try again.';peer.destroy();return}
+    if(e.type!=='peer-unavailable')net('Connection issue: '+e.type);
+  });
+  peer.on('disconnected',()=>{net('Reconnecting…');setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
+  peer.on('connection',conn=>{
+    conn.on('data',m=>hostMsg(conn,m));
+    conn.on('close',()=>{if(!H)return;for(const p of Object.values(H.P))if(p.conn===conn)p.conn=null;drawLobby();acount();drawPlayers();checkPicker()});
+  });
+}
+function hostMsg(conn,m){
+  if(!H||!m||typeof m!=='object')return;
+  if(m.t==='join'){
+    const key=String(m.key||'').slice(0,40);let p=H.P[key];
+    if(p&&p.kicked){try{conn.send({t:'err',msg:'You were removed from this game.'})}catch(e){}return}
+    if(!p&&H.locked){try{conn.send({t:'err',msg:'This game is closed to new players. Ask Mr. Echols.'})}catch(e){}return}
+    if(!p){
+      const name=String(m.name||'').replace(/[^A-Za-z ]/g,'').replace(/\s+/g,' ').trim().slice(0,24)||crazyName();
+      const used=new Set(players().map(x=>x.name.toLowerCase()));let n=name,k=2;while(used.has(n.toLowerCase()))n=name+' '+k++;
+      p=H.P[key]={key,name:n,real:String(m.real||'').replace(/[^A-Za-z' -]/g,'').slice(0,20),score:0,streak:0,right:0,ans:{},order:Object.keys(H.P).length};
+    }
+    p.conn=conn;send(p,{t:'hi',name:p.name,score:p.score});syncPlayer(p);
+    drawLobby();acount();drawPlayers();
+  }else if(m.t==='ans'){
+    const p=Object.values(H.P).find(x=>x.conn===conn);
+    if(!p||p.kicked||H.paused||H.phase!=='q'||m.i!==H.i||(H.i in p.ans))return;
+    const c=+m.c;if(!(c>=0&&c<H.cur.opts.length))return;
+    p.ans[H.i]={c,ms:performance.now()-H.t0};send(p,{t:'got'});acount();drawPlayers();
+    if(online().every(x=>H.i in x.ans))setTimeout(()=>reveal(),400);
+  }else if(m.t==='pick'){
+    const p=Object.values(H.P).find(x=>x.conn===conn);
+    if(!p||p.key!==H.picker||H.phase!=='flip'||H.paused)return;
+    const r=+m.r,c=+m.c,cell=H.board.cells[r]&&H.board.cells[r][c];if(cell&&!cell.done)openCard(r,c);
+  }
+}
+/* tell one player what is happening now (after joining, reconnecting or a pause) */
+function syncPlayer(p){
+  if(!H||p.kicked)return;
+  if(H.paused){send(p,{t:'pause'});return}
+  if(H.phase==='q'){if(H.i in p.ans)send(p,{t:'got'});else send(p,qMsg())}
+  else if(H.phase==='read')send(p,H.pre);
+  else if(H.phase==='flip'){if(H.picker===p.key)send(p,pickMsg());else send(p,{t:'wait',msg:H.picker&&H.P[H.picker]?`${H.P[H.picker].name} is picking a card…`:'Mr. Echols is picking a card…',sub:'Watch the board.'})}
+  else if(H.phase==='end')send(p,endMsg(p));
+  else if(H.phase==='lobby'||H.phase==='setup')send(p,{t:'wait',msg:`You're in, ${p.name}!`,sub:'Look for your crazy name on the board.'});
+}
+function lobby(){
+  H.phase='lobby';
+  $('hurl').textContent=location.href.split('#')[0].split('?')[0].replace(/^https?:\/\//,'');$('hcode').textContent=H.code;$('dcode').textContent='Game code '+H.code;
+  $('lmode').textContent=H.mode==='flip'?`Flip Board · ${H.board.cols.length*H.board.rows} cards`:`Classic · ${H.qs.length} questions`;
+  drawLobby();show('hlobby');
+}
+function drawLobby(){
+  if(!H||H.phase!=='lobby')return;
+  const ps=players();$('pcount').textContent=ps.length;$('hstart').disabled=!ps.length;
+  $('plist').innerHTML=ps.map(p=>`<button data-k="${esc(p.key)}" title="Remove ${esc(p.name)}">${nm(p)}</button>`).join('')||'<span class=note style="color:#dfe5ff">Waiting for players…</span>';
+}
+function kick(key){const p=H&&H.P[key];if(!p)return;p.kicked=true;send(p,{t:'err',msg:'You were removed from this game. Check with Mr. Echols.'});const cn=p.conn;setTimeout(()=>{try{cn&&cn.close()}catch(e){}},300);
+  if(H.picker===key)H.picker=null;drawLobby();drawPlayers();acount();if(H.phase==='flip')drawFlip();if(H.phase==='q'&&online().length&&online().every(x=>H.i in x.ans))setTimeout(()=>reveal(),400)}
+$('plist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)kick(b.dataset.k)});
+function setLock(v){H.locked=v;for(const id of ['hlock','plock']){$(id).textContent=v?'Joining locked':'Lock joining';$(id).setAttribute('aria-pressed',String(v))}}
+$('hlock').addEventListener('click',()=>setLock(!H.locked));$('plock').addEventListener('click',()=>setLock(!H.locked));
+$('hcancel').addEventListener('click',()=>{hush();bcast({t:'closed'});try{H.peer.destroy()}catch(e){}H=null;segs();show('hset')});
+$('hstart').addEventListener('click',()=>{tone([523,659,784]);if(H.mode==='flip')flipBoard();else nextQ()});
+
+/* ===== players panel ===== */
+function drawPlayers(){
+  if(!H||$('pdrawer').classList.contains('hide'))return;
+  const ps=players().sort((a,b)=>b.score-a.score);
+  $('ptable').innerHTML=ps.map(p=>{const st=!(p.conn&&p.conn.open)?'<span class=note>offline</span>':H.phase==='q'?(H.i in p.ans?'✓ answered':'…thinking'):'';
+    return `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.real||'—')}</td><td>${p.score.toLocaleString('en-US')}</td><td>${st}</td><td><button class="ghost danger" data-k="${esc(p.key)}">Kick</button></td></tr>`}).join('')||'<tr><td colspan=5>No players yet.</td></tr>';
+}
+$('dplayers').addEventListener('click',()=>{$('pdrawer').classList.remove('hide');drawPlayers();$('pclose').focus()});
+$('pclose').addEventListener('click',()=>$('pdrawer').classList.add('hide'));
+$('ptable').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const p=H.P[b.dataset.k];
+  ask('Kick '+p.name+'?',`${p.real?p.real+' will':'They will'} be removed from this game and can't rejoin it.`,[['Kick',()=>kick(p.key),'btn'],['Cancel',null]])});
+
+/* ===== confirm box ===== */
+function ask(title,body,btns){$('mt').textContent=title;$('mb').textContent=body;$('mbtns').innerHTML='';
+  btns.forEach(([t,fn,cls],i)=>{const b=document.createElement('button');b.className=cls||'ghost';b.textContent=t;b.onclick=()=>{$('modal').classList.add('hide');fn&&fn()};$('mbtns').appendChild(b);if(i===btns.length-1)setTimeout(()=>b.focus(),30)});
+  $('modal').classList.remove('hide')}
+
+/* ===== question ===== */
+function qMsg(){const q=H.cur;return {t:'q',i:H.i,N:total(),n:q.opts.length,q:cfg.stext==='1'?q.q:'',opts:cfg.stext==='1'?q.opts:null,T:H.T,val:H.mode==='flip'?q.val*(q.dbl?2:1):0,dbl:!!q.dbl}}
+const total=()=>H.mode==='flip'?H.board.cols.length*H.board.rows:H.qs.length;
+function acount(){if(H&&H.phase==='q'){const on=online().length,a=online().filter(p=>H.i in p.ans).length;$('acount').textContent=`${a}/${on} answered`}}
+function nextQ(){
+  H.qi++;if(H.qi>=H.qs.length){final();return}
+  ask0(H.qs[H.qi]);
+}
+/* show a question (both game types) */
+function ask0(q){
+  H.cur=q;H.asked.push(q);H.i=H.asked.length-1;H.T=cfg.time+(isWord(q)?10:0);
+  const flip=H.mode==='flip';
+  $('qn').textContent=flip?`Card ${H.i+1} of ${total()}`:`Question ${H.i+1} of ${total()}`;
+  $('tag').textContent=`Grade ${q.g} · ${q.cat} · ${q.std}`+(flip?` · ${q.val*(q.dbl?2:1)} points`:'');
+  $('qdbl').classList.toggle('hide',!(flip&&q.dbl));
+  $('qtext').textContent=q.q;
+  $('tiles').innerHTML=q.opts.map((o,i)=>`<div class="tile t${i} pop">${icon(i)}<span>${esc(o)}</span><span class=mk></span></div>`).join('');
+  $('dist').classList.add('hide');$('who').classList.add('hide');$('fb').innerHTML='';$('skip').classList.remove('hide');$('vrep').classList.remove('hide');
+  clearInterval(tick);show('hq');
+  if(cfg.voiceon==='1'&&synth){
+    H.phase='read';H.T+=5;$('tiles').classList.add('hide');$('clock').textContent='…';$('tbar').style.transform='scaleX(1)';$('skip').textContent='Skip reading';$('acount').textContent='Listen…';
+    H.pre={t:'pre',i:H.i,q:cfg.stext==='1'?q.q:'',dbl:flip&&!!q.dbl};bcast(H.pre);
+    const i=H.i;speakAll([flip&&q.dbl?'Double points!':'',`${flip?'Card':'Question'} ${H.i+1}.`,q.q],()=>{if(H&&H.i===i&&H.phase==='read'&&!H.paused)go()});
+  }else go();
+}
+function go(){
+  H.phase='q';$('tiles').classList.remove('hide');$('skip').textContent='Skip timer';
+  H.t0=performance.now();bcast(qMsg());acount();drawPlayers();
+  if(cfg.voiceon==='1')speakAll(optSay(H.cur.opts),null,false,800);
+  clearInterval(tick);tick=setInterval(run,100);run();
+}
+function run(){if(H.paused)return;const left=Math.max(0,H.T-(performance.now()-H.t0)/1000);$('clock').textContent=Math.ceil(left);$('tbar').style.transform=`scaleX(${left/H.T})`;if(left<=0)reveal(true)}
+$('skip').addEventListener('click',()=>{if(!H||H.paused)return;if(H.phase==='read'){hush();go()}else reveal()});
+$('vrep').addEventListener('click',()=>{if(!H||!H.cur)return;if(H.phase==='reveal')speakAll(H.revealSay,null,true);else speakAll([H.cur.q,...optSay(H.cur.opts)],null,true,800)});
+function reveal(timeup){
+  if(!H||H.phase!=='q')return;clearInterval(tick);H.phase='reveal';$('skip').classList.add('hide');
+  const q=H.cur,T=H.T*1000,cnt=q.opts.map(()=>0),flip=H.mode==='flip';let right=0,answered=0,fast=null;
+  [...$('tiles').children].forEach((t,i)=>{t.classList.toggle('dim',i!==q.ans);t.classList.toggle('right',i===q.ans);if(i===q.ans)t.querySelector('.mk').textContent='✓'});
+  const ps=players();
+  for(const p of ps){const a=p.ans[H.i];let pts=0,ok=false;
+    if(a){answered++;cnt[a.c]++;ok=a.c===q.ans}
+    if(ok){right++;p.streak++;p.right++;const sp=1-Math.min(a.ms,T)/T;
+      if(flip){const v=q.val*(q.dbl?2:1);pts=v+Math.round(v/2*sp);if(!fast||a.ms<fast.ans[H.i].ms)fast=p}
+      else pts=Math.round(1000*(1-Math.min(a.ms,T)/T/2))+Math.min(p.streak-1,5)*100;
+      p.score+=pts}else p.streak=0;
+    p.last={ok,pts,answered:!!a};
+  }
+  if(flip){q.cell.pct=ps.length?Math.round(right/ps.length*100):0;if(cfg.picker==='fast')H.picker=fast?fast.key:null}
+  const rank=[...ps].sort((a,b)=>b.score-a.score);
+  rank.forEach((p,i)=>send(p,{t:'res',ok:p.last.ok,answered:p.last.answered,pts:p.last.pts,score:p.score,rank:i+1,of:rank.length,streak:p.streak,ans:q.opts[q.ans],pick:flip&&H.picker===p.key}));
+  H.stats[H.i]={right,answered,n:ps.length};
+  const mx=Math.max(1,...cnt);
+  $('dist').innerHTML=cnt.map((c,i)=>`<div style="height:${Math.max(c/mx*100,22)}%;background:${COL[i]};${i===2?'color:#13183a':''}">${icon(i).replace('<svg','<svg style="width:18px;height:18px;margin-right:4px"')}${c}</div>`).join('');
+  const groups=q.opts.map(()=>[]),none=[];for(const p of ps){const a=p.ans[H.i];(a?groups[a.c]:none).push(p)}
+  $('who').style.gridTemplateColumns=`repeat(${cnt.length},minmax(0,1fr))`;
+  $('who').innerHTML=groups.map((g,i)=>`<div class=wcol style="border-top-color:${COL[i]}"><div class=wh>${icon(i).replace('<svg','<svg style="width:16px;height:16px;vertical-align:-2px;margin-right:4px"')}${g.length} · ${esc(q.opts[i])}${i===q.ans?' ✓':''}</div>${g.map(p=>`<span class="wn${i===q.ans?' ok':''}">${nm(p)}</span>`).join('')||'<span class=wnil>Nobody</span>'}</div>`).join('')+(none.length?`<div class=wnone>No answer: ${none.map(nm).join(', ')}</div>`:'');
+  $('who').classList.toggle('hide',cfg.names!=='1');$('dist').classList.toggle('hide',cfg.names==='1');
+  const last=flip?H.board.cells.every(r=>r.every(c=>c.done)):H.qi+1>=H.qs.length;
+  $('fb').innerHTML=`<span class="msg">${right} of ${ps.length} got it right</span><span style="margin-left:auto"></span><button class="ghost" id="wtog">${cfg.names==='1'?'Hide names':'Show names'}</button><button class="btn" id="tonext">${last?'Final results':flip?'Back to the board':'Scoreboard'}</button>`;
+  $('tonext').onclick=()=>last?final():flip?flipBoard():board();
+  $('wtog').onclick=()=>{const h=!$('who').classList.toggle('hide');$('dist').classList.toggle('hide',h);$('wtog').textContent=h?'Hide names':'Show names'};tone([520,700]);
+  H.revealSay=[timeup?'Time is up!':'',`The answer is ${SHAPE_NAMES[q.ans]}: ${String(q.opts[q.ans]).replace(/[.?!]$/,'')}.`,`${right} of ${ps.length} got it right.`];setTimeout(()=>{if(H&&H.phase==='reveal')speakAll(H.revealSay)},500);
+  drawPlayers();
+}
+function rows(list,mx){return `<div class=rows>${list.map((p,i)=>`<div class=row><span>${nm(p)}</span><span class=track><i style="width:${p.score/mx*100}%;background:${COL[i%4]}"></i></span><span>${p.score.toLocaleString('en-US')}</span></div>`).join('')}</div>`}
+function board(){
+  H.phase='board';const list=players().sort((a,b)=>b.score-a.score);const mx=Math.max(1,...list.map(p=>p.score));
+  bcast({t:'wait',msg:'Scoreboard',sub:'Look at the board.'});
+  const flip=H.mode==='flip';
+  $('boardin').innerHTML=`<h2 style="font-size:clamp(30px,5vw,46px)">Scoreboard</h2><p class=note>Top 5 after ${flip?'card':'question'} ${H.i+1} of ${total()}</p>${rows(list.slice(0,5),mx)}<div class=go><button class=btn id=cont>${flip?'Back to the board':'Next question'}</button></div>`;
+  show('hboard');$('cont').onclick=()=>flip?flipBoard():nextQ();$('cont').focus();
+  if(list[0])speakAll([`${list[0].name} is in first place with ${list[0].score.toLocaleString('en-US')} points.`]);
+}
+
+/* ===== flip board ===== */
+function pickMsg(){return {t:'pick',cols:H.board.cols.map(c=>c.label),cells:H.board.cells.map(r=>r.map(c=>({v:c.val,d:c.done})))}}
+function flipBoard(){
+  H.phase='flip';clearInterval(tick);
+  if(H.board.cells.every(r=>r.every(c=>c.done))){final();return}
+  drawFlip();show('hflip');
+  for(const p of players())syncPlayer(p);
+  const pk=H.picker&&H.P[H.picker];
+  speakAll([pk?`${pk.name}, pick a card!`:'Pick a card.']);
+}
+function checkPicker(){if(H&&H.phase==='flip'&&H.picker){const p=H.P[H.picker];if(!p||p.kicked||!(p.conn&&p.conn.open)){H.picker=null;drawFlip();for(const x of players())syncPlayer(x)}}}
+function drawFlip(){
+  const b=H.board,pk=H.picker&&H.P[H.picker];
+  $('fmsg').innerHTML=pk?`${nm(pk)} picks the next card!`:'Tap a card to flip it';
+  $('fgrid').style.gridTemplateColumns=`repeat(${b.cols.length},minmax(0,1fr))`;
+  $('fgrid').innerHTML=b.cols.map(c=>`<div class=fcat>${esc(c.label)}</div>`).join('')+b.cells.map((r,ri)=>r.map((c,ci)=>`<button class="fcard${c.done?' done':''}" data-r="${ri}" data-c="${ci}" ${c.done?'disabled':''} aria-label="${esc(b.cols[ci].label)} for ${c.val}${c.done?', done':''}"><span class=fin><span class=ff>${c.done?`${c.pct}% right`:c.val}</span><span class=fbk>${c.dbl?'Double!':'Get ready!'}</span></span></button>`).join('')).join('');
+  const left=b.cells.flat().filter(c=>!c.done).length;$('fleft').textContent=`${left} card${left===1?'':'s'} left`;
+  const list=players().sort((a,b)=>b.score-a.score).slice(0,6);
+  $('fmini').innerHTML=list.map(p=>`<li><span>${nm(p)}</span><b>${p.score.toLocaleString('en-US')}</b></li>`).join('')||'<li>No scores yet</li>';
+}
+$('fgrid').addEventListener('click',e=>{const b=e.target.closest('.fcard');if(!b||b.disabled||H.phase!=='flip'||H.paused)return;openCard(+b.dataset.r,+b.dataset.c)});
+$('frand').addEventListener('click',()=>{if(H.phase!=='flip'||H.paused)return;const open=[];H.board.cells.forEach((r,ri)=>r.forEach((c,ci)=>{if(!c.done)open.push([ri,ci])}));if(open.length){const [r,c]=P(open);openCard(r,c)}});
+$('fboard').addEventListener('click',()=>{if(H.phase==='flip')board()});
+function openCard(r,c){
+  const cell=H.board.cells[r][c];if(cell.done||H.phase!=='flip')return;
+  H.phase='opening';cell.done=true;const q=Object.assign(cell.q,{val:cell.val,dbl:cell.dbl,cell});
+  const el=$('fgrid').querySelector(`[data-r="${r}"][data-c="${c}"]`);if(el)el.classList.add('flip');
+  bcast({t:'wait',msg:cell.dbl?'Double points!':'A card is flipping…',sub:`${H.board.cols[c].label} for ${cell.val}`});
+  tone(cell.dbl?[523,784,1046,1318]:[440,660],.14);
+  setTimeout(()=>{if(H&&H.phase==='opening')ask0(q)},cell.dbl?1600:900);
+}
+
+/* ===== end, reset, pause ===== */
+function endMsg(p){const list=players().sort((a,b)=>b.score-a.score);return {t:'end',rank:list.indexOf(p)+1,of:list.length,score:p.score,right:p.right,n:H.stats.length}}
+function final(){
+  hush();clearInterval(tick);H.phase='end';H.paused=false;$('dpause').textContent='Pause';tone([523,659,784,1046],.14);
+  const list=players().sort((a,b)=>b.score-a.score);const mx=Math.max(1,...list.map(p=>p.score));
+  list.forEach(p=>send(p,endMsg(p)));
+  const asked=H.stats.length,QA=H.asked.slice(0,asked);
+  const by={};QA.forEach((q,i)=>{const s=H.stats[i];const k=`Grade ${q.g} · ${q.std} · ${q.cat}`;(by[k]=by[k]||{k,r:0,a:0});by[k].r+=s.right;by[k].a+=s.answered});
+  const st=Object.values(by).filter(s=>s.a).sort((a,b)=>a.r/a.a-b.r/b.a);
+  const top=list.slice(0,3),podOrder=[top[1],top[0],top[2]].filter(Boolean);
+  const qrows=QA.map((q,i)=>{const s=H.stats[i];return {q,i,pct:s.n?Math.round(s.right/s.n*100):0}}).sort((a,b)=>a.pct-b.pct);
+  const C=r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',');
+  H.csv=[['Rank','Crazy name','Real name','Score','Correct','Questions'],...list.map((p,i)=>[i+1,p.name,p.real,p.score,p.right,asked])].map(C).join('\n')
+    +'\n\n'+[['Q#','Question','Grade','Skill','Standard','Correct answer','% correct'],...qrows.map(r=>['Q'+(r.i+1),r.q.q,r.q.g,r.q.cat,r.q.std,r.q.opts[r.q.ans],r.pct])].map(C).join('\n')
+    +'\n\n'+[['Crazy name','Real name',...QA.flatMap((q,i)=>['Q'+(i+1)+' answer','Q'+(i+1)+' correct'])],...list.map(p=>[p.name,p.real,...QA.flatMap((q,i)=>{const a=p.ans[i];return a?[q.opts[a.c],a.c===q.ans?'yes':'no']:['(no answer)','no']})])].map(C).join('\n');
+  const ansTable=`<h3 style="margin-top:26px;font-size:26px">Each student's answers</h3><p class=note>✓ right, ✗ wrong, – no answer.</p>
+   <div class=scroll><table class=at><thead><tr><th>Crazy name</th><th>Real name</th><th>Score</th>${QA.map((q,i)=>`<th>Q${i+1}</th>`).join('')}</tr></thead><tbody>${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.real||'—')}</td><td>${p.score.toLocaleString('en-US')}</td>${QA.map((q,i)=>{const a=p.ans[i];if(!a)return '<td class=na>–</td>';const ok=a.c===q.ans;return `<td class=${ok?'ok':'no'}>${ok?'✓':'✗'} ${esc(q.opts[a.c])}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+  $('boardin').innerHTML=`<h2 style="font-size:clamp(32px,5vw,50px)">${top[0]?nm(top[0])+' wins!':'Game over'}</h2>
+   <div class=pod>${podOrder.map(p=>{const r=list.indexOf(p)+1;return `<div style="height:${r===1?190:r===2?150:120}px;background:${COL[r-1]};color:${r===3?'#13183a':'#fff'}"><b>${ord(r)}</b>${nm(p)}<br>${p.score.toLocaleString('en-US')}</div>`}).join('')}</div>
+   <h3 style="font-size:26px">All players</h3>${rows(list,mx)}
+   <h3 style="margin-top:26px;font-size:26px">Class results by standard</h3><p class=note>Weakest first: the share of answers that were right.</p>
+   <div class=rows>${st.map(s=>`<div class=row style="grid-template-columns:minmax(0,17em) minmax(0,1fr) 4em"><span style="font-size:14px">${esc(s.k)}</span><span class=track><i style="width:${s.r/s.a*100}%;background:${s.r/s.a>=.8?'var(--good)':s.r/s.a>=.5?'var(--t2)':'var(--bad)'}"></i></span><span>${Math.round(s.r/s.a*100)}%</span></div>`).join('')||'<p class=note>No questions were answered.</p>'}</div>
+   ${ansTable}
+   <h3 style="margin-top:26px;font-size:26px">Questions, hardest first</h3>
+   <div class=scroll><table><thead><tr><th>Q#</th><th>Question</th><th>Answer</th><th>Standard</th><th>Right</th></tr></thead><tbody>${qrows.map(r=>`<tr><td>Q${r.i+1}</td><td>${esc(r.q.q)}</td><td>${esc(r.q.opts[r.q.ans])}</td><td>${esc(r.q.std)}</td><td>${r.pct}%</td></tr>`).join('')}</tbody></table></div>
+   <div class=go><button class=btn id=dl>Download results (CSV)</button><button class=ghost id=copy>Copy results</button><button class=ghost id=again>New game (same code)</button><button class="ghost danger" id=closeall>Close the game for everyone</button><span class=note id=dlmsg></span></div>`;
+  show('hboard');
+  speakAll(top[0]?[`And the winner is ${top[0].name}, with ${top[0].score.toLocaleString('en-US')} points!`,'Great job, everyone.']:['Game over.']);
+  $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([H.csv],{type:'text/csv'}));a.download=`multiply-divide-showdown-${new Date().toLocaleDateString('en-CA')}.csv`;document.body.appendChild(a);a.click();a.remove()};
+  $('copy').onclick=()=>{navigator.clipboard.writeText(H.csv).then(()=>$('dlmsg').textContent='Copied. Paste into a spreadsheet.',()=>$('dlmsg').textContent='Copy was blocked. Use Download instead.')};
+  $('again').onclick=newGame;
+  $('closeall').onclick=()=>ask('Close the game for everyone?','Students see "Game over" and the game code stops working. Download the results first if you want them.',[['Close the game',()=>{bcast({t:'closed'});setTimeout(()=>{try{H.peer.destroy()}catch(e){}H=null;try{sessionStorage.removeItem('mdshow-host')}catch(e){}segs();show('hset')},400)},'btn'],['Cancel',null]]);
+}
+/* reset: same code, players stay, every score goes back to 0, then pick new settings */
+function newGame(){
+  clearInterval(tick);hush();if(!H)return;
+  for(const p of Object.values(H.P)){p.score=0;p.streak=0;p.right=0;p.ans={};p.last=null}
+  Object.assign(H,{phase:'setup',paused:false,qs:null,board:null,qi:-1,i:-1,asked:[],stats:[],cur:null,picker:null});$('dpause').textContent='Pause';$('dpause').setAttribute('aria-pressed','false');
+  bcast({t:'reset'});$('create').textContent='Start new game (same code '+H.code+')';segs();show('hset');$('dash').classList.add('hide');
+}
+$('dreset').addEventListener('click',()=>{if(!H)return;ask('Reset the game?','Every score goes back to 0. Players stay in with the same code, and you can change the settings before the next game.',[['Reset scores and start over',newGame,'btn'],['Keep playing',null]])});
+$('dend').addEventListener('click',()=>{if(!H||H.phase==='end')return;if(H.phase==='lobby'){$('hcancel').click();return}
+  const wasPaused=H.paused;if(!wasPaused)togglePause();
+  ask('End this game?','The game is paused.',[['Show final results now',final,'btn'],['Keep playing',()=>{if(!wasPaused)togglePause()}]])});
+function togglePause(){
+  if(!H||['end','lobby','setup','opening'].includes(H.phase))return;
+  H.paused=!H.paused;$('dpause').textContent=H.paused?'Resume':'Pause';$('dpause').setAttribute('aria-pressed',String(H.paused));
+  if(H.paused){hush();H.pausedAt=performance.now();net('Paused');bcast({t:'pause'})}
+  else{net('');if(H.phase==='q'){H.t0+=performance.now()-H.pausedAt;run()}
+    for(const p of players())syncPlayer(p);
+    if(H.phase==='read')go();
+    else if(H.phase!=='q')for(const p of players())if(H.phase!=='flip')send(p,{t:'wait',msg:'Back to the game!',sub:'Look at the board.'})}
+}
+$('dpause').addEventListener('click',togglePause);
+function realBtn(){$('dreal').textContent=cfg.real==='1'?'Real names on':'Real names off';$('dreal').setAttribute('aria-pressed',String(cfg.real==='1'))}
+$('dreal').addEventListener('click',()=>{cfg.real=cfg.real==='1'?'0':'1';store.set('mdshow-cfg',cfg);realBtn();
+  if(!H)return;drawLobby();if(H.phase==='flip')drawFlip();if(H.phase==='reveal')reveal0Names($('who').classList.contains('hide'))});
+/* redraw names under answers without rescoring */
+function reveal0Names(keep){H.phase='reveal';const q=H.cur,ps=players(),groups=q.opts.map(()=>[]),none=[];for(const p of ps){const a=p.ans[H.i];(a?groups[a.c]:none).push(p)}
+  $('who').innerHTML=groups.map((g,i)=>`<div class=wcol style="border-top-color:${COL[i]}"><div class=wh>${icon(i).replace('<svg','<svg style="width:16px;height:16px;vertical-align:-2px;margin-right:4px"')}${g.length} · ${esc(q.opts[i])}${i===q.ans?' ✓':''}</div>${g.map(p=>`<span class="wn${i===q.ans?' ok':''}">${nm(p)}</span>`).join('')||'<span class=wnil>Nobody</span>'}</div>`).join('')+(none.length?`<div class=wnone>No answer: ${none.map(nm).join(', ')}</div>`:'');
+  $('who').classList.toggle('hide',keep)}
+function vbtn(){$('vbtn').textContent=cfg.voiceon==='1'?'Voice on':'Voice off';$('vbtn').setAttribute('aria-pressed',String(cfg.voiceon==='1'))}
+$('vbtn').addEventListener('click',()=>{cfg.voiceon=cfg.voiceon==='1'?'0':'1';if(cfg.voiceon!=='1')hush();vbtn();store.set('mdshow-cfg',cfg)});
+$('snd').addEventListener('click',()=>{cfg.sound=!cfg.sound;$('snd').textContent=cfg.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',String(cfg.sound));store.set('mdshow-cfg',cfg)});
+window.addEventListener('beforeunload',e=>{if(H&&H.phase!=='lobby'&&H.phase!=='end'&&H.phase!=='setup'){e.preventDefault();e.returnValue=''}});
+
+/* =============== PLAYER =============== */
+let S=null;
+const myKey=(()=>{let k=store.get('mdshow-key','');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('mdshow-key',k)}return k})();
+const realName=()=>{try{return (window.ClassGate&&(ClassGate.who()||ClassGate.name()))||sessionStorage.getItem('echols-classgate-name')||''}catch(e){return ''}};
+let myCrazy=store.get('mdshow-crazy','')||crazyName();
+function drawCrazy(){$('crazy').textContent=myCrazy}
+$('spin').addEventListener('click',()=>{let n;do n=crazyName();while(n===myCrazy);myCrazy=n;store.set('mdshow-crazy',n);drawCrazy();tone([660,880],.08)});
+$('jform').addEventListener('submit',e=>{e.preventDefault();
+  const code=$('jcode').value.replace(/\D/g,'');
+  if(code.length!==6){$('jerr').textContent='Enter the 6-digit code from the board.';return}
+  if(typeof Peer==='undefined'){$('jerr').textContent='The game could not load. Refresh the page.';return}
+  store.set('mdshow-crazy',myCrazy);$('jerr').textContent='Joining…';$('jgo').disabled=true;
+  join(code,myCrazy);
+});
+function join(code,name){
+  if(S&&S.peer)try{S.peer.destroy()}catch(e){}
+  S={code,name,score:0,peer:new Peer(PO())};const s=S;
+  s.peer.on('open',()=>connect(s));
+  s.peer.on('error',e=>{
+    if(e.type==='peer-unavailable'){if(s.joined){net('Lost the game. Retrying…');setTimeout(()=>connect(s),2500)}else{$('jgo').disabled=false;$('jerr').textContent='No game with that code. Check the board.';show('join')}return}
+    if(!s.joined){$('jgo').disabled=false;$('jerr').textContent="Can't reach the game ("+e.type+'). Try again.'}else net('Connection issue. Retrying…');
+  });
+  s.peer.on('disconnected',()=>setTimeout(()=>{try{s.peer.reconnect()}catch(e){}},1500));
+}
+function connect(s){
+  if(s!==S)return;
+  const conn=s.peer.connect(PREFIX+s.code,{reliable:true});s.conn=conn;
+  conn.on('open',()=>{conn.send({t:'join',name:s.name,real:realName(),key:myKey});net('')});
+  conn.on('data',m=>playerMsg(s,m));
+  conn.on('close',()=>{if(s===S&&!s.over&&!s.kicked){net('Reconnecting…');setTimeout(()=>{if(s===S&&(!s.conn||!s.conn.open))connect(s)},2000)}});
+}
+function pwait(msg,sub,read){hush();$('pwmsg').textContent=msg;$('pwsub').textContent=sub||'';$('pwread').classList.toggle('hide',!read);show('pwait')}
+function playerMsg(s,m){
+  if(s!==S||!m||typeof m!=='object')return;
+  if(m.t==='hi'){s.joined=true;s.name=m.name;s.score=m.score||0;$('jgo').disabled=false;$('jerr').textContent='';pwait(`You're in, ${m.name}!`,'Look for your crazy name on the board.')}
+  else if(m.t==='err'){s.kicked=true;$('jgo').disabled=false;$('jerr').textContent=m.msg;show('join');try{s.peer.destroy()}catch(e){}}
+  else if(m.t==='closed'){s.over=true;pwait('Game over!','Thanks for playing. Mr. Echols closed the game.');try{s.peer.destroy()}catch(e){}}
+  else if(m.t==='reset'){s.over=false;s.score=0;pwait('New game!','Your score starts over at 0. Wait for the first question.')}
+  else if(m.t==='pause'){pwait('Paused','Mr. Echols paused the game. Hang tight!')}
+  else if(m.t==='wait'){pwait(m.msg,m.sub)}
+  else if(m.t==='pre'){s.cur={q:m.q,opts:null};pwait(m.dbl?'Double points!':`Question ${m.i+1}`,m.q||'Listen to the question on the board.',!!m.q)}
+  else if(m.t==='q'){s.i=m.i;s.locked=false;s.cur={q:m.q,opts:m.opts};$('pheard').textContent='';$('pread').classList.toggle('hide',!m.q);$('pmic').classList.toggle('hide',!SR);
+    $('pqn').textContent=`Question ${m.i+1} of ${m.N}`;$('pqv').textContent=m.dbl?`Double! ${m.val} points`:`${m.val} points`;$('pqv').classList.toggle('hide',!m.val);
+    $('pscore').textContent=`${s.name} · ${s.score.toLocaleString('en-US')}`;
+    $('pqtext').textContent=m.q||'Look at the board and pick an answer.';
+    $('ptiles').innerHTML=Array.from({length:m.n},(_,i)=>`<button class="tile t${i}" data-i="${i}" aria-label="Answer ${i+1}${m.opts?': '+esc(m.opts[i]):''}">${icon(i)}${m.opts?`<span>${esc(m.opts[i])}</span>`:''}</button>`).join('');
+    show('pq')}
+  else if(m.t==='got'){pwait('Answer locked in!','Waiting for everyone else…')}
+  else if(m.t==='res'){hush();const el=$('pres');el.classList.toggle('good',m.ok);el.classList.toggle('bad',!m.ok);s.score=m.score;
+    $('prmsg').textContent=m.ok?`Correct! +${m.pts.toLocaleString('en-US')}`:m.answered?'Not quite':'Time is up';
+    $('prsub').textContent=(!m.ok?`Answer: ${m.ans}. `:'')+`Score ${m.score.toLocaleString('en-US')} · ${ord(m.rank)} of ${m.of}`+(m.streak>1?` · Streak ${m.streak}`:'')+(m.pick?' · You pick the next card!':'');show('pres')}
+  else if(m.t==='pick'){hush();$('pgrid').style.gridTemplateColumns=`repeat(${m.cols.length},minmax(0,1fr))`;
+    $('pgrid').innerHTML=m.cols.map(c=>`<div class=fcat>${esc(c)}</div>`).join('')+m.cells.map((r,ri)=>r.map((c,ci)=>`<button class="fcard${c.d?' done':''}" data-r="${ri}" data-c="${ci}" ${c.d?'disabled':''} aria-label="${esc(m.cols[ci])} for ${c.v}"><span class=fin><span class=ff>${c.d?'':c.v}</span></span></button>`).join('')).join('');
+    show('ppick');tone([660,880,990],.1)}
+  else if(m.t==='end'){s.over=true;const el=$('pres');el.classList.remove('good','bad');
+    $('prmsg').textContent=`You finished ${ord(m.rank)}!`;$('prsub').textContent=`${s.name} · ${m.score.toLocaleString('en-US')} points · ${m.right} of ${m.n} correct`;show('pres');
+    if(!s.reported&&m.n){s.reported=true;try{window.ECGrades&&ECGrades.report({quiz:APPNAME,score:m.right,total:m.n})}catch(e){}}}
+}
+$('pgrid').addEventListener('click',e=>{const b=e.target.closest('.fcard');if(!b||b.disabled||!S||!S.conn)return;try{S.conn.send({t:'pick',r:+b.dataset.r,c:+b.dataset.c})}catch(err){}pwait('Card picked!','Watch it flip on the board.')});
+function choose(c){if(!S||S.locked)return;const b=$('ptiles').children[c];if(!b)return;S.locked=true;if(rec)rec.abort();
+  [...$('ptiles').children].forEach(t=>t.classList.toggle('dim',t!==b));try{S.conn.send({t:'ans',i:S.i,c})}catch(err){S.locked=false}}
+$('ptiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)choose(+b.dataset.i)});
+const readMine=()=>{if(S&&S.cur&&S.cur.q)speakAll([S.cur.q,...optSay(S.cur.opts||[])],null,true,800)};
+$('pread').addEventListener('click',readMine);$('pwread').addEventListener('click',readMine);
+/* answer by voice: say the shape (star, moon, lightning, heart) or the answer */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const norm=t=>String(t).toLowerCase().replace(/,/g,'').replace(/[^a-z0-9. ]/g,' ').replace(/\s+/g,' ').trim();
+function matchAns(alts){
+  const opts=(S.cur&&S.cur.opts)||[],n=$('ptiles').children.length;
+  const shapes=[/\bstar\b/,/\bmoon\b/,/\b(bolt|lightning|lightening|lighting)\b/,/\b(heart|hart)\b/];
+  const forms=opts.map(o=>[norm(o),norm(spoken(o))]);
+  for(const a of alts){const t=norm(a);if(!t)continue;
+    let hit=forms.findIndex(f=>f.includes(t));if(hit>=0)return hit;
+    const s=shapes.map((r,i)=>i<n&&r.test(t)?i:-1).filter(i=>i>=0);if(s.length===1)return s[0];
+  }
+  return -1}
+$('pmic').addEventListener('click',()=>{
+  if(!SR||!S||S.locked)return;if(rec){rec.abort();return}
+  hush();rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=5;
+  $('pmic').textContent='Listening… tap to stop';$('pheard').textContent='Say the shape or the answer.';
+  rec.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);const c=matchAns(alts);
+    $('pheard').textContent=c<0?`I heard “${alts[0]}”. Try again or tap your answer.`:`I heard “${alts[0]}”.`;if(c>=0)choose(c)};
+  rec.onerror=e=>{$('pheard').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone is blocked on this Chromebook. Tap your answer.':e.error==='no-speech'?'I did not hear anything. Try again or tap.':'Voice answer did not work. Tap your answer.'};
+  rec.onend=()=>{rec=null;$('pmic').textContent='Say my answer'};
+  try{rec.start()}catch(err){rec=null;$('pmic').textContent='Say my answer'}
+});
+
+/* =============== BOOT =============== */
+function route(){if(location.hash==='#host'&&hostOk()){if(!H){segs();show('hset')}}else if(!S||!S.joined){if(location.hash==='#host')$('tform').classList.remove('hide');show('join')}}
+window.addEventListener('hashchange',route);
+const cm=location.hash.match(/^#(\d{6})$/);if(cm)$('jcode').value=cm[1];
+$('snd').textContent=cfg.sound?'Sound on':'Sound off';vbtn();realBtn();drawCrazy();
+loadVoices();
+route();
+}
+</script></body></html>

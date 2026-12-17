@@ -287,6 +287,7 @@ const GALLERY = [
   ["Review","Road Trip Review","End-of-grade review as a road trip, stop by stop.","eog-road-trip/",true],
   ["Review","Check-In Challenge","EOG-style checks in science, fractions and long division, scored by standard.","check-in-challenge/",true],
   ["Review","Brain Blast Live","A whole-class game show review with team buzzers and a voice host.","brain-blast/",true],
+  ["Math","Multiply & Divide Showdown","Live multiplication and division game for grades 4 and 5 (NCDPI): students join on Chromebooks with a game code and a crazy name, then race the clock or pick cards on a flip-card board while the teacher runs it from a dashboard.","multiply-divide-showdown/",true],
   ["Review","Q3 Preview Rally","Live game-show preview of third-quarter math, ELA and science for grades 4 and 5 (NC standards): students join on Chromebooks with a game code, tap colored answers and race up a leaderboard.","q3-preview-rally/",true],
   ["Literacy","Phonics Practice & Sprint","Phonics practice followed by timed one-minute sprints.","phonics-sprint/"],
   ["Literacy","Phonics Voice Sprint","Phonics practice that students read aloud.","phonics-voice/"],
