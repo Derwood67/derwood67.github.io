@@ -126,6 +126,34 @@ details summary{cursor:pointer;font-weight:800;margin-top:14px}
 .pbbox h2{font-size:clamp(30px,5vw,46px)}
 table.pb{font-size:clamp(15px,1.8vw,19px)}table.pb td,table.pb th{padding:8px 10px}
 table.pb tr.me{background:#fff0c2;outline:3px solid #c8920a}
+/* demo */
+.dbox0{width:min(1100px,100%)}
+.dstage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;margin-top:6px}
+@media(max-width:760px){.dstage{grid-template-columns:1fr}}
+.dmap{background:#5e2410;border-radius:16px;padding:8px;display:flex;justify-content:center}
+#dcv{display:block;border-radius:10px}
+.dside{min-height:200px}
+.dtwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.dtwo{grid-template-columns:1fr}}
+.dscreen{background:#fff;border:3px solid #e2c4a4;border-radius:16px;padding:12px}
+.dscreen.r{border-color:var(--sea)}.dscreen.w{border-color:#7a4fd6}.dscreen.pitd{background:#2b1b3d;color:#fff;border-color:#53406e}
+.dsh{font:800 18px "Baloo 2",sans-serif;margin-bottom:6px}
+.dscreen.r .dsh{color:#0d7f98}.dscreen.w .dsh{color:#6a3fc6}
+.dl{font-weight:800;font-size:15px}.dl.good{color:var(--good)}.pitd .dl.good{color:#7ee0a8}
+.dbox{border:2px solid #e2c4a4;border-radius:10px;min-height:42px;padding:6px 10px;font-size:20px;font-weight:800;background:#fffdf8}
+.dbox.big{font-size:26px;border-color:#7a4fd6}
+.dcode{font-size:18px;padding:10px;gap:6px 10px;margin:6px 0}
+.dmd button{font-size:16px;padding:4px 10px;min-height:38px}
+.dmini{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}.dmini button{font-size:22px}
+.tap{outline:4px solid #1aa6c4;outline-offset:2px;transform:scale(1.06);transition:transform .15s}
+.dirs button.on,.dop button.on{background:var(--good);color:#fff}
+.dplain{font-size:20px}.dplain span{background:#f3e3cf;border-radius:8px;padding:2px 8px}.dplain span.hit{background:#ffe08a;outline:3px solid #c8920a}
+.bubble{background:#e7f8fb;border:2px solid var(--sea);border-radius:14px;padding:8px 12px;font-weight:800;margin-top:8px;min-height:2.2em;position:relative}
+.dop{grid-template-columns:repeat(2,minmax(0,1fr))}.dop button{font-size:17px;padding:8px 12px}
+.dscreen .reefart{border-radius:12px}
+.dcap{font-size:clamp(17px,2vw,20px);font-weight:700;background:#fff3c4;border-radius:14px;padding:10px 14px;margin:12px 0 8px}
+.dnav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ddots{display:flex;gap:6px;flex-wrap:wrap}.ddots button{width:14px;height:14px;min-height:14px;border-radius:50%;padding:0;background:#e2c4a4}.ddots button.on{background:var(--bg);transform:scale(1.25)}
 /* teacher */
 .dtop{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:900px){.dtop{grid-template-columns:1fr}}
@@ -392,14 +420,14 @@ tr.watching{background:#fff0d2}
    <button class="btn" type="submit">Open dashboard</button>
    <div class="note err" id="tmsg" role="status"></div>
   </form>
-  <button class="ghost" id="jread" type="button" style="margin-top:12px">🔊 Read the directions to me</button>
+  <div class="rowlinks"><button class="btn" id="jdemo" type="button">▶ Watch how to play</button><button class="ghost" id="jread" type="button">🔊 Read the directions to me</button></div>
   <details class="how"><summary>How to play</summary>
    <ol>
     <li>Find a partner. Both of you join with the game code and the same team name. (If Mr. Echols unlocks it, you can tap Play alone instead.)</li>
     <li>Move your explorers through the canyon with the arrow keys or the arrow buttons.</li>
     <li>Gray stones hold coded messages. One partner gets the code, written backwards or up and down. The other partner taps the way to go. <b>Talk to each other!</b></li>
     <li>One word in every message is misspelled. Find it and spell it the right way.</li>
-    <li>Spell it wrong and your team falls into the pit. Solve math problems, then science questions, to climb out into a new maze.</li>
+    <li>Spell it wrong and your team falls into the pit. Solve 7 math problems, then science questions, to climb out into a new maze.</li>
     <li>Every few minutes a progress board shows how every team is doing. You keep your spot!</li>
     <li>Crack every stone, then step into the blue portal to reach the Great Barrier Reef.</li>
    </ol>
@@ -461,6 +489,12 @@ tr.watching{background:#fff0d2}
  </div>
 </main>
 
+<div id="demo" class="pboard hide" role="dialog" aria-modal="true" aria-labelledby="dtitle"><div class="pbbox dbox0">
+ <div class="ovhead"><h2 id="dtitle"></h2><span class="sp"></span><button class="ghost sm" id="dsound" aria-pressed="true">🔊 Sound on</button><button class="ghost sm" id="dclose" aria-label="Close the demo">✕ Close</button></div>
+ <div class="dstage" id="dstage"><div class="dmap"><canvas id="dcv" aria-hidden="true"></canvas></div><div id="dside" class="dside" aria-live="polite"></div></div>
+ <p class="dcap" id="dcap"></p>
+ <div class="dnav"><button class="ghost" id="dback">← Back</button><button class="ghost" id="dplay">⏸ Pause</button><div class="ddots" id="ddots"></div><span class="sp"></span><button class="btn sm" id="dnext">Next →</button></div>
+</div></div>
 <div id="pboard" class="pboard hide" role="dialog" aria-modal="true" aria-labelledby="pbt"><div class="pbbox"><h2 id="pbt">📊 Progress board</h2><p class="note">Everyone keeps their spot and their cracked stones. The game goes on in a few seconds!</p><div id="pbody" class="scroll"></div></div></div>
 <div id="cover" class="cover hide" role="status"><div><div class="cmsg" id="cmsg"></div><p id="csub"></p></div></div>
 
@@ -475,8 +509,8 @@ tr.watching{background:#fff0d2}
    <div class="field"><span class="lab">Message stones per maze</span><div class="seg" id="s-cps"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
    <div class="field"><span class="lab">How messages are written</span><div class="seg" id="s-style"><button data-v="back">Backwards</button><button data-v="updown">Up and down</button><button data-v="mixed">Mixed</button></div></div>
    <div class="field"><span class="lab">Where the reef portal is</span><div class="seg" id="s-exit"><button data-v="far">Far corner</button><button data-v="east">East side</button><button data-v="south">South side</button><button data-v="random">Surprise</button></div></div>
-   <div class="field"><span class="lab">Pit: math problems</span><div class="seg" id="s-math"><button data-v="1">1 of each (4)</button><button data-v="2">2 of each (8)</button></div><div class="note">Fractions, multiplication, division and exponents.</div></div>
-   <div class="field"><span class="lab">Pit: science questions</span><div class="seg" id="s-sci"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+   <div class="field"><span class="lab">Pit: math problems</span><div class="seg" id="s-math"><button data-v="4">4</button><button data-v="7">7</button><button data-v="10">10</button></div><div class="note">Fractions, multiplication, division and exponents.</div></div>
+   <div class="field"><span class="lab">Pit: science questions</span><div class="seg" id="s-sci"><button data-v="0">None</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
    <div class="field" style="grid-column:1/-1"><span class="lab">Pit science topics (Quarters 1–2, NC 2023 standards)</span><div class="seg" id="s-topics"><button data-v="w">Water cycle</button><button data-v="x">Weather &amp; climate</button><button data-v="c">Matter &amp; chemical change</button><button data-v="o">Traits &amp; behaviors</button></div></div>
    <div class="field"><span class="lab">Voice reads the directions</span><div class="seg" id="s-voice"><button data-v="1">Voice on</button><button data-v="0">Voice off</button></div><div class="note">Only you can turn it on or off.</div></div>
    <div class="field"><span class="lab">Voice reads the message to the Reader</span><div class="seg" id="s-vmsg"><button data-v="1">Yes</button><button data-v="0">No, they decode it</button></div><div class="note">Only the Reader hears it. The Writer still has to listen to their partner.</div></div>
@@ -492,7 +526,7 @@ tr.watching{background:#fff0d2}
  <div class="dtop">
   <div class="howjoin"><div>Go to <b id="hurl"></b></div><div>Game code</div><div class="codebig" id="hcode">······</div><div class="note light">Partners type the same team name.</div></div>
   <div class="ctrls">
-   <div class="crow"><button class="ghost" id="dpause" aria-pressed="false">Pause everyone</button><button class="ghost" id="dnew">New maze for everyone</button><button class="ghost" id="drot">Turn the maze ↻</button><button class="ghost" id="dboard">Show progress board now</button><span class="note light" id="drotn"></span></div>
+   <div class="crow"><button class="ghost" id="dpause" aria-pressed="false">Pause everyone</button><button class="ghost" id="dnew">New maze for everyone</button><button class="ghost" id="drot">Turn the maze ↻</button><button class="ghost" id="dboard">Show progress board now</button><button class="ghost" id="ddemo">▶ Show the how-to-play demo</button><span class="note light" id="drotn"></span></div>
    <div class="crow"><label>Reef portal <select id="dexit"><option value="far">Far corner</option><option value="east">East side</option><option value="south">South side</option><option value="random">Surprise</option></select></label>
     <label>Messages <select id="dstyle"><option value="back">Backwards</option><option value="updown">Up and down</option><option value="mixed">Mixed</option></select></label>
     <label>When time runs out <select id="dontime"><option value="board">Progress board, keep going</option><option value="maze">New maze</option></select></label>
@@ -758,7 +792,7 @@ try{speechSynthesis.onvoiceschanged=loadVoice;loadVoice()}catch(e){}
 let introOn=false;
 function say(t,intro){try{if(!t)return;if(!introOn||intro)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=.95;
   if(intro){introOn=true;u.onend=u.onerror=()=>{introOn=false}}speechSynthesis.speak(u)}catch(e){introOn=false}}
-const RULES='Canyon to Reef Expedition. Find a partner. Both of you type the game code and the same team name, then tap Join my team. Move through the canyon with the arrow keys or the arrow buttons. At each gray message stone, one partner, the Reader, gets the coded directions and tells the other partner, the Writer, which way to go. The Writer taps that arrow. Then find the misspelled word and spell it the right way. A wrong spelling drops your team into the pit. Solve math and science questions to climb out into a new maze. Every few minutes, a progress board shows how every team is doing. You keep your spot. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.';
+const RULES='Canyon to Reef Expedition. Find a partner. Both of you type the game code and the same team name, then tap Join my team. Move through the canyon with the arrow keys or the arrow buttons. At each gray message stone, one partner, the Reader, gets the coded directions and tells the other partner, the Writer, which way to go. The Writer taps that arrow. Then find the misspelled word and spell it the right way. A wrong spelling drops your team into the pit. Solve 7 math problems, then science questions, to climb out into a new maze. Every few minutes, a progress board shows how every team is doing. You keep your spot. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.';
 let ac=null;function tone(fs,dur=.1){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);t+=dur*.9}}catch(e){}}
 
 const screens=['join','game','reef','hset','hdash'];
@@ -773,8 +807,9 @@ function modal(title,body,btns){$('mt').textContent=title;$('mb').textContent=bo
    maze, stones, pit and timer. Students' Chromebooks just show it.
    ====================================================================== */
 let H=null;
-const DEF={grade:'5',size:'m',timer:'5',cps:'3',style:'mixed',exit:'far',math:'1',sci:'3',topics:['w','x','c','o'],solo:'0',voice:'1',vmsg:'1',ontime:'board'};
+const DEF={grade:'5',size:'m',timer:'5',cps:'3',style:'mixed',exit:'far',math:'7',sci:'3',topics:['w','x','c','o'],solo:'0',voice:'1',vmsg:'1',ontime:'board'};
 let cfg=Object.assign({},DEF,store.get('canyonreef-cfg',{}));
+if(+cfg.math<4)cfg.math='7'; /* older setting (1 or 2 of each kind) → 7 math problems */
 function newHost(ui){return {ui,P:{},T:{},locked:false,watch:null,board:null,
   c:{grade:cfg.grade,size:cfg.size,timer:+cfg.timer,cps:+cfg.cps,style:cfg.style,exit:cfg.exit,math:+cfg.math,sci:+cfg.sci,topics:[...cfg.topics],solo:cfg.solo==='1',voice:cfg.voice!=='0',vmsg:cfg.vmsg!=='0',ontime:cfg.ontime==='maze'?'maze':'board',nextBoard:0,seed:Math.floor(Math.random()*1e9),rot:0,paused:false,pausedAt:0}}}
 const mzOf=c=>({seed:c.seed,size:c.size,exit:c.exit,rot:c.rot,cps:c.cps});
@@ -872,7 +907,9 @@ function hostMsg(conn,m){
   else if(m.t==='again'&&t.mode==='reef'){newRound(t,'A new maze! Crack every stone again.');push(t)}
 }
 function fall(t,why,word){t.falls++;t.mode='pit';t.stone=null;t.roleIdx++;
-  const list=[];for(let i=0;i<H.c.math;i++)for(const k of ['frac','mult','div','exp'])list.push(MATH[k](H.c.grade));
+  /* H.c.math math problems (default 7), mixing fractions, multiplication, division and exponents */
+  const K=['frac','mult','div','exp'],kinds=[];for(let i=0;i<H.c.math;i++)kinds.push(K[i%4]);
+  const list=shuf(kinds).map(k=>MATH[k](H.c.grade));
   const used=[];for(let i=0;i<H.c.sci;i++){const q=sciQ(H.c.topics,used);used.push(q.q);list.push(q)}
   t.pit={list,i:0,fb:why,fbOk:false,word};}
 /* timers */
@@ -1117,6 +1154,74 @@ $('jread').addEventListener('click',()=>say(RULES));
 $('ghelp').addEventListener('click',()=>say('Move with the arrow keys or the arrow buttons. Gray stones hold coded messages. One partner reads the code and tells the other partner which way to go. Then find the misspelled word and spell it the right way. A wrong spelling drops your team into the pit. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.'));
 
 /* the spelling box sits in .ec-bar so the site reading tools (talk-to-type, read my writing) skip it: students must type the spelling themselves */
+
+/* ======================================================================
+   DEMO: "Watch how to play" — an animated, narrated walk-through of one round.
+   Students open it from the join screen; Mr. Echols can project it from the dashboard.
+   ====================================================================== */
+const DMZ={seed:424242,size:'s',exit:'far',rot:0,cps:2};
+const D={i:0,tm:[],play:true,sound:true,open:false};
+function dLater(ms,f){D.tm.push(setTimeout(f,ms))}
+function dClear(){D.tm.forEach(clearTimeout);D.tm=[];try{speechSynthesis.cancel()}catch(e){}}
+function dMaze(pos,solved){const v=view(DMZ,0),box=$('dstage');drawMaze($('dcv'),v,{solved:solved||[],pos},{w:Math.max(220,Math.min(460,box.clientWidth*(box.clientWidth>760?.45:.95))),h:Math.min(320,window.innerHeight*.4)})}
+function dWalk(from,to,solved,done){const v=view(DMZ,0);let k=from;const f=()=>{if(!D.open)return;dMaze(v.path[k],solved);if(k<to){k++;dLater(300,f)}else if(done)dLater(400,done)};f()}
+function dType(el,text,done){let i=0;const f=()=>{if(!D.open)return;el.textContent=text.slice(0,i);if(i<text.length){i++;dLater(130,f)}else if(done)dLater(300,done)};f()}
+function dSay(t,cb){if(!D.sound){if(cb)dLater(Math.max(5000,t.length*55),cb);return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=.95;let fired=false;const go=()=>{if(fired)return;fired=true;if(cb)dLater(1400,cb)};u.onend=go;u.onerror=go;speechSynthesis.speak(u);
+    dLater(Math.max(9000,t.length*90),go)}catch(e){if(cb)dLater(6000,cb)}}
+function dMsg(){const v=view(DMZ,0),l=leg(v,v.stones[0]);const go=`walk ${l.n} ${l.n===1?'step':'steps'} ${DIRN[l.d]}`;
+  return {d:l.d,n:l.n,shown:`Pass the red sandstoan cliff and ${go}.`.split(' '),bad:4,word:'sandstone'}}
+const scr=(who,cls,inner)=>`<div class="dscreen ${cls||''}"><div class="dsh">${who}</div>${inner}</div>`;
+const DSTEPS=[
+ {t:'Join with a partner',say:"Here's how to play Canyon to Reef. First, find a partner. You both type the game code and the same team name, then tap Join my team. Your first initials show up next to your team name.",
+  run(){dMaze([0,0]);$('dside').innerHTML=scr('Your Chromebook','',`<div class="dl">Game code</div><div class="dbox" id="dc1"></div><div class="dl">Team name</div><div class="dbox" id="dc2"></div><button class="btn sm" id="dj" style="margin-top:10px">Join my team</button><div class="dl" id="dj2" style="margin-top:8px"></div>`);
+   dType($('dc1'),'482913',()=>dType($('dc2'),'Canyon Crew',()=>{$('dj').classList.add('tap');$('dj2').textContent='✓ Team Canyon Crew (M. & T.) is in!'}))}},
+ {t:'Move through the canyon',say:'Move through the Grand Canyon maze with the arrow keys or the arrow buttons. You start at base camp, the green tent. Look for the gray message stones.',
+  run(){const v=view(DMZ,0);$('dside').innerHTML=scr('Move','',`<div class="dpad dmini"><button data-d="0">↑</button><button data-d="3">←</button><button data-d="1">→</button><button data-d="2">↓</button></div><p class="dl">Arrow keys or arrow buttons</p>`);
+   let last=0;const flash=k=>{if(k>=v.stones[0])return;const a=v.path[k],b=v.path[k+1],d=DV.findIndex(x=>x[0]===b[0]-a[0]&&x[1]===b[1]-a[1]);const bt=$('dside').querySelector(`[data-d="${d}"]`);if(bt){bt.classList.add('tap');dLater(250,()=>bt.classList.remove('tap'))}};
+   for(let k=0;k<v.stones[0];k++)dLater(k*300,()=>flash(k));dWalk(0,v.stones[0],[])}},
+ {t:'The Reader gets the code',say:'At a message stone, one partner is the Reader. Only the Reader can see the coded message. Some words are backwards, and some go up or down. The other partner is the Writer. The Writer cannot see the code.',
+  run(){const v=view(DMZ,0),m=dMsg();dMaze(v.path[v.stones[0]],[]);
+   $('dside').innerHTML=`<div class="dtwo">${scr('Reader (Mason)','r',`<div class="code dcode">${codeHTML(encode(m.shown.join(' '),'updown','5'))}</div>`)}${scr('Writer (Tate)','w',`<div class="code dcode" style="font-size:18px">🔒 The code is on your partner's screen.</div><div class="dirs dmd">${[0,1,2,3].map(d=>`<button data-dd="${d}">${ARW[d]} ${cap(DIRN[d])}</button>`).join('')}</div>`)}</div>`}},
+ {t:'Talk to your partner',say:'The Reader decodes the message and tells the Writer which way to go. The Writer taps that arrow. You have to talk to each other!',
+  run(){const v=view(DMZ,0),m=dMsg();dMaze(v.path[v.stones[0]],[]);
+   $('dside').innerHTML=`<div class="dtwo">${scr('Reader (Mason)','r',`<div class="code dcode">${codeHTML(encode(m.shown.join(' '),'updown','5'))}</div><div class="bubble" id="db1"></div>`)}${scr('Writer (Tate)','w',`<div class="code dcode" style="font-size:18px">🔒 Code is on Mason's screen.</div><div class="dirs dmd">${[0,1,2,3].map(d=>`<button data-dd="${d}">${ARW[d]} ${cap(DIRN[d])}</button>`).join('')}</div><div class="dl" id="db2"></div>`)}</div>`;
+   dLater(900,()=>dType($('db1'),`"It says walk ${m.n} ${m.n===1?'step':'steps'} ${DIRN[m.d]}!"`,()=>{const b=$('dside').querySelector(`[data-dd="${m.d}"]`);b&&b.classList.add('tap','on');$('db2').textContent='✓ Right way!'}))}},
+ {t:'Find the misspelled word',say:'Next, you both see what the message says. One word is spelled wrong. The Writer taps the misspelled word.',
+  run(){const v=view(DMZ,0),m=dMsg();dMaze(v.path[v.stones[0]],[]);
+   $('dside').innerHTML=scr('Both partners see','',`<div class="plain dplain">${m.shown.map((w,i)=>`<span data-w="${i}">${esc(w)}</span>`).join('')}</div><div class="dl" id="dm1">Which word is spelled wrong?</div>`);
+   dLater(2200,()=>{$('dside').querySelector(`[data-w="${m.bad}"]`).classList.add('hit');$('dm1').textContent='✓ "sandstoan" is misspelled!'})}},
+ {t:'Spell it the right way',say:'Then the Writer types the word the right way. Your partner can help! If it is right, you crack the stone, and you switch jobs for the next stone.',
+  run(){const v=view(DMZ,0);dMaze(v.path[v.stones[0]],[]);
+   $('dside').innerHTML=scr('Writer (Tate)','w',`<div class="dl">Type the correct spelling</div><div class="dbox big" id="ds1"></div><button class="btn sm" id="ds2" style="margin-top:10px">Check spelling</button><div class="dl good" id="ds3" style="margin-top:8px"></div>`);
+   dLater(600,()=>dType($('ds1'),'sandstone',()=>{$('ds2').classList.add('tap');$('ds3').textContent='✓ Message cracked! Now switch jobs.';dMaze(v.path[v.stones[0]],[v.stones[0]])}))}},
+ {t:'Uh-oh: the pit',say:'If you spell the word wrong, your team falls into the pit! Solve 7 math problems: fractions, multiplication, division and exponents. Then answer science questions. Then you climb out into a brand-new maze.',
+  run(){dMaze([0,0],[]);$('dside').innerHTML=`<div class="dscreen pitd"><div class="dsh">You fell into the pit!</div><div class="dl">Math · Fractions</div><div class="pitq" style="font-size:20px">1/2 + 1/4 = ?</div><div class="opts dop"><button>2/6</button><button id="dp1">3/4</button><button>1/8</button><button>2/4</button></div><div class="dl" style="margin-top:8px">Then science: “Which tool measures air pressure?”</div><div class="dl good" id="dp2"></div></div>`;
+   dLater(2500,()=>{$('dp1').classList.add('tap','on');$('dp2').textContent='✓ Correct! Keep climbing!'})}},
+ {t:'The progress board',say:"Every few minutes, a progress board shows how every team is doing. Don't worry. You keep your spot and your cracked stones.",
+  run(){const v=view(DMZ,0);dMaze(v.path[v.stones[0]],[v.stones[0]]);
+   $('dside').innerHTML=scr('📊 Progress board','',boardHTML({rows:[{id:'a',rank:1,team:'Reef Rangers (J. & A.)',names:'Jolen & Aiyana',reefs:1,stones:4,now:1,of:2,where:'maze'},{id:'me',rank:2,team:'Canyon Crew (M. & T.)',names:'Mason & Tate',reefs:0,stones:1,now:1,of:2,where:'maze'},{id:'c',rank:3,team:'Coral Kings (E. & L.)',names:'Ellis & Lily',reefs:0,stones:0,now:0,of:2,where:'pit'}]},'me'))}},
+ {t:'Reach the reef!',say:"Crack every message stone, then step into the blue portal to reach the Great Barrier Reef! You're ready. Good luck, explorers!",
+  run(){const v=view(DMZ,0);$('dside').innerHTML=scr('Almost there','',`<p class="dl">Crack stone 2, then step into the blue portal.</p>`);
+   dWalk(v.stones[0],v.path.length-1,v.stones,()=>{$('dside').innerHTML=scr('🐠 You made it!','',document.querySelector('.reefart').outerHTML+'<p class="dl good" style="text-align:center">You reached the Great Barrier Reef!</p>')})}}
+];
+function dShow(i){dClear();D.i=Math.max(0,Math.min(DSTEPS.length-1,i));const st=DSTEPS[D.i];
+  $('dtitle').textContent=`${D.i+1}. ${st.t}`;$('dcap').textContent=st.say;
+  $('ddots').innerHTML=DSTEPS.map((s,k)=>`<button class="${k===D.i?'on':''}" data-k="${k}" aria-label="Step ${k+1}: ${esc(s.t)}"></button>`).join('');
+  $('dback').disabled=D.i===0;$('dnext').textContent=D.i===DSTEPS.length-1?"I'm ready!":'Next →';
+  st.run();dSay(st.say,()=>{if(D.play&&D.open&&D.i<DSTEPS.length-1)dShow(D.i+1)})}
+function openDemo(){D.open=true;D.play=true;$('dplay').textContent='⏸ Pause';$('demo').classList.remove('hide');dShow(0);$('dnext').focus()}
+function closeDemo(){D.open=false;dClear();$('demo').classList.add('hide')}
+$('jdemo').addEventListener('click',openDemo);
+$('ddemo').addEventListener('click',openDemo);
+$('dnext').addEventListener('click',()=>{if(D.i===DSTEPS.length-1)return closeDemo();dShow(D.i+1)});
+$('dback').addEventListener('click',()=>dShow(D.i-1));
+$('dclose').addEventListener('click',closeDemo);
+$('dplay').addEventListener('click',()=>{D.play=!D.play;$('dplay').textContent=D.play?'⏸ Pause':'▶ Play';if(D.play)dShow(D.i);else{D.tm.forEach(clearTimeout);D.tm=[];try{speechSynthesis.cancel()}catch(e){}}});
+$('dsound').addEventListener('click',()=>{D.sound=!D.sound;$('dsound').textContent=D.sound?'🔊 Sound on':'🔇 Sound off';$('dsound').setAttribute('aria-pressed',String(D.sound));dShow(D.i)});
+$('ddots').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)dShow(+b.dataset.k)});
+$('demo').addEventListener('keydown',e=>{if(e.key==='Escape')closeDemo()});
+
 /* teacher code before the dashboard */
 $('tohost').addEventListener('click',()=>{$('tform').classList.toggle('hide');$('tcode').focus()});
 $('tform').addEventListener('submit',e=>{e.preventDefault();const c=$('tcode').value.trim();
