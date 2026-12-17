@@ -119,6 +119,13 @@ details summary{cursor:pointer;font-weight:800;margin-top:14px}
 .cover{position:fixed;inset:0;z-index:2147483002!important;background:rgba(30,12,4,.78);display:grid;place-items:center;text-align:center;z-index:40;padding:20px}
 .cmsg{font:800 clamp(32px,6vw,54px) "Baloo 2",sans-serif}
 .cover p{font-size:20px;max-width:34ch;margin:8px auto}
+.pboard{position:fixed;inset:0;z-index:2147483003!important;background:rgba(20,10,40,.8);display:grid;place-items:center;padding:14px}
+.pbbox{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(16px,3vw,28px);width:min(1000px,100%);max-height:92vh;overflow:auto;box-shadow:0 10px 0 #2b1b3d;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pbbox{animation:none}}
+.pbbox h2{font-size:clamp(30px,5vw,46px)}
+table.pb{font-size:clamp(15px,1.8vw,19px)}table.pb td,table.pb th{padding:8px 10px}
+table.pb tr.me{background:#fff0c2;outline:3px solid #c8920a}
 /* teacher */
 .dtop{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:900px){.dtop{grid-template-columns:1fr}}
@@ -393,7 +400,7 @@ tr.watching{background:#fff0d2}
     <li>Gray stones hold coded messages. One partner gets the code, written backwards or up and down. The other partner taps the way to go. <b>Talk to each other!</b></li>
     <li>One word in every message is misspelled. Find it and spell it the right way.</li>
     <li>Spell it wrong and your team falls into the pit. Solve math problems, then science questions, to climb out into a new maze.</li>
-    <li>Not out in 5 minutes? The canyon shifts into a new maze.</li>
+    <li>Every few minutes a progress board shows how every team is doing. You keep your spot!</li>
     <li>Crack every stone, then step into the blue portal to reach the Great Barrier Reef.</li>
    </ol>
   </details>
@@ -454,6 +461,7 @@ tr.watching{background:#fff0d2}
  </div>
 </main>
 
+<div id="pboard" class="pboard hide" role="dialog" aria-modal="true" aria-labelledby="pbt"><div class="pbbox"><h2 id="pbt">📊 Progress board</h2><p class="note">Everyone keeps their spot and their cracked stones. The game goes on in a few seconds!</p><div id="pbody" class="scroll"></div></div></div>
 <div id="cover" class="cover hide" role="status"><div><div class="cmsg" id="cmsg"></div><p id="csub"></p></div></div>
 
 <!-- ============ TEACHER ============ -->
@@ -463,7 +471,7 @@ tr.watching{background:#fff0d2}
   <div class="grid">
    <div class="field"><span class="lab">Spelling words for</span><div class="seg" id="s-grade"><button data-v="4">Grade 4</button><button data-v="5">Grade 5</button><button data-v="mix">Mixed</button></div></div>
    <div class="field"><span class="lab">Maze size</span><div class="seg" id="s-size"><button data-v="s">Small</button><button data-v="m">Medium</button><button data-v="l">Large</button></div></div>
-   <div class="field"><span class="lab">Minutes before the maze changes</span><div class="seg" id="s-timer"><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button></div></div>
+   <div class="field"><span class="lab">Minutes on the timer</span><div class="seg" id="s-timer"><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button></div></div>
    <div class="field"><span class="lab">Message stones per maze</span><div class="seg" id="s-cps"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
    <div class="field"><span class="lab">How messages are written</span><div class="seg" id="s-style"><button data-v="back">Backwards</button><button data-v="updown">Up and down</button><button data-v="mixed">Mixed</button></div></div>
    <div class="field"><span class="lab">Where the reef portal is</span><div class="seg" id="s-exit"><button data-v="far">Far corner</button><button data-v="east">East side</button><button data-v="south">South side</button><button data-v="random">Surprise</button></div></div>
@@ -472,6 +480,7 @@ tr.watching{background:#fff0d2}
    <div class="field" style="grid-column:1/-1"><span class="lab">Pit science topics (Quarters 1–2, NC 2023 standards)</span><div class="seg" id="s-topics"><button data-v="w">Water cycle</button><button data-v="x">Weather &amp; climate</button><button data-v="c">Matter &amp; chemical change</button><button data-v="o">Traits &amp; behaviors</button></div></div>
    <div class="field"><span class="lab">Voice reads the directions</span><div class="seg" id="s-voice"><button data-v="1">Voice on</button><button data-v="0">Voice off</button></div><div class="note">Only you can turn it on or off.</div></div>
    <div class="field"><span class="lab">Voice reads the message to the Reader</span><div class="seg" id="s-vmsg"><button data-v="1">Yes</button><button data-v="0">No, they decode it</button></div><div class="note">Only the Reader hears it. The Writer still has to listen to their partner.</div></div>
+   <div class="field"><span class="lab">When the timer runs out</span><div class="seg" id="s-ontime"><button data-v="board">Show the progress board and keep going</button><button data-v="maze">New maze (start over)</button></div><div class="note">The progress board keeps every team's spot and cracked stones.</div></div>
    <div class="field"><span class="lab">Students can play alone</span><div class="seg" id="s-solo"><button data-v="0">Locked</button><button data-v="1">Unlocked</button></div><div class="note">Unlocked lets students tap Play alone, and lets a team start before the partner joins.</div></div>
   </div>
   <div class="go"><button class="btn" id="create">Create game</button><span class="note err" id="herr" role="status"></span></div>
@@ -483,9 +492,10 @@ tr.watching{background:#fff0d2}
  <div class="dtop">
   <div class="howjoin"><div>Go to <b id="hurl"></b></div><div>Game code</div><div class="codebig" id="hcode">······</div><div class="note light">Partners type the same team name.</div></div>
   <div class="ctrls">
-   <div class="crow"><button class="ghost" id="dpause" aria-pressed="false">Pause everyone</button><button class="ghost" id="dnew">New maze for everyone</button><button class="ghost" id="drot">Turn the maze ↻</button><span class="note light" id="drotn"></span></div>
+   <div class="crow"><button class="ghost" id="dpause" aria-pressed="false">Pause everyone</button><button class="ghost" id="dnew">New maze for everyone</button><button class="ghost" id="drot">Turn the maze ↻</button><button class="ghost" id="dboard">Show progress board now</button><span class="note light" id="drotn"></span></div>
    <div class="crow"><label>Reef portal <select id="dexit"><option value="far">Far corner</option><option value="east">East side</option><option value="south">South side</option><option value="random">Surprise</option></select></label>
     <label>Messages <select id="dstyle"><option value="back">Backwards</option><option value="updown">Up and down</option><option value="mixed">Mixed</option></select></label>
+    <label>When time runs out <select id="dontime"><option value="board">Progress board, keep going</option><option value="maze">New maze</option></select></label>
     <label>Timer <select id="dtimer"><option value="3">3 min</option><option value="5">5 min</option><option value="7">7 min</option><option value="10">10 min</option></select></label>
     <label>Stones <select id="dcps"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
     <label>Words <select id="dgrade"><option value="4">Grade 4</option><option value="5">Grade 5</option><option value="mix">Mixed</option></select></label>
@@ -748,7 +758,7 @@ try{speechSynthesis.onvoiceschanged=loadVoice;loadVoice()}catch(e){}
 let introOn=false;
 function say(t,intro){try{if(!t)return;if(!introOn||intro)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=.95;
   if(intro){introOn=true;u.onend=u.onerror=()=>{introOn=false}}speechSynthesis.speak(u)}catch(e){introOn=false}}
-const RULES='Canyon to Reef Expedition. Find a partner. Both of you type the game code and the same team name, then tap Join my team. Move through the canyon with the arrow keys or the arrow buttons. At each gray message stone, one partner, the Reader, gets the coded directions and tells the other partner, the Writer, which way to go. The Writer taps that arrow. Then find the misspelled word and spell it the right way. A wrong spelling drops your team into the pit. Solve math and science questions to climb out into a new maze. If you are not out in 5 minutes, the maze changes. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.';
+const RULES='Canyon to Reef Expedition. Find a partner. Both of you type the game code and the same team name, then tap Join my team. Move through the canyon with the arrow keys or the arrow buttons. At each gray message stone, one partner, the Reader, gets the coded directions and tells the other partner, the Writer, which way to go. The Writer taps that arrow. Then find the misspelled word and spell it the right way. A wrong spelling drops your team into the pit. Solve math and science questions to climb out into a new maze. Every few minutes, a progress board shows how every team is doing. You keep your spot. Crack every stone, then step into the blue portal to reach the Great Barrier Reef.';
 let ac=null;function tone(fs,dur=.1){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);t+=dur*.9}}catch(e){}}
 
 const screens=['join','game','reef','hset','hdash'];
@@ -763,10 +773,10 @@ function modal(title,body,btns){$('mt').textContent=title;$('mb').textContent=bo
    maze, stones, pit and timer. Students' Chromebooks just show it.
    ====================================================================== */
 let H=null;
-const DEF={grade:'5',size:'m',timer:'5',cps:'3',style:'mixed',exit:'far',math:'1',sci:'3',topics:['w','x','c','o'],solo:'0',voice:'1',vmsg:'1'};
+const DEF={grade:'5',size:'m',timer:'5',cps:'3',style:'mixed',exit:'far',math:'1',sci:'3',topics:['w','x','c','o'],solo:'0',voice:'1',vmsg:'1',ontime:'board'};
 let cfg=Object.assign({},DEF,store.get('canyonreef-cfg',{}));
-function newHost(ui){return {ui,P:{},T:{},locked:false,watch:null,
-  c:{grade:cfg.grade,size:cfg.size,timer:+cfg.timer,cps:+cfg.cps,style:cfg.style,exit:cfg.exit,math:+cfg.math,sci:+cfg.sci,topics:[...cfg.topics],solo:cfg.solo==='1',voice:cfg.voice!=='0',vmsg:cfg.vmsg!=='0',seed:Math.floor(Math.random()*1e9),rot:0,paused:false,pausedAt:0}}}
+function newHost(ui){return {ui,P:{},T:{},locked:false,watch:null,board:null,
+  c:{grade:cfg.grade,size:cfg.size,timer:+cfg.timer,cps:+cfg.cps,style:cfg.style,exit:cfg.exit,math:+cfg.math,sci:+cfg.sci,topics:[...cfg.topics],solo:cfg.solo==='1',voice:cfg.voice!=='0',vmsg:cfg.vmsg!=='0',ontime:cfg.ontime==='maze'?'maze':'board',nextBoard:0,seed:Math.floor(Math.random()*1e9),rot:0,paused:false,pausedAt:0}}}
 const mzOf=c=>({seed:c.seed,size:c.size,exit:c.exit,rot:c.rot,cps:c.cps});
 const tkey=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 function online(t){return t.members.filter(k=>H.P[k]&&H.P[k].conn&&!H.P[k].kicked)}
@@ -781,7 +791,8 @@ function teamView(t){return view(mzOf(H.c),t.round)}
 function roles(t){const on=online(t);if(on.length<2)return {reader:on[0],writer:on[0],both:true};const i=t.roleIdx%2;return {reader:on[i],writer:on[1-i],both:false}}
 function startStone(t,i){const v=teamView(t),l=leg(v,i);if(!l)return;const m=makeMessage(l.d,l.n,H.c.grade);
   t.stone={i,dir:l.d,n:l.n,msg:m,code:encode(m.shown.join(' '),H.c.style,H.c.grade),step:1,fb:'',fbOk:false,dirMiss:0,tapMiss:0};t.mode='stone';tone([440,660],.08)}
-function timeLeft(t){if(!t.t0||t.mode==='pit'||t.mode==='reef'||t.mode==='wait')return null;const now=H.c.paused?H.c.pausedAt:Date.now();return Math.max(0,H.c.timer*60000-(now-t.t0))}
+function timeLeft(t){if(H.c.ontime==='board'){if(!t.started||!H.c.nextBoard)return null;const now=H.c.paused?H.c.pausedAt:Date.now();return Math.max(0,H.c.nextBoard-now)}
+  if(!t.t0||t.mode==='pit'||t.mode==='reef'||t.mode==='wait')return null;const now=H.c.paused?H.c.pausedAt:Date.now();return Math.max(0,H.c.timer*60000-(now-t.t0))}
 function pitFor(t){const p=t.pit;if(!p)return null;const q=p.list[p.i];return {i:p.i,n:p.list.length,stage:q.kind==='sci'?'sci':'math',kind:q.kind,std:q.std,q:q.q,opts:q.opts,fb:p.fb,fbOk:p.fbOk,word:p.word,kinds:p.list.map(x=>x.kind)}}
 function stoneFor(t,key){const s=t.stone;if(!s)return null;const r=roles(t),role=r.both?'both':key===r.reader?'reader':'writer';
   const pName=k=>k&&H.P[k]?(H.P[k].real||'your partner'):'your partner';
@@ -793,7 +804,7 @@ function stoneFor(t,key){const s=t.stone;if(!s)return null;const r=roles(t),role
   return o}
 function payload(t,key){const v=teamView(t);return {team:disp(t),mates:members(t).map(p=>({n:p.real||'Explorer',on:!!(p.conn&&!p.kicked),me:p.key===key})),
   mode:H.c.paused?'paused':t.mode,round:t.round,mz:mzOf(H.c),pos:t.pos,solved:t.solved,left:timeLeft(t),timer:H.c.timer,note:t.note,
-  stone:t.mode==='stone'?stoneFor(t,key):null,pit:t.mode==='pit'?pitFor(t):null,reef:t.reef,radio:t.radio,score:{right:t.right,tries:t.tries,falls:t.falls},voice:H.c.voice,stones:v.stones.length,need:H.c.solo?1:2}}
+  stone:t.mode==='stone'?stoneFor(t,key):null,pit:t.mode==='pit'?pitFor(t):null,reef:t.reef,radio:t.radio,score:{right:t.right,tries:t.tries,falls:t.falls},voice:H.c.voice,board:H.board?{rows:H.board.rows,at:H.board.at,mine:t.id}:null,ontime:H.c.ontime,stones:v.stones.length,need:H.c.solo?1:2}}
 function push(t){for(const k of t.members){const p=H.P[k];if(p&&p.conn)hsend(p,{t:'st',s:payload(t,k)})}t.note='';if(H.ui)drawDash()}
 function pushAll(){for(const t of Object.values(H.T))push(t)}
 
@@ -822,7 +833,7 @@ function hostMsg(conn,m){
     hsend(p,{t:'hi'});push(t);return}
   const p=Object.values(H.P).find(x=>x.conn===conn);if(!p||p.kicked)return;
   const t=H.T[p.team];if(!t)return;
-  if(H.c.paused)return;
+  if(H.c.paused||H.board)return;
   if(m.t==='mv'&&t.mode==='maze'){
     const v=teamView(t),sd=+m.d;if(!(sd>=0&&sd<4))return;const bd=(sd-v.rot+4)%4;
     if(!open(v,t.pos[0],t.pos[1],bd)){push(t);return}
@@ -847,7 +858,7 @@ function hostMsg(conn,m){
   else if(m.t==='spell'&&t.mode==='stone'&&t.stone.step===3){
     const r=roles(t);if(!r.both&&p.key!==r.writer)return;const s=t.stone,typed=String(m.w||'').trim();if(!typed)return;
     t.tries++;
-    if(typed.toLowerCase()===s.msg.word.toLowerCase()){t.right++;t.solved.push(s.i);t.stone=null;t.mode='maze';t.roleIdx++;
+    if(typed.toLowerCase()===s.msg.word.toLowerCase()){t.right++;t.cracked=(t.cracked||0)+1;t.solved.push(s.i);t.stone=null;t.mode='maze';t.roleIdx++;
       t.note=`Message cracked! "${s.msg.word}" is right. Now ${(s.msg.plain.match(/walk \d+ steps? \w+/i)||[''])[0].toLowerCase()}. Switch jobs for the next stone!`}
     else fall(t,`You spelled "${typed}". The right spelling is "${s.msg.word}".`,s.msg.word);
     push(t)}
@@ -865,9 +876,18 @@ function fall(t,why,word){t.falls++;t.mode='pit';t.stone=null;t.roleIdx++;
   const used=[];for(let i=0;i<H.c.sci;i++){const q=sciQ(H.c.topics,used);used.push(q.q);list.push(q)}
   t.pit={list,i:0,fb:why,fbOk:false,word};}
 /* timers */
-function tick(){if(!H||H.c.paused)return;for(const t of Object.values(H.T)){
+function tick(){if(!H||H.c.paused)return;const now=Date.now();
+  if(H.board&&now>=H.board.until){H.board=null;pushAll()}
+  if(H.c.ontime==='board'){if(!H.c.nextBoard&&Object.values(H.T).some(t=>t.started))H.c.nextBoard=now+H.c.timer*60000;
+    if(H.c.nextBoard&&now>=H.c.nextBoard){H.c.nextBoard=now+H.c.timer*60000+12000;showBoard()}}
+  for(const t of Object.values(H.T)){
   if(!t.started&&canPlay(t)){startTeam(t);push(t)}
-  const l=timeLeft(t);if(l===0&&(t.mode==='maze'||t.mode==='stone')){newRound(t,`Time's up! The canyon shifted into a new maze.`);push(t)}}}
+  const l=H.c.ontime==='maze'?timeLeft(t):null;if(l===0&&(t.mode==='maze'||t.mode==='stone')){newRound(t,`Time's up! The canyon shifted into a new maze.`);push(t)}}}
+/* Progress board: every few minutes (and when Mr. Echols taps the button) every screen shows each team's progress for 12 seconds.
+   Nothing is erased: teams keep their maze, their spot and their cracked stones. */
+function boardRows(){const rows=Object.values(H.T).filter(t=>t.started).map(t=>({id:t.id,team:disp(t),names:members(t).map(p=>p.real||'Explorer').join(' & '),reefs:t.finished||0,stones:t.cracked||0,now:t.solved.length,of:teamView(t).stones.length,right:t.right,tries:t.tries,falls:t.falls,where:t.mode}));
+  rows.sort((a,b)=>b.reefs-a.reefs||b.stones-a.stones||b.right-a.right||a.falls-b.falls);rows.forEach((r,i)=>{const p=rows[i-1];r.rank=p&&p.reefs===r.reefs&&p.stones===r.stones&&p.right===r.right&&p.falls===r.falls?p.rank:i+1});return rows}
+function showBoard(){H.board={rows:boardRows(),until:Date.now()+12000,at:Date.now()};pushAll()}
 function openHost(tries){
   const code=String(100000+Math.floor(Math.random()*900000)),peer=new Peer(PREFIX+code,PO());
   peer.on('open',()=>{H.peer=peer;H.code=code;$('create').disabled=false;$('herr').textContent='';dashStart();net('')});
@@ -880,7 +900,7 @@ function openHost(tries){
 }
 
 /* ---------- teacher dashboard ---------- */
-const SEGS={grade:'s-grade',size:'s-size',timer:'s-timer',cps:'s-cps',style:'s-style',exit:'s-exit',math:'s-math',sci:'s-sci',solo:'s-solo',voice:'s-voice',vmsg:'s-vmsg'};
+const SEGS={grade:'s-grade',size:'s-size',timer:'s-timer',cps:'s-cps',style:'s-style',exit:'s-exit',math:'s-math',sci:'s-sci',solo:'s-solo',voice:'s-voice',vmsg:'s-vmsg',ontime:'s-ontime'};
 function segs(){for(const [k,id] of Object.entries(SEGS))for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===String(cfg[k])));
   for(const b of $('s-topics').children)b.setAttribute('aria-pressed',String(cfg.topics.includes(b.dataset.v)))}
 for(const [k,id] of Object.entries(SEGS))$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[k]=b.dataset.v;store.set('canyonreef-cfg',cfg);segs()});
@@ -900,12 +920,13 @@ $('create').addEventListener('click',()=>{
 let tickT=null;
 function dashStart(){
   $('hcode').textContent=H.code;$('hurl').textContent=location.host+location.pathname.replace(/index\.html$/,'');
-  const c=H.c;$('dexit').value=c.exit;$('dstyle').value=c.style;$('dtimer').value=c.timer;$('dcps').value=c.cps;$('dgrade').value=c.grade;$('dsolo').checked=c.solo;$('dvoice').checked=c.voice;$('dvmsg').checked=c.vmsg;
+  const c=H.c;$('dexit').value=c.exit;$('dstyle').value=c.style;$('dtimer').value=c.timer;$('dcps').value=c.cps;$('dgrade').value=c.grade;$('dsolo').checked=c.solo;$('dvoice').checked=c.voice;$('dvmsg').checked=c.vmsg;$('dontime').value=c.ontime;
   show('hdash');drawDash();clearInterval(tickT);tickT=setInterval(()=>{tick();drawDash(true)},1000)}
 const WHERE={wait:'Waiting for partner',maze:'In the maze',stone:'At a message stone',pit:'In the pit',reef:'At the reef!'};
 const mmss=ms=>ms==null?'–':`${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}`;
 function drawDash(light){
-  if(!H||!H.ui)return;const T=Object.values(H.T).sort((a,b)=>a.order-b.order);
+  if(!H||!H.ui)return;
+  {const bd=H.board,el=$('pboard');el.classList.toggle('hide',!bd);if(bd&&bd.at!==lastBoard){lastBoard=bd.at;$('pbody').innerHTML=boardHTML(bd,'')}}const T=Object.values(H.T).sort((a,b)=>a.order-b.order);
   $('tcount').textContent=`${T.length} team${T.length===1?'':'s'}`;
   if(!H.watch&&T[0])H.watch=T[0].id;
   const rows=T.map(t=>{const mem=members(t).map(p=>`<span class="dot${p.conn?' on':''}"></span>${esc(p.real||'?')} <button class="ghost danger kick" data-a="kick" data-t="${t.id}" data-k="${esc(p.key)}" aria-label="Kick ${esc(p.real||'this player')} out" title="Kick out">✕</button>`).join('<br>');
@@ -934,7 +955,7 @@ $('ttable').addEventListener('click',e=>{const b=e.target.closest('button[data-a
   else if(a==='rm')modal('Remove '+disp(t)+'?','The players go back to the join screen and can\'t rejoin this game.',[['Remove team',()=>{for(const k of t.members){const p=H.P[k];if(p){p.kicked=true;hsend(p,{t:'err',msg:'Your team was removed from this game. Check with Mr. Echols.'})}}delete H.T[t.id];if(H.watch===t.id)H.watch=null;drawDash()},'btn'],['Cancel']])});
 function liveSet(k,v){if(!H)return;H.c[k]=v;cfg[k]=String(v);if(k==='topics')cfg.topics=v;store.set('canyonreef-cfg',cfg)}
 $('dpause').addEventListener('click',()=>{if(!H)return;const c=H.c;
-  if(!c.paused){c.paused=true;c.pausedAt=Date.now()}else{const d=Date.now()-c.pausedAt;for(const t of Object.values(H.T))if(t.t0)t.t0+=d;c.paused=false}
+  if(!c.paused){c.paused=true;c.pausedAt=Date.now()}else{const d=Date.now()-c.pausedAt;for(const t of Object.values(H.T))if(t.t0)t.t0+=d;if(c.nextBoard)c.nextBoard+=d;if(H.board)H.board.until+=d;c.paused=false}
   $('dpause').setAttribute('aria-pressed',String(c.paused));$('dpause').textContent=c.paused?'Resume everyone':'Pause everyone';pushAll()});
 $('dnew').addEventListener('click',()=>{if(!H)return;H.c.seed=Math.floor(Math.random()*1e9);for(const t of Object.values(H.T)){t.round=-1;if(t.started)newRound(t,'Mr. Echols built a brand-new maze for everyone!');else t.round=0}pushAll()});
 $('drot').addEventListener('click',()=>{if(!H)return;H.c.rot=(H.c.rot+1)%4;for(const t of Object.values(H.T)){if(t.mode==='stone'){const i=t.stone.i;startStone(t,i)}t.note='The canyon turned! North, east, south and west have moved.'}pushAll()});
@@ -942,7 +963,9 @@ function resetStones(note){for(const t of Object.values(H.T)){t.solved=[];if(t.m
 $('dexit').addEventListener('change',e=>{liveSet('exit',e.target.value);resetStones('The reef portal moved! Message stones have new spots.')});
 $('dcps').addEventListener('change',e=>{liveSet('cps',+e.target.value);resetStones('The number of message stones changed.')});
 $('dstyle').addEventListener('change',e=>{liveSet('style',e.target.value);for(const t of Object.values(H.T))if(t.mode==='stone'&&t.stone.step===1)t.stone.code=encode(t.stone.msg.shown.join(' '),H.c.style,H.c.grade);pushAll()});
-$('dtimer').addEventListener('change',e=>{liveSet('timer',+e.target.value);pushAll()});
+$('dtimer').addEventListener('change',e=>{liveSet('timer',+e.target.value);if(H.c.nextBoard)H.c.nextBoard=Date.now()+H.c.timer*60000;pushAll()});
+$('dontime').addEventListener('change',e=>{liveSet('ontime',e.target.value);H.c.nextBoard=e.target.value==='board'?Date.now()+H.c.timer*60000:0;for(const t of Object.values(H.T))if(t.started)t.t0=Date.now();pushAll()});
+$('dboard').addEventListener('click',()=>{if(!H)return;showBoard();if(H.c.ontime==='board')H.c.nextBoard=Date.now()+H.c.timer*60000+12000});
 $('dgrade').addEventListener('change',e=>liveSet('grade',e.target.value));
 $('dsolo').addEventListener('change',e=>{liveSet('solo',e.target.checked);if(H)cfg.solo=e.target.checked?'1':'0';store.set('canyonreef-cfg',cfg);tick();pushAll()});
 $('dvoice').addEventListener('change',e=>{if(!H)return;H.c.voice=e.target.checked;cfg.voice=e.target.checked?'1':'0';store.set('canyonreef-cfg',cfg);pushAll()});
@@ -1011,6 +1034,7 @@ function render(s,g){
   /* cover screens */
   const cov=g.mode==='paused'?['Paused','Mr. Echols paused the game. Hang tight!']:g.mode==='wait'?['Waiting for your partner',`Your partner joins with the same team name: "${g.team}".`]:null;
   $('cover').classList.toggle('hide',!cov);if(cov){$('cmsg').textContent=cov[0];$('csub').textContent=cov[1];if(g.voice&&(!prev||prev.mode!==g.mode))say(cov[0]+'. '+cov[1])}
+  boardUI(g);
   if(g.mode==='reef'){$('ov').classList.add('hide');show('reef');const r=g.reef;
     $('reefmsg').textContent=`Team ${g.team} spelled ${r.right} of ${r.tries} words right, fell into the pit ${r.falls} time${r.falls===1?'':'s'}, and made it in ${Math.floor(r.secs/60)} min ${r.secs%60} sec.`;
     if(!s.reportedAt||s.reportedAt!==r.at){s.reportedAt=r.at;if(g.voice)say('You reached the Great Barrier Reef! '+$('reefmsg').textContent);tone([523,659,784,1047],.14);if(!s.practice&&r.tries)try{window.ECGrades&&ECGrades.report({quiz:APPNAME,score:r.right,total:r.tries})}catch(e){}}
@@ -1020,10 +1044,17 @@ function render(s,g){
   if(g.mode!=='stone')lastStoneKey='';if(g.mode!=='pit')lastPitKey='';
   if(g.mode==='stone')stoneUI(g.stone);else if(g.mode==='pit')pitUI(g.pit);else{$('ov').classList.add('hide');lastStoneKey='';lastPitKey=''}
 }
+const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+const WH={maze:'In the maze',stone:'At a stone',pit:'In the pit',reef:'At the reef!',wait:'Waiting',paused:'Paused'};
+function boardHTML(bd,mine){return `<table class="pb"><thead><tr><th>Place</th><th>Team</th><th>Players</th><th>Reefs reached</th><th>Stones cracked</th><th>This maze</th><th>Now</th></tr></thead><tbody>${bd.rows.map(r=>`<tr class="${r.id===mine?'me':''}"><td><b>${ord(r.rank)}</b>${r.rank===1&&(r.reefs||r.stones)?' 🏆':''}</td><td><b>${esc(r.team)}</b></td><td>${esc(r.names)}</td><td>${r.reefs?'🐠'.repeat(Math.min(r.reefs,5)):'0'}</td><td>${r.stones}</td><td>${r.now}/${r.of}</td><td>${WH[r.where]||''}</td></tr>`).join('')}</tbody></table>`}
+let lastBoard=0;
+function boardUI(g){const bd=g.board,el=$('pboard');el.classList.toggle('hide',!bd);if(!bd)return;if(bd.at===lastBoard)return;lastBoard=bd.at;
+  $('pbody').innerHTML=boardHTML(bd,bd.mine);const me=bd.rows.find(r=>r.id===bd.mine);tone([523,659,784],.12);
+  if(g.voice&&me)say(`Progress board! Your team is in ${ord(me.rank)} place with ${me.stones} stone${me.stones===1?'':'s'} cracked. Keep going after this. You stay right where you are.`)}
 function drawMe(){if(!G)return;const v=view(G.mz,G.round);drawMaze($('cv'),v,{solved:G.solved,pos:G.pos})}
 window.addEventListener('resize',()=>{drawMe();if(H&&H.ui)drawDash(true)});
-function clock(){const el=$('gtime');if(deadline==null||!G||G.mode==='paused'){el.textContent=G&&G.mode==='pit'?'Pit':G?`${G.timer}:00`:'';el.classList.remove('low');return}
-  const ms=Math.max(0,deadline-Date.now());el.textContent=mmss(ms);el.classList.toggle('low',ms<=30000)}
+function clock(){const el=$('gtime');el.title=G&&G.ontime==='board'?'Time until the next progress board':'Time left before the maze changes';if(deadline==null||!G||G.mode==='paused'){el.textContent=G&&G.mode==='pit'?'Pit':G?`${G.timer}:00`:'';el.classList.remove('low');return}
+  const ms=Math.max(0,deadline-Date.now());el.textContent=(G.ontime==='board'?'📊 ':'')+mmss(ms);el.classList.toggle('low',G.ontime!=='board'&&ms<=30000)}
 setInterval(clock,250);
 
 function ovOpen(title,cls,html,readText){$('ovt').textContent=title;$('ovbox').className='ovbox'+(cls?' '+cls:'');$('ovbody').innerHTML=html;$('ov').classList.remove('hide');$('ovread').onclick=()=>say(readText)}
@@ -1095,7 +1126,7 @@ $('tform').addEventListener('submit',e=>{e.preventDefault();const c=$('tcode').v
 const hostOk=()=>{try{return sessionStorage.getItem('canyonreef-host')==='1'}catch(e){return false}};
 function route(){$('tohost').classList.toggle('hide',location.hash!=='#host');if(location.hash==='#host'&&hostOk()){if(!H){segs();show('hset')}}else if(!S||!S.joined){if(location.hash==='#host')$('tform').classList.remove('hide');show('join')}}
 window.addEventListener('hashchange',route);
-window.CanyonReef={dash:()=>dashStart(),view,leg,makeMessage,encode,MATH,sciQ,hostMsg:(c,m)=>hostMsg(c,m),get H(){return H},set H(v){H=v},newHost};
+window.CanyonReef={tick:()=>tick(),dash:()=>dashStart(),view,leg,makeMessage,encode,MATH,sciQ,hostMsg:(c,m)=>hostMsg(c,m),get H(){return H},set H(v){H=v},newHost};
 route();
 }
 </script></body></html>
