@@ -448,9 +448,9 @@ function whoHTML(){const m=MYSTERIES[S.mys];return `<p class="msg" id="msg" styl
 function bindWho(){const m=MYSTERIES[S.mys];
   $("choices").onclick=e=>{const b=e.target.closest(".ch");if(!b||S.mstep!=="who")return;
     if(+b.dataset.c===m.a){S.mstep="done";if(!S.mtry)S.scores[S.cur]++;ding();burst();$("pts").textContent=S.scores[S.cur]+" pts";board();save();
-      $("msg").innerHTML=`🎉 Case closed! ${m.why}`;say("Case closed! "+m.why);setTimeout(()=>{if(S.phase==="playing"&&S.part===3)nextWord()},9000)}
+      $("msg").innerHTML=`🎉 Case closed! ${m.why}`;say("Case closed! "+m.why);setTimeout(()=>{if(S.phase==="playing"&&S.part===3)timeUp(true)},9000)}
     else{S.mtry++;buzz();b.disabled=true;$("msg").innerHTML=`Not quite. Look at the clues in the story again! ${m.q}`;say("Not quite. Look at the clues again.")}};
-  $("skip").onclick=()=>nextWord();}
+  $("skip").onclick=()=>timeUp(false);}
 
 /* Spanish voice: after each English line, the voice says it again in Spanish (teacher turns it on or off in the Teacher panel). */
 const ES_FIXED={
@@ -458,10 +458,12 @@ const ES_FIXED={
  "Spin! Who is next?":"¡A girar! ¿Quién sigue?",
  "One minute on the clock. Spin!":"Tienes un minuto. ¡A girar!","2 minutes on the clock. Spin!":"Tienes dos minutos. ¡A girar!","3 minutes on the clock. Spin!":"Tienes tres minutos. ¡A girar!","4 minutes on the clock. Spin!":"Tienes cuatro minutos. ¡A girar!","5 minutes on the clock. Spin!":"Tienes cinco minutos. ¡A girar!",
  "Spin!":"¡A girar!",
- "I think you are weird. NEXT!":"Creo que eres raro. ¡SIGUIENTE!",
  "New game! Let us spin!":"¡Juego nuevo! ¡A girar!",
  "Not quite. Look at the clues again.":"Casi. Mira las pistas otra vez.",
  "Everyone, please refresh your screen. Tap the circle arrow at the top of Chrome, or press Control and R.":"Todos, por favor actualicen su pantalla. Toquen la flecha en círculo arriba en Chrome, u opriman Control y R.",
+ "Everyone, press Spin on your Chromebook. The first one to press it spins for the next player!":"Todos, opriman Girar en su Chromebook. ¡El primero que lo oprima gira para el siguiente jugador!",
+ "Time's up! Everyone, press Spin on your Chromebook. The first one to press it spins for the next player!":"¡Se acabó el tiempo! Todos, opriman Girar en su Chromebook. ¡El primero que lo oprima gira para el siguiente jugador!",
+ "You are already signed in on another Chromebook. Please use that Chromebook.":"Ya iniciaste sesión en otra Chromebook. Por favor, usa esa Chromebook.",
  "Let us spin for the next player!":"¡Vamos a girar para el siguiente jugador!",
  "Back to the game!":"¡De vuelta al juego!",
  "Class, you are getting too loud. Please use your quiet voices.":"Clase, están haciendo mucho ruido. Por favor, usen voces bajitas.",
@@ -493,6 +495,7 @@ function toES(t){
   if(m=t.match(/^(.+), your turn starts over\.$/))return m[1]+", tu turno empieza otra vez.";
   if(m=t.match(/^(.+), you have been given permission to reenter the game\. Welcome back!$/))return / and /.test(m[1])?m[1].replace(/ and /," y ")+", tienen permiso para volver a entrar al juego. ¡Bienvenidos de nuevo!":m[1]+", tienes permiso para volver a entrar al juego. ¡Bienvenido de nuevo!";
   if(m=t.match(/^(.+) is locked out\. Spinning again for the next person!$/))return m[1]+" no puede jugar. ¡Giramos otra vez para la siguiente persona!";
+  if(m=t.match(/^(.+) was first! .+ spins for the next player!$/))return "¡"+m[1]+" fue primero! ¡"+m[1]+" gira para el siguiente jugador!";
   if(m=t.match(/^(.+) is spinning the letters!$/))return "¡"+m[1]+" está girando las letras!";
   if(m=t.match(/^(.+), you are up!$/))return "¡"+m[1]+", te toca!";
   if(m=t.match(/^Yes! You spelled (.+)!$/))return "¡Sí! ¡Deletreaste "+m[1]+"!";
@@ -565,7 +568,7 @@ function spinName(again){if(!onProjector())return;
     ding();burst();say(n+", you are up!");S.cur=n;S.left=SECS;S.phase="ready";board();save();
     setTimeout(()=>{$("stage").insertAdjacentHTML("beforeend",`<p class="msg"><em>${n}</em>, you're up! Ready?</p><div class="row"><button class="b-check" id="go">▶ Start my turn</button><button class="b-clear" id="again">Spin again</button></div>`);$("spinName")?.remove();$("go").onclick=startTurn;$("again").onclick=()=>{S.phase="lobby";spinName()}},500)});
 }
-function startTurn(){S.usedNames=[];S.turnStart=S.scores[S.cur]||0;{const m=S.turnMins||5;say(m===1?"One minute on the clock. Spin!":m+" minutes on the clock. Spin!")}S.phase="playing";S.running=true;S.left=S.left||SECS;nextWord();}
+function startTurn(){S.usedNames=[];S.turnStart=S.scores[S.cur]||0;{const m=S.turnMins||5;say(m===1?"One minute on the clock. Spin!":m+" minutes on the clock. Spin!")}S.phase="playing";S.running=true;S.left=SECS;paused=false;nextWord();}
 function play(){
   const w=S.word;
   $("stage").innerHTML=`<div class="who"><div class="timer" id="timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e6ebef" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--pink)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7"/></svg><b id="clock"></b></div>
@@ -582,7 +585,7 @@ function play(){
   $("slots").onclick=e=>{const s=e.target.closest(".slot");if(s&&S.picked[+s.dataset.s]!=null){S.picked.splice(+s.dataset.s,1);draw()}};
   lockBtn();$("spinL").onclick=()=>spinLetters(false);$("check").onclick=check;$("clear").onclick=()=>{S.picked=[];draw()};
   $("clue").onclick=()=>{if(S.part===3){$("msg").innerHTML=`💡 Clue: <em>${w[1]}</em>. It starts with <em>${w[0][0].toUpperCase()}</em>.`;return}if(S.part===2){say("Listen. "+w[0]+".");$("msg").innerHTML=`💡 Listen! It’s a classmate. It starts with <em>${w[0][0].toUpperCase()}</em> and has <em>${w[0].length}</em> letters.`;return}$("msg").innerHTML=`💡 Clue: a person who is <em>${w[1]}</em>. It starts with <em>${w[0][0].toUpperCase()}</em>.`};
-  $("skip").onclick=()=>{$("msg").innerHTML=`The word was <em>${w[0].toUpperCase()}</em>.`;setTimeout(nextWord,1600)};
+  $("skip").onclick=()=>{$("msg").innerHTML=`The word was <em>${w[0].toUpperCase()}</em>.`;S.running=false;setTimeout(()=>timeUp(false),1600)};
   clock();board();
 }
 function draw(){
@@ -597,7 +600,7 @@ function check(){
     S.scores[S.cur]++;S.running=false;ding();burst();say(S.part===3?"You decoded the clue! "+S.word[0]+"!":S.part===2?"Yes! You spelled "+S.word[0]+"!":"Yes! "+S.word[0]+"! That means "+S.word[1]+".");
     $("slots").classList.add("win");$("pts").textContent=S.scores[S.cur]+" pts";
     $("msg").innerHTML=S.part===3?`🗝 You decoded it: <em>${S.word[0].toUpperCase()}</em>! Now, who did it?`:S.part===2?`🎉 YES! You spelled <em>${S.word[0].toUpperCase()}</em>!`:`🎉 YES! <em>${S.word[0].toUpperCase()}</em> means ${S.word[1]}!`;
-    board();save();if(S.part===3){S.mstep="who";save();setTimeout(()=>{if(S.phase==="playing"&&S.part===3){S.running=true;play();say(MYSTERIES[S.mys].q)}},2000)}else setTimeout(()=>{if(S.phase==="playing"){S.running=true;nextWord()}},2200);
+    board();save();if(S.part===3){S.mstep="who";save();setTimeout(()=>{if(S.phase==="playing"&&S.part===3){S.running=true;play();say(MYSTERIES[S.mys].q)}},2000)}else setTimeout(()=>{if(S.phase==="playing")timeUp(true)},3500);
   }else{buzz();const s=$("slots");s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");$("msg").textContent=S.picked.length<S.scr.length?"Use all the letters, then check!":"Not quite — try a new order!"}
 }
 function nextWord(){
@@ -622,10 +625,11 @@ function spinLetters(teacher){if(!teacher&&!onProjector())return;
 let paused=false;
 setInterval(()=>{if(S.phase==="playing"&&!paused&&S.left>0){S.left=Math.max(0,S.left-.25);if(S.left<=10&&S.left%1===0&&S.left>0)tone(880,.07);clock();if(S.left===0)timeUp();if(S.left%5===0)save()}},250);
 function clock(){if(!$("clock"))return;const s=Math.ceil(S.left);$("clock").textContent=`${s/60|0}:${String(s%60).padStart(2,"0")}`;$("arc").style.strokeDashoffset=326.7*(1-S.left/SECS);$("timer").classList.toggle("low",S.left<=30)}
-function timeUp(){
-  S.running=false;S.phase="timeup";if(CAM.rec&&CAM.rec.state==="recording")try{CAM.rec.stop()}catch(e){}bigBuzz();setTimeout(()=>say("I think you are weird. NEXT!"),900);if(!S.done.includes(S.cur))S.done.push(S.cur);board();save();
+const RACE="Everyone, press Spin on your Chromebook. The first one to press it spins for the next player!";
+function timeUp(solved){solved=solved===true;S.spunBy="";
+  S.running=false;S.phase="timeup";if(CAM.rec&&CAM.rec.state==="recording")try{CAM.rec.stop()}catch(e){}if(!solved)bigBuzz();setTimeout(()=>{say((solved?"":"Time's up! ")+RACE)},solved?300:900);if(!S.done.includes(S.cur))S.done.push(S.cur);board();save();
   const more=remaining().length;
-  $("ovcard").innerHTML=`<h2>⏰ Time's up!</h2><p>${S.cur} unscrambled <span style="color:var(--pink)">${S.scores[S.cur]}</span> word${S.scores[S.cur]===1?"":"s"}!</p>${S.word?`<p style="font-size:17px;color:var(--soft)">The last word was <b>${S.word[0].toUpperCase()}</b>: ${S.word[1]}.</p>`:""}<div class="row">${more?`<button class="b-spin" id="ovNext">🎰 Spin for the next player</button>`:`<button class="b-check" id="ovNext">See the champions 🏆</button>`}</div>`;
+  $("ovcard").innerHTML=`<h2>${solved?"🎉 Great job!":"⏰ Time's up!"}</h2><p>${solved?S.cur+" got it!":S.cur+" ran out of time."}</p>${S.word?`<p style="font-size:24px">📖 <b>${S.part===3?MYSTERIES[S.mys].c.toUpperCase():S.word[0].toUpperCase()}</b>: ${S.part===1?S.word[1]:S.part===2?"a classmate in our class":MYSTERIES[S.mys].h}</p>`:""}<p style="font-size:18px">📱 First one to press <b>Spin</b> on their Chromebook spins for the next player!</p><div class="row">${more?`<button class="b-spin" id="ovNext">🎰 Spin for the next player</button>`:`<button class="b-check" id="ovNext">See the champions 🏆</button>`}</div>`;
   $("overlay").classList.add("open");
   $("ovNext").onclick=()=>{closeOv();S.cur=null;lobby();if(more)setTimeout(spinName,300)};
 }
@@ -655,10 +659,10 @@ function kickOut(names,mins){if(!names.length){kickMsg="Tap the names of the stu
   kickAnnounce(names);kickMsg="Saving…";
   const until=mins==="day"?(()=>{const d=new Date();d.setHours(23,59,0,0);return d.getTime()})():Date.now()+(+mins)*60000;
   GA.load().then(j=>{j=j||{};j.kick=Object.assign({},j.kick||{});j.kickMsg=Object.assign({},j.kickMsg||{});names.forEach(name=>{const f=kickFirst(name);j.kick[f]=Math.max(until,+j.kick[f]||0);if(kickFlash)j.kickMsg[f]=j.kick[f];else delete j.kickMsg[f]});return GA.save(j).then(()=>j.kick)})
-   .then(k=>{KICK=k;kickPick=[];kickMsg=joinNames(names)+(names.length>1?" are":" is")+" locked out for the rest of the day. Their Chromebooks sign out within about a minute.";drawer()},e=>{kickMsg=e&&e.message==="conflict"?"The settings changed somewhere else. Try again.":"Could not save. Check your GitHub key, then try again.";drawer()})}
+   .then(k=>{KICK=k;HOLD.kick={v:k,until:Date.now()+180000};kickPick=[];kickMsg=joinNames(names)+(names.length>1?" are":" is")+" locked out for the rest of the day. Their Chromebooks sign out within about a minute.";drawer()},e=>{kickMsg=e&&e.message==="conflict"?"The settings changed somewhere else. Try again.":"Could not save. Check your GitHub key, then try again.";drawer()})}
 function letBack(fs){fs=[].concat(fs);const GA=window.GateAdmin;if(!GA||!GA.hasKey()){kickMsg="This computer needs your GitHub key once.";return drawer()}kickMsg="Saving…";drawer();
   GA.load().then(j=>{j=j||{};j.kick=Object.assign({},j.kick||{});fs.forEach(f=>{delete j.kick[f];if(j.kickMsg)delete j.kickMsg[f]});return GA.save(j).then(()=>j.kick)})
-   .then(k=>{KICK=k;const nm=fs.map(f=>f.charAt(0).toUpperCase()+f.slice(1));kickMsg=joinNames(nm)+" can come back in (about a minute).";const still=Object.keys(k||{}).filter(x=>x!=="*"&&+k[x]>Date.now()).map(x=>x.charAt(0).toUpperCase()+x.slice(1));annOn=false;
+   .then(k=>{KICK=k;HOLD.kick={v:k,until:Date.now()+180000};const nm=fs.map(f=>f.charAt(0).toUpperCase()+f.slice(1));kickMsg=joinNames(nm)+" can come back in (about a minute).";const still=Object.keys(k||{}).filter(x=>x!=="*"&&+k[x]>Date.now()).map(x=>x.charAt(0).toUpperCase()+x.slice(1));annOn=false;
      say(joinNames(nm)+", you have been allowed reentry. Welcome back to the game!"+(still.length?" If you are not given access back into the game, it is because you are not paying attention. "+joinNames(still)+", you are still locked out because you are not following directions.":""));
      if(still.length)kickMsg+=" Still locked out: "+joinNames(still)+".";drawer()},()=>{kickMsg="Could not save. Try again.";drawer()})}
 /* On a student's Chromebook: when that student is kicked out, the voice says so. */
@@ -688,13 +692,14 @@ function saveGame(locked){const GA=window.GateAdmin;
   if(!GA||!GA.hasKey()){gameMsg='This computer needs your GitHub key once. Add it in Control Center → Class list, blocked names & GitHub key.';drawer();return}
   gameMsg="Saving…";drawer();
   GA.load().then(j=>{j=j||{};j.apps=j.apps||{};j.apps.classmates={mode:locked?"locked":"open"};return GA.save(j)})
-   .then(()=>{gameLocked=locked;gameMsg=locked?"Game locked. Students can't open it (about a minute to reach every Chromebook).":"Game unlocked. Students can play now (about a minute to reach every Chromebook).";drawer()},
+   .then(()=>{HOLD.game={v:locked,until:Date.now()+180000};gameLocked=locked;gameMsg=locked?"Game locked. Students can't open it (about a minute to reach every Chromebook).":"Game unlocked. Students can play now (about a minute to reach every Chromebook).";drawer()},
          e=>{gameMsg=e&&e.message==="conflict"?"The settings changed somewhere else. Try again.":"Could not save. Check your GitHub key, then try again.";drawer()})}
 /* 👀 Who's in the game: the Live Class screen, showing only this game */
 function whoScreen(){let o=$("whoov");if(!o){o=document.createElement("div");o.id="whoov";o.className="overlay open";o.style.zIndex=30;
   o.innerHTML='<div class="card" style="max-width:1100px;width:100%;height:min(88vh,900px);display:flex;flex-direction:column;padding:14px;text-align:left"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:28px;margin:0">👀 Who’s in the game</h2><button id="whox" class="b-clear">✕ Close</button></div><p style="margin:0 0 8px;font-size:15px">Live from students’ Chromebooks. <b>Left the game</b> shows where they went. Only one Live Class screen can be open at a time, so close Live Class in other tabs first.</p><iframe title="Who is in the game" src="/control/live/?app=classmates&embed" style="flex:1;width:100%;border:0;border-radius:14px;background:#f4f6f8"></iframe></div>';
   document.body.appendChild(o);$("whox").onclick=()=>o.remove()}}
-function readLock(){fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;KICK=j.kick||{};kickedHere(j);gameLocked=!!(j.apps&&j.apps.classmates&&j.apps.classmates.mode==="locked");const l=j.classmatesSpin!=="open";if(l!==S.spinLock){S.spinLock=l;save();lockBtn();if($("drawer").classList.contains("open"))drawer()}}).catch(()=>{})}
+let HOLD={};const held=(k,v)=>HOLD[k]&&Date.now()<HOLD[k].until?HOLD[k].v:v;
+function readLock(){fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;KICK=held("kick",j.kick||{});kickedHere(j);gameLocked=held("game",!!(j.apps&&j.apps.classmates&&j.apps.classmates.mode==="locked"));const l=held("spin",j.classmatesSpin!=="open");if(l!==S.spinLock){S.spinLock=l;save();lockBtn();if($("drawer").classList.contains("open"))drawer()}}).catch(()=>{})}
 readLock();setInterval(readLock,20000);
 /* the teacher board locks again every time it closes; opening it again needs the teacher code */
 function closeBoard(){const d=$("drawer");if(d)d.classList.remove("open");try{sessionStorage.removeItem("cm-board")}catch(e){}try{tLabel()}catch(e){}}
@@ -705,7 +710,7 @@ function saveLock(locked){const GA=window.GateAdmin;
   if(!GA||!GA.hasKey()){lockMsg='This computer needs your GitHub key once. Add it in Control Center → Class list, blocked names & GitHub key.';drawer();return}
   lockMsg="Saving…";drawer();
   GA.load().then(j=>{j=j||{};if(locked)delete j.classmatesSpin;else j.classmatesSpin="open";return GA.save(j)})
-   .then(()=>{S.spinLock=locked;save();lockBtn();lockMsg=(locked?"Locked":"Unlocked")+" on every Chromebook. It takes about a minute to reach them.";drawer()},
+   .then(()=>{HOLD.spin={v:locked,until:Date.now()+180000};S.spinLock=locked;save();lockBtn();lockMsg=(locked?"Locked":"Unlocked")+" on every Chromebook. It takes about a minute to reach them.";drawer()},
          e=>{lockMsg=e&&e.message==="conflict"?"The settings changed somewhere else. Try again.":"Could not save. Check your GitHub key, then try again.";drawer()})}
 /* 🖥 Separate teacher window (/classmates/?remote, opened from the teacher board): the teacher's own screen shows the
    teacher board and the game's status; every tap there is done here, on the game screen. Same computer, two windows (BroadcastChannel). */
@@ -883,31 +888,40 @@ const low=n=>String(n||"").trim().split(/\s+/)[0].toLowerCase();
 const HOSTC={peer:null,conns:[],tried:0};
 function hostState(){const m3=S.part===3&&S.mstep!=="clue"&&S.word?MYSTERIES[S.mys]:null;
   return {t:"st",cur:S.cur||"",phase:S.phase,part:S.part,scr:S.scr||"",picked:S.picked||[],n:S.word?S.word[0].length:0,
-    msg:$("msg")?$("msg").textContent:"",h:S.word&&!(S.part===3&&S.mstep!=="clue")?hsh(S.word[0].toUpperCase()):"",clock:$("clock")?$("clock").textContent:"",spin:!!document.querySelector("#tiles .spin"),running:!!S.running,paused:!!paused,
-    who:m3?{q:m3.q,ch:m3.ch}:null,story:S.part===3&&S.word?MYSTERIES[S.mys].t:"",kicked:Object.keys(KICK||{}).filter(k=>+KICK[k]>Date.now()),off:(S.offNames||[]).map(low)}}
+    def:S.word&&S.part===1?S.word[1]:"",last:S.phase==="timeup"&&S.word?{w:S.part===3?MYSTERIES[S.mys].c.toUpperCase():S.word[0].toUpperCase(),d:S.part===1?S.word[1]:S.part===2?"a classmate in our class":MYSTERIES[S.mys].h}:null,msg:$("msg")?$("msg").textContent:"",h:S.word&&!(S.part===3&&S.mstep!=="clue")?hsh(S.word[0].toUpperCase()):"",clock:$("clock")?$("clock").textContent:"",spin:!!document.querySelector("#tiles .spin"),running:!!S.running,paused:!!paused,
+    who:m3?{q:m3.q,ch:m3.ch}:null,story:S.part===3&&S.word?MYSTERIES[S.mys].t:"",spinLock:!!S.spinLock,kicked:Object.keys(KICK||{}).filter(k=>+KICK[k]>Date.now()),off:(S.offNames||[]).map(low),spunBy:S.spunBy||""}}
 function hostStart(){if(HOSTC.peer||REMOTE||demoish()||!(isT()||isBoard()))return;HOSTC.tried++;
   loadPeerLib(()=>{if(!window.Peer||HOSTC.peer)return;try{const p=new Peer(CM_HOST,PO());HOSTC.peer=p;
-    p.on("connection",c=>{c.on("open",()=>{HOSTC.conns.push(c);try{c.send(hostState())}catch(e){}});c.on("data",d=>hostGot(c,d));c.on("close",()=>{HOSTC.conns=HOSTC.conns.filter(x=>x!==c)})});
+    p.on("connection",c=>{c.on("open",()=>{const md=c.metadata||{},nm=low(md.name);const old=HOSTC.conns.filter(x=>low(x.metadata&&x.metadata.name)===nm);
+      if(nm&&old.some(x=>x.open&&(x.metadata||{}).dev!==md.dev)){try{c.send({t:"dup"})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},1500);return}
+      old.forEach(x=>{try{x.close()}catch(e){}});HOSTC.conns=HOSTC.conns.filter(x=>!old.includes(x));HOSTC.conns.push(c);try{c.send(hostState())}catch(e){}});c.on("data",d=>hostGot(c,d));c.on("close",()=>{HOSTC.conns=HOSTC.conns.filter(x=>x!==c)})});
     p.on("error",e=>{if(e&&e.type==="unavailable-id"){try{p.destroy()}catch(x){}HOSTC.peer=null;return}});
     p.on("disconnected",()=>{try{p.reconnect()}catch(e){}})}catch(e){HOSTC.peer=null}})}
-function hostGot(c,d){if(!d)return;const from=low(c.metadata&&c.metadata.name);if(!from||from!==low(S.cur))return;
-  if(d.t==="spinnext"){if(S.phase==="timeup"&&$("ovNext"))$("ovNext").click();return}
+window.__cmLive=()=>({host:!!(HOSTC.peer&&HOSTC.peer.open),conns:HOSTC.conns.length,client:!!(CL.conn&&CL.conn.open)});
+function hostGot(c,d){if(!d)return;const from=low(c.metadata&&c.metadata.name);if(!from)return;
+  if(d.t==="spinnext"){if(S.phase!=="timeup"||S.spunBy||!$("ovNext"))return;const nm=NAMES.find(n=>low(n)===from)||c.metadata.name;if(isOut(nm))return;
+    S.spunBy=nm;annOn=false;say(nm+" was first! "+nm+" spins for the next player!");setTimeout(()=>{const b=$("ovNext");if(b)b.click()},2500);return}
+  if(from!==low(S.cur))return;
+
   if(S.phase!=="playing")return;
   if(d.t==="pick")pick(+d.i);
   else if(d.t==="unpick"){if(S.picked[+d.s]!=null){S.picked.splice(+d.s,1);draw()}}
   else if(d.t==="clear"){S.picked=[];draw()}
   else if(d.t==="check")check();
   else if(d.t==="clue"){const b=$("clue");if(b)b.click()}
+  else if(d.t==="spinletters")spinLetters(false);
   else if(d.t==="choice"){const b=document.querySelector(`#choices .ch[data-c="${+d.c}"]`);if(b&&!b.disabled)b.click()}}
 setInterval(()=>{if(!HOSTC.peer&&Date.now()>(HOSTC.next||0)){HOSTC.next=Date.now()+5000;hostStart()}if(HOSTC.conns.length){const s=hostState();HOSTC.conns.forEach(c=>{try{c.open&&c.send(s)}catch(e){}})}},400);
 /* ---- a student's Chromebook ---- */
 const CL={peer:null,conn:null,st:null,busy:false};
-function clientStart(){if(REMOTE||demoish()||onProjector()||!myName||CL.busy||(CL.conn&&CL.conn.open))return;CL.busy=true;
+const myDev=(()=>{try{let d=localStorage.getItem("cm-dev");if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem("cm-dev",d)}return d}catch(e){return Math.random().toString(36).slice(2,10)}})();
+function clientStart(){if(CL.dup||REMOTE||demoish()||onProjector()||!myName||CL.busy||(CL.conn&&CL.conn.open))return;CL.busy=true;
   loadPeerLib(()=>{if(!window.Peer){CL.busy=false;return}try{
-    if(!CL.peer||CL.peer.destroyed||CL.peer.disconnected){try{CL.peer&&CL.peer.destroy()}catch(e){}CL.peer=new Peer(PO());CL.peer.on("error",()=>{CL.busy=false});CL.peer.on("open",dial);return}
+    if(CL.peer&&!CL.peer.destroyed&&CL.peer.disconnected){try{CL.peer.reconnect()}catch(e){}CL.busy=false;return}
+    if(!CL.peer||CL.peer.destroyed){CL.peer=new Peer(PO());CL.peer.on("error",()=>{CL.busy=false});CL.peer.on("open",()=>{if(!(CL.conn&&CL.conn.open))dial();else CL.busy=false});return}
     if(CL.peer.open)dial();else CL.busy=false}catch(e){CL.busy=false}})}
-function dial(){try{const c=CL.peer.connect(CM_HOST,{reliable:true,metadata:{name:myName}});const give=setTimeout(()=>{CL.busy=false;try{c.close()}catch(e){}},8000);
-  c.on("open",()=>{clearTimeout(give);CL.conn=c;CL.busy=false});c.on("data",d=>{if(d&&d.t==="st"){CL.st=d;ctlDraw()}});c.on("close",()=>{if(CL.conn===c){CL.conn=null;CL.st=null;ctlDraw()}});c.on("error",()=>{CL.busy=false})}catch(e){CL.busy=false}}
+function dial(){try{const c=CL.peer.connect(CM_HOST,{reliable:true,metadata:{name:myName,dev:myDev}});const give=setTimeout(()=>{CL.busy=false;try{c.close()}catch(e){}},8000);
+  c.on("open",()=>{clearTimeout(give);CL.conn=c;CL.busy=false});c.on("data",d=>{if(d&&d.t==="dup"){CL.dup=true;CL.st=null;let o=$("ctlr");if(!o){o=document.createElement("div");o.id="ctlr";document.body.appendChild(o)}o.innerHTML=`<div class="card"><h2>🔒 Already signed in</h2><p class="cm">${myName.split(/\s+/)[0]}, you are already signed in on another Chromebook. Please use that Chromebook.</p></div>`;say("You are already signed in on another Chromebook. Please use that Chromebook.");return}if(d&&d.t==="st"){CL.st=d;ctlDraw()}});c.on("close",()=>{if(CL.conn===c){CL.conn=null;CL.st=null;if(!CL.dup)ctlDraw()}});c.on("error",()=>{CL.busy=false})}catch(e){CL.busy=false}}
 setInterval(()=>{clientStart()},5000);setTimeout(clientStart,2500);
 function csend(m){try{CL.conn&&CL.conn.open&&CL.conn.send(m)}catch(e){}}
 let ctlLast="",LP=[],LPkey="",LPgot=0,LPdone=false;
@@ -915,7 +929,7 @@ function lpCheck(s){if(LP.length!==s.n)return;const g=LP.map(i=>s.scr[i]).join("
 function ctlDraw(){let o=$("ctlr");const s=CL.st;
   if(!s){if(o)o.remove();ctlLast="";return}
   if(!o){o=document.createElement("div");o.id="ctlr";document.body.appendChild(o);
-    o.addEventListener("click",e=>{const t=e.target.closest("[data-ci],[data-cs],[data-cc],[data-lp],[data-ls],#l-clear,#c-check,#c-clear,#c-clue,#c-spinnext");if(!t)return;
+    o.addEventListener("pointerdown",e=>{if(e.button>0)return;const t=e.target.closest("[data-ci],[data-cs],[data-cc],[data-lp],[data-ls],#l-clear,#c-check,#c-clear,#c-clue,#c-spinnext,#c-spinletters");if(!t||t.disabled)return;e.preventDefault();
       if(t.dataset.lp!=null){const i=+t.dataset.lp;if(!LPdone&&!LP.includes(i)&&LP.length<CL.st.n){LP.push(i);ctlLast="";ctlDraw();lpCheck(CL.st)}return}
       if(t.dataset.ls!=null){if(!LPdone){LP.splice(+t.dataset.ls,1);ctlLast="";ctlDraw()}return}
       if(t.id==="l-clear"){if(!LPdone){LP=[];ctlLast="";ctlDraw()}return}
@@ -923,18 +937,20 @@ function ctlDraw(){let o=$("ctlr");const s=CL.st;
       else csend({t:t.id.slice(2)})})}
   const mine=low(s.cur)&&low(s.cur)===low(myName),play=s.phase==="playing";
   let html;
-  if(mine&&s.phase==="timeup")html=`<h2>⏰ Time’s up!</h2><p class="cm">Great job, ${s.cur}! Now you get to pick who goes next.</p><div class="row"><button class="b-spin" id="c-spinnext" style="font-size:24px;padding:16px 30px">🎰 Spin for the next player</button></div>`;
+  const iAmOut=(s.off||[]).includes(low(myName))||(s.kicked||[]).includes(low(myName));
+  if(s.phase==="timeup"&&!iAmOut)html=s.spunBy?`<h2>🎰 ${s.spunBy} was first!</h2><p class="cm">${low(s.spunBy)===low(myName)?"You get to spin for the next player! Watch the big screen.":"Watch the big screen for the next player."}</p>`
+    :`${s.last?`<p class="cm" style="font-size:24px">📖 <b>${s.last.w}</b>: ${s.last.d}</p>`:""}<h2>Who will be first?</h2><p class="cm">Press Spin! The first one spins for the next player.</p><div class="row"><button class="b-spin" id="c-spinnext" style="font-size:30px;padding:22px 44px">🎰 Spin!</button></div>`;
   else if((s.off||[]).includes(low(myName)))html=`<h2>🔒 Your name is locked</h2><p class="cm">Mr. Echols has locked your name in this game. He will unlock it when you can play.</p>`;
   else if(mine&&play&&s.who)html=`<h2>🔎 ${s.story}</h2><p class="cm">${s.who.q}</p><div class="row">${s.who.ch.map((c,i)=>`<button class="ch" data-cc="${i}" style="background:${COLORS[(i*2+1)%8]};color:#fff;font-size:20px">${c}</button>`).join("")}</div>`;
   else if(mine&&play)html=`<p class="cm">⏱ ${s.clock} · It’s your turn! ${s.paused?"(paused)":""}</p>${s.story?`<p class="cm">🔎 ${s.story} — read it on the big screen</p>`:""}
     <div class="tiles">${[...s.scr].map((c,i)=>`<button class="tile${s.picked.includes(i)?" used":""}" data-ci="${i}" style="background:${COLORS[i%8]}" ${s.spin||!s.running?"disabled":""}>${s.spin?"?":c}</button>`).join("")}</div>
     <div class="slots">${Array.from({length:s.n},(_,i)=>`<div class="slot${s.picked[i]!=null?" filled":""}" data-cs="${i}">${s.picked[i]!=null?s.scr[s.picked[i]]:""}</div>`).join("")}</div>
-    <p class="cm">${s.msg||""}</p><div class="row"><button class="b-check" id="c-check">✔ Check</button><button class="b-clue" id="c-clue">💡 Clue</button><button class="b-clear" id="c-clear">↺ Clear</button></div>`;
+    <p class="cm">${s.msg||""}</p><div class="row"><button class="b-spin" id="c-spinletters" ${s.spinLock||s.spin?"disabled":""}>${s.spinLock?"🔒 Spin locked":"🌀 Spin letters"}</button><button class="b-check" id="c-check">✔ Check</button><button class="b-clue" id="c-clue">💡 Clue</button><button class="b-clear" id="c-clear">↺ Clear</button></div>`;
   else if(play&&s.h&&s.n){const key=s.scr+"|"+s.h;if(key!==LPkey){LPkey=key;LP=[];LPdone=false}
     html=`<p class="cm">🎮 Play along! It’s <b>${s.cur}</b>’s turn on the big screen. Can you unscramble it too?</p>
     <div class="tiles">${[...s.scr].map((c,i)=>`<button class="tile${LP.includes(i)?" used":""}" data-lp="${i}" style="background:${COLORS[i%8]}" ${s.spin?"disabled":""}>${s.spin?"?":c}</button>`).join("")}</div>
     <div class="slots${LPdone?" win":""}">${Array.from({length:s.n},(_,i)=>`<div class="slot${LP[i]!=null?" filled":""}" data-ls="${i}">${LP[i]!=null?s.scr[LP[i]]:""}</div>`).join("")}</div>
-    <p class="cm">${LPdone?"✅ You got it! Keep it secret until "+s.cur+" finds it!":"Tap the letters in order."} · Words you solved: ${LPgot}</p><div class="row"><button class="b-clear" id="l-clear">↺ Clear</button></div>`}
+    <p class="cm">${LPdone?"✅ You got it! Keep it secret until "+s.cur+" finds it!"+(s.def?`<br>📖 It means: <em>${s.def}</em>`:""):"Tap the letters in order."} · Words you solved: ${LPgot}</p><div class="row"><button class="b-clear" id="l-clear">↺ Clear</button></div>`}
   else html=`<h2>👀 Watch the big screen</h2><p class="cm">${s.cur&&play?`It’s <b>${s.cur}</b>’s turn.`:s.phase==="spinning"?"Spinning for the next player…":"Waiting for the next player."}</p><p style="color:var(--soft)">When it’s your turn, your letters show up here.</p>`;
   if(html!==ctlLast){o.innerHTML=`<div class="card">${html}</div>`;ctlLast=html}}
 addEventListener("keydown",e=>{const s=CL.st;if(!s||!$("ctlr")||s.phase!=="playing"||e.target.tagName==="INPUT")return;
