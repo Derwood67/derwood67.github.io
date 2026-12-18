@@ -561,7 +561,7 @@ const isOut=n=>isOff(n)||+(KICK||{})[low(n)]>Date.now();
 function spinName(again){if(!onProjector())return;
   const r=remaining();if(!r.length||S.phase==="spinning")return;
   const outs=again===true?[]:NAMES.filter(n=>!S.done.includes(n)&&isOut(n)),pool=r.concat(outs);
-  closeOv();if(!CAM.blob)camStop(true);CAM.msg="";S.phase="spinning";S.running=false;say("Spin! Who is next?");
+  closeOv();if(!CAM.blob)camStop(true);CAM.msg="";S.phase="spinning";S.running=false;S.cur=null;board();say("Spin! Who is next?");
   const n=pool[Math.random()*pool.length|0];
   if(!$("namebox"))lobby();
   const box=$("namebox");
@@ -964,7 +964,7 @@ function ctlDraw(){let o=$("ctlr");const s=CL.st;
     <p class="cm">${LPdone?"✅ You got it! Keep it secret until "+s.cur+" finds it!"+(s.def?`<br>📖 It means: <em>${s.def}</em>`:""):"Tap the letters in order. Right = +1 point, wrong = −1 point."}</p><div class="row"><button class="b-clear" id="l-clear">↺ Clear</button></div>`}
   else html=`<h2>👀 Watch the big screen</h2><p class="cm">${s.cur&&play?`It’s <b>${s.cur}</b>’s turn.`:s.phase==="spinning"?"Spinning for the next player…":"Waiting for the next player."}</p><p style="color:var(--soft)">When it’s your turn, your letters show up here.</p>`;
   const me=(s.board||[]).find(r=>low(r[0])===low(myName));
-  const top=`<div class="who" style="margin-bottom:4px"><div class="cmclock">⏱ ${s.clock||"–"}</div><div><small>Player</small><div class="big" style="font-size:clamp(28px,4vw,44px)">${s.cur||"—"}</div></div>${s.cur?`<div class="pts">${s.pts} pts</div>`:""}</div>`;
+  const top=`<div class="who" style="margin-bottom:4px"><div class="cmclock">⏱ ${s.clock||"–"}</div><div><small>Player</small><div class="big" style="font-size:clamp(28px,4vw,44px)">${s.phase==="spinning"?"🎰 Spinning…":s.cur||"—"}</div></div>${s.cur?`<div class="pts">${s.pts} pts</div>`:""}</div>`;
   const sb=`<h2 style="font-size:26px">Scoreboard</h2>${me?`<p class="pts" style="display:inline-block;margin:0 0 8px;background:var(--sun)">You: ${me[1]} pts</p>`:""}<ol class="cmsb">${(s.board||[]).map(r=>`<li class="${/now/.test(r[2])?"now":""}"${/out/.test(r[2])?' style="opacity:.55"':""}><span>${/out/.test(r[2])?"🔒 ":""}${r[0]}${/done/.test(r[2])?" ✓":""}</span><b>${r[1]}</b></li>`).join("")}</ol>`;
   const page=`<h1 class="cmt">How Well Do You Know Your Classmates?</h1><div class="cmgrid"><section class="card">${top}${html}</section><aside class="card">${sb}</aside></div>`;
   if(page!==ctlLast){o.innerHTML=page;ctlLast=page}}
