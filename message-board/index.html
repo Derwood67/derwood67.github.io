@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr. Echols' Room 2 message board</title>
+<meta name="claude:search" content="A classroom message board for projecting a big, bold message to students. The teacher types a new message, shows it full screen, plays a whistle, has a computer voice read it aloud, and keeps a list of saved messages to show again with one click. Looks like a dark chalkboard with large yellow-and-white lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14202e;--board:#1d2d40;--ink:#ffffff;--soft:#b9c6d6;--accent:#ffd23f;--line:#2f4560}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,textarea{font:inherit}
+button{min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:700;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px}
+header h1{margin:0;font:700 20px/1.1 Fredoka,sans-serif;color:var(--soft)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+#stage{margin:0 20px;background:var(--board);border:10px solid #6b4a2b;border-radius:14px;min-height:58vh;display:flex;align-items:center;justify-content:center;padding:4vh 5vw;box-shadow:inset 0 0 80px rgba(0,0,0,.35)}
+#msg{font:700 clamp(28px,5.2vw,84px)/1.15 Fredoka,sans-serif;text-align:center;margin:0;white-space:pre-line;overflow-wrap:anywhere}
+#msg .first{color:var(--accent);display:block}
+#stage:fullscreen{margin:0;border:0;border-radius:0;min-height:100vh}
+#stage:fullscreen #msg{font-size:clamp(40px,7vw,140px)}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.pop{animation:pop .35s ease-out}
+</style>
+<header>
+  <h1>Mr. Echols' Room 2</h1>
+  <div class="row" style="margin:0">
+    <button class="go" id="whistle">📣 Whistle</button>
+    <button class="go" id="speak">🔊 Say it out loud</button>
+    <button class="ghost" id="full">Full screen</button>
+  </div>
+</header>
+<section id="stage" aria-live="polite"><p id="msg"></p></section>
+
+<style>
+.panel{max-width:1240px;margin:22px auto 40px;padding:0 20px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:22px}
+@media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
+.panel h2{font:700 18px/1.2 Fredoka,sans-serif;margin:0 0 8px;color:var(--soft)}
+textarea{width:100%;min-height:150px;font-size:18px;padding:12px;border-radius:10px;border:2px solid var(--line);background:#0f1924;color:var(--ink);resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.go{background:var(--accent);color:#14202e}
+.hint{color:var(--soft);font-size:14px;margin:8px 0 0}
+#saved{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#saved li{display:flex;gap:6px;align-items:stretch}
+#saved .pick{flex:1;text-align:left;background:#0f1924;color:var(--ink);border:2px solid var(--line);font-weight:400;padding:8px 12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#saved .pick:hover{border-color:var(--accent)}
+#saved .x{background:transparent;color:var(--soft);border:2px solid var(--line);padding:0 12px}
+</style>
+<section class="panel">
+  <div>
+    <h2>Type a new message</h2>
+    <textarea id="draft" aria-label="New message">Sit down and be quiet.
+You guys really know how to kill a good day.
+It is not lunch time.
+After lunch, we will do some science after recess.</textarea>
+    <div class="row">
+      <button class="go" id="show">Show it</button>
+      <button class="ghost" id="save">Save to my list</button>
+      <button class="ghost" id="clear">Clear box</button>
+    </div>
+    <div class="row">
+      <label class="hint" style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="auto" checked style="width:22px;height:22px"> Say it out loud when I press Show it</label>
+      <label class="hint" style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="whistleFirst" checked style="width:22px;height:22px"> Blow the whistle first</label>
+    </div>
+    <div class="row">
+      <label class="hint" for="voice" style="margin:0;align-self:center">Voice</label>
+      <select id="voice" style="flex:1;min-height:44px;font-size:16px;border-radius:10px;background:#0f1924;color:#fff;border:2px solid var(--line);padding:0 10px"></select>
+    </div>
+    <p class="hint">Turn your computer or speaker volume all the way up for a loud voice.</p>
+    <p class="hint">Press Enter on a new line for each sentence. The first line shows in yellow. Ctrl + Enter (or ⌘ + Enter) shows it right away.</p>
+  </div>
+  <div>
+    <h2>Saved messages</h2>
+    <ul id="saved"></ul>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='room2-messages';
+const starter=[
+ "Sit down and be quiet.\nYou guys really know how to kill a good day.\nIt is not lunch time.\nAfter lunch, we will do some science after recess.",
+ "Eyes on me.\nVoices off.",
+ "Clean up your area.\nLine up quietly at the door.",
+ "Great job today, Room 2!"
+];
+let list;
+try{list=JSON.parse(localStorage.getItem(KEY))||starter}catch(e){list=starter}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function show(text){
+  const lines=text.trim().split('\n');
+  const msg=$('msg');
+  msg.innerHTML='<span class="first">'+esc(lines[0]||'')+'</span>'+esc(lines.slice(1).join('\n'));
+  msg.classList.remove('pop');void msg.offsetWidth;msg.classList.add('pop');
+}
+function render(){
+  $('saved').innerHTML=list.map((m,i)=>
+    '<li><button class="pick" data-i="'+i+'" title="'+esc(m)+'">'+esc(m.replace(/\n/g,' '))+'</button>'+
+    '<button class="x" data-del="'+i+'" aria-label="Delete this message">✕</button></li>').join('');
+}
+
+const synth=window.speechSynthesis;let voices=[];
+function loadVoices(){
+  if(!synth)return;
+  voices=synth.getVoices().filter(v=>/^en/i.test(v.lang));
+  const keep=$('voice').value;
+  $('voice').innerHTML=voices.map((v,i)=>'<option value="'+i+'">'+esc(v.name)+'</option>').join('');
+  if(keep)$('voice').value=keep;
+}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+function say(){
+  if(!synth){$('speak').textContent='Voice not available here';return}
+  try{
+    synth.cancel();
+    const u=new SpeechSynthesisUtterance($('msg').innerText);
+    u.volume=1;u.rate=0.9;u.pitch=0.8;
+    const v=voices[+$('voice').value];if(v)u.voice=v;
+    synth.speak(u);
+  }catch(e){$('speak').textContent='Voice not available here'}
+}
+let ac;
+function whistle(){
+  return new Promise(done=>{
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      ac.resume();
+      const t=ac.currentTime,len=1.1;
+      const comp=ac.createDynamicsCompressor();comp.connect(ac.destination);
+      const g=ac.createGain();g.connect(comp);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(1,t+0.03);
+      g.gain.setValueAtTime(1,t+len-0.12);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+      // two tones, like a pea whistle, with a fast trill
+      [2750,2950].forEach(f=>{
+        const o=ac.createOscillator();o.type='sine';o.frequency.value=f;
+        const lfo=ac.createOscillator();lfo.frequency.value=28;
+        const depth=ac.createGain();depth.gain.value=120;
+        lfo.connect(depth);depth.connect(o.frequency);
+        const og=ac.createGain();og.gain.value=0.5;o.connect(og);og.connect(g);
+        o.start(t);lfo.start(t);o.stop(t+len);lfo.stop(t+len);
+      });
+      setTimeout(done,len*1000+150);
+    }catch(e){done()}
+  });
+}
+$('whistle').onclick=()=>whistle();
+$('speak').onclick=say;
+async function announce(){if($('whistleFirst').checked)await whistle();say()}
+$('show').onclick=()=>{if($('draft').value.trim()){show($('draft').value);if($('auto').checked)announce()}};
+$('save').onclick=()=>{const v=$('draft').value.trim();if(v&&!list.includes(v)){list.unshift(v);store();render()}};
+$('clear').onclick=()=>{$('draft').value='';$('draft').focus()};
+$('draft').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('show').click()}});
+$('saved').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del!==undefined){list.splice(+b.dataset.del,1);store();render();return}
+  const m=list[+b.dataset.i];$('draft').value=m;show(m);if($('auto').checked)announce();
+};
+$('full').onclick=async()=>{
+  try{document.fullscreenElement?await document.exitFullscreen():await $('stage').requestFullscreen()}
+  catch(e){$('full').textContent='Full screen not allowed here'}
+};
+document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+
+render();
+show($('draft').value);
+}
+</script>
+
+</body>
+</html>
