@@ -30,6 +30,8 @@ window.GateAdmin=(function(){
     if(/^https:\/\/meet\.google\.com\/[a-z0-9-]+(\?[\w=&.-]*)?$/i.test(c.meetUrl||""))o.meetUrl=c.meetUrl;  /* Google Meet link for the "Join Mr. Echols live" button (shared/meet.js) */
     if(c.meetOn)o.meetOn=true;
     if(c.drafts)o.drafts=true;
+    /* Video recorder off: {"firstname" or "*": until-time} (shared/video-switch.js); times already past are dropped */
+    if(c.videoOff&&typeof c.videoOff==="object"){var vnow=Date.now(),vo={};Object.keys(c.videoOff).forEach(function(n){var f=n==="*"?"*":first(n),t=+c.videoOff[n]||0;if(f&&t>vnow)vo[f]=Math.max(t,vo[f]||0)});if(Object.keys(vo).length)o.videoOff=vo}
     if(c.classmatesSpin==="open")o.classmatesSpin="open";  /* Classmates game: student Spin letters unlocked (/classmates/, control/classmates-panel.js) */  /* saved work follows students between Chromebooks (Teacher Watch "Drafts" tab) */
     if(+c.teacherReset>0)o.teacherReset=+c.teacherReset;  /* sign out of teacher mode everywhere (class gate) */
     /* Kick out: {"firstname" or "*": until-time}; times already past are dropped */

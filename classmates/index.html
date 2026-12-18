@@ -257,6 +257,8 @@ header h1{font-size:clamp(32px,6vw,58px);color:#fff;text-shadow:0 4px 0 #0b6f71,
 header h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
 header p{margin:4px 0 0;color:#fff;font-weight:800;font-size:18px}
 @keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+header h1 span.sp{animation:flip .12s linear infinite;color:var(--sun)}
+header h1 span.ld{animation:land .45s cubic-bezier(.3,1.6,.5,1)}
 </style>
 <header>
   <h1 id="title"></h1>
@@ -337,6 +339,16 @@ main{max-width:1240px;margin:0 auto;padding:12px 16px 120px;display:grid;grid-te
 .overlay h2{font-size:clamp(36px,6vw,54px);color:var(--pink)}
 .overlay p{font-size:20px;font-weight:800}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.story{text-align:left;background:light-dark(#fff6d6,#2a2410);border:3px solid var(--sun);border-radius:20px;padding:14px 18px;margin:14px auto 4px;max-width:760px;max-height:300px;overflow:auto}
+.story h3{font-size:24px;margin:0 0 6px}.story p{margin:0 0 10px;font-size:17px;line-height:1.6}
+.ch{min-width:160px}.ch:disabled{opacity:.35}
+@media (max-height:820px){.story{max-height:200px}}
+#cam{position:fixed;right:16px;bottom:64px;z-index:7;width:min(250px,calc(100vw - 32px));padding:12px;border-radius:20px;text-align:center;display:none}
+#cam.show{display:block}
+#cam video{width:100%;border-radius:12px;background:#000;display:block;aspect-ratio:4/3;object-fit:cover}
+#cam .rd{color:var(--pink);font-weight:800}
+#cam button{font-size:15px;min-height:44px;padding:8px 12px;margin-top:8px;width:100%}
+#cam p{margin:6px 0 0;font-size:14px;font-weight:800}
 /* Chromebook-size screens (about 1366x768): keep the whole game on one screen */
 @media (max-height:820px){header{padding:10px 16px 2px}header h1{font-size:clamp(28px,4.4vw,44px)}header p{font-size:15px}.card{padding:16px}.timer{width:96px;height:96px}.timer b{font-size:24px}.tiles{margin:12px 0 6px}.tile{width:clamp(46px,6vw,66px);height:clamp(54px,7vw,76px);font-size:clamp(28px,3.8vw,42px)}.slot{width:clamp(40px,5.4vw,56px);height:clamp(48px,6.4vw,64px);font-size:clamp(24px,3.4vw,36px)}.slots{margin:4px 0 10px}.msg{min-height:44px;font-size:17px}main{padding-bottom:80px}}
 .tile,.slot,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -344,6 +356,7 @@ main{max-width:1240px;margin:0 auto;padding:12px 16px 120px;display:grid;grid-te
 <button class="tbtn" id="tbtn" hidden>🧑‍🏫 Teacher</button>
 <div class="card drawer" id="drawer"></div>
 <div class="overlay" id="overlay"><div class="card" id="ovcard"></div></div>
+<div class="card" id="cam" aria-label="Video recorder"></div>
 <canvas id="confetti"></canvas>
 
 <script>
@@ -356,7 +369,7 @@ const longest=()=>Math.max(5,...NAMES.map(n=>n.length));
 const SECS=300, CODE="1514", KEY="classmatesGame.v1";
 const $=id=>document.getElementById(id);
 
-let S={spinLock:true,scores:{},done:[],used:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby",teacherUntil:0};
+let S={part:1,usedNames:[],usedMys:[],mys:0,mstep:"clue",mtry:0,spinLock:true,scores:{},done:[],used:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby",teacherUntil:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.scores)S=Object.assign(S,s)}catch(e){}
 
 S.running=false;
@@ -364,7 +377,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>S);
 
 /* title letters */
-$("title").innerHTML="How Well Do You Know Your Classmates?".split("").map((c,i)=>c===" "?" ":`<span style="animation-delay:${i*.07}s">${c}</span>`).join("");
+$("title").innerHTML="How Well Do You Know Your Classmates?".split("").map((c,i)=>c===" "?" ":`<span data-c="${c}" style="animation-delay:${i*.07}s">${c}</span>`).join("");
+$("title").style.cursor="pointer";$("title").title="Tap to spin the title";$("title").onclick=()=>{say("How Well Do You Know Your Classmates?");spinTitle()};
 
 /* sound */
 let ac=null,muted=false;
@@ -374,7 +388,7 @@ const ding=()=>[660,880,1320].forEach((f,i)=>setTimeout(()=>tone(f,.18,"triangle
 const buzz=()=>tone(140,.3,"sawtooth",.06);
 const bigBuzz=()=>{for(let i=0;i<6;i++)setTimeout(()=>{tone(110,.14,"square",.09);tone(116,.14,"sawtooth",.06)},i*130)};
 let voiceOn=true;
-function say(t){if(!voiceOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+function say(t,queue){if(!voiceOn||!window.speechSynthesis)return;try{if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
 const DIRECTIONS="Welcome to How Well Do You Know Your Classmates! First, we spin to pick a player. When it is your turn, you get five minutes. The letters spin and stop on a scrambled word that describes a person. Tap the letters in the right order, then press Check. Stuck? Press Clue. Get as many words as you can before the buzzer. Ready? Let us spin!";
 const horn=()=>[523,415,330].forEach((f,i)=>setTimeout(()=>tone(f,.35,"sawtooth",.07),i*260));
 
@@ -390,28 +404,69 @@ function spinTiles(box,finals,cb){
   tiles.forEach((t,i)=>setTimeout(()=>{t.classList.remove("spin");t.classList.add("land");t.textContent=finals[i];tone(300+i*60,.1,"triangle",.07);if(++stopped===tiles.length){clearInterval(iv);cb&&cb()}},900+i*260));
 }
 const remaining=()=>NAMES.filter(n=>!S.done.includes(n));
-const freshWords=()=>WORDS.filter(w=>!S.used.includes(w[0]));
+/* Part 3: "Can you decode the clues?" Short original mysteries. The player decodes a scrambled secret clue word, then picks who did it. */
+const MYSTERIES=[
+ {t:"The Case of the Missing Cupcakes",s:"On Saturday morning, Aunt Rosa baked twelve vanilla cupcakes with pink sprinkles for the school bake sale. She set them on the kitchen counter to cool and went out to the garden. When she came back, three cupcakes were gone! Marcus was in the living room reading a comic book, and his hands were clean. Jamal was outside painting the fence white, and there was no pink on his paintbrush. Biscuit, the family dog, was napping by the back door, and Biscuit loves anything sweet. Next to the back door, Aunt Rosa found little round marks on the floor, each one dusted with pink sprinkles.",c:"pawprint",h:"the mark a dog's foot leaves",q:"Who ate the cupcakes?",ch:["Marcus","Jamal","Biscuit the dog"],a:2,why:"The little marks were pawprints covered in pink sprinkles, and they led to Biscuit, who loves sweets. Marcus had clean hands, and Jamal had no pink on his brush."},
+ {t:"The Library Book Mix-Up",s:"Ms. Kim's class library was missing a book called Ocean Giants for two whole weeks. On Monday, it was back on the shelf. When Ms. Kim opened it, a pile of sand fell out of the pages, and a bookmark from the Greenview Swim Team was tucked inside. Three students had asked to borrow the book. Omar is on the swim team and went to the beach last weekend. Bella was home sick all week and never left her house. Chen spent the weekend at his cousin's farm, far from any water.",c:"sand",h:"tiny bits of a beach",q:"Who kept Ocean Giants too long?",ch:["Omar","Bella","Chen"],a:0,why:"Sand and a swim team bookmark point to Omar. He swims on the team and went to the beach. Bella stayed home, and Chen was on a farm."},
+ {t:"The Muddy Hallway",s:"Mr. Diaz, the custodian, had just mopped the main hallway until it shined. Then it rained hard during recess. When the bell rang, muddy footprints went right down the clean hallway and stopped at the art room door. Each footprint had a zigzag pattern on the bottom. Priya was wearing rain boots with zigzag soles, and she had carried her painting to the art room to dry. Sam had a cast on his leg and stayed inside for indoor recess. Tia wore shoes with smooth, flat bottoms and spent recess in the library.",c:"zigzag",h:"a pattern like the letter Z over and over",q:"Who left the muddy footprints?",ch:["Sam","Priya","Tia"],a:1,why:"The prints had a zigzag pattern and went to the art room. Priya wore zigzag rain boots and took her painting to the art room. Sam never went outside, and Tia's shoes were smooth."},
+ {t:"The Silent School Bell",s:"Every day at ten o'clock, the school bell rings for snack time. But on Tuesday, it stayed silent. Mr. Lee, the custodian, found that the bell's cord had been gently unplugged. Taped to the wall was a sticky note that said, Quiet please, testing today! The note was written in purple glitter pen. Coach Reed only uses a whistle and a black marker. Ms. Patel, the librarian, has a whole cup of glitter pens and was giving a reading test that morning. Mr. Lee reported the problem himself.",c:"glitter",h:"tiny sparkles on a pen or a card",q:"Who unplugged the bell?",ch:["Coach Reed","Mr. Lee","Ms. Patel"],a:2,why:"The note was written in purple glitter pen, and Ms. Patel keeps glitter pens. She was also giving a test and wanted it quiet. Coach Reed uses a black marker, and Mr. Lee reported the problem."},
+ {t:"The Garden Tomato Thief",s:"The school garden club grew six bright red tomatoes. On Thursday morning, only two were left. The garden gate was still locked, and the soft dirt around the plants had no footprints at all. Half-eaten tomatoes sat on top of the fence post, and each one had tiny teeth marks. Jordan, who has a key to the gate, was at a dentist appointment all morning. Ms. Green, the garden teacher, was teaching math in room 12. Up in the oak tree next to the fence, something bushy-tailed was chattering.",c:"teeth",h:"what you bite with",q:"Who took the tomatoes?",ch:["Jordan","A squirrel","Ms. Green"],a:1,why:"There were no footprints in the soft dirt, the tomatoes were on the fence post, and they had tiny teeth marks. A bushy-tailed squirrel was chattering in the tree. Jordan and Ms. Green were somewhere else."},
+ {t:"The Secret Note",s:"During reading time, Ava found a folded note under her desk. It said: KAO EHT TA TEEM. At first it looked like nonsense, but then Ava read each word backwards. The note was written in green crayon, and it had a little star drawn in the corner. Elijah always draws a star next to his name, and he had a green crayon in his pocket. Rosa only writes with a sharp pencil. Kai was absent that day.",c:"backwards",h:"the opposite of forwards",q:"Who wrote the secret note?",ch:["Rosa","Kai","Elijah"],a:2,why:"The note was in green crayon with a star, and Elijah always draws stars and had a green crayon. Read backwards, it says MEET AT THE OAK. Rosa uses pencil, and Kai was absent."},
+ {t:"The Glowing Window",s:"Late one night, a neighbor saw a strange blue glow in a window of the closed school. She called Principal Ford, who was away on a trip. The next morning, Mr. Brooks, the custodian who only works in the morning, checked the room. It was the science lab. He heard a soft bubbling sound and saw a blue light shining on a tank full of fish. A note on the tank said: Light turns on by itself at 9 p.m. so the fish can see. Love, Ms. Ruiz.",c:"bubbles",h:"little balls of air in water",q:"What made the blue glow?",ch:["Ms. Ruiz's fish tank light","Mr. Brooks's flashlight","Principal Ford's computer"],a:0,why:"The bubbling sound and the blue light came from the fish tank, and the note says its light turns on by itself at night. Mr. Brooks only works mornings, and Principal Ford was away."}
+];
+const DIR3="Part 3! Can you decode the clues? Read the mystery, or press Read to me and I will read it. First, unscramble the secret clue word. Then use the clues to figure out who did it. Let us solve some mysteries!";
+function nextMystery(){
+  let left=MYSTERIES.map((m,i)=>i).filter(i=>!S.usedMys.includes(i));
+  if(!left.length){S.usedMys=[];left=MYSTERIES.map((m,i)=>i)}
+  S.mys=left[Math.random()*left.length|0];S.usedMys.push(S.mys);S.mstep="clue";S.mtry=0;
+  const m=MYSTERIES[S.mys];S.word=[m.c,m.h];S.scr=scramble(m.c.toUpperCase());S.picked=[];save();
+}
+function storyHTML(){const m=MYSTERIES[S.mys];return `<div class="story"><h3>🔎 ${m.t}</h3><p>${m.s}</p><button class="b-clue" id="readS" style="font-size:15px;min-height:44px">🔊 Read to me</button></div>`}
+function whoHTML(){const m=MYSTERIES[S.mys];return `<p class="msg" id="msg" style="margin-top:14px">🗝 Clue decoded: <em>${m.c.toUpperCase()}</em>. Now, ${m.q}</p><div class="row" id="choices">${m.ch.map((c,i)=>`<button class="ch" data-c="${i}" style="background:${COLORS[(i*2+1)%8]};color:#fff;font-size:19px">${c}</button>`).join("")}</div><div class="row" style="margin-top:10px"><button class="b-clear" id="skip">Skip ⏭</button></div>`}
+function bindWho(){const m=MYSTERIES[S.mys];
+  $("choices").onclick=e=>{const b=e.target.closest(".ch");if(!b||S.mstep!=="who")return;
+    if(+b.dataset.c===m.a){S.mstep="done";if(!S.mtry)S.scores[S.cur]++;ding();burst();$("pts").textContent=S.scores[S.cur]+" pts";board();save();
+      $("msg").innerHTML=`🎉 Case closed! ${m.why}`;say("Case closed! "+m.why);setTimeout(()=>{if(S.phase==="playing"&&S.part===3)nextWord()},9000)}
+    else{S.mtry++;buzz();b.disabled=true;$("msg").innerHTML=`Not quite. Look at the clues in the story again! ${m.q}`;say("Not quite. Look at the clues again.")}};
+  $("skip").onclick=()=>nextWord();}
+
+/* Part 1: words that describe a person (never repeated in a game). Part 2: "Can you spell your classmate's name?" (every classmate but the player, no repeats in a turn). */
+const freshWords=()=>S.part===2?NAMES.filter(n=>n!==S.cur&&!S.usedNames.includes(n)).map(n=>[n.toLowerCase(),"a classmate in our class"]):WORDS.filter(w=>!S.used.includes(w[0]));
+const PARTS={1:"Part 1: Describe a person",2:"Part 2: Can you spell your classmate's name?",3:"Part 3: Can you decode the clues?"};
+const DIR2="Part 2! Can you spell your classmate's name? The letters spin and stop on a classmate's name, all mixed up. Tap the letters in the right order to spell it. Press Clue and I will say the name out loud. Let us spin!";
+function setPart(n){S.part=n;S.usedNames=[];save();say(n===3?DIR3:n===2?DIR2:"Part 1! Unscramble words that describe a person.");if(S.phase==="playing")nextWord();else if(S.phase==="lobby")lobby();board();if($("drawer").classList.contains("open"))drawer()}
+function newGame(){const keep={teacherUntil:S.teacherUntil,spinLock:S.spinLock,part:S.part};S=Object.assign({scores:Object.fromEntries(NAMES.map(n=>[n,0])),done:[],used:[],usedNames:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby"},keep);paused=false;closeOv();save();say("New game! Let us spin!");lobby()}
 
 /* scoreboard */
 function board(){
   const list=NAMES.slice().sort((a,b)=>S.scores[b]-S.scores[a]||a.localeCompare(b));
   $("scores").innerHTML=list.map(n=>`<li class="${n===S.cur?"now":""} ${S.done.includes(n)?"done":""}"><span>${n}</span><b>${S.scores[n]}</b></li>`).join("");
-  $("left").textContent=`${remaining().length} classmates still to play · ${freshWords().length} words left in the bank`;
+  $("left").textContent=`${remaining().length} classmates still to play · ${S.part===3?"Part 3: mystery clues":S.part===2?"Part 2: spelling classmates":freshWords().length+" words left in the bank"}`;
 }
 
 /* stage screens */
+/* Title spin: the letters of the game's name spin and land one by one, then the voice says the name and the directions. */
+function spinTitle(then){const sp=[...document.querySelectorAll("#title span")];if(!sp.length)return then&&then();
+  const real=sp.map(s=>s.textContent);sp.forEach(s=>{s.classList.remove("ld");s.classList.add("sp")});
+  const iv=setInterval(()=>{sp.forEach(s=>{if(s.classList.contains("sp")&&/[A-Za-z]/.test(s.dataset.c||"x"))s.textContent=rnd()});tick()},70);
+  sp.forEach((s,i)=>setTimeout(()=>{s.classList.remove("sp");s.classList.add("ld");s.textContent=real[i];if(i===sp.length-1){clearInterval(iv);ding();then&&then()}},500+i*55));}
+let introDone=(()=>{try{return sessionStorage.getItem("cm-intro")==="1"}catch(e){return false}})();
+function introScreen(){$("ovcard").innerHTML=`<h2 style="color:var(--grape)">Ready to play?</h2><p>Turn up your sound!</p><div class="row"><button class="b-spin" id="startGame">🎬 Start the game</button></div>`;$("overlay").classList.add("open");
+  $("startGame").onclick=()=>{closeOv();introDone=true;try{sessionStorage.setItem("cm-intro","1")}catch(e){}say("How Well Do You Know Your Classmates?");spinTitle(()=>setTimeout(()=>say(DIRECTIONS,true),300))}}
 function lobby(){
+  if(!introDone&&S.phase!=="spinning"){introDone=true;setTimeout(introScreen,50)}
   S.phase="lobby";const r=remaining();
-  $("stage").innerHTML=r.length?`<div class="intro"><h2>Who's on the hot seat?</h2><p>Spin the letters to pick the next player. Each player gets 5 minutes to unscramble as many words as they can.</p></div>
+  $("stage").innerHTML=r.length?`<div class="intro"><p class="pts" style="display:inline-block;margin:0 0 6px;background:${S.part===3?"var(--orange)":S.part===2?"var(--sun)":"var(--lime)"}">${PARTS[S.part]}</p><h2>Who's on the hot seat?</h2><p>Spin the letters to pick the next player. Each player gets 5 minutes to unscramble as many words as they can.</p></div>
   <div class="namebox" id="namebox">${"?".repeat(longest()).split("").map((c,i)=>`<div class="tile" style="background:${COLORS[i%8]}">${c}</div>`).join("")}</div>
   <div class="row"><button class="b-spin" id="spinName">🎰 Spin for a player!</button><button class="b-clue" id="dirs">🔊 Directions</button></div>`
-  :`<div class="intro"><h2>Everyone has played! 🎉</h2><p>Check the scoreboard for our word champions.</p></div>`;
+  :`<div class="intro"><h2>Everyone has played! 🎉</h2><p>Check the scoreboard for our word champions.</p>${isT()?`<div class="row"><button class="b-spin" id="ng">♻ Start a new game</button></div>`:""}</div>`;
+  if($("ng"))$("ng").onclick=newGame;
   if(r.length){$("spinName").onclick=spinName;$("dirs").onclick=()=>say(DIRECTIONS)}
   board();save();
 }
 function spinName(){
   const r=remaining();if(!r.length||S.phase==="spinning")return;
-  closeOv();S.phase="spinning";S.running=false;say("Spin! Who is next?");
+  closeOv();if(!CAM.blob)camStop(true);CAM.msg="";S.phase="spinning";S.running=false;say("Spin! Who is next?");
   const n=r[Math.random()*r.length|0];
   if(!$("namebox"))lobby();
   const box=$("namebox");
@@ -420,19 +475,22 @@ function spinName(){
   spinTiles(box,[...n.toUpperCase()],()=>{ding();burst();say(n+", you are up!");S.cur=n;S.left=SECS;S.phase="ready";board();save();
     setTimeout(()=>{$("stage").insertAdjacentHTML("beforeend",`<p class="msg"><em>${n}</em>, you're up! Ready?</p><div class="row"><button class="b-check" id="go">▶ Start my 5 minutes</button><button class="b-clear" id="again">Spin again</button></div>`);$("spinName")?.remove();$("go").onclick=startTurn;$("again").onclick=()=>{S.phase="lobby";spinName()}},500)});
 }
-function startTurn(){say("Five minutes on the clock. Spin!");S.phase="playing";S.running=true;S.left=S.left||SECS;nextWord();}
+function startTurn(){S.usedNames=[];say("Five minutes on the clock. Spin!");S.phase="playing";S.running=true;S.left=S.left||SECS;nextWord();}
 function play(){
   const w=S.word;
   $("stage").innerHTML=`<div class="who"><div class="timer" id="timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e6ebef" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--pink)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7"/></svg><b id="clock"></b></div>
    <div><small>Player</small><div class="big" style="font-size:clamp(34px,5vw,52px)">${S.cur}</div></div><div class="pts" id="pts">${S.scores[S.cur]} pts</div></div>
    <div class="tiles" id="tiles">${[...S.scr].map((c,i)=>`<button class="tile" data-i="${i}" style="background:${COLORS[i%8]}" aria-label="letter ${c}">${c}</button>`).join("")}</div>
    <div class="slots" id="slots">${[...w[0]].map((_,i)=>`<div class="slot" data-s="${i}"></div>`).join("")}</div>
-   <p class="msg" id="msg">This word describes a person. Tap the letters in order!</p>
+   <p class="msg" id="msg">${S.part===2?"This is a classmate’s name. Can you spell it? Tap the letters in order!":"This word describes a person. Tap the letters in order!"}</p>
    <div class="row"><button class="b-spin" id="spinL"></button><button class="b-check" id="check">✔ Check</button><button class="b-clue" id="clue">💡 Clue</button><button class="b-clear" id="clear">↺ Clear</button><button class="b-clear" id="skip">Skip ⏭</button></div>`;
+  if(S.part===3){const m=MYSTERIES[S.mys];$("tiles").insertAdjacentHTML("beforebegin",storyHTML());$("readS").onclick=()=>say(m.t+". "+m.s);
+    if(S.mstep!=="clue"){["tiles","slots","msg"].forEach(i=>$(i).remove());$("spinL").parentElement.remove();$("stage").insertAdjacentHTML("beforeend",whoHTML());bindWho();clock();board();return}
+    $("msg").textContent="Decode the secret clue word! Unscramble the letters.";}
   $("tiles").onclick=e=>{const t=e.target.closest(".tile");if(t&&!t.classList.contains("spin"))pick(+t.dataset.i)};
   $("slots").onclick=e=>{const s=e.target.closest(".slot");if(s&&S.picked[+s.dataset.s]!=null){S.picked.splice(+s.dataset.s,1);draw()}};
   lockBtn();$("spinL").onclick=()=>spinLetters(false);$("check").onclick=check;$("clear").onclick=()=>{S.picked=[];draw()};
-  $("clue").onclick=()=>{$("msg").innerHTML=`💡 Clue: a person who is <em>${w[1]}</em>. It starts with <em>${w[0][0].toUpperCase()}</em>.`};
+  $("clue").onclick=()=>{if(S.part===3){$("msg").innerHTML=`💡 Clue: <em>${w[1]}</em>. It starts with <em>${w[0][0].toUpperCase()}</em>.`;return}if(S.part===2){say("Listen. "+w[0]+".");$("msg").innerHTML=`💡 Listen! It’s a classmate. It starts with <em>${w[0][0].toUpperCase()}</em> and has <em>${w[0].length}</em> letters.`;return}$("msg").innerHTML=`💡 Clue: a person who is <em>${w[1]}</em>. It starts with <em>${w[0][0].toUpperCase()}</em>.`};
   $("skip").onclick=()=>{$("msg").innerHTML=`The word was <em>${w[0].toUpperCase()}</em>.`;setTimeout(nextWord,1600)};
   clock();board();
 }
@@ -445,21 +503,23 @@ function check(){
   if(!S.running)return;
   const guess=S.picked.map(i=>S.scr[i]).join("").toLowerCase();
   if(guess===S.word[0]){
-    S.scores[S.cur]++;S.running=false;ding();burst();say("Yes! "+S.word[0]+"! That means "+S.word[1]+".");
+    S.scores[S.cur]++;S.running=false;ding();burst();say(S.part===3?"You decoded the clue! "+S.word[0]+"!":S.part===2?"Yes! You spelled "+S.word[0]+"!":"Yes! "+S.word[0]+"! That means "+S.word[1]+".");
     $("slots").classList.add("win");$("pts").textContent=S.scores[S.cur]+" pts";
-    $("msg").innerHTML=`🎉 YES! <em>${S.word[0].toUpperCase()}</em> means ${S.word[1]}!`;
-    board();save();setTimeout(()=>{if(S.phase==="playing"){S.running=true;nextWord()}},2200);
+    $("msg").innerHTML=S.part===3?`🗝 You decoded it: <em>${S.word[0].toUpperCase()}</em>! Now, who did it?`:S.part===2?`🎉 YES! You spelled <em>${S.word[0].toUpperCase()}</em>!`:`🎉 YES! <em>${S.word[0].toUpperCase()}</em> means ${S.word[1]}!`;
+    board();save();if(S.part===3){S.mstep="who";save();setTimeout(()=>{if(S.phase==="playing"&&S.part===3){S.running=true;play();say(MYSTERIES[S.mys].q)}},2000)}else setTimeout(()=>{if(S.phase==="playing"){S.running=true;nextWord()}},2200);
   }else{buzz();const s=$("slots");s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");$("msg").textContent=S.picked.length<S.scr.length?"Use all the letters, then check!":"Not quite — try a new order!"}
 }
 function nextWord(){
+  if(S.part===3){nextMystery();const wr=S.running;S.running=false;play();spinTiles($("tiles"),[...S.scr],()=>{S.running=wr||S.phase==="playing"});return}
   const f=freshWords();
   if(!f.length){$("msg")&&($("msg").innerHTML="The word bank is empty! Ask your teacher to reset the words.");S.running=false;return}
-  S.word=f[Math.random()*f.length|0];S.used.push(S.word[0]);S.scr=scramble(S.word[0].toUpperCase());S.picked=[];save();
+  S.word=f[Math.random()*f.length|0];(S.part===2?S.usedNames:S.used).push(S.word[0]);S.scr=scramble(S.word[0].toUpperCase());S.picked=[];save();
   const wasRunning=S.running;S.running=false;play();
   spinTiles($("tiles"),[...S.scr],()=>{S.running=wasRunning||S.phase==="playing"});
 }
 function lockBtn(){const b=$("spinL");if(!b)return;b.disabled=S.spinLock;b.textContent=S.spinLock?"🔒 Spin locked":"🌀 Spin letters";b.title=S.spinLock?"Your teacher has locked spinning":"Mix up the letters again"}
 function spinLetters(teacher){
+  if(S.part===3&&S.mstep!=="clue")return;
   if(!teacher&&S.spinLock)return;
   if(S.phase!=="playing"||!S.word||document.querySelector("#tiles .spin"))return;
   const r=S.running;S.running=false;S.scr=scramble(S.word[0].toUpperCase());S.picked=[];
@@ -471,7 +531,7 @@ let paused=false;
 setInterval(()=>{if(S.phase==="playing"&&!paused&&S.left>0){S.left=Math.max(0,S.left-.25);if(S.left<=10&&S.left%1===0&&S.left>0)tone(880,.07);clock();if(S.left===0)timeUp();if(S.left%5===0)save()}},250);
 function clock(){if(!$("clock"))return;const s=Math.ceil(S.left);$("clock").textContent=`${s/60|0}:${String(s%60).padStart(2,"0")}`;$("arc").style.strokeDashoffset=326.7*(1-S.left/SECS);$("timer").classList.toggle("low",S.left<=30)}
 function timeUp(){
-  S.running=false;S.phase="timeup";bigBuzz();setTimeout(()=>say("I think you are weird. NEXT!"),900);if(!S.done.includes(S.cur))S.done.push(S.cur);board();save();
+  S.running=false;S.phase="timeup";if(CAM.rec&&CAM.rec.state==="recording")try{CAM.rec.stop()}catch(e){}bigBuzz();setTimeout(()=>say("I think you are weird. NEXT!"),900);if(!S.done.includes(S.cur))S.done.push(S.cur);board();save();
   const more=remaining().length;
   $("ovcard").innerHTML=`<h2>⏰ Time's up!</h2><p>${S.cur} unscrambled <span style="color:var(--pink)">${S.scores[S.cur]}</span> word${S.scores[S.cur]===1?"":"s"}!</p>${S.word?`<p style="font-size:17px;color:var(--soft)">The last word was <b>${S.word[0].toUpperCase()}</b>: ${S.word[1]}.</p>`:""}<div class="row">${more?`<button class="b-spin" id="ovNext">🎰 Spin for the next player</button>`:`<button class="b-check" id="ovNext">See the champions 🏆</button>`}</div>`;
   $("overlay").classList.add("open");
@@ -484,7 +544,7 @@ const isT=()=>{try{const ss=k=>sessionStorage.getItem(k),ls=k=>localStorage.getI
 /* Student spin lock lives in /classgate.json ("classmatesSpin":"open" = unlocked; anything else = locked).
    Mr. Echols switches it here (teacher mode) or in Control Center; every Chromebook checks every 20 seconds. */
 let lockMsg="";
-function readLock(){fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const l=j.classmatesSpin!=="open";if(l!==S.spinLock){S.spinLock=l;save();lockBtn();if($("drawer").classList.contains("open"))drawer()}}).catch(()=>{})}
+function readLock(){fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;const l=j.classmatesSpin!=="open";if(l!==S.spinLock){S.spinLock=l;save();lockBtn();if($("drawer").classList.contains("open"))drawer()}}).catch(()=>{})}
 readLock();setInterval(readLock,20000);
 setInterval(()=>{$("tbtn").hidden=!isT();if(!isT())$("drawer").classList.remove("open")},2000);
 function saveLock(locked){const GA=window.GateAdmin;
@@ -512,7 +572,10 @@ function drawer(){
    <button id="t9">${muted?"🔈 Sound on":"🔇 Sound off"}</button>
    <button id="t12">${voiceOn?"🤐 Voice off":"🗣 Voice on"}</button>
    <button id="t13" style="background:var(--sky);color:#fff">🔊 Read directions</button>
-   <button id="t10" style="background:#e6ebef">♻ New game</button></div>
+   <button id="t10" style="background:#e6ebef">♻ New game</button>
+   <button id="t14" style="background:${S.part===1?"var(--lime)":"#e6ebef"}">1️⃣ Part 1: Describe</button>
+   <button id="t15" style="background:${S.part===2?"var(--sun)":"#e6ebef"}">2️⃣ Part 2: Spell names</button>
+   <button id="t16" style="background:${S.part===3?"var(--orange)":"#e6ebef"}">3️⃣ Part 3: Mysteries</button></div>
    <div class="peek" id="peek"></div>`;
   $("t1").onclick=()=>spinLetters(true);
   $("t11").onclick=()=>saveLock(!S.spinLock);
@@ -525,8 +588,9 @@ function drawer(){
   $("t8").onclick=()=>{if(S.phase==="playing"){S.left=0;timeUp()}};
   $("t9").onclick=()=>{muted=!muted;drawer()};
   $("t12").onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)try{speechSynthesis.cancel()}catch(e){}drawer()};
-  $("t13").onclick=()=>say(DIRECTIONS);
-  $("t10").onclick=()=>{if($("t10").dataset.sure){const t=S.teacherUntil;S={scores:Object.fromEntries(NAMES.map(n=>[n,0])),done:[],used:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby",teacherUntil:t};closeOv();lobby()}else{$("t10").dataset.sure=1;$("t10").textContent="Tap again to reset"}};
+  $("t13").onclick=()=>say(S.part===3?DIR3:S.part===2?DIR2:DIRECTIONS);
+  $("t14").onclick=()=>setPart(1);$("t15").onclick=()=>setPart(2);$("t16").onclick=()=>setPart(3);
+  $("t10").onclick=()=>{if($("t10").dataset.sure){newGame()}else{$("t10").dataset.sure=1;$("t10").textContent="Tap again to reset"}};
 }
 $("tbtn").onclick=()=>{$("drawer").classList.toggle("open");drawer()};
 $("tbtn").hidden=!isT();
@@ -544,6 +608,49 @@ addEventListener("keydown",e=>{
 const cv=$("confetti"),cx=cv.getContext("2d");let bits=[];
 function burst(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;cv.width=innerWidth;cv.height=innerHeight;for(let i=0;i<140;i++)bits.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:Math.random()*-14-4,c:COLORS[i%8],s:6+Math.random()*8,r:Math.random()*6,life:120});if(bits.length===140)requestAnimationFrame(fall)}
 function fall(){cx.clearRect(0,0,cv.width,cv.height);bits.forEach(b=>{b.vy+=.4;b.x+=b.vx;b.y+=b.vy;b.r+=.2;b.life--;cx.save();cx.translate(b.x,b.y);cx.rotate(b.r);cx.fillStyle=b.c;cx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);cx.restore()});bits=bits.filter(b=>b.life>0&&b.y<cv.height+20);if(bits.length)requestAnimationFrame(fall);else cx.clearRect(0,0,cv.width,cv.height)}
+
+/* 🎥 Video recorder: the player can record their turn with the Chromebook camera (up to 5 minutes).
+   Saved videos go to Mr. Echols' Google Drive through Teacher Watch ("watchUrl" in /classgate.json), like Active & Passive Voice.
+   Control Center → Video recorder turns it off for everyone or chosen students ("videoOff"); the camera stops within 20 seconds. */
+const CAM={stream:null,rec:null,chunks:[],blob:null,url:"",secs:0,timer:0,state:"off",msg:"",err:""};
+let CFGJ={};
+const recOff=()=>{const o=(CFGJ&&CFGJ.videoOff)||{},now=Date.now(),f=String(S.cur||"").toLowerCase();return +o["*"]>now||(!!f&&+o[f]>now)};
+const watchUrl=()=>{const u=CFGJ&&CFGJ.watchUrl;return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||"")?u:""};
+const canRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+function camStop(discard){if(CAM.rec&&CAM.rec.state==="recording"){CAM.discard=!!discard;try{CAM.rec.stop()}catch(e){}}if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}clearInterval(CAM.timer);if(discard){CAM.blob=null;if(CAM.url)URL.revokeObjectURL(CAM.url);CAM.url="";CAM.state="off"}}
+function camDraw(){
+  const box=$("cam"),show=(S.phase==="playing"||S.phase==="timeup"||CAM.blob)&&S.cur;box.classList.toggle("show",!!show);if(!show)return;
+  const off=recOff();
+  if(off){if(CAM.stream||CAM.rec)camStop(true);box.innerHTML='<p>🔒 Mr. Echols turned the recorder off.</p>';return}
+  if(!canRec()){box.innerHTML='<p>This Chromebook can’t record video here.</p>';return}
+  let h="";
+  if(CAM.blob)h=`<video id="pb" controls playsinline src="${CAM.url}"></video><button id="csend" style="background:var(--lime)">💾 Send to Mr. Echols</button><button id="cdel" style="background:#e6ebef">🗑 Delete</button>`;
+  else if(CAM.stream)h=`<video id="lv" autoplay muted playsinline></video>${CAM.state==="rec"?`<p class="rd" id="ctm">● REC 0:00</p><button id="cstop" style="background:var(--pink);color:#fff">■ Stop</button>`:`<button id="cgo" style="background:var(--pink);color:#fff">● Record my turn</button><button id="coff" style="background:#e6ebef">Turn off camera</button>`}`;
+  else h=`<button id="con" style="background:var(--sky);color:#fff">🎥 Video record my turn</button>`;
+  box.innerHTML=h+(CAM.msg||CAM.err?`<p>${CAM.err||CAM.msg}</p>`:"");
+  const lv=$("lv");if(lv)lv.srcObject=CAM.stream;
+  const b=id=>$(id)||{};
+  b("con").onclick=()=>{CAM.err="";CAM.msg="";navigator.mediaDevices.getUserMedia({video:{width:{ideal:320},height:{ideal:240},facingMode:"user"},audio:true}).then(s=>{if(recOff()){s.getTracks().forEach(t=>t.stop());return camDraw()}CAM.stream=s;CAM.state="ready";camDraw()},()=>{CAM.err="The camera didn’t turn on. Ask Mr. Echols for help.";camDraw()})};
+  b("coff").onclick=()=>{camStop(true);camDraw()};
+  b("cgo").onclick=()=>{const mt=["video/webm;codecs=vp8,opus","video/webm","video/mp4"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+    try{CAM.rec=new MediaRecorder(CAM.stream,mt?{mimeType:mt,videoBitsPerSecond:250000,audioBitsPerSecond:32000}:undefined)}catch(e){CAM.err="This Chromebook can’t record video here.";camStop(true);return camDraw()}
+    CAM.chunks=[];CAM.secs=0;CAM.discard=false;CAM.rec.ondataavailable=e=>{if(e.data&&e.data.size)CAM.chunks.push(e.data)};
+    CAM.rec.onstop=()=>{clearInterval(CAM.timer);if(CAM.discard||recOff()){CAM.chunks=[];CAM.state="off";CAM.discard=false;return camDraw()}CAM.blob=new Blob(CAM.chunks,{type:CAM.rec.mimeType||"video/webm"});CAM.url=URL.createObjectURL(CAM.blob);CAM.state="done";if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}camDraw()};
+    CAM.rec.start(1000);CAM.state="rec";camDraw();
+    CAM.timer=setInterval(()=>{CAM.secs++;const t=$("ctm");if(t)t.textContent=`● REC ${CAM.secs/60|0}:${String(CAM.secs%60).padStart(2,"0")}`;if(CAM.secs>=SECS+120)try{CAM.rec.stop()}catch(e){}},1000)};
+  b("cstop").onclick=()=>{try{CAM.rec.stop()}catch(e){}};
+  b("cdel").onclick=()=>{if($("cdel").dataset.sure){camStop(true);CAM.msg="";camDraw()}else{$("cdel").dataset.sure=1;$("cdel").textContent="Tap again to delete"}};
+  b("csend").onclick=()=>{const u=watchUrl();if(!u){CAM.msg="Video sending isn’t set up yet. Ask Mr. Echols.";return camDraw()}
+    $("csend").disabled=true;$("csend").textContent="Sending…";const blob=CAM.blob,who=S.cur,secs=CAM.secs;
+    new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const r=String(fr.result),i=r.indexOf("base64,");res(i>-1?r.slice(i+7):"")};fr.onerror=rej;fr.readAsDataURL(blob)}).then(data=>{
+      if(data.length>14000000)return"toobig";
+      let by="";try{by=window.ClassGate?ClassGate.name():""}catch(e){}
+      const body=JSON.stringify({type:"video",app:"classmates",appName:"How Well Do You Know Your Classmates?",mime:blob.type,data,name:who,sentence:"Classmates game turn ("+(S.scores[who]||0)+" words)",secs,by});
+      return fetch(u,{method:"POST",headers:{"Content-Type":"text/plain"},body}).then(r=>r.json()).then(j=>j.ok?"sent":(j.why==="too many"?"toomany":"failed"))
+        .catch(()=>fetch(u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body}).then(()=>"sent").catch(()=>"failed"))})
+    .then(r=>{if(r==="sent"){camStop(true);CAM.msg="✓ Sent to Mr. Echols!"}else CAM.msg={toobig:"That video is too long to send.",toomany:"You sent a lot of videos today.",failed:"It couldn’t send right now. Try again."}[r]||"";camDraw()})};
+}
+setInterval(()=>{const want=(S.phase==="playing"||S.phase==="timeup"||CAM.blob)&&S.cur;if(!!want!==$("cam").classList.contains("show")||recOff()&&(CAM.stream||CAM.blob))camDraw()},1000);
 
 /* boot: load the class list, then resume a turn in progress or start in the lobby */
 const tidy=n=>String(n||"").trim().split(/\s+/)[0].replace(/^./,c=>c.toUpperCase());
