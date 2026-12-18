@@ -339,6 +339,9 @@ main{max-width:1240px;margin:0 auto;padding:12px 16px 120px;display:grid;grid-te
 .overlay h2{font-size:clamp(36px,6vw,54px);color:var(--pink)}
 .overlay p{font-size:20px;font-weight:800}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+#ctlr{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto}
+#ctlr .card{max-width:900px;width:100%;text-align:center}#ctlr h2{font-size:clamp(30px,5vw,46px)}#ctlr .cm{font-size:20px;font-weight:800;margin:8px 0}
+#ctlr .tiles .tile:disabled{opacity:.6}
 body.remote header,body.remote main,body.remote #tbtn,body.remote #cam,body.remote #overlay,body.remote .ec-demo-btn{display:none!important}
 #rm{max-width:560px;margin:0 auto;padding:14px 16px 60px}
 #rm .now{text-align:center}#rm .now h2{font-size:30px}#rm .ans{font:800 28px "Baloo 2",sans-serif;letter-spacing:.08em;color:var(--grape)}
@@ -380,7 +383,7 @@ const longest=()=>Math.max(5,...NAMES.map(n=>n.length));
 let SECS=300, CODE="1514", KEY="classmatesGame.v1";
 const $=id=>document.getElementById(id);
 
-let S={level:"mix",mixI:0,turnMins:5,part:1,usedNames:[],usedMys:[],mys:0,mstep:"clue",mtry:0,spinLock:true,scores:{},done:[],used:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby",teacherUntil:0};
+let S={offNames:["Laila"],backNames:[],level:"mix",mixI:0,turnMins:5,part:1,usedNames:[],usedMys:[],mys:0,mstep:"clue",mtry:0,spinLock:true,scores:{},done:[],used:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby",teacherUntil:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.scores)S=Object.assign(S,s)}catch(e){}
 
 S.running=false;SECS=(S.turnMins||5)*60;
@@ -421,7 +424,8 @@ function spinTiles(box,finals,cb){
   const iv=setInterval(()=>{tiles.forEach((t,i)=>{if(t.classList.contains("spin"))t.textContent=rnd()});tick()},70);
   tiles.forEach((t,i)=>setTimeout(()=>{t.classList.remove("spin");t.classList.add("land");t.textContent=finals[i];tone(300+i*60,.1,"triangle",.07);if(++stopped===tiles.length){clearInterval(iv);cb&&cb()}},900+i*260));
 }
-const remaining=()=>NAMES.filter(n=>!S.done.includes(n)&&!(+(KICK||{})[String(n).toLowerCase()]>Date.now()));
+const isOff=n=>(S.offNames||[]).some(x=>low(x)===low(n));
+const remaining=()=>NAMES.filter(n=>!S.done.includes(n)&&!isOff(n)&&!(+(KICK||{})[String(n).toLowerCase()]>Date.now()));
 /* Part 3: "Can you decode the clues?" Short original mysteries. The player decodes a scrambled secret clue word, then picks who did it. */
 const MYSTERIES=[
  {t:"The Case of the Missing Cupcakes",s:"On Saturday morning, Aunt Rosa baked twelve vanilla cupcakes with pink sprinkles for the school bake sale. She set them on the kitchen counter to cool and went out to the garden. When she came back, three cupcakes were gone! Marcus was in the living room reading a comic book, and his hands were clean. Jamal was outside painting the fence white, and there was no pink on his paintbrush. Biscuit, the family dog, was napping by the back door, and Biscuit loves anything sweet. Next to the back door, Aunt Rosa found little round marks on the floor, each one dusted with pink sprinkles.",c:"pawprint",h:"the mark a dog's foot leaves",q:"Who ate the cupcakes?",ch:["Marcus","Jamal","Biscuit the dog"],a:2,why:"The little marks were pawprints covered in pink sprinkles, and they led to Biscuit, who loves sweets. Marcus had clean hands, and Jamal had no pink on his brush."},
@@ -487,6 +491,8 @@ function toES(t){
   if(m=t.match(/^(.+), you have been kicked out\./))return m[1].replace(/ and /," y ")+", te sacaron del juego. No puedes entrar al juego por el resto del día, y tienes que esperar a que el maestro Echols decida si te deja volver a entrar. Por favor, cierra tu Chromebook y ponla en tu casillero. Después, toma un libro y lee en silencio por tu cuenta. Si no sigues mis instrucciones, no podrás entrar a ninguna de las aplicaciones hasta nuevo aviso.";
   if(m=t.match(/^(.+), you have been allowed reentry\. Welcome back to the game!$/))return / and /.test(m[1])?m[1].replace(/ and /," y ")+", se les permite volver a entrar. ¡Bienvenidos de nuevo al juego!":m[1]+", se te permite volver a entrar. ¡Bienvenido de nuevo al juego!";
   if(m=t.match(/^(.+), your turn starts over\.$/))return m[1]+", tu turno empieza otra vez.";
+  if(m=t.match(/^(.+), you have been given permission to reenter the game\. Welcome back!$/))return / and /.test(m[1])?m[1].replace(/ and /," y ")+", tienen permiso para volver a entrar al juego. ¡Bienvenidos de nuevo!":m[1]+", tienes permiso para volver a entrar al juego. ¡Bienvenido de nuevo!";
+  if(m=t.match(/^(.+) is locked out\. Spinning again for the next person!$/))return m[1]+" no puede jugar. ¡Giramos otra vez para la siguiente persona!";
   if(m=t.match(/^(.+) is spinning the letters!$/))return "¡"+m[1]+" está girando las letras!";
   if(m=t.match(/^(.+), you are up!$/))return "¡"+m[1]+", te toca!";
   if(m=t.match(/^Yes! You spelled (.+)!$/))return "¡Sí! ¡Deletreaste "+m[1]+"!";
@@ -510,12 +516,12 @@ function pickLevel(){if(S.part!==1){S.lvlNow=null;return}const order=["e","m","h
 const PARTS={1:"Part 1: Describe a person",2:"Part 2: Can you spell your classmate's name?",3:"Part 3: Can you decode the clues?"};
 const DIR2="Part 2! Can you spell your classmate's name? The letters spin and stop on a classmate's name, all mixed up. Tap the letters in the right order to spell it. Press Clue and I will say the name out loud. Let us spin!";
 function setPart(n){S.part=n;S.usedNames=[];save();say(n===3?DIR3:n===2?DIR2:"Part 1! Unscramble words that describe a person.");if(S.phase==="playing")nextWord();else if(S.phase==="lobby")lobby();board();if($("drawer").classList.contains("open"))drawer()}
-function newGame(){const keep={teacherUntil:S.teacherUntil,spinLock:S.spinLock,part:S.part,level:S.level,turnMins:S.turnMins,es:S.es};S=Object.assign({scores:Object.fromEntries(NAMES.map(n=>[n,0])),done:[],used:[],usedNames:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby"},keep);paused=false;closeOv();save();say("New game! Let us spin!");lobby()}
+function newGame(){const keep={offNames:S.offNames,teacherUntil:S.teacherUntil,spinLock:S.spinLock,part:S.part,level:S.level,turnMins:S.turnMins,es:S.es};S=Object.assign({scores:Object.fromEntries(NAMES.map(n=>[n,0])),done:[],used:[],usedNames:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby"},keep);paused=false;closeOv();save();say("New game! Let us spin!");lobby()}
 
 /* scoreboard */
 function board(){
   const list=NAMES.slice().sort((a,b)=>S.scores[b]-S.scores[a]||a.localeCompare(b));
-  $("scores").innerHTML=list.map(n=>`<li class="${n===S.cur?"now":""} ${S.done.includes(n)?"done":""}"${+(KICK||{})[n.toLowerCase()]>Date.now()?' style="opacity:.55"':""}><span>${+(KICK||{})[n.toLowerCase()]>Date.now()?"🚪 ":""}${n}</span><b>${S.scores[n]}</b></li>`).join("");
+  $("scores").innerHTML=list.map(n=>`<li class="${n===S.cur?"now":""} ${S.done.includes(n)?"done":""}"${+(KICK||{})[n.toLowerCase()]>Date.now()||isOff(n)?' style="opacity:.55"':""}><span>${+(KICK||{})[n.toLowerCase()]>Date.now()?"🚪 ":""}${isOff(n)?"🔒 ":""}${n}</span><b>${S.scores[n]}</b></li>`).join("");
   $("left").textContent=`${remaining().length} classmates still to play · ${S.part===3?"Part 3: mystery clues":S.part===2?"Part 2: spelling classmates":freshWords().length+" words left in the bank"}`;
 }
 
@@ -544,15 +550,19 @@ function lobby(){
 const onProjector=()=>{try{return isBoard()||isT()||demoish()}catch(e){return false}};
 function spinRule(){if(onProjector())return;[["spinName","🔒 Spin on the big screen"],["again","🔒 Spin on the big screen"],["ovNext","🔒 The next spin is on the big screen"]].forEach(([id,t])=>{const b=$(id);if(b&&!b.disabled){b.disabled=true;b.textContent=t;b.title="Spinning happens on the projector screen"}});lockBtn()}
 setInterval(spinRule,400);
-function spinName(){if(!onProjector())return;
+const isOut=n=>isOff(n)||+(KICK||{})[low(n)]>Date.now();
+function spinName(again){if(!onProjector())return;
   const r=remaining();if(!r.length||S.phase==="spinning")return;
+  const outs=again===true?[]:NAMES.filter(n=>!S.done.includes(n)&&isOut(n)),pool=r.concat(outs);
   closeOv();if(!CAM.blob)camStop(true);CAM.msg="";S.phase="spinning";S.running=false;say("Spin! Who is next?");
-  const n=r[Math.random()*r.length|0];
+  const n=pool[Math.random()*pool.length|0];
   if(!$("namebox"))lobby();
   const box=$("namebox");
   box.innerHTML=[...n].map((c,i)=>`<div class="tile" style="background:${COLORS[i%8]}">?</div>`).join("");
   $("spinName")&&($("spinName").disabled=true);
-  spinTiles(box,[...n.toUpperCase()],()=>{ding();burst();say(n+", you are up!");S.cur=n;S.left=SECS;S.phase="ready";board();save();
+  spinTiles(box,[...n.toUpperCase()],()=>{if(isOut(n)){buzz();S.phase="lobby";box.insertAdjacentHTML("afterend",`<p class="msg" id="outmsg">🔒 <em>${n}</em> is locked out. Spinning again for the next person…</p>`);
+      say(n+" is locked out. Spinning again for the next person!");setTimeout(()=>{const m=$("outmsg");if(m)m.remove();spinName(true)},3500);return}
+    ding();burst();say(n+", you are up!");S.cur=n;S.left=SECS;S.phase="ready";board();save();
     setTimeout(()=>{$("stage").insertAdjacentHTML("beforeend",`<p class="msg"><em>${n}</em>, you're up! Ready?</p><div class="row"><button class="b-check" id="go">▶ Start my turn</button><button class="b-clear" id="again">Spin again</button></div>`);$("spinName")?.remove();$("go").onclick=startTurn;$("again").onclick=()=>{S.phase="lobby";spinName()}},500)});
 }
 function startTurn(){S.usedNames=[];S.turnStart=S.scores[S.cur]||0;{const m=S.turnMins||5;say(m===1?"One minute on the clock. Spin!":m+" minutes on the clock. Spin!")}S.phase="playing";S.running=true;S.left=S.left||SECS;nextWord();}
@@ -726,6 +736,9 @@ function drawer(){
    <button id="t27" style="width:100%;margin-bottom:8px;background:var(--grape);color:#fff">🖥 Open teacher controls in a separate window</button>
    <button id="t23" style="width:100%;margin-bottom:8px;background:#1b1b2f;color:#f5b301">▶ Play the demo (voice guide)</button>
    <button id="t19" style="width:100%;margin-bottom:8px;background:var(--sky);color:#fff">👀 Who’s in the game (who left)</button>
+   <p style="margin:6px 0 4px;font-weight:800">🔒 Locked names</p><p style="margin:0 0 4px;font-size:13px;color:var(--soft)">Locked names are left out of the spin and can’t play. Tap a name to lock or unlock it.</p>
+   <div class="row" style="justify-content:flex-start;gap:5px;margin:0 0 10px">${NAMES.map(n=>`<button data-off="${n}" style="font-size:14px;min-height:38px;padding:4px 10px;background:${isOff(n)?"#1b1b2f":"#e6ebef"};color:${isOff(n)?"#fff":"#1b1b2f"}">${isOff(n)?"🔒 ":""}${n}</button>`).join("")}</div>
+   ${(S.backNames||[]).length?`<button id="t29" style="width:100%;margin:0 0 10px;background:var(--lime)">📣 Announce: ${joinNames(S.backNames)} can come back in</button>`:""}
    <p style="margin:6px 0 4px;font-weight:800">🚪 Kick out a student</p>
    <p style="margin:0 0 4px;font-size:13px;color:var(--soft)">Tap one name or several.</p><div class="row" id="kpick" style="justify-content:flex-start;gap:5px;margin:0 0 8px">${NAMES.filter(n=>!(+KICK[n.toLowerCase()]>Date.now())).map(n=>`<button data-kn="${n}" style="font-size:14px;min-height:38px;padding:4px 10px;background:${kickPick.includes(n)?"var(--pink)":"#e6ebef"};color:${kickPick.includes(n)?"#fff":"#1b1b2f"}">${n}</button>`).join("")}</div>
    <label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:800;margin:0 0 6px"><input type="checkbox" id="kflash" ${kickFlash?"checked":""} style="width:22px;height:22px"> 📣 Also flash the message in red on their Chromebook (read aloud)</label>
@@ -764,6 +777,8 @@ function drawer(){
   $("t18").onclick=()=>saveGame(!gameLocked);$("t19").onclick=whoScreen;
   $("kflash").onchange=e=>{kickFlash=e.target.checked};
   $("t20").onclick=()=>kickOut(kickPick.slice(),"day");
+  if($("t29"))$("t29").onclick=()=>{const n=S.backNames.slice();S.backNames=[];save();say(joinNames(n)+", you have been given permission to reenter the game. Welcome back!");drawer()};
+  d.querySelectorAll("[data-off]").forEach(b=>b.onclick=()=>{const n=b.dataset.off;if(isOff(n)){S.offNames=(S.offNames||[]).filter(x=>low(x)!==low(n));S.backNames=(S.backNames||[]).filter(x=>low(x)!==low(n)).concat(n)}else{S.offNames=(S.offNames||[]).concat(n);S.backNames=(S.backNames||[]).filter(x=>low(x)!==low(n))}save();board();if(S.phase==="lobby")lobby();drawer()});
   d.querySelectorAll("[data-kn]").forEach(b=>b.onclick=()=>{const n=b.dataset.kn;kickPick=kickPick.includes(n)?kickPick.filter(x=>x!==n):kickPick.concat(n);drawer()});
   if($("t26"))$("t26").onclick=()=>letBack(Object.keys(KICK).filter(k=>k!=="*"&&+KICK[k]>Date.now()));
   d.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>letBack(b.dataset.back));
@@ -799,7 +814,7 @@ tLabel();
 
 /* keyboard typing */
 addEventListener("keydown",e=>{
-  if(S.phase!=="playing"||e.target.tagName==="INPUT")return;
+  if($("ctlr")||S.phase!=="playing"||e.target.tagName==="INPUT")return;
   if(e.key==="Enter")return check();
   if(e.key==="Backspace"){S.picked.pop();return draw()}
   const k=e.key.toUpperCase();if(!/^[A-Z]$/.test(k))return;
@@ -856,6 +871,77 @@ function camDraw(){
 }
 setInterval(()=>{const want=(S.phase==="playing"||S.phase==="timeup"||CAM.blob)&&S.cur;if(!!want!==$("cam").classList.contains("show")||recOff()&&(CAM.stream||CAM.blob))camDraw()},1000);
 
+/* 📱 Chromebook controller: when the game is on the projector (the teacher's signed-in computer), students' Chromebooks connect to it.
+   The player whose turn it is taps or types the letters on their own Chromebook and they show on the big screen;
+   everyone else's Chromebook says whose turn it is. Uses PeerJS (/shared/peerjs.min.js), like the live games. */
+const CM_HOST="echols-room2-classmates-game";
+const PO=()=>Object.assign({debug:0},window.PEER_OPTS||{});
+function loadPeerLib(cb){if(window.Peer)return cb();let s=document.querySelector('script[src*="/shared/peerjs.min.js"]');if(!s){s=document.createElement("script");s.src="/shared/peerjs.min.js";document.head.appendChild(s)}s.addEventListener("load",()=>cb());setTimeout(()=>{if(window.Peer)cb()},2000)}
+const hsh=t=>{let x=5381;for(const c of String(t))x=((x*33)^c.charCodeAt(0))>>>0;return x.toString(36)};
+const low=n=>String(n||"").trim().split(/\s+/)[0].toLowerCase();
+/* ---- the big screen ---- */
+const HOSTC={peer:null,conns:[],tried:0};
+function hostState(){const m3=S.part===3&&S.mstep!=="clue"&&S.word?MYSTERIES[S.mys]:null;
+  return {t:"st",cur:S.cur||"",phase:S.phase,part:S.part,scr:S.scr||"",picked:S.picked||[],n:S.word?S.word[0].length:0,
+    msg:$("msg")?$("msg").textContent:"",h:S.word&&!(S.part===3&&S.mstep!=="clue")?hsh(S.word[0].toUpperCase()):"",clock:$("clock")?$("clock").textContent:"",spin:!!document.querySelector("#tiles .spin"),running:!!S.running,paused:!!paused,
+    who:m3?{q:m3.q,ch:m3.ch}:null,story:S.part===3&&S.word?MYSTERIES[S.mys].t:"",kicked:Object.keys(KICK||{}).filter(k=>+KICK[k]>Date.now()),off:(S.offNames||[]).map(low)}}
+function hostStart(){if(HOSTC.peer||REMOTE||demoish()||!(isT()||isBoard()))return;HOSTC.tried++;
+  loadPeerLib(()=>{if(!window.Peer||HOSTC.peer)return;try{const p=new Peer(CM_HOST,PO());HOSTC.peer=p;
+    p.on("connection",c=>{c.on("open",()=>{HOSTC.conns.push(c);try{c.send(hostState())}catch(e){}});c.on("data",d=>hostGot(c,d));c.on("close",()=>{HOSTC.conns=HOSTC.conns.filter(x=>x!==c)})});
+    p.on("error",e=>{if(e&&e.type==="unavailable-id"){try{p.destroy()}catch(x){}HOSTC.peer=null;return}});
+    p.on("disconnected",()=>{try{p.reconnect()}catch(e){}})}catch(e){HOSTC.peer=null}})}
+function hostGot(c,d){if(!d)return;const from=low(c.metadata&&c.metadata.name);if(!from||from!==low(S.cur))return;
+  if(d.t==="spinnext"){if(S.phase==="timeup"&&$("ovNext"))$("ovNext").click();return}
+  if(S.phase!=="playing")return;
+  if(d.t==="pick")pick(+d.i);
+  else if(d.t==="unpick"){if(S.picked[+d.s]!=null){S.picked.splice(+d.s,1);draw()}}
+  else if(d.t==="clear"){S.picked=[];draw()}
+  else if(d.t==="check")check();
+  else if(d.t==="clue"){const b=$("clue");if(b)b.click()}
+  else if(d.t==="choice"){const b=document.querySelector(`#choices .ch[data-c="${+d.c}"]`);if(b&&!b.disabled)b.click()}}
+setInterval(()=>{if(!HOSTC.peer&&Date.now()>(HOSTC.next||0)){HOSTC.next=Date.now()+5000;hostStart()}if(HOSTC.conns.length){const s=hostState();HOSTC.conns.forEach(c=>{try{c.open&&c.send(s)}catch(e){}})}},400);
+/* ---- a student's Chromebook ---- */
+const CL={peer:null,conn:null,st:null,busy:false};
+function clientStart(){if(REMOTE||demoish()||onProjector()||!myName||CL.busy||(CL.conn&&CL.conn.open))return;CL.busy=true;
+  loadPeerLib(()=>{if(!window.Peer){CL.busy=false;return}try{
+    if(!CL.peer||CL.peer.destroyed||CL.peer.disconnected){try{CL.peer&&CL.peer.destroy()}catch(e){}CL.peer=new Peer(PO());CL.peer.on("error",()=>{CL.busy=false});CL.peer.on("open",dial);return}
+    if(CL.peer.open)dial();else CL.busy=false}catch(e){CL.busy=false}})}
+function dial(){try{const c=CL.peer.connect(CM_HOST,{reliable:true,metadata:{name:myName}});const give=setTimeout(()=>{CL.busy=false;try{c.close()}catch(e){}},8000);
+  c.on("open",()=>{clearTimeout(give);CL.conn=c;CL.busy=false});c.on("data",d=>{if(d&&d.t==="st"){CL.st=d;ctlDraw()}});c.on("close",()=>{if(CL.conn===c){CL.conn=null;CL.st=null;ctlDraw()}});c.on("error",()=>{CL.busy=false})}catch(e){CL.busy=false}}
+setInterval(()=>{clientStart()},5000);setTimeout(clientStart,2500);
+function csend(m){try{CL.conn&&CL.conn.open&&CL.conn.send(m)}catch(e){}}
+let ctlLast="",LP=[],LPkey="",LPgot=0,LPdone=false;
+function lpCheck(s){if(LP.length!==s.n)return;const g=LP.map(i=>s.scr[i]).join("");if(hsh(g)===s.h){if(!LPdone){LPdone=true;LPgot++;tone(880,.15,"triangle",.07)}}else{LP=[];tone(160,.2,"sawtooth",.05)}ctlLast="";ctlDraw()}
+function ctlDraw(){let o=$("ctlr");const s=CL.st;
+  if(!s){if(o)o.remove();ctlLast="";return}
+  if(!o){o=document.createElement("div");o.id="ctlr";document.body.appendChild(o);
+    o.addEventListener("click",e=>{const t=e.target.closest("[data-ci],[data-cs],[data-cc],[data-lp],[data-ls],#l-clear,#c-check,#c-clear,#c-clue,#c-spinnext");if(!t)return;
+      if(t.dataset.lp!=null){const i=+t.dataset.lp;if(!LPdone&&!LP.includes(i)&&LP.length<CL.st.n){LP.push(i);ctlLast="";ctlDraw();lpCheck(CL.st)}return}
+      if(t.dataset.ls!=null){if(!LPdone){LP.splice(+t.dataset.ls,1);ctlLast="";ctlDraw()}return}
+      if(t.id==="l-clear"){if(!LPdone){LP=[];ctlLast="";ctlDraw()}return}
+      if(t.dataset.ci!=null)csend({t:"pick",i:+t.dataset.ci});else if(t.dataset.cs!=null)csend({t:"unpick",s:+t.dataset.cs});else if(t.dataset.cc!=null)csend({t:"choice",c:+t.dataset.cc});
+      else csend({t:t.id.slice(2)})})}
+  const mine=low(s.cur)&&low(s.cur)===low(myName),play=s.phase==="playing";
+  let html;
+  if(mine&&s.phase==="timeup")html=`<h2>⏰ Time’s up!</h2><p class="cm">Great job, ${s.cur}! Now you get to pick who goes next.</p><div class="row"><button class="b-spin" id="c-spinnext" style="font-size:24px;padding:16px 30px">🎰 Spin for the next player</button></div>`;
+  else if((s.off||[]).includes(low(myName)))html=`<h2>🔒 Your name is locked</h2><p class="cm">Mr. Echols has locked your name in this game. He will unlock it when you can play.</p>`;
+  else if(mine&&play&&s.who)html=`<h2>🔎 ${s.story}</h2><p class="cm">${s.who.q}</p><div class="row">${s.who.ch.map((c,i)=>`<button class="ch" data-cc="${i}" style="background:${COLORS[(i*2+1)%8]};color:#fff;font-size:20px">${c}</button>`).join("")}</div>`;
+  else if(mine&&play)html=`<p class="cm">⏱ ${s.clock} · It’s your turn! ${s.paused?"(paused)":""}</p>${s.story?`<p class="cm">🔎 ${s.story} — read it on the big screen</p>`:""}
+    <div class="tiles">${[...s.scr].map((c,i)=>`<button class="tile${s.picked.includes(i)?" used":""}" data-ci="${i}" style="background:${COLORS[i%8]}" ${s.spin||!s.running?"disabled":""}>${s.spin?"?":c}</button>`).join("")}</div>
+    <div class="slots">${Array.from({length:s.n},(_,i)=>`<div class="slot${s.picked[i]!=null?" filled":""}" data-cs="${i}">${s.picked[i]!=null?s.scr[s.picked[i]]:""}</div>`).join("")}</div>
+    <p class="cm">${s.msg||""}</p><div class="row"><button class="b-check" id="c-check">✔ Check</button><button class="b-clue" id="c-clue">💡 Clue</button><button class="b-clear" id="c-clear">↺ Clear</button></div>`;
+  else if(play&&s.h&&s.n){const key=s.scr+"|"+s.h;if(key!==LPkey){LPkey=key;LP=[];LPdone=false}
+    html=`<p class="cm">🎮 Play along! It’s <b>${s.cur}</b>’s turn on the big screen. Can you unscramble it too?</p>
+    <div class="tiles">${[...s.scr].map((c,i)=>`<button class="tile${LP.includes(i)?" used":""}" data-lp="${i}" style="background:${COLORS[i%8]}" ${s.spin?"disabled":""}>${s.spin?"?":c}</button>`).join("")}</div>
+    <div class="slots${LPdone?" win":""}">${Array.from({length:s.n},(_,i)=>`<div class="slot${LP[i]!=null?" filled":""}" data-ls="${i}">${LP[i]!=null?s.scr[LP[i]]:""}</div>`).join("")}</div>
+    <p class="cm">${LPdone?"✅ You got it! Keep it secret until "+s.cur+" finds it!":"Tap the letters in order."} · Words you solved: ${LPgot}</p><div class="row"><button class="b-clear" id="l-clear">↺ Clear</button></div>`}
+  else html=`<h2>👀 Watch the big screen</h2><p class="cm">${s.cur&&play?`It’s <b>${s.cur}</b>’s turn.`:s.phase==="spinning"?"Spinning for the next player…":"Waiting for the next player."}</p><p style="color:var(--soft)">When it’s your turn, your letters show up here.</p>`;
+  if(html!==ctlLast){o.innerHTML=`<div class="card">${html}</div>`;ctlLast=html}}
+addEventListener("keydown",e=>{const s=CL.st;if(!s||!$("ctlr")||s.phase!=="playing"||e.target.tagName==="INPUT")return;
+  if(low(s.cur)!==low(myName)){if(!s.h||LPdone)return;if(e.key==="Backspace"){LP.pop();ctlLast="";ctlDraw();return}const k=e.key.toUpperCase();if(!/^[A-Z]$/.test(k))return;const i=[...s.scr].findIndex((c,j)=>c===k&&!LP.includes(j));if(i>-1){LP.push(i);ctlLast="";ctlDraw();lpCheck(s)}return}
+  if(e.key==="Enter"){csend({t:"check"});return}if(e.key==="Backspace"){if(s.picked.length)csend({t:"unpick",s:s.picked.length-1});return}
+  const k=e.key.toUpperCase();if(!/^[A-Z]$/.test(k))return;const i=[...s.scr].findIndex((c,j)=>c===k&&!s.picked.includes(j));if(i>-1)csend({t:"pick",i})},true);
+
 /* boot: load the class list, then resume a turn in progress or start in the lobby */
 const tidy=n=>String(n||"").trim().split(/\s+/)[0].replace(/^./,c=>c.toUpperCase());
 function boot(){
@@ -881,7 +967,7 @@ function remoteInit(){document.body.classList.add("remote");document.title="Teac
     if(m.html!=null&&(document.activeElement||{}).type!=="range")$("rmd").innerHTML=m.html};
   $("rmd").addEventListener("click",e=>{const b=e.target.closest("button,input[type=checkbox]");if(!b)return;
     if(b.id==="t19"){e.preventDefault();whoScreen();return}
-    let sel=b.id?"#"+b.id:null;if(!sel)for(const a of["data-kn","data-min","data-lvl","data-back"])if(b.hasAttribute(a)){sel=`[${a}="${b.getAttribute(a)}"]`;break}
+    let sel=b.id?"#"+b.id:null;if(!sel)for(const a of["data-kn","data-min","data-lvl","data-back","data-off"])if(b.hasAttribute(a)){sel=`[${a}="${b.getAttribute(a)}"]`;break}
     if(sel){if(b.type==="checkbox")e.preventDefault();tap(sel)}});
   $("rmd").addEventListener("input",e=>{if(e.target.id==="nwsens")tap("#nwsens",e.target.value)});
   RCH.postMessage({t:"hello"});setInterval(()=>{if(!$("rmd").innerHTML)RCH.postMessage({t:"hello"})},1500)}
