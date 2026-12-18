@@ -1,5 +1,18 @@
 /* Spanish narration for every demo: English line -> Spanish line. Lines not listed here play in English. */
 window.ECDemoES={
+"How Well Do You Know Your Classmates? A spinning word game for the whole class, with a voice in English and Spanish.": "¿Qué tan bien conoces a tus compañeros de clase? Un juego de palabras que gira, para toda la clase, con una voz en inglés y en español.",
+"Press Start. The title spins, and the voice says the name of the game and reads the directions.": "Oprime Empezar. El título gira, y la voz dice el nombre del juego y lee las instrucciones.",
+"The scoreboard lists the class. These are sample names, not real students.": "El marcador muestra la clase. Estos son nombres de ejemplo, no estudiantes reales.",
+"Spin for a player. The letters spin and stop on the next student's name.": "Gira para escoger a un jugador. Las letras giran y se detienen en el nombre del siguiente estudiante.",
+"That student gets five minutes on the clock.": "Ese estudiante tiene cinco minutos.",
+"The letters spin and stop on a scrambled word that describes a person, like zany, plucky or curious.": "Las letras giran y se detienen en una palabra revuelta que describe a una persona, como zany, plucky o curious.",
+"Tap the letters in order to spell the word. A right answer gets a point, confetti, and the word's meaning.": "Toca las letras en orden para formar la palabra. Una respuesta correcta gana un punto, confeti y el significado de la palabra.",
+"Stuck? Clue gives a hint.": "¿No sabes? Pista te da una ayuda.",
+"The Spin letters button stays locked until the teacher unlocks it in Control Center.": "El botón para girar las letras queda bloqueado hasta que el maestro lo desbloquea en el Centro de control.",
+"Part 2: Can you spell your classmate's name? Classmates' names come up scrambled, and Clue says the name out loud.": "Parte 2: ¿Puedes deletrear el nombre de tu compañero? Los nombres salen revueltos, y Pista dice el nombre en voz alta.",
+"Part 3: Can you decode the clues? Students read an original mystery story, unscramble the secret clue word, then decide who did it.": "Parte 3: ¿Puedes descifrar las pistas? Los estudiantes leen un misterio original, ordenan la palabra secreta de la pista y luego deciden quién lo hizo.",
+"Read to me reads the whole mystery out loud, in English and then in Spanish.": "Léemelo lee todo el misterio en voz alta, en inglés y luego en español.",
+"When time runs out, a buzzer rings, and the letters spin to pick the next player. Students can also video record their turn and send it to the teacher.": "Cuando se acaba el tiempo, suena un timbre y las letras giran para escoger al siguiente jugador. Los estudiantes también pueden grabar su turno en video y enviárselo al maestro.",
 "The Weekly Behavior Log is a classroom clipboard for tracking behavior, one tap at a time.": "El Registro semanal de conducta es una tablilla para la clase que registra la conducta con un solo toque.",
 "Start by adding your roster. These are sample names.": "Empieza agregando tu lista de clase. Estos son nombres de ejemplo.",
 "Tap a student.": "Toca a un estudiante.",

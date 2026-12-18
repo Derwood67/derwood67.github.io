@@ -290,6 +290,7 @@ const GALLERY = [
   ["Math","Multiply & Divide Showdown","Live multiplication and division game for grades 4 and 5 (NCDPI): students join on Chromebooks with a game code and a crazy name, then race the clock or pick cards on a flip-card board while the teacher runs it from a dashboard.","multiply-divide-showdown/",true],
   ["Literacy","Canyon to Reef Expedition","Live team game for grades 4 and 5: partners pass coded directions (backwards and up-and-down) through a Grand Canyon maze, fix misspelled words, and climb out of a math and science pit to reach the Great Barrier Reef. The teacher controls the maze from a dashboard.","canyon-reef/",true],
   ["Review","Q3 Preview Rally","Live game-show preview of third-quarter math, ELA and science for grades 4 and 5 (NC standards): students join on Chromebooks with a game code, tap colored answers and race up a leaderboard.","q3-preview-rally/",true],
+  ["Literacy","How Well Do You Know Your Classmates?","A spinning word game in three parts: unscramble wild words that describe a person, spell classmates’ names, and decode clues in original mystery stories. The voice speaks English and Spanish.","classmates/",true],
   ["Literacy","Phonics Practice & Sprint","Phonics practice followed by timed one-minute sprints.","phonics-sprint/"],
   ["Literacy","Phonics Voice Sprint","Phonics practice that students read aloud.","phonics-voice/"],
   ["Literacy","Fluency Sprints","Short timed readings that build reading fluency.","fluency-sprints/"],

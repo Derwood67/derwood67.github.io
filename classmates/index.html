@@ -324,8 +324,8 @@ main{max-width:1240px;margin:0 auto;padding:12px 16px 120px;display:grid;grid-te
 </main>
 
 <style>
-.tbtn{position:fixed;left:16px;bottom:16px;background:#1b1b2f;color:#fff;z-index:5}
-.drawer{position:fixed;left:16px;bottom:80px;width:min(360px,calc(100vw - 32px));z-index:6;display:none}
+.tbtn{position:fixed;left:16px;bottom:78px;background:#1b1b2f;color:#fff;z-index:5}
+.drawer{max-height:calc(100vh - 170px);overflow:auto;position:fixed;left:16px;bottom:140px;width:min(360px,calc(100vw - 32px));z-index:6;display:none}
 .drawer.open{display:block}
 .drawer h3{font-size:24px;margin-bottom:8px}
 .drawer .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -366,13 +366,13 @@ let NAMES=[];
 const WORDS=[["zany","silly in a wild, wacky way"],["spunky","full of courage and energy"],["bubbly","happy, cheerful and full of fizz"],["goofy","silly and makes people laugh"],["quirky","a little unusual in a fun way"],["jolly","happy and full of good cheer"],["witty","quick with clever, funny ideas"],["peppy","full of pep and energy"],["snazzy","stylish and flashy"],["gutsy","brave enough to try hard things"],["feisty","lively and ready to stand up for themselves"],["plucky","brave even when things are tough"],["chipper","cheerful and bright"],["jazzy","bright, bold and full of style"],["kooky","wonderfully strange and silly"],["wacky","funny in a crazy way"],["zesty","full of flavor and excitement"],["loopy","silly and a little bit dizzy"],["giggly","laughs a lot"],["bouncy","full of springy energy"],["groovy","cool and fun to be around"],["funky","cool in an unusual way"],["brainy","very smart"],["daring","willing to take bold chances"],["fearless","not afraid"],["curious","always wants to learn and explore"],["cheerful","happy and positive"],["dazzling","so amazing it shines"],["sparkly","bright and full of sparkle"],["clever","smart and quick thinking"],["loyal","sticks by their friends"],["honest","tells the truth"],["dreamy","full of big daydreams"],["sunny","bright and happy like sunshine"],["breezy","calm, easy and relaxed"],["spirited","full of energy and heart"],["lively","active and full of life"],["merry","joyful and happy"],["perky","awake, alert and cheerful"],["frisky","playful and full of energy"],["nutty","silly in a lovable way"],["bold","confident and brave"],["chatty","loves to talk"],["gabby","talks a whole lot"],["fidgety","can't sit still"],["mischievous","playfully up to tricks"],["rambunctious","wild, noisy and full of energy"],["flamboyant","bold, colorful and showy"],["boisterous","loud, lively and full of fun"],["whimsical","playful and full of fun ideas"],["zippy","fast and full of zip"],["spiffy","neat and looking sharp"],["dapper","dressed nicely and looking sharp"],["nimble","quick and light on their feet"],["gallant","brave and kind to others"],["valiant","very brave"],["jubilant","bursting with joy"],["radiant","glowing with happiness"],["wiggly","moves and wiggles a lot"],["rowdy","noisy and full of energy"],["cheeky","playfully bold and a little sassy"],["gleeful","full of happy delight"],["zealous","super excited about something"],["eccentric","unusual in a fun, one-of-a-kind way"],["brilliant","extremely smart or talented"],["creative","full of new ideas"],["generous","loves to share"],["thoughtful","thinks about others' feelings"],["patient","can wait calmly"],["energetic","full of energy"],["adventurous","loves trying new things"],["courageous","very brave"],["hilarious","super funny"],["imaginative","has a big imagination"],["outgoing","friendly and loves meeting people"],["bashful","a little shy"],["polite","uses good manners"],["humble","doesn't brag"],["jovial","friendly and full of good humor"],["spontaneous","does things on the spot"],["dynamic","full of energy and change"],["gregarious","loves being with groups of people"],["vivacious","lively and full of spirit"],["tenacious","never gives up"],["resourceful","good at finding ways to solve problems"],["charming","pleasant and easy to like"],["friendly","kind and nice to be around"],["helpful","likes to help others"],["playful","loves to play and have fun"],["sporty","loves sports and games"],["artsy","loves art and making things"],["snappy","quick and sharp"],["dashing","stylish and full of flair"],["kindhearted","has a very kind heart"],["upbeat","positive and cheerful"],["lighthearted","carefree and cheerful"],["determined","sets a goal and sticks to it"],["confident","believes in themselves"],["inventive","good at making up new things"],["fabulous","wonderfully amazing"]];
 const COLORS=["#ff3d7f","#ff8c42","#3aa0ff","#8f5cff","#00b37e","#f2b705","#ef476f","#118ab2"];
 const longest=()=>Math.max(5,...NAMES.map(n=>n.length));
-const SECS=300, CODE="1514", KEY="classmatesGame.v1";
+let SECS=300, CODE="1514", KEY="classmatesGame.v1";
 const $=id=>document.getElementById(id);
 
-let S={part:1,usedNames:[],usedMys:[],mys:0,mstep:"clue",mtry:0,spinLock:true,scores:{},done:[],used:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby",teacherUntil:0};
+let S={turnMins:5,part:1,usedNames:[],usedMys:[],mys:0,mstep:"clue",mtry:0,spinLock:true,scores:{},done:[],used:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby",teacherUntil:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.scores)S=Object.assign(S,s)}catch(e){}
 
-S.running=false;
+S.running=false;SECS=(S.turnMins||5)*60;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>S);
 
@@ -388,8 +388,8 @@ const ding=()=>[660,880,1320].forEach((f,i)=>setTimeout(()=>tone(f,.18,"triangle
 const buzz=()=>tone(140,.3,"sawtooth",.06);
 const bigBuzz=()=>{for(let i=0;i<6;i++)setTimeout(()=>{tone(110,.14,"square",.09);tone(116,.14,"sawtooth",.06)},i*130)};
 let voiceOn=true;
-function say(t,queue){if(!voiceOn||!window.speechSynthesis)return;try{if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=1;u.pitch=1.15;speechSynthesis.speak(u);if(S.es!==false&&typeof toES==="function"){const e=toES(t);if(e){const v=new SpeechSynthesisUtterance(e);v.lang="es-US";if(esVoice)v.voice=esVoice;v.rate=.95;v.pitch=1.15;speechSynthesis.speak(v)}}}catch(e){}}
-const DIRECTIONS="Welcome to How Well Do You Know Your Classmates! First, we spin to pick a player. When it is your turn, you get five minutes. The letters spin and stop on a scrambled word that describes a person. Tap the letters in the right order, then press Check. Stuck? Press Clue. Get as many words as you can before the buzzer. Ready? Let us spin!";
+function say(t,queue){if(!voiceOn||!window.speechSynthesis||window.ECDemoRunning)return;try{if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=1;u.pitch=1.15;speechSynthesis.speak(u);if(S.es!==false&&typeof toES==="function"){const e=toES(t);if(e){const v=new SpeechSynthesisUtterance(e);v.lang="es-US";if(esVoice)v.voice=esVoice;v.rate=.95;v.pitch=1.15;speechSynthesis.speak(v)}}}catch(e){}}
+const DIRECTIONS="Welcome to How Well Do You Know Your Classmates! First, we spin to pick a player. When it is your turn, the clock starts. The letters spin and stop on a scrambled word that describes a person. Tap the letters in the right order, then press Check. Stuck? Press Clue. Get as many words as you can before the buzzer. Ready? Let us spin!";
 const horn=()=>[523,415,330].forEach((f,i)=>setTimeout(()=>tone(f,.35,"sawtooth",.07),i*260));
 
 /* helpers */
@@ -434,14 +434,14 @@ function bindWho(){const m=MYSTERIES[S.mys];
 const ES_FIXED={
  "How Well Do You Know Your Classmates?":"¿Qué tan bien conoces a tus compañeros de clase?",
  "Spin! Who is next?":"¡A girar! ¿Quién sigue?",
- "Five minutes on the clock. Spin!":"Tienes cinco minutos. ¡A girar!",
+ "One minute on the clock. Spin!":"Tienes un minuto. ¡A girar!","2 minutes on the clock. Spin!":"Tienes dos minutos. ¡A girar!","3 minutes on the clock. Spin!":"Tienes tres minutos. ¡A girar!","4 minutes on the clock. Spin!":"Tienes cuatro minutos. ¡A girar!","5 minutes on the clock. Spin!":"Tienes cinco minutos. ¡A girar!",
  "Spin!":"¡A girar!",
  "I think you are weird. NEXT!":"Creo que eres raro. ¡SIGUIENTE!",
  "New game! Let us spin!":"¡Juego nuevo! ¡A girar!",
  "Not quite. Look at the clues again.":"Casi. Mira las pistas otra vez.",
  "Part 1! Unscramble words that describe a person.":"¡Parte 1! Ordena las letras para formar palabras que describen a una persona."
 };
-const ES_DIR="¡Bienvenidos a Qué tan bien conoces a tus compañeros de clase! Primero, giramos para escoger a un jugador. Cuando sea tu turno, tienes cinco minutos. Las letras giran y se detienen en una palabra revuelta que describe a una persona. Toca las letras en el orden correcto y luego oprime Revisar. ¿No sabes? Oprime Pista. Forma todas las palabras que puedas antes del timbre. ¿Listos? ¡A girar!";
+const ES_DIR="¡Bienvenidos a Qué tan bien conoces a tus compañeros de clase! Primero, giramos para escoger a un jugador. Cuando sea tu turno, empieza el reloj. Las letras giran y se detienen en una palabra revuelta que describe a una persona. Toca las letras en el orden correcto y luego oprime Revisar. ¿No sabes? Oprime Pista. Forma todas las palabras que puedas antes del timbre. ¿Listos? ¡A girar!";
 const ES_DIR2="¡Parte 2! ¿Puedes deletrear el nombre de tu compañero? Las letras giran y se detienen en el nombre de un compañero, todo revuelto. Toca las letras en el orden correcto para deletrearlo. Oprime Pista y yo diré el nombre en voz alta. ¡A girar!";
 const ES_DIR3="¡Parte 3! ¿Puedes descifrar las pistas? Lee el misterio, u oprime Léemelo y yo te lo leo. Primero, ordena la palabra secreta de la pista. Después, usa las pistas para descubrir quién lo hizo. ¡Vamos a resolver misterios!";
 const ES_DEF={zany:"tonto de una manera loca y divertida",spunky:"lleno de valor y energía",bubbly:"feliz, alegre y lleno de chispa",goofy:"tonto y hace reír a la gente",quirky:"un poco diferente, de una manera divertida",jolly:"feliz y de muy buen humor",witty:"rápido con ideas listas y chistosas",peppy:"lleno de ánimo y energía",snazzy:"elegante y llamativo",gutsy:"tan valiente que intenta cosas difíciles",feisty:"animado y listo para defenderse",plucky:"valiente aun cuando las cosas son difíciles",chipper:"alegre y animado",jazzy:"brillante, atrevido y con mucho estilo",kooky:"maravillosamente extraño y tonto",wacky:"chistoso de una manera loca",zesty:"lleno de sabor y emoción",loopy:"tonto y un poco mareado",giggly:"se ríe mucho",bouncy:"lleno de energía, como un resorte",groovy:"chévere y divertido",funky:"chévere de una manera diferente",brainy:"muy inteligente",daring:"dispuesto a tomar riesgos",fearless:"no tiene miedo",curious:"siempre quiere aprender y explorar",cheerful:"feliz y positivo",dazzling:"tan increíble que brilla",sparkly:"brillante y lleno de chispa",clever:"listo y piensa rápido",loyal:"apoya siempre a sus amigos",honest:"dice la verdad",dreamy:"lleno de grandes sueños",sunny:"alegre y feliz como el sol",breezy:"tranquilo y relajado",spirited:"lleno de energía y corazón",lively:"activo y lleno de vida",merry:"alegre y feliz",perky:"despierto, atento y alegre",frisky:"juguetón y lleno de energía",nutty:"tonto de una manera adorable",bold:"seguro de sí mismo y valiente",chatty:"le encanta hablar",gabby:"habla muchísimo",fidgety:"no se puede quedar quieto",mischievous:"travieso y bromista",rambunctious:"alborotado, ruidoso y lleno de energía",flamboyant:"atrevido, colorido y llamativo",boisterous:"ruidoso, animado y divertido",whimsical:"juguetón y lleno de ideas divertidas",zippy:"rápido y lleno de energía",spiffy:"arreglado y elegante",dapper:"bien vestido y elegante",nimble:"rápido y ágil",gallant:"valiente y amable con los demás",valiant:"muy valiente",jubilant:"lleno de alegría",radiant:"brilla de felicidad",wiggly:"se mueve mucho",rowdy:"ruidoso y lleno de energía",cheeky:"atrevido y un poco descarado, en broma",gleeful:"lleno de alegría",zealous:"súper entusiasmado con algo",eccentric:"diferente, único y divertido",brilliant:"muy inteligente o talentoso",creative:"lleno de ideas nuevas",generous:"le encanta compartir",thoughtful:"piensa en los sentimientos de los demás",patient:"sabe esperar con calma",energetic:"lleno de energía",adventurous:"le encanta probar cosas nuevas",courageous:"muy valiente",hilarious:"súper chistoso",imaginative:"tiene mucha imaginación",outgoing:"amigable y le encanta conocer gente",bashful:"un poco tímido",polite:"tiene buenos modales",humble:"no presume",jovial:"amigable y de buen humor",spontaneous:"hace las cosas en el momento",dynamic:"lleno de energía y cambio",gregarious:"le encanta estar en grupo",vivacious:"animado y lleno de vida",tenacious:"nunca se rinde",resourceful:"sabe encontrar maneras de resolver problemas",charming:"agradable y fácil de querer",friendly:"amable y agradable",helpful:"le gusta ayudar a los demás",playful:"le encanta jugar y divertirse",sporty:"le encantan los deportes",artsy:"le encanta el arte y hacer cosas",snappy:"rápido y listo",dashing:"elegante y con mucho estilo",kindhearted:"tiene un corazón muy bueno",upbeat:"positivo y alegre",lighthearted:"despreocupado y alegre",determined:"se pone una meta y la cumple",confident:"cree en sí mismo",inventive:"bueno para inventar cosas nuevas",fabulous:"maravilloso"};
@@ -499,7 +499,7 @@ function introScreen(){$("ovcard").innerHTML=`<h2 style="color:var(--grape)">Rea
 function lobby(){
   if(!introDone&&S.phase!=="spinning"){introDone=true;setTimeout(introScreen,50)}
   S.phase="lobby";const r=remaining();
-  $("stage").innerHTML=r.length?`<div class="intro"><p class="pts" style="display:inline-block;margin:0 0 6px;background:${S.part===3?"var(--orange)":S.part===2?"var(--sun)":"var(--lime)"}">${PARTS[S.part]}</p><h2>Who's on the hot seat?</h2><p>Spin the letters to pick the next player. Each player gets 5 minutes to unscramble as many words as they can.</p></div>
+  $("stage").innerHTML=r.length?`<div class="intro"><p class="pts" style="display:inline-block;margin:0 0 6px;background:${S.part===3?"var(--orange)":S.part===2?"var(--sun)":"var(--lime)"}">${PARTS[S.part]}</p><h2>Who's on the hot seat?</h2><p>Spin the letters to pick the next player. Each player gets ${S.turnMins||5} minute${(S.turnMins||5)===1?"":"s"} to unscramble as many words as they can.</p></div>
   <div class="namebox" id="namebox">${"?".repeat(longest()).split("").map((c,i)=>`<div class="tile" style="background:${COLORS[i%8]}">${c}</div>`).join("")}</div>
   <div class="row"><button class="b-spin" id="spinName">🎰 Spin for a player!</button><button class="b-clue" id="dirs">🔊 Directions</button></div>`
   :`<div class="intro"><h2>Everyone has played! 🎉</h2><p>Check the scoreboard for our word champions.</p>${isT()?`<div class="row"><button class="b-spin" id="ng">♻ Start a new game</button></div>`:""}</div>`;
@@ -516,9 +516,9 @@ function spinName(){
   box.innerHTML=[...n].map((c,i)=>`<div class="tile" style="background:${COLORS[i%8]}">?</div>`).join("");
   $("spinName")&&($("spinName").disabled=true);
   spinTiles(box,[...n.toUpperCase()],()=>{ding();burst();say(n+", you are up!");S.cur=n;S.left=SECS;S.phase="ready";board();save();
-    setTimeout(()=>{$("stage").insertAdjacentHTML("beforeend",`<p class="msg"><em>${n}</em>, you're up! Ready?</p><div class="row"><button class="b-check" id="go">▶ Start my 5 minutes</button><button class="b-clear" id="again">Spin again</button></div>`);$("spinName")?.remove();$("go").onclick=startTurn;$("again").onclick=()=>{S.phase="lobby";spinName()}},500)});
+    setTimeout(()=>{$("stage").insertAdjacentHTML("beforeend",`<p class="msg"><em>${n}</em>, you're up! Ready?</p><div class="row"><button class="b-check" id="go">▶ Start my turn</button><button class="b-clear" id="again">Spin again</button></div>`);$("spinName")?.remove();$("go").onclick=startTurn;$("again").onclick=()=>{S.phase="lobby";spinName()}},500)});
 }
-function startTurn(){S.usedNames=[];say("Five minutes on the clock. Spin!");S.phase="playing";S.running=true;S.left=S.left||SECS;nextWord();}
+function startTurn(){S.usedNames=[];{const m=S.turnMins||5;say(m===1?"One minute on the clock. Spin!":m+" minutes on the clock. Spin!")}S.phase="playing";S.running=true;S.left=S.left||SECS;nextWord();}
 function play(){
   const w=S.word;
   $("stage").innerHTML=`<div class="who"><div class="timer" id="timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e6ebef" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--pink)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7"/></svg><b id="clock"></b></div>
@@ -586,8 +586,19 @@ const closeOv=()=>$("overlay").classList.remove("open");
 const isT=()=>{try{const ss=k=>sessionStorage.getItem(k),ls=k=>localStorage.getItem(k);const u=+(ls("echols-classgate-tmode-until")||0),r=+(ls("echols-classgate-treset")||0);return ss("ec-assign-ok2")==="1"||ss("echols-classgate-tmode")==="1"||(u>Date.now()&&!(r&&u-36e5<r))}catch(e){return false}};
 /* Student spin lock lives in /classgate.json ("classmatesSpin":"open" = unlocked; anything else = locked).
    Mr. Echols switches it here (teacher mode) or in Control Center; every Chromebook checks every 20 seconds. */
-let lockMsg="";
-function readLock(){fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;const l=j.classmatesSpin!=="open";if(l!==S.spinLock){S.spinLock=l;save();lockBtn();if($("drawer").classList.contains("open"))drawer()}}).catch(()=>{})}
+let lockMsg="",gameLocked=true,gameMsg="";
+/* Lock the whole game (Control Center → Lock & Assign uses the same setting: "apps":{"classmates":{"mode":"locked"}}) */
+function saveGame(locked){const GA=window.GateAdmin;
+  if(!GA||!GA.hasKey()){gameMsg='This computer needs your GitHub key once. Add it in Control Center → Class list, blocked names & GitHub key.';drawer();return}
+  gameMsg="Saving…";drawer();
+  GA.load().then(j=>{j=j||{};j.apps=j.apps||{};j.apps.classmates={mode:locked?"locked":"open"};return GA.save(j)})
+   .then(()=>{gameLocked=locked;gameMsg=locked?"Game locked. Students can't open it (about a minute to reach every Chromebook).":"Game unlocked. Students can play now (about a minute to reach every Chromebook).";drawer()},
+         e=>{gameMsg=e&&e.message==="conflict"?"The settings changed somewhere else. Try again.":"Could not save. Check your GitHub key, then try again.";drawer()})}
+/* 👀 Who's in the game: the Live Class screen, showing only this game */
+function whoScreen(){let o=$("whoov");if(!o){o=document.createElement("div");o.id="whoov";o.className="overlay open";o.style.zIndex=30;
+  o.innerHTML='<div class="card" style="max-width:1100px;width:100%;height:min(88vh,900px);display:flex;flex-direction:column;padding:14px;text-align:left"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:28px;margin:0">👀 Who’s in the game</h2><button id="whox" class="b-clear">✕ Close</button></div><p style="margin:0 0 8px;font-size:15px">Live from students’ Chromebooks. <b>Left the game</b> shows where they went. Only one Live Class screen can be open at a time, so close Live Class in other tabs first.</p><iframe title="Who is in the game" src="/control/live/?app=classmates&embed" style="flex:1;width:100%;border:0;border-radius:14px;background:#f4f6f8"></iframe></div>';
+  document.body.appendChild(o);$("whox").onclick=()=>o.remove()}}
+function readLock(){fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;CFGJ=j;gameLocked=!!(j.apps&&j.apps.classmates&&j.apps.classmates.mode==="locked");const l=j.classmatesSpin!=="open";if(l!==S.spinLock){S.spinLock=l;save();lockBtn();if($("drawer").classList.contains("open"))drawer()}}).catch(()=>{})}
 readLock();setInterval(readLock,20000);
 setInterval(()=>{$("tbtn").hidden=!isT();if(!isT())$("drawer").classList.remove("open")},2000);
 function saveLock(locked){const GA=window.GateAdmin;
@@ -603,7 +614,11 @@ function drawer(){
     $("tgo").onclick=()=>{if($("tcode").value===CODE){S.teacherUntil=Date.now()+3600e3;save();drawer();$("tbtn").textContent="🔓 Teacher"}else $("terr").textContent="Wrong code"};
     $("tcode").onkeydown=e=>{if(e.key==="Enter")$("tgo").click()};return}
   d.innerHTML=`<h3>Teacher controls</h3><button id="t11" style="width:100%;margin-bottom:8px;background:${S.spinLock?"var(--lime)":"var(--orange)"}">${S.spinLock?"🔓 Unlock student spin":"🔒 Lock student spin"}</button>
-   <p style="margin:0 0 8px;font-size:14px;color:var(--soft)">Student spin is <b>${S.spinLock?"locked":"unlocked"}</b>. Your own spin always works.</p>${lockMsg?`<p style="margin:0 0 8px;font-size:14px;font-weight:800">${lockMsg}</p>`:""}<div class="grid">
+   <p style="margin:0 0 8px;font-size:14px;color:var(--soft)">Student spin is <b>${S.spinLock?"locked":"unlocked"}</b>. Your own spin always works.</p>${lockMsg?`<p style="margin:0 0 8px;font-size:14px;font-weight:800">${lockMsg}</p>`:""}<button id="t18" style="width:100%;margin-bottom:8px;background:${gameLocked?"var(--lime)":"var(--pink)"};color:#1b1b2f">${gameLocked?"🔓 Unlock the game for students":"🔒 Lock the game"}</button>
+   <p style="margin:0 0 8px;font-size:14px;color:var(--soft)">The game is <b>${gameLocked?"locked":"open"}</b> for students.</p>${gameMsg?`<p style="margin:0 0 8px;font-size:14px;font-weight:800">${gameMsg}</p>`:""}
+   <button id="t19" style="width:100%;margin-bottom:8px;background:var(--sky);color:#fff">👀 Who’s in the game (who left)</button>
+   <p style="margin:0 0 4px;font-weight:800">⏱ Time for each turn</p><div class="row" style="justify-content:flex-start;gap:6px;margin-bottom:10px">${[1,2,3,4,5].map(m=>`<button data-min="${m}" style="min-width:48px;padding:6px 10px;background:${(S.turnMins||5)===m?"var(--pink)":"#e6ebef"};color:${(S.turnMins||5)===m?"#fff":"#1b1b2f"}">${m} min</button>`).join("")}</div>
+   <div class="grid">
    <button id="t1" style="background:var(--pink);color:#fff">🌀 Spin letters</button>
    <button id="t2" style="background:var(--grape);color:#fff">🎰 Spin next player</button>
    <button id="t3">${paused?"▶ Resume":"⏸ Pause"} timer</button>
@@ -623,6 +638,7 @@ function drawer(){
    <div class="peek" id="peek"></div>`;
   $("t1").onclick=()=>spinLetters(true);
   $("t11").onclick=()=>saveLock(!S.spinLock);
+  $("t18").onclick=()=>saveGame(!gameLocked);$("t19").onclick=whoScreen;
   $("t2").onclick=()=>{if(S.phase==="playing"&&S.cur&&!S.done.includes(S.cur))S.done.push(S.cur);S.cur=null;lobby();spinName()};
   $("t3").onclick=()=>{paused=!paused;if(S.phase==="playing")S.running=!paused;drawer()};
   $("t4").onclick=()=>{S.left=Math.min(S.left+60,SECS+600);clock()};
@@ -634,6 +650,7 @@ function drawer(){
   $("t12").onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)try{speechSynthesis.cancel()}catch(e){}drawer()};
   $("t13").onclick=()=>say(S.part===3?DIR3:S.part===2?DIR2:DIRECTIONS);
   $("t17").onclick=()=>{S.es=S.es===false;save();if(S.es)say("Spin!");drawer()};
+  d.querySelectorAll("[data-min]").forEach(b=>b.onclick=()=>{const m=+b.dataset.min,was=SECS;S.turnMins=m;SECS=m*60;if(S.phase==="ready")S.left=SECS;else if(S.phase==="playing")S.left=Math.max(1,Math.min(SECS,S.left+(SECS-was)));save();clock();if(S.phase==="lobby")lobby();drawer()});
   $("t14").onclick=()=>setPart(1);$("t15").onclick=()=>setPart(2);$("t16").onclick=()=>setPart(3);
   $("t10").onclick=()=>{if($("t10").dataset.sure){newGame()}else{$("t10").dataset.sure=1;$("t10").textContent="Tap again to reset"}};
 }
@@ -659,7 +676,9 @@ function fall(){cx.clearRect(0,0,cv.width,cv.height);bits.forEach(b=>{b.vy+=.4;b
    Control Center → Video recorder turns it off for everyone or chosen students ("videoOff"); the camera stops within 20 seconds. */
 const CAM={stream:null,rec:null,chunks:[],blob:null,url:"",secs:0,timer:0,state:"off",msg:"",err:""};
 let CFGJ={};
-const recOff=()=>{const o=(CFGJ&&CFGJ.videoOff)||{},now=Date.now(),f=String(S.cur||"").toLowerCase();return +o["*"]>now||(!!f&&+o[f]>now)};
+const demoish=()=>{try{const ss=k=>sessionStorage.getItem(k),ls=k=>localStorage.getItem(k);return !!window.ECDemoRunning||/[?&]visitor\b/.test(location.search)||ss("ec-visitor")==="1"||ss("ec-guest")==="1"||!!ls("ec-demo-run")||ls("ec-demo-names")==="1"}catch(e){return false}};
+const SAMPLE_NAMES=["Ava","Ben","Carlos","Dana","Eli","Fatima","Grace","Hiro","Imani","Jordan","Kai","Lena"];
+const recOff=()=>{if(demoish())return true;const o=(CFGJ&&CFGJ.videoOff)||{},now=Date.now(),f=String(S.cur||"").toLowerCase();return +o["*"]>now||(!!f&&+o[f]>now)};
 const watchUrl=()=>{const u=CFGJ&&CFGJ.watchUrl;return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||"")?u:""};
 const canRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 function camStop(discard){if(CAM.rec&&CAM.rec.state==="recording"){CAM.discard=!!discard;try{CAM.rec.stop()}catch(e){}}if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}clearInterval(CAM.timer);if(discard){CAM.blob=null;if(CAM.url)URL.revokeObjectURL(CAM.url);CAM.url="";CAM.state="off"}}
@@ -706,6 +725,10 @@ if((S.phase==="playing"||S.phase==="ready")&&S.cur&&S.word){S.phase="playing";pa
 else if(S.phase==="timeup"&&S.cur){timeUp()}
 else{S.phase="lobby";lobby()}
 }
+/* hooks the guided demo (/shared/demos/classmates.js) uses */
+window.CMDemo={solve(){const go=()=>{if(!S.running||!S.word||document.querySelector("#tiles .spin"))return setTimeout(go,300);const w=S.word[0].toUpperCase(),used=[];S.picked=[];draw();[...w].forEach((ch,k)=>setTimeout(()=>{const i=[...S.scr].findIndex((c,j)=>c===ch&&!used.includes(j));used.push(i);pick(i)},k*350))};go()},
+  part(n){S.part=n;S.usedNames=[];save();if(S.phase==="playing")nextWord();else if(S.phase==="lobby")lobby();board()}};
+if(demoish()){NAMES=SAMPLE_NAMES.slice();boot()}else
 fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{
   const out=(j.blocked||[]).map(b=>String(b).toLowerCase());
   NAMES=(Array.isArray(j.roster)?j.roster:[]).map(tidy).filter(n=>n&&!/^(guest|demo|teacher)$/i.test(n)&&!out.includes(n.toLowerCase())).filter((n,i,a)=>a.indexOf(n)===i);
