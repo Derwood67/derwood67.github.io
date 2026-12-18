@@ -339,6 +339,10 @@ main{max-width:1240px;margin:0 auto;padding:12px 16px 120px;display:grid;grid-te
 .overlay h2{font-size:clamp(36px,6vw,54px);color:var(--pink)}
 .overlay p{font-size:20px;font-weight:800}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+#annbar,#ctlr .cmann{position:fixed;left:50%;top:110px;transform:translateX(-50%);z-index:45;background:#1b1b2f;color:#ffd23f;font:800 clamp(20px,3vw,32px) "Baloo 2",sans-serif;padding:12px 28px;border-radius:20px;box-shadow:0 10px 30px #0006;text-align:center;max-width:92vw;animation:land .45s}
+#ctlr .cmann{top:20px;z-index:46}
+#pauseov,#ctlr .cmpause{position:fixed;inset:0;z-index:35;background:#0b3d40ee;display:grid;place-items:center;color:#fff;text-align:center}
+#pauseov h2,#ctlr .cmpause h2{font:800 clamp(48px,9vw,96px)/1 "Baloo 2",sans-serif;margin:0}#pauseov p,#ctlr .cmpause p{font-size:28px;font-weight:800}
 #ctlr{position:fixed;inset:0;z-index:30;background:var(--bg);padding:12px 16px 90px;overflow:auto}
 #ctlr .cmt{text-align:center;color:#fff;font-size:clamp(26px,4vw,44px);text-shadow:0 3px 0 #0b6f71;margin:4px 0 10px}
 #ctlr .cmgrid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}@media(max-width:800px){#ctlr .cmgrid{grid-template-columns:minmax(0,1fr)}}
@@ -470,6 +474,12 @@ const ES_FIXED={
  "You are already signed in on another Chromebook. Please use that Chromebook.":"Ya iniciaste sesión en otra Chromebook. Por favor, usa esa Chromebook.",
  "Spinning the letters is locked.":"Girar las letras está bloqueado.",
  "You can spin the letters now!":"¡Ya puedes girar las letras!",
+ "The game is paused. Eyes on me, please.":"El juego está en pausa. Miren al maestro, por favor.",
+ "The game is back on!":"¡Seguimos con el juego!",
+ "The game will end in 1 minute.":"El juego terminará en 1 minuto.","The game will end in 2 minutes.":"El juego terminará en 2 minutos.","The game will end in 3 minutes.":"El juego terminará en 3 minutos.","The game will end in 4 minutes.":"El juego terminará en 4 minutos.","The game will end in 5 minutes.":"El juego terminará en 5 minutos.",
+ "It's time to start getting ready for specials.":"Es hora de empezar a prepararse para las clases especiales.",
+ "It's time to start getting ready for lunch.":"Es hora de empezar a prepararse para el almuerzo.",
+ "It's time to start getting ready for dismissal.":"Es hora de empezar a prepararse para la salida.",
  "Let us spin for the next player!":"¡Vamos a girar para el siguiente jugador!",
  "Back to the game!":"¡De vuelta al juego!",
  "Class, you are getting too loud. Please use your quiet voices.":"Clase, están haciendo mucho ruido. Por favor, usen voces bajitas.",
@@ -542,7 +552,7 @@ function spinTitle(then){const sp=[...document.querySelectorAll("#title span")];
   sp.forEach((s,i)=>setTimeout(()=>{s.classList.remove("sp");s.classList.add("ld");s.textContent=real[i];if(i===sp.length-1){clearInterval(iv);ding();then&&then()}},500+i*55));}
 let introDone=(()=>{try{return sessionStorage.getItem("cm-intro")==="1"}catch(e){return false}})();
 function introScreen(){$("ovcard").innerHTML=`<h2 style="color:var(--grape)">Ready to play?</h2><p>Turn up your sound!</p><div class="row"><button class="b-spin" id="startGame">🎬 Start the game</button></div>`;$("overlay").classList.add("open");
-  $("startGame").onclick=()=>{closeOv();introDone=true;try{sessionStorage.setItem("cm-intro","1")}catch(e){}say("How Well Do You Know Your Classmates?");spinTitle(()=>setTimeout(()=>say(DIRECTIONS,true),300))}}
+  $("startGame").onclick=()=>{makeHost();closeOv();introDone=true;try{sessionStorage.setItem("cm-intro","1")}catch(e){}say("How Well Do You Know Your Classmates?");spinTitle(()=>setTimeout(()=>say(DIRECTIONS,true),300))}}
 function lobby(){
   if(!introDone&&S.phase!=="spinning"){introDone=true;setTimeout(introScreen,50)}
   S.phase="lobby";const r=remaining();
@@ -551,7 +561,7 @@ function lobby(){
   <div class="row"><button class="b-spin" id="spinName">🎰 Spin for a player!</button><button class="b-clue" id="dirs">🔊 Directions</button></div>`
   :`<div class="intro"><h2>Everyone has played! 🎉</h2><p>Check the scoreboard for our word champions.</p>${isT()?`<div class="row"><button class="b-spin" id="ng">♻ Start a new game</button></div>`:""}</div>`;
   if($("ng"))$("ng").onclick=newGame;
-  if(r.length){$("spinName").onclick=spinName;$("dirs").onclick=()=>say(DIRECTIONS)}
+  if(r.length){$("spinName").onclick=()=>{makeHost();spinName()};$("dirs").onclick=()=>say(DIRECTIONS)}
   board();save();
 }
 /* Spin buttons work only on the big screen: the computer on the projector, where Mr. Echols has signed in with his teacher code.
@@ -611,7 +621,7 @@ function check(){
     $("msg").textContent=S.picked.length<S.scr.length?"Use all the letters, then check!":"Not quite — minus 1 point. Try a new order!"}
 }
 function nextWord(){
-  S.gotThis=[];
+  S.gotThis=[];S.left=SECS;paused=false;
   if(S.part===3){nextMystery();const wr=S.running;S.running=false;play();spinTiles($("tiles"),[...S.scr],()=>{S.running=wr||S.phase==="playing"});return}
   pickLevel();const f=freshWords();
   if(!f.length){$("msg")&&($("msg").innerHTML="The word bank is empty! Ask your teacher to reset the words.");S.running=false;return}
@@ -649,6 +659,16 @@ const isT=()=>{try{const ss=k=>sessionStorage.getItem(k),ls=k=>localStorage.getI
    Mr. Echols switches it here (teacher mode) or in Control Center; every Chromebook checks every 20 seconds. */
 let lockMsg="",gameLocked=true,gameMsg="",kickMsg="",KICK={};
 const KICK_TAIL=", you have been kicked out. You are locked out of the game for the rest of the day, and you have to wait for Mr. Echols to decide if he will let you back in. Please close your Chromebook and put it in your cubby. Then get a book and read quietly on your own. If you are not following my instructions, you will be locked out of all the apps until further notice.";
+/* 📢 Announcements and pausing the whole game (teacher board) */
+let ANN={t:"",at:0},gamePaused=false,readyFor="specials",gpRun=false;
+const READY={specials:"specials",lunch:"lunch",dismissal:"dismissal"};
+function announce(t){ANN={t,at:Date.now()};annOn=false;say(t);annBar()}
+function annBar(){let b=$("annbar");const on=ANN.t&&Date.now()-ANN.at<20000;if(!on){if(b)b.remove();return}
+  if(!b){b=document.createElement("div");b.id="annbar";document.body.appendChild(b)}b.textContent="📢 "+ANN.t}
+setInterval(annBar,1000);
+function pauseGame(on){gamePaused=on;if(on){gpRun=S.running;paused=true;S.running=false}else{paused=false;S.running=S.phase==="playing"&&(gpRun||true)}
+  let o=$("pauseov");if(on&&!o){o=document.createElement("div");o.id="pauseov";o.innerHTML='<div><h2>⏸ Game paused</h2><p>Eyes on Mr. Echols.</p></div>';document.body.appendChild(o)}if(!on&&o)o.remove();
+  annOn=false;say(on?"The game is paused. Eyes on me, please.":"The game is back on!")}
 const REFRESH="Everyone, please refresh your screen. Tap the circle arrow at the top of Chrome, or press Control and R.";
 const TOO_LOUD="Class, you are getting too loud. Please use your quiet voices.";
 /* 🚪 Kick out: same setting as Control Center → Kick out ("kick" in /classgate.json). The student is signed out of every app within about a minute. */
@@ -742,7 +762,9 @@ function drawer(){
     $("tgo").onclick=()=>{if($("tcode").value===CODE){S.teacherUntil=Date.now()+3600e3;save();drawer();$("tbtn").textContent="🔓 Teacher"}else $("terr").textContent="Wrong code"};
     $("tcode").onkeydown=e=>{if(e.key==="Enter")$("tgo").click()};return}
   d.innerHTML=`<h3>Teacher controls</h3><button id="t11" style="width:100%;margin-bottom:8px;background:${S.spinLock?"var(--lime)":"var(--orange)"}">${S.spinLock?"🔓 Unlock student spin":"🔒 Lock student spin"}</button>
-   <p style="margin:0 0 8px;font-size:14px;color:var(--soft)">Student spin is <b>${S.spinLock?"locked":"unlocked"}</b>. Your own spin always works.</p>${lockMsg?`<p style="margin:0 0 8px;font-size:14px;font-weight:800">${lockMsg}</p>`:""}<button id="t18" style="width:100%;margin-bottom:8px;background:${gameLocked?"var(--lime)":"var(--pink)"};color:#1b1b2f">${gameLocked?"🔓 Unlock the game for students":"🔒 Lock the game"}</button>
+   <p style="margin:0 0 8px;font-size:14px;color:var(--soft)">Student spin is <b>${S.spinLock?"locked":"unlocked"}</b>. Your own spin always works.</p>${lockMsg?`<p style="margin:0 0 8px;font-size:14px;font-weight:800">${lockMsg}</p>`:""}<div style="padding:8px 10px;border-radius:12px;margin-bottom:8px;font-size:14px;font-weight:800;background:${HOSTC.peer&&HOSTC.peer.open?"#e3f5ec":HOSTC.blocked?"#fde6ee":"#eef1f5"}">${HOSTC.peer&&HOSTC.peer.open?`📡 This screen is the big screen · ${HOSTC.conns.length} Chromebook${HOSTC.conns.length===1?"":"s"} connected`:HOSTC.blocked?"⚠️ Another screen is already the big screen. Close the game there, then tap below.":"📡 This screen is not the big screen yet."}${HOSTC.peer&&HOSTC.peer.open?"":`<br><button id="t32" style="margin-top:6px;width:100%;background:var(--sky);color:#fff">📡 Make this the big screen</button>`}</div>
+   <button id="t17b" style="width:100%;margin-bottom:8px;background:${S.es!==false?"var(--orange)":"#e6ebef"};color:${S.es!==false?"#fff":"#1b1b2f"}">${S.es!==false?"🇪🇸 Spanish voice: ON (tap to turn off)":"🇪🇸 Spanish voice: OFF (tap to turn on)"}</button>
+   <button id="t18" style="width:100%;margin-bottom:8px;background:${gameLocked?"var(--lime)":"var(--pink)"};color:#1b1b2f">${gameLocked?"🔓 Unlock the game for students":"🔒 Lock the game"}</button>
    <p style="margin:0 0 8px;font-size:14px;color:var(--soft)">The game is <b>${gameLocked?"locked":"open"}</b> for students.</p>${gameMsg?`<p style="margin:0 0 8px;font-size:14px;font-weight:800">${gameMsg}</p>`:""}
    <div class="row" style="gap:6px;margin:0 0 8px"><button id="t28" style="flex:1;background:#1b1b2f;color:#fff">🔒 Lock the teacher board</button><a href="/control/#watch" target="_blank" rel="noopener" style="flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:16px;background:#e0102e;color:#fff;font-weight:800;text-decoration:none;padding:8px 10px;text-align:center">🚨 Who tried my code</a></div>
    <button id="t27" style="width:100%;margin-bottom:8px;background:var(--grape);color:#fff">🖥 Open teacher controls in a separate window</button>
@@ -758,6 +780,12 @@ function drawer(){
    ${Object.keys(KICK).filter(k=>k!=="*"&&+KICK[k]>Date.now()).map(k=>`<div class="row" style="justify-content:space-between;margin:0 0 6px;font-weight:800;font-size:15px"><span>🚪 ${k.charAt(0).toUpperCase()+k.slice(1)} is out</span><button data-back="${k}" style="font-size:14px;min-height:40px;padding:4px 10px;background:#e6ebef">Let back in</button></div>`).join("")}
    ${Object.keys(KICK).filter(k=>k!=="*"&&+KICK[k]>Date.now()).length>1?`<button id="t26" style="width:100%;margin-bottom:6px;background:var(--lime)">✅ Let everyone back in</button>`:""}
    ${kickMsg?`<p style="margin:0 0 8px;font-size:14px;font-weight:800">${kickMsg}</p>`:""}
+   <p style="margin:10px 0 4px;font-weight:800">⏸ Pause</p>
+   <button id="t30" style="width:100%;margin-bottom:8px;background:${gamePaused?"var(--lime)":"#1b1b2f"};color:${gamePaused?"#1b1b2f":"#fff"}">${gamePaused?"▶ Resume the game":"⏸ Pause the game"}</button>
+   <p style="margin:6px 0 4px;font-weight:800">⏰ The game will end in…</p>
+   <div class="row" style="justify-content:flex-start;gap:6px;margin-bottom:8px">${[1,2,3,4,5].map(m=>`<button data-end="${m}" style="min-width:48px;padding:6px 10px;background:var(--orange);color:#fff">${m} min</button>`).join("")}</div>
+   <p style="margin:6px 0 4px;font-weight:800">🔔 It’s time to start getting ready for…</p>
+   <div class="row" style="justify-content:flex-start;gap:6px;margin-bottom:8px"><select id="grsel" style="font:800 16px Nunito,sans-serif;min-height:44px;border-radius:12px;padding:6px;flex:1">${[["specials","Specials"],["lunch","Lunch"],["dismissal","Get ready for dismissal"]].map(([k,t])=>`<option value="${k}" ${readyFor===k?"selected":""}>${t}</option>`).join("")}</select><button id="t31" style="background:var(--grape);color:#fff">📢 Announce</button></div>
    <p style="margin:10px 0 4px;font-weight:800">📢 Say it to the class</p>
    <button id="t25" style="width:100%;margin-bottom:6px;background:var(--sky);color:#fff">🔄 Refresh your screens!</button>
    <button id="t21" style="width:100%;margin-bottom:6px;background:var(--orange);color:#fff">🤫 Too loud! (say it now)</button>
@@ -796,6 +824,12 @@ function drawer(){
   if($("t26"))$("t26").onclick=()=>letBack(Object.keys(KICK).filter(k=>k!=="*"&&+KICK[k]>Date.now()));
   d.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>letBack(b.dataset.back));
   $("t21").onclick=()=>say(TOO_LOUD);
+  $("t17b").onclick=()=>{S.es=S.es===false;save();drawer()};
+  if($("t32"))$("t32").onclick=()=>{makeHost();hostStart();setTimeout(drawer,2500)};
+  $("t30").onclick=()=>{pauseGame(!gamePaused);drawer()};
+  d.querySelectorAll("[data-end]").forEach(b=>b.onclick=()=>{const m=+b.dataset.end;announce("The game will end in "+(m===1?"1 minute.":m+" minutes."))});
+  $("grsel").onchange=e=>{readyFor=e.target.value};
+  $("t31").onclick=()=>announce("It's time to start getting ready for "+READY[readyFor]+".");
   $("t28").onclick=()=>{try{sessionStorage.removeItem("cm-board")}catch(e){}closeBoard();tLabel()};
   if($("t27"))$("t27").onclick=()=>{const w=window.open("/classmates/?remote","classmates-teacher","width=520,height=900");if(!w){kickMsg="Your browser blocked the new window. Allow pop-ups for this site, then try again.";drawer()}else closeBoard()};
   $("t25").onclick=()=>say(REFRESH);
@@ -899,16 +933,19 @@ const HOSTC={peer:null,conns:[],tried:0};
 function hostState(){const m3=S.part===3&&S.mstep!=="clue"&&S.word?MYSTERIES[S.mys]:null;
   return {t:"st",cur:S.cur||"",phase:S.phase,part:S.part,scr:S.scr||"",picked:S.picked||[],n:S.word?S.word[0].length:0,
     def:S.word&&S.part===1?S.word[1]:"",clue:S.word?(S.part===1?"It means: "+S.word[1]:S.part===2?"It’s a classmate’s name":"It means: "+MYSTERIES[S.mys].h)+". It starts with "+S.word[0][0].toUpperCase()+".":"",last:S.phase==="timeup"&&S.word?{w:S.part===3?MYSTERIES[S.mys].c.toUpperCase():S.word[0].toUpperCase(),d:S.part===1?S.word[1]:S.part===2?"a classmate in our class":MYSTERIES[S.mys].h}:null,msg:$("msg")?$("msg").textContent:"",h:S.word&&!(S.part===3&&S.mstep!=="clue")?hsh(S.word[0].toUpperCase()):"",clock:$("clock")?$("clock").textContent:"",spin:!!document.querySelector("#tiles .spin"),running:!!S.running,paused:!!paused,
-    who:m3?{q:m3.q,ch:m3.ch}:null,story:S.part===3&&S.word?MYSTERIES[S.mys].t:"",board:NAMES.map(n=>[n,S.scores[n]||0,(n===S.cur?"now ":"")+(S.done.includes(n)?"done ":"")+(isOut(n)?"out":"")]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),pts:S.cur?S.scores[S.cur]||0:0,spinLock:!!S.spinLock,kicked:Object.keys(KICK||{}).filter(k=>+KICK[k]>Date.now()),off:(S.offNames||[]).map(low),spunBy:S.spunBy||""}}
-function hostStart(){if(HOSTC.peer||REMOTE||demoish()||!(isT()||isBoard()))return;HOSTC.tried++;
+    who:m3?{q:m3.q,ch:m3.ch}:null,story:S.part===3&&S.word?MYSTERIES[S.mys].t:"",board:NAMES.map(n=>[n,S.scores[n]||0,(n===S.cur?"now ":"")+(S.done.includes(n)?"done ":"")+(isOut(n)?"out":"")]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),pts:S.cur?S.scores[S.cur]||0:0,es:S.es!==false,gp:gamePaused,ann:ANN.t&&Date.now()-ANN.at<20000?ANN.t:"",spinLock:!!S.spinLock,kicked:Object.keys(KICK||{}).filter(k=>+KICK[k]>Date.now()),off:(S.offNames||[]).map(low),spunBy:S.spunBy||""}}
+const isHostTab=()=>{try{return sessionStorage.getItem("cm-host")==="1"}catch(e){return false}};
+function makeHost(){try{sessionStorage.setItem("cm-host","1")}catch(e){}HOSTC.blocked=false;HOSTC.next=0}
+function hostStart(){if(HOSTC.peer||HOSTC.blocked||REMOTE||demoish()||!isHostTab()||!(isT()||isBoard()))return;HOSTC.tried++;
   loadPeerLib(()=>{if(!window.Peer||HOSTC.peer)return;try{const p=new Peer(CM_HOST,PO());HOSTC.peer=p;
     p.on("connection",c=>{c.on("open",()=>{const md=c.metadata||{},nm=low(md.name);const old=HOSTC.conns.filter(x=>low(x.metadata&&x.metadata.name)===nm);
       if(nm&&old.some(x=>x.open&&(x.metadata||{}).dev!==md.dev)){try{c.send({t:"dup"})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},1500);return}
       old.forEach(x=>{try{x.close()}catch(e){}});HOSTC.conns=HOSTC.conns.filter(x=>!old.includes(x));HOSTC.conns.push(c);try{c.send(hostState())}catch(e){}});c.on("data",d=>hostGot(c,d));c.on("close",()=>{HOSTC.conns=HOSTC.conns.filter(x=>x!==c)})});
-    p.on("error",e=>{if(e&&e.type==="unavailable-id"){try{p.destroy()}catch(x){}HOSTC.peer=null;return}});
+    p.on("error",e=>{if(e&&e.type==="unavailable-id"){try{p.destroy()}catch(x){}HOSTC.peer=null;if(!HOSTC.had){HOSTC.blocked=true;try{drawer()}catch(x){}}return}});
+    p.on("open",()=>{HOSTC.had=true});
     p.on("disconnected",()=>{try{p.reconnect()}catch(e){}})}catch(e){HOSTC.peer=null}})}
 window.__cmLive=()=>({host:!!(HOSTC.peer&&HOSTC.peer.open),conns:HOSTC.conns.length,client:!!(CL.conn&&CL.conn.open)});
-function hostGot(c,d){if(!d)return;const from=low(c.metadata&&c.metadata.name);if(!from)return;
+function hostGot(c,d){if(!d||gamePaused)return;const from=low(c.metadata&&c.metadata.name);if(!from)return;
   if(d.t==="start"){if(S.phase==="ready"&&from===low(S.cur)){const b=$("go");if(b)b.click();else startTurn()}return}
   if(d.t==="spinnext"){if(S.phase!=="timeup"||S.spunBy||!$("ovNext"))return;const nm=NAMES.find(n=>low(n)===from)||c.metadata.name;if(isOut(nm))return;
     S.spunBy=nm;annOn=false;say(nm+" was first! "+nm+" spins for the next player!");setTimeout(()=>{const b=$("ovNext");if(b)b.click()},2500);return}
@@ -938,7 +975,7 @@ function clientStart(){if(CL.dup||REMOTE||demoish()||onProjector()||!myName||CL.
     if(!CL.peer||CL.peer.destroyed){CL.peer=new Peer(PO());CL.peer.on("error",()=>{CL.busy=false});CL.peer.on("open",()=>{if(!(CL.conn&&CL.conn.open))dial();else CL.busy=false});return}
     if(CL.peer.open)dial();else CL.busy=false}catch(e){CL.busy=false}})}
 function dial(){try{const c=CL.peer.connect(CM_HOST,{reliable:true,metadata:{name:myName,dev:myDev}});const give=setTimeout(()=>{CL.busy=false;try{c.close()}catch(e){}},8000);
-  c.on("open",()=>{clearTimeout(give);CL.conn=c;CL.busy=false});c.on("data",d=>{if(d&&d.t==="dup"){CL.dup=true;CL.st=null;let o=$("ctlr");if(!o){o=document.createElement("div");o.id="ctlr";document.body.appendChild(o)}o.innerHTML=`<div class="card"><h2>🔒 Already signed in</h2><p class="cm">${myName.split(/\s+/)[0]}, you are already signed in on another Chromebook. Please use that Chromebook.</p></div>`;say("You are already signed in on another Chromebook. Please use that Chromebook.");return}if(d&&d.t==="st"){CL.st=d;ctlDraw()}});c.on("close",()=>{if(CL.conn===c){CL.conn=null;CL.st=null;if(!CL.dup)ctlDraw()}});c.on("error",()=>{CL.busy=false})}catch(e){CL.busy=false}}
+  c.on("open",()=>{clearTimeout(give);CL.conn=c;CL.busy=false});c.on("data",d=>{if(d&&d.t==="st"&&typeof d.es==="boolean")S.es=d.es;if(d&&d.t==="dup"){CL.dup=true;CL.st=null;let o=$("ctlr");if(!o){o=document.createElement("div");o.id="ctlr";document.body.appendChild(o)}o.innerHTML=`<div class="card"><h2>🔒 Already signed in</h2><p class="cm">${myName.split(/\s+/)[0]}, you are already signed in on another Chromebook. Please use that Chromebook.</p></div>`;say("You are already signed in on another Chromebook. Please use that Chromebook.");return}if(d&&d.t==="st"){CL.st=d;ctlDraw()}});c.on("close",()=>{if(CL.conn===c){CL.conn=null;CL.st=null;if(!CL.dup)ctlDraw()}});c.on("error",()=>{CL.busy=false})}catch(e){CL.busy=false}}
 setInterval(()=>{clientStart()},5000);setTimeout(clientStart,2500);
 function csend(m){try{CL.conn&&CL.conn.open&&CL.conn.send(m)}catch(e){}}
 let LPclue=false,ctlLast="",LP=[],LPkey="",LPgot=0,LPdone=false;
@@ -975,7 +1012,7 @@ function ctlDraw(){let o=$("ctlr");const s=CL.st;
   const me=(s.board||[]).find(r=>low(r[0])===low(myName));
   const top=`<div class="who" style="margin-bottom:4px"><div class="cmclock">⏱ ${s.clock||"–"}</div><div><small>Player</small><div class="big" style="font-size:clamp(28px,4vw,44px)">${s.phase==="spinning"?"🎰 Spinning…":s.cur||"—"}</div></div>${s.cur?`<div class="pts">${s.pts} pts</div>`:""}</div>`;
   const sb=`<h2 style="font-size:26px">Scoreboard</h2>${me?`<p class="pts" style="display:inline-block;margin:0 0 8px;background:var(--sun)">You: ${me[1]} pts</p>`:""}<ol class="cmsb">${(s.board||[]).map(r=>`<li class="${/now/.test(r[2])?"now":""}"${/out/.test(r[2])?' style="opacity:.55"':""}><span>${/out/.test(r[2])?"🔒 ":""}${r[0]}${/done/.test(r[2])?" ✓":""}</span><b>${r[1]}</b></li>`).join("")}</ol>`;
-  const page=`<h1 class="cmt">How Well Do You Know Your Classmates?</h1><div class="cmgrid"><section class="card">${top}${html}</section><aside class="card">${sb}</aside></div>`;
+  const page=`${s.gp?`<div class="cmpause"><div><h2>⏸ Game paused</h2><p>Eyes on Mr. Echols.</p></div></div>`:""}${s.ann?`<div class="cmann">📢 ${s.ann}</div>`:""}<h1 class="cmt">How Well Do You Know Your Classmates?</h1><div class="cmgrid"><section class="card">${top}${html}</section><aside class="card">${sb}</aside></div>`;
   if(page!==ctlLast){o.innerHTML=page;ctlLast=page}}
 addEventListener("keydown",e=>{const s=CL.st;if(!s||!$("ctlr")||s.phase!=="playing"||e.target.tagName==="INPUT")return;
   if(low(s.cur)!==low(myName)){if(!s.h||LPdone)return;if(e.key==="Backspace"){LP.pop();ctlLast="";ctlDraw();return}const k=e.key.toUpperCase();if(!/^[A-Z]$/.test(k))return;const i=[...s.scr].findIndex((c,j)=>c===k&&!LP.includes(j));if(i>-1){LP.push(i);ctlLast="";ctlDraw();lpCheck(s)}return}
@@ -1004,12 +1041,13 @@ function remoteInit(){document.body.classList.add("remote");document.title="Teac
   RCH.onmessage=e=>{const m=e.data||{};if(m.t!=="state")return;const s=m.s;
     $("rmnow").innerHTML=`<p style="margin:0;color:var(--soft);font-weight:800">${{lobby:"Picking a player",spinning:"Spinning…",ready:"Ready to start",playing:s.paused?"⏸ Paused":"Playing",timeup:"Time’s up"}[s.phase]||""} · Part ${s.part}</p><h2>${s.cur||"—"}</h2><p style="margin:0;font:800 34px 'Baloo 2',sans-serif">${s.clock||""} <span class="pts" style="font-size:18px">${s.pts} pts</span></p>${s.ans?`<p style="margin:6px 0 0;font-size:14px;color:var(--soft);font-weight:800">Answer (only you see this)</p><p class="ans">${s.ans}</p>`:""}`;
     $("q-start").disabled=!s.start;$("q-spin").disabled=!s.lobby;$("q-go").disabled=!s.ready;$("q-next").disabled=!s.ovNext;
-    if(m.html!=null&&(document.activeElement||{}).type!=="range")$("rmd").innerHTML=m.html};
+    if(m.html!=null&&!/range|select/.test((document.activeElement||{}).type||"")&&(document.activeElement||{}).tagName!=="SELECT")$("rmd").innerHTML=m.html};
   $("rmd").addEventListener("click",e=>{const b=e.target.closest("button,input[type=checkbox]");if(!b)return;
     if(b.id==="t19"){e.preventDefault();whoScreen();return}
-    let sel=b.id?"#"+b.id:null;if(!sel)for(const a of["data-kn","data-min","data-lvl","data-back","data-off"])if(b.hasAttribute(a)){sel=`[${a}="${b.getAttribute(a)}"]`;break}
+    if(b.tagName==="SELECT")return;let sel=b.id?"#"+b.id:null;if(!sel)for(const a of["data-kn","data-min","data-lvl","data-back","data-off","data-end"])if(b.hasAttribute(a)){sel=`[${a}="${b.getAttribute(a)}"]`;break}
     if(sel){if(b.type==="checkbox")e.preventDefault();tap(sel)}});
   $("rmd").addEventListener("input",e=>{if(e.target.id==="nwsens")tap("#nwsens",e.target.value)});
+  $("rmd").addEventListener("change",e=>{if(e.target.id==="grsel")tap("#grsel",e.target.value)});
   RCH.postMessage({t:"hello"});setInterval(()=>{if(!$("rmd").innerHTML)RCH.postMessage({t:"hello"})},1500)}
 if(REMOTE){S.phase="remote";S.running=false;if(isBoard())remoteInit();else{document.body.classList.add("remote");document.body.insertAdjacentHTML("beforeend",'<div id="rm"><div class="card"><h2>🔒 Teacher controls</h2><p>Open this window from the game’s teacher board after you sign in with your teacher code.</p></div></div>')}}
 else if(demoish()){NAMES=SAMPLE_NAMES.slice();boot()}else
