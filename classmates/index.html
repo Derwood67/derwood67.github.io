@@ -400,12 +400,13 @@ const ding=()=>[660,880,1320].forEach((f,i)=>setTimeout(()=>tone(f,.18,"triangle
 const buzz=()=>tone(140,.3,"sawtooth",.06);
 const bigBuzz=()=>{for(let i=0;i<6;i++)setTimeout(()=>{tone(110,.14,"square",.09);tone(116,.14,"sawtooth",.06)},i*130)};
 let voiceOn=true;
-function sayThen(t,cb){let done=false;const fin=()=>{if(!done){done=true;cb&&cb()}};
+let annOn=false;
+function sayThen(t,cb){annOn=true;let done=false;const fin=()=>{if(!done){done=true;annOn=false;cb&&cb()}};
   setTimeout(fin,Math.max(7000,t.length*(S.es!==false?150:75)));
   if(!voiceOn||!window.speechSynthesis||window.ECDemoRunning)return setTimeout(fin,6000);
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.pitch=1.15;const e=S.es!==false&&typeof toES==="function"?toES(t):"";
     if(e){const v=new SpeechSynthesisUtterance(e);v.lang="es-US";if(esVoice)v.voice=esVoice;v.rate=.95;v.pitch=1.15;v.onend=fin;speechSynthesis.speak(u);speechSynthesis.speak(v)}else{u.onend=fin;speechSynthesis.speak(u)}}catch(x){fin()}}
-function say(t,queue){if(!voiceOn||!window.speechSynthesis||window.ECDemoRunning)return;try{if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=1;u.pitch=1.15;speechSynthesis.speak(u);if(S.es!==false&&typeof toES==="function"){const e=toES(t);if(e){const v=new SpeechSynthesisUtterance(e);v.lang="es-US";if(esVoice)v.voice=esVoice;v.rate=.95;v.pitch=1.15;speechSynthesis.speak(v)}}}catch(e){}}
+function say(t,queue){if(annOn||!voiceOn||!window.speechSynthesis||window.ECDemoRunning)return;try{if(!queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=1;u.pitch=1.15;speechSynthesis.speak(u);if(S.es!==false&&typeof toES==="function"){const e=toES(t);if(e){const v=new SpeechSynthesisUtterance(e);v.lang="es-US";if(esVoice)v.voice=esVoice;v.rate=.95;v.pitch=1.15;speechSynthesis.speak(v)}}}catch(e){}}
 const DIRECTIONS="Welcome to How Well Do You Know Your Classmates! First, we spin to pick a player. When it is your turn, the clock starts. The letters spin and stop on a scrambled word that describes a person. Tap the letters in the right order, then press Check. Stuck? Press Clue. Get as many words as you can before the buzzer. Ready? Let us spin!";
 const horn=()=>[523,415,330].forEach((f,i)=>setTimeout(()=>tone(f,.35,"sawtooth",.07),i*260));
 
@@ -476,12 +477,15 @@ const MYS_ES=[
  {t:"La ventana que brillaba",s:"Una noche, una vecina vio una luz azul extraña en una ventana de la escuela cerrada. Llamó a la directora Ford, que estaba de viaje. A la mañana siguiente, el señor Brooks, el conserje que solo trabaja en la mañana, revisó el salón. Era el laboratorio de ciencias. Oyó un burbujeo suave y vio una luz azul que alumbraba una pecera llena de peces. Una nota en la pecera decía: La luz se prende sola a las nueve de la noche para que los peces puedan ver. Con cariño, la maestra Ruiz.",q:"¿Qué hizo la luz azul?",why:"El burbujeo y la luz azul venían de la pecera, y la nota dice que su luz se prende sola en la noche. El señor Brooks solo trabaja en la mañana, y la directora Ford estaba de viaje."}
 ];
 function toES(t){
+  const SPLIT=" If you are not given access back into the game, it is because you are not paying attention. ";
+  if(t.includes(SPLIT)){const [a,b]=t.split(SPLIT),m2=b.match(/^(.+), you are still locked out because you are not following directions\.$/);
+    return toES(a)+" Si no te dejan volver a entrar al juego, es porque no estás poniendo atención. "+(m2?(/ and /.test(m2[1])?m2[1].replace(/ and /," y ")+", siguen sin poder entrar porque no están siguiendo las instrucciones.":m2[1]+", sigues sin poder entrar porque no estás siguiendo las instrucciones."):"")}
   if(ES_FIXED[t])return ES_FIXED[t];
   if(t===DIRECTIONS)return ES_DIR;if(t===DIR2)return ES_DIR2;if(typeof DIR3!=="undefined"&&t===DIR3)return ES_DIR3;
   let m;
-  if((m=t.match(/^(.+), you have been kicked out\./))&&/ and /.test(m[1]))return m[1].replace(/ and /," y ")+", los sacaron del juego. No pueden entrar al juego por el resto del día, y tienen que esperar a que el maestro Echols decida si los deja volver a entrar. Por favor, cierren su Chromebook y pónganla en su casillero. Después, tomen un libro y lean en silencio por su cuenta.";
-  if(m=t.match(/^(.+), you have been kicked out\./))return m[1].replace(/ and /," y ")+", te sacaron del juego. No puedes entrar al juego por el resto del día, y tienes que esperar a que el maestro Echols decida si te deja volver a entrar. Por favor, cierra tu Chromebook y ponla en tu casillero. Después, toma un libro y lee en silencio por tu cuenta.";
-  if(m=t.match(/^(.+), you can come back to the game\.$/))return m[1].replace(/ and /," y ")+", pueden volver al juego.";
+  if((m=t.match(/^(.+), you have been kicked out\./))&&/ and /.test(m[1]))return m[1].replace(/ and /," y ")+", los sacaron del juego. No pueden entrar al juego por el resto del día, y tienen que esperar a que el maestro Echols decida si los deja volver a entrar. Por favor, cierren su Chromebook y pónganla en su casillero. Después, tomen un libro y lean en silencio por su cuenta. Si no siguen mis instrucciones, no podrán entrar a ninguna de las aplicaciones hasta nuevo aviso.";
+  if(m=t.match(/^(.+), you have been kicked out\./))return m[1].replace(/ and /," y ")+", te sacaron del juego. No puedes entrar al juego por el resto del día, y tienes que esperar a que el maestro Echols decida si te deja volver a entrar. Por favor, cierra tu Chromebook y ponla en tu casillero. Después, toma un libro y lee en silencio por tu cuenta. Si no sigues mis instrucciones, no podrás entrar a ninguna de las aplicaciones hasta nuevo aviso.";
+  if(m=t.match(/^(.+), you have been allowed reentry\. Welcome back to the game!$/))return / and /.test(m[1])?m[1].replace(/ and /," y ")+", se les permite volver a entrar. ¡Bienvenidos de nuevo al juego!":m[1]+", se te permite volver a entrar. ¡Bienvenido de nuevo al juego!";
   if(m=t.match(/^(.+), your turn starts over\.$/))return m[1]+", tu turno empieza otra vez.";
   if(m=t.match(/^(.+) is spinning the letters!$/))return "¡"+m[1]+" está girando las letras!";
   if(m=t.match(/^(.+), you are up!$/))return "¡"+m[1]+", te toca!";
@@ -622,7 +626,7 @@ const isT=()=>{try{const ss=k=>sessionStorage.getItem(k),ls=k=>localStorage.getI
 /* Student spin lock lives in /classgate.json ("classmatesSpin":"open" = unlocked; anything else = locked).
    Mr. Echols switches it here (teacher mode) or in Control Center; every Chromebook checks every 20 seconds. */
 let lockMsg="",gameLocked=true,gameMsg="",kickMsg="",KICK={};
-const KICK_TAIL=", you have been kicked out. You are locked out of the game for the rest of the day, and you have to wait for Mr. Echols to decide if he will let you back in. Please close your Chromebook and put it in your cubby. Then get a book and read quietly on your own.";
+const KICK_TAIL=", you have been kicked out. You are locked out of the game for the rest of the day, and you have to wait for Mr. Echols to decide if he will let you back in. Please close your Chromebook and put it in your cubby. Then get a book and read quietly on your own. If you are not following my instructions, you will be locked out of all the apps until further notice.";
 const REFRESH="Everyone, please refresh your screen. Tap the circle arrow at the top of Chrome, or press Control and R.";
 const TOO_LOUD="Class, you are getting too loud. Please use your quiet voices.";
 /* 🚪 Kick out: same setting as Control Center → Kick out ("kick" in /classgate.json). The student is signed out of every app within about a minute. */
@@ -632,10 +636,10 @@ const joinNames=a=>a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.le
 /* The class hears it: the game pauses, the message shows big and red on this screen and is read aloud, then the game goes on. */
 function kickAnnounce(names){const name=joinNames(names),txt=name+KICK_TAIL,wasPaused=paused,wasRun=S.running;paused=true;S.running=false;
   let o=document.createElement("div");o.id="kickov";o.className="overlay open";o.style.zIndex=40;
-  o.innerHTML=`<div class="card kickcard"><h2>🚪 ${name} ${names.length>1?"have":"has"} been kicked out</h2><p>${name}, you are locked out of the game for the rest of the day.</p><p>You have to wait for Mr. Echols to decide if he will let you back in.</p><p>Please close your Chromebook and put it in your cubby.</p><p>📖 Then get a book and read quietly on your own.</p><p class="kp">⏸ The game is paused</p></div>`;
+  o.innerHTML=`<div class="card kickcard"><h2>🚪 ${name} ${names.length>1?"have":"has"} been kicked out</h2><p>${name}, you are locked out of the game for the rest of the day.</p><p>You have to wait for Mr. Echols to decide if he will let you back in.</p><p>Please close your Chromebook and put it in your cubby.</p><p>📖 Then get a book and read quietly on your own.</p><p style="color:#e0102e">⚠️ If you are not following my instructions, you will be locked out of all the apps until further notice.</p><p class="kp">⏸ The game is paused</p></div>`;
   document.body.appendChild(o);closeBoard();
   sayThen(txt,()=>{o.remove();if(names.includes(S.cur)&&(S.phase==="playing"||S.phase==="ready"||S.phase==="timeup")){if(!S.done.includes(S.cur))S.done.push(S.cur);S.cur=null;S.phase="lobby";closeOv();paused=false;save();lobby();say("Let us spin for the next player!")}
-    else{paused=wasPaused;S.running=wasRun||S.phase==="playing";if(S.phase==="playing")say("Back to the game!")}board()})}
+    else{paused=wasPaused;S.running=wasRun||S.phase==="playing"}board()})}
 function kickOut(names,mins){if(!names.length){kickMsg="Tap the names of the students to kick out.";return drawer()}const GA=window.GateAdmin;
   if(!GA||!GA.hasKey()){kickMsg='This computer needs your GitHub key once. Add it in Control Center → Class list, blocked names & GitHub key.';drawer();return}
   kickAnnounce(names);kickMsg="Saving…";
@@ -644,17 +648,22 @@ function kickOut(names,mins){if(!names.length){kickMsg="Tap the names of the stu
    .then(k=>{KICK=k;kickPick=[];kickMsg=joinNames(names)+(names.length>1?" are":" is")+" locked out for the rest of the day. Their Chromebooks sign out within about a minute.";drawer()},e=>{kickMsg=e&&e.message==="conflict"?"The settings changed somewhere else. Try again.":"Could not save. Check your GitHub key, then try again.";drawer()})}
 function letBack(fs){fs=[].concat(fs);const GA=window.GateAdmin;if(!GA||!GA.hasKey()){kickMsg="This computer needs your GitHub key once.";return drawer()}kickMsg="Saving…";drawer();
   GA.load().then(j=>{j=j||{};j.kick=Object.assign({},j.kick||{});fs.forEach(f=>{delete j.kick[f];if(j.kickMsg)delete j.kickMsg[f]});return GA.save(j).then(()=>j.kick)})
-   .then(k=>{KICK=k;const nm=fs.map(f=>f.charAt(0).toUpperCase()+f.slice(1));kickMsg=joinNames(nm)+" can come back in (about a minute).";say(joinNames(nm)+", you can come back to the game.");drawer()},()=>{kickMsg="Could not save. Try again.";drawer()})}
+   .then(k=>{KICK=k;const nm=fs.map(f=>f.charAt(0).toUpperCase()+f.slice(1));kickMsg=joinNames(nm)+" can come back in (about a minute).";const still=Object.keys(k||{}).filter(x=>x!=="*"&&+k[x]>Date.now()).map(x=>x.charAt(0).toUpperCase()+x.slice(1));annOn=false;
+     say(joinNames(nm)+", you have been allowed reentry. Welcome back to the game!"+(still.length?" If you are not given access back into the game, it is because you are not paying attention. "+joinNames(still)+", you are still locked out because you are not following directions.":""));
+     if(still.length)kickMsg+=" Still locked out: "+joinNames(still)+".";drawer()},()=>{kickMsg="Could not save. Try again.";drawer()})}
 /* On a student's Chromebook: when that student is kicked out, the voice says so. */
 let myName="",kickSaid=false;
 function kickedHere(j){if(isT()||demoish()||!myName)return;
   const k=(j&&j.kick)||{},f=kickFirst(myName),now=Date.now(),hit=+k[f]>now||+k["*"]>now;
   const flash=+((j&&j.kickMsg)||{})[f]>now;
+  const once='cm-kick-said-'+f+'-'+(+k[f]||+k['*']);let saidBefore=false;try{saidBefore=localStorage.getItem(once)==='1'}catch(e){}
+  if(hit){try{localStorage.setItem('cm-was-kicked',f)}catch(e){}}
   if(hit&&flash&&!kickSaid){kickSaid=true;let nm=myName.split(/\s+/)[0];nm=nm.charAt(0).toUpperCase()+nm.slice(1);
     let o=$("kickme");if(!o){o=document.createElement("div");o.id="kickme";document.body.appendChild(o)}
-    o.innerHTML=`<div><h2>🚪 ${nm}, you have been kicked out.</h2><p>You are locked out of the game for the rest of the day.</p><p>You have to wait for Mr. Echols to decide if he will let you back in.</p><p>Please close your Chromebook and put it in your cubby.</p><p>📖 Then get a book and read quietly on your own.</p></div>`;
-    say(nm+KICK_TAIL)}
-  if(!hit){kickSaid=false;const o=$("kickme");if(o)o.remove()}}
+    o.innerHTML=`<div><h2>🚪 ${nm}, you have been kicked out.</h2><p>You are locked out of the game for the rest of the day.</p><p>You have to wait for Mr. Echols to decide if he will let you back in.</p><p>Please close your Chromebook and put it in your cubby.</p><p>📖 Then get a book and read quietly on your own.</p><p style="color:#e0102e">⚠️ If you are not following my instructions, you will be locked out of all the apps until further notice.</p></div>`;
+    if(!saidBefore){try{localStorage.setItem(once,'1')}catch(e){}try{speechSynthesis.cancel()}catch(e){}sayThen(nm+KICK_TAIL,()=>{})}}
+  if(!hit){kickSaid=false;const o=$("kickme");if(o)o.remove();let was="";try{was=localStorage.getItem('cm-was-kicked')||""}catch(e){}
+    if(was===f){try{localStorage.removeItem('cm-was-kicked')}catch(e){}annOn=false;const nm=myName.split(/\s+/)[0];say(nm.charAt(0).toUpperCase()+nm.slice(1)+", you have been allowed reentry. Welcome back to the game!")}}}
 /* 🎤 Noise watch: listens through this computer's microphone and says "too loud" when the room stays loud. Nothing is recorded or sent. */
 const NW={on:false,stream:null,ctx:null,an:null,level:0,loudSince:0,last:0,sens:5,raf:0};
 function noiseOn(){navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{NW.stream=s;NW.ctx=new (window.AudioContext||window.webkitAudioContext)();const src=NW.ctx.createMediaStreamSource(s);NW.an=NW.ctx.createAnalyser();NW.an.fftSize=1024;src.connect(NW.an);NW.on=true;noiseLoop();drawer()},()=>{kickMsg="The microphone didn’t turn on.";drawer()})}
