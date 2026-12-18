@@ -506,12 +506,12 @@ function pickLevel(){if(S.part!==1){S.lvlNow=null;return}const order=["e","m","h
 const PARTS={1:"Part 1: Describe a person",2:"Part 2: Can you spell your classmate's name?",3:"Part 3: Can you decode the clues?"};
 const DIR2="Part 2! Can you spell your classmate's name? The letters spin and stop on a classmate's name, all mixed up. Tap the letters in the right order to spell it. Press Clue and I will say the name out loud. Let us spin!";
 function setPart(n){S.part=n;S.usedNames=[];save();say(n===3?DIR3:n===2?DIR2:"Part 1! Unscramble words that describe a person.");if(S.phase==="playing")nextWord();else if(S.phase==="lobby")lobby();board();if($("drawer").classList.contains("open"))drawer()}
-function newGame(){const keep={teacherUntil:S.teacherUntil,spinLock:S.spinLock,part:S.part};S=Object.assign({scores:Object.fromEntries(NAMES.map(n=>[n,0])),done:[],used:[],usedNames:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby"},keep);paused=false;closeOv();save();say("New game! Let us spin!");lobby()}
+function newGame(){const keep={teacherUntil:S.teacherUntil,spinLock:S.spinLock,part:S.part,level:S.level,turnMins:S.turnMins,es:S.es};S=Object.assign({scores:Object.fromEntries(NAMES.map(n=>[n,0])),done:[],used:[],usedNames:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby"},keep);paused=false;closeOv();save();say("New game! Let us spin!");lobby()}
 
 /* scoreboard */
 function board(){
   const list=NAMES.slice().sort((a,b)=>S.scores[b]-S.scores[a]||a.localeCompare(b));
-  $("scores").innerHTML=list.map(n=>`<li class="${n===S.cur?"now":""} ${S.done.includes(n)?"done":""}"><span>${n}</span><b>${S.scores[n]}</b></li>`).join("");
+  $("scores").innerHTML=list.map(n=>`<li class="${n===S.cur?"now":""} ${S.done.includes(n)?"done":""}"${+(KICK||{})[n.toLowerCase()]>Date.now()?' style="opacity:.55"':""}><span>${+(KICK||{})[n.toLowerCase()]>Date.now()?"🚪 ":""}${n}</span><b>${S.scores[n]}</b></li>`).join("");
   $("left").textContent=`${remaining().length} classmates still to play · ${S.part===3?"Part 3: mystery clues":S.part===2?"Part 2: spelling classmates":freshWords().length+" words left in the bank"}`;
 }
 
