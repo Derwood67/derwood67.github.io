@@ -468,6 +468,8 @@ const ES_FIXED={
  "Everyone, press Spin on your Chromebook. The first one to press it spins for the next player!":"Todos, opriman Girar en su Chromebook. ¡El primero que lo oprima gira para el siguiente jugador!",
  "Time's up! Everyone, press Spin on your Chromebook. The first one to press it spins for the next player!":"¡Se acabó el tiempo! Todos, opriman Girar en su Chromebook. ¡El primero que lo oprima gira para el siguiente jugador!",
  "You are already signed in on another Chromebook. Please use that Chromebook.":"Ya iniciaste sesión en otra Chromebook. Por favor, usa esa Chromebook.",
+ "Spinning the letters is locked.":"Girar las letras está bloqueado.",
+ "You can spin the letters now!":"¡Ya puedes girar las letras!",
  "Let us spin for the next player!":"¡Vamos a girar para el siguiente jugador!",
  "Back to the game!":"¡De vuelta al juego!",
  "Class, you are getting too loud. Please use your quiet voices.":"Clase, están haciendo mucho ruido. Por favor, usen voces bajitas.",
@@ -712,12 +714,11 @@ function closeBoard(){const d=$("drawer");if(d)d.classList.remove("open");try{se
 const isBoard=()=>{try{return sessionStorage.getItem("cm-board")==="1"}catch(e){return false}};
 const tLabel=()=>{$("tbtn").textContent=isBoard()?"🔓 Teacher":"🔒 Teacher"};
 setInterval(()=>{try{const n=sessionStorage.getItem("echols-classgate-name");if(n)myName=n;else if(!myName){const d=JSON.parse(localStorage.getItem("echols-classgate-device")||"null");if(d&&d.name)myName=d.name}}catch(e){}tLabel();if(!isT()&&$("drawer").classList.contains("open")&&!$("tcode"))drawer()},2000);
-function saveLock(locked){const GA=window.GateAdmin;
-  if(!GA||!GA.hasKey()){lockMsg='This computer needs your GitHub key once. Add it in Control Center → Class list, blocked names & GitHub key.';drawer();return}
-  lockMsg="Saving…";drawer();
-  GA.load().then(j=>{j=j||{};if(locked)delete j.classmatesSpin;else j.classmatesSpin="open";return GA.save(j)})
-   .then(()=>{HOLD.spin={v:locked,until:Date.now()+180000};S.spinLock=locked;save();lockBtn();lockMsg=(locked?"Locked":"Unlocked")+" on every Chromebook. It takes about a minute to reach them.";drawer()},
-         e=>{lockMsg=e&&e.message==="conflict"?"The settings changed somewhere else. Try again.":"Could not save. Check your GitHub key, then try again.";drawer()})}
+/* Student spin lock: the big screen is in charge, so it switches right away (no GitHub key needed).
+   With a GitHub key on this computer it is also saved to the class settings in the background. */
+function saveLock(locked){HOLD.spin={v:locked,until:new Date().setHours(23,59,0,0)};S.spinLock=locked;save();lockBtn();
+  lockMsg=(locked?"🔒 Student spin is locked.":"🔓 Student spin is unlocked. The player can spin the letters now.");drawer();say(locked?"Spinning the letters is locked.":"You can spin the letters now!");
+  const GA=window.GateAdmin;if(GA&&GA.hasKey())GA.load().then(j=>{j=j||{};if(locked)delete j.classmatesSpin;else j.classmatesSpin="open";return GA.save(j)}).catch(()=>{})}
 /* 🖥 Separate teacher window (/classmates/?remote, opened from the teacher board): the teacher's own screen shows the
    teacher board and the game's status; every tap there is done here, on the game screen. Same computer, two windows (BroadcastChannel). */
 let RCH=null,remoteOn=false;try{RCH=new BroadcastChannel("classmates-teacher")}catch(e){}
