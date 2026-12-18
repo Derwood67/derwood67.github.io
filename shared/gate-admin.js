@@ -29,7 +29,8 @@ window.GateAdmin=(function(){
     if(/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(c.confUrl||""))o.confUrl=c.confUrl;  /* Parent Conference Sign-Up sheet (/conferences/) */  /* Teacher Watch sheet (shared/teacher-watch.js) */
     if(/^https:\/\/meet\.google\.com\/[a-z0-9-]+(\?[\w=&.-]*)?$/i.test(c.meetUrl||""))o.meetUrl=c.meetUrl;  /* Google Meet link for the "Join Mr. Echols live" button (shared/meet.js) */
     if(c.meetOn)o.meetOn=true;
-    if(c.drafts)o.drafts=true;  /* saved work follows students between Chromebooks (Teacher Watch "Drafts" tab) */
+    if(c.drafts)o.drafts=true;
+    if(c.classmatesSpin==="open")o.classmatesSpin="open";  /* Classmates game: student Spin letters unlocked (/classmates/, control/classmates-panel.js) */  /* saved work follows students between Chromebooks (Teacher Watch "Drafts" tab) */
     if(+c.teacherReset>0)o.teacherReset=+c.teacherReset;  /* sign out of teacher mode everywhere (class gate) */
     /* Kick out: {"firstname" or "*": until-time}; times already past are dropped */
     if(c.kick&&typeof c.kick==="object"){var now=Date.now(),k={};Object.keys(c.kick).forEach(function(n){var f=n==="*"?"*":first(n),t=+c.kick[n]||0;if(f&&t>now)k[f]=Math.max(t,k[f]||0)});if(Object.keys(k).length)o.kick=k}

@@ -102,7 +102,7 @@ const T=[
    ['Math Check-In Answer Key (4th Grade)','4UYM8derFFRkBYKBrqcDHB','D'],['Grade 5 Module 1 Review – Practice CDA','YN6BivvERSPqAPCZtrhYYk','D'],['Grade 5 Module 2 Review – Practice CDA','VQBzKEeJCBFbbsHcPf36EV','D'],['Mt. Mitchell Math Climb: Standards Alignment','WYG5sJH47RxRgKfy2ivF9E','D']]]]},
  {id:'reading-apps',name:'Reading apps',color:'#d9442b',lede:'Interactive reading, phonics, vocabulary and novel-study apps.',groups:[
   ['Fluency & word work',[
-   ['Fluency Sprints','4uwz81MTX6PPtc9dzW99Ck','A'],['Minute Reading Sprint','2USPtbvW4bamMwYACVRBJx','A'],['Minute Word Sprint','6kiTRy5EfruJJ8G5RAy9er','A'],['Phonics Practice & Sprint','57yTP8FLbHMfyzbF4ymYvi','A'],['Word Parts Workshop','8DgkVXcFhqeAwFAemBzxc3','A'],['Word Wise Bingo','VXHLCWJMXtZ7hq2UTp2qZV','A'],['Crack the Code','PAY7hAFniyTT7ceqVELukS','A'],['Reading Level Check','NvUPBap9oZEkKBbDPgykwB','A']]],
+   ['Fluency Sprints','4uwz81MTX6PPtc9dzW99Ck','A'],['Minute Reading Sprint','2USPtbvW4bamMwYACVRBJx','A'],['Minute Word Sprint','6kiTRy5EfruJJ8G5RAy9er','A'],['Phonics Practice & Sprint','57yTP8FLbHMfyzbF4ymYvi','A'],['Word Parts Workshop','8DgkVXcFhqeAwFAemBzxc3','A'],['Word Wise Bingo','VXHLCWJMXtZ7hq2UTp2qZV','A'],['How Well Do You Know Your Classmates?','XkswFtdTzr8aRTJCMQnwrZ','A','Spinning word scramble'],['How Well Do You Know Your Classmates? (class site)','/classmates/','A','Student link for Chromebooks'],['Crack the Code','PAY7hAFniyTT7ceqVELukS','A'],['Reading Level Check','NvUPBap9oZEkKBbDPgykwB','A']]],
   ['Story, theme & writing',[
    ['Tar Heel Story Lab','QQfwVyXRtYJoke3F4JVcJV','A','Story structure app'],['Story Trail','3yLgcStqP39XXoNNLZAx9c','A'],['Theme Detectives: Beyond the Topic','AViaCVZ4KfipxyVcFDqu3J','A'],['Build the Case: Claim, Evidence, Reasoning','S336EABtEGE3KMAVo19qt2','A'],['Paragraph Quest','KNkSsQBCGZTkweeFB6hvxV','A'],['Essay Builder','43mLNWUNS9kgncJgsaLfjb','A','Brainstorm, write, scan & grade essays'],['Reading Power-Up','6PzYccn7mjDWRJBKG8iXZz','A'],['Puente Learning Studio','A5FhoswUuzbLvvuwtJGJYX','A','Bilingual math & literacy']]],
   ['Novel studies',[
@@ -150,7 +150,7 @@ let cur=T[0].id;
 try{const s=localStorage.getItem('binderTab');if(T.some(t=>t.id===s))cur=s}catch(e){}
 const h=location.hash.slice(1);if(T.some(t=>t.id===h))cur=h;
 
-const card=(it,color)=>{const k=KIND[it[2]];return `<a class="card" href="https://claude.ai/artifact/${esc(it[1])}" target="_blank" rel="noopener" style="--c:${color}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${k[1]}</svg></div><div><span>${esc(it[0])}</span><small>${k[0]}${it[3]?' · '+esc(it[3]):''}</small></div></a>`};
+const card=(it,color)=>{const k=KIND[it[2]];return `<a class="card" href="${it[1][0]==='/'?esc(it[1]):'https://claude.ai/artifact/'+esc(it[1])}" target="_blank" rel="noopener" style="--c:${color}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${k[1]}</svg></div><div><span>${esc(it[0])}</span><small>${k[0]}${it[3]?' · '+esc(it[3]):''}</small></div></a>`};
 
 function renderTabs(active){
   tabsEl.innerHTML=T.map(t=>`<button class="tab" role="tab" id="tab-${t.id}" aria-selected="${t.id===active}" style="--t:${t.color}" data-id="${t.id}">${esc(t.name)} <b>${count(t)}</b></button>`).join('');

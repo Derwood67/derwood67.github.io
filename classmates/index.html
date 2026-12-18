@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Well Do You Know Your Classmates?</title>
+<meta name="claude:search" content="A colorful classroom word-scramble game. Letter tiles spin and stop to show a scrambled word that describes a person, and the student on the spot has five minutes to unscramble as many as they can. Letters also spin to pick which student goes next, with a live scoreboard and teacher controls, including a lock on student letter spinning. Sized for Chromebook screens. Like a game-show slot machine mixed with a word jumble.">
+<link rel="stylesheet" href="/shared/brand.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#12c2c4,#06363b);--card:light-dark(#ffffff,#0e1f24);--ink:light-dark(#1b1b2f,#f4fbfb);--soft:light-dark(#5b6476,#a9c3c6);--pink:#ff3d7f;--sun:#ffd23f;--orange:#ff8c42;--sky:#3aa0ff;--lime:#7ed957;--grape:#8f5cff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background-image:radial-gradient(circle at 8% 18%,#ffd23f55 0 70px,transparent 71px),radial-gradient(circle at 92% 12%,#ff3d7f55 0 90px,transparent 91px),radial-gradient(circle at 85% 88%,#3aa0ff55 0 110px,transparent 111px),radial-gradient(circle at 12% 90%,#7ed95755 0 80px,transparent 81px)}
+h1,h2,h3,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:800 17px Nunito,sans-serif;border:0;border-radius:16px;min-height:48px;padding:10px 18px;cursor:pointer;color:#1b1b2f;background:var(--sun);box-shadow:0 5px 0 #0003;transition:transform .1s}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+button:focus-visible,input:focus-visible{outline:4px solid var(--grape);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="/shared/frame.js" data-app="How Well Do You Know Your Classmates?" data-subject="ela" data-tags="Grades 4–5|Vocabulary|Word scramble"></script>
+<script src="/shared/gate-admin.js"></script>
+</head>
+<body>
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-pz{position:fixed;inset:0;z-index:2147483600;background:rgba(20,28,36,.97);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-pz .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:440px;width:100%;padding:28px 24px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:19px;line-height:1.45}
+#cg-pz h2{margin:0;font-size:1.7rem}#cg-pz p{margin:0}#cg-pz .cg-saved{background:#eaf6ef;border-radius:10px;padding:10px 12px;font-size:.95rem}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){var go=function(){try{if(r==="ok"){if(window.ECWatch.note)window.ECWatch.note(APP,"teacher code used (teacher mode on)")}else window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-tmode";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  /* Teacher mode: the teacher code opens EVERY app on this browser for 1 hour (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
+  var TEACH_UNTIL="echols-classgate-tmode-until";function teachLs(){var u=+(lsGet(TEACH_UNTIL)||0);if(u-Date.now()>36e5){u=Date.now()+36e5;lsSet(TEACH_UNTIL,String(u))}if(u&&TRESET&&u-36e5<TRESET){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);u=0}return u>Date.now()}
+  /* Sign out everywhere: teacher mode started before "teacherReset" in /classgate.json ends on every computer */
+  var TRESET=+(lsGet("echols-classgate-treset")||0);
+  function teacher(){return teachLs()||ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();if(teachLs()){b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>Teacher mode · all apps</span><button type="button">Turn off</button>';b.querySelector("button").onclick=function(){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);location.reload()};document.body.appendChild(b);return}var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><span class="cg-small">Mr. Echols: type your teacher code here to open every app.</span><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      /* the teacher code typed in the name box turns on teacher mode for every app (same as Teacher preview) */
+      if(/^\d{3,8}$/.test(raw)){busy=true;checkCode(raw).then(function(r){busy=false;if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}o.querySelector("#cg-name").value="";msg.textContent=CODE_MSG[r]||"That code is not right."});return}
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  /* Kick out (Control Center → Kick out): classgate.json "kick" = {"firstname": until-time, "*": until-time for everyone}.
+     A kicked student is signed out of every app and can't sign back in until that time. Mr. Echols (teacher preview) is never kicked. */
+  var KICK={}, KICKED_KEY="echols-classgate-kicked";
+  function kickUntil(n){var f=first(n),now=Date.now(),u=0;if(!f)return 0;[KICK["*"],KICK[f]].forEach(function(t){t=+t||0;if(t>now&&t>u)u=t});return u}
+  function kickCheck(){if(teacher()||demoOn())return false;
+    var names=[ssGet(NAME_KEY),current,ssGet(KICKED_KEY)].concat(saved(),watched()),u=0,who="";
+    for(var i=0;i<names.length;i++){var t=kickUntil(names[i]);if(t>u){u=t;who=names[i]}}
+    if(!u){if(shown==="kicked"){ssSet(KICKED_KEY,null);location.reload()}return false}
+    if(shown!=="kicked"){shown="kicked";ssSet(KICKED_KEY,who);ssSet(NAME_KEY,null);try{clearSaved()}catch(e){}current="";
+      var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
+      var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
+    return true}
+  /* Pause (Control Center → Pause everyone): {"*" or app folder: time paused} in /classgate.json; a pause older than 12 hours is ignored.
+     The Paused screen sits on top of the app and lifts by itself, so nothing the student was doing is lost. */
+  var PAUSE={},OWN_PAUSE=["math-module-review","tomb-of-world-treasures"];
+  function pzLive(t){t=+t||0;return t>0&&Date.now()-t<43200000}
+  function pausedNow(){if(teacher()||demoOn()||OWN_PAUSE.indexOf(APP)>-1)return false;return pzLive(PAUSE["*"])||pzLive(PAUSE[APP])||(!!BOOK&&pzLive(PAUSE[APP+":"+BOOK]))}
+  function pzBlock(e){if(document.getElementById("cg-pz")){e.preventDefault();e.stopImmediatePropagation()}}
+  function pauseCheck(){var p=document.getElementById("cg-pz"),on=pausedNow();
+    if(on&&!p){p=document.createElement("div");p.id="cg-pz";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-live","assertive");
+      p.innerHTML='<div class="cg-card"><div style="font-size:3rem;line-height:1" aria-hidden="true">⏸️</div><h2>Paused</h2><p><b>Mr. Echols paused the apps.</b> Eyes up front, please!</p><p class="cg-saved">✅ Your work is saved. This screen goes away by itself when Mr. Echols starts the apps again.</p></div>';
+      document.body.appendChild(p);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}
+      Array.prototype.forEach.call(document.querySelectorAll("audio,video"),function(m){try{m.pause()}catch(x){}});try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(x){}}
+    else if(!on&&p)p.remove()}
+  function sweep(){pauseCheck();if(locked)return;if(kickCheck())return;
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      var tr=+j.teacherReset||0;if(tr!==TRESET){var was=teachLs();TRESET=tr;lsSet("echols-classgate-treset",String(tr));if(was&&!teachLs()){location.reload();return}}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};PAUSE=(j.pause&&typeof j.pause==="object")?j.pause:{};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    ["keydown","keypress","click","submit","input","pointerdown","mousedown","touchstart"].forEach(function(t){document.addEventListener(t,pzBlock,true)});
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,15000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+
+
+<style>
+header{text-align:center;padding:22px 16px 8px}
+header h1{font-size:clamp(32px,6vw,58px);color:#fff;text-shadow:0 4px 0 #0b6f71,0 8px 18px #0004}
+header h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+header p{margin:4px 0 0;color:#fff;font-weight:800;font-size:18px}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+</style>
+<header>
+  <h1 id="title"></h1>
+  <p>Spin the letters, crack the word, and see who knows the wildest ways to describe a person!</p>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:12px 16px 120px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:28px;padding:22px;box-shadow:0 10px 0 #0002,0 20px 40px #0002}
+.stage{text-align:center;position:relative;overflow:hidden}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.who{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;margin-bottom:10px}
+.who small{display:block;color:var(--soft);font-weight:800;font-size:14px}
+.timer{width:120px;height:120px;position:relative;flex:none}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font:800 30px "Baloo 2",sans-serif}
+.timer.low b{color:var(--pink);animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+.pts{font:800 22px "Baloo 2",sans-serif;background:var(--lime);color:#1b1b2f;border-radius:99px;padding:6px 18px}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 10px;perspective:600px;min-height:92px}
+.tile{width:clamp(50px,8vw,78px);height:clamp(60px,9.5vw,90px);border-radius:16px;display:grid;place-items:center;font:800 clamp(30px,5vw,50px) "Baloo 2",sans-serif;color:#fff;box-shadow:0 6px 0 #0003;cursor:pointer;user-select:none;text-transform:uppercase;padding:0;min-height:0}
+.tile.spin{animation:flip .12s linear infinite}
+.tile.land{animation:land .45s cubic-bezier(.3,1.6,.5,1)}
+.tile.used{opacity:.18;transform:scale(.85);pointer-events:none}
+@keyframes flip{0%{transform:rotateX(0)}100%{transform:rotateX(360deg)}}
+@keyframes land{0%{transform:scale(1.35) rotate(-8deg)}100%{transform:none}}
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 18px;min-height:74px}
+.slot{width:clamp(44px,7vw,64px);height:clamp(54px,8.5vw,74px);border-radius:14px;border:4px dashed #b9c4cc;display:grid;place-items:center;font:800 clamp(26px,4.4vw,42px) "Baloo 2",sans-serif;text-transform:uppercase;cursor:pointer}
+.slot.filled{border-style:solid;border-color:var(--sky);background:#3aa0ff22}
+.slots.shake{animation:shake .45s}
+.slots.win .slot{border-color:var(--lime);background:#7ed95733}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.msg{min-height:58px;font-weight:800;font-size:19px}
+.msg em{font-style:normal;color:var(--pink)}
+.b-spin{background:var(--pink);color:#fff;font-size:20px;padding:12px 26px}
+.b-check{background:var(--lime)}
+.b-clue{background:var(--sky);color:#fff}
+.b-clear{background:#e6ebef}
+.namebox{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:26px 0 14px;perspective:600px}
+.namebox{flex-wrap:nowrap}
+.namebox .tile{background:var(--grape);flex:none;width:min(78px,calc((100% - 70px)/8));height:auto;aspect-ratio:78/90;font-size:clamp(24px,5vw,50px)}
+.intro h2{font-size:clamp(28px,4vw,40px);margin:12px 0 4px}
+.intro p{color:var(--soft);margin:0 0 6px}
+</style>
+<main>
+<section class="card stage" id="stage" aria-live="polite"></section>
+
+<style>
+.board h2{font-size:28px;margin-bottom:6px}
+.board ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.board li{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-radius:12px;background:light-dark(#f1f6f7,#16292e);font-weight:800}
+.board li.now{background:var(--sun);color:#1b1b2f}
+.board li.done span:first-child::after{content:" ✓";color:var(--lime)}
+.board li b{font:800 20px "Baloo 2",sans-serif}
+.board .left{color:var(--soft);font-size:14px;margin:0 0 10px}
+</style>
+<aside class="card board">
+  <h2>Scoreboard</h2>
+  <p class="left" id="left"></p>
+  <ol id="scores"></ol>
+</aside>
+</main>
+
+<style>
+.tbtn{position:fixed;left:16px;bottom:16px;background:#1b1b2f;color:#fff;z-index:5}
+.drawer{position:fixed;left:16px;bottom:80px;width:min(360px,calc(100vw - 32px));z-index:6;display:none}
+.drawer.open{display:block}
+.drawer h3{font-size:24px;margin-bottom:8px}
+.drawer .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.drawer .grid button{font-size:15px;padding:8px}
+.drawer input{font:800 20px Nunito,sans-serif;width:100%;padding:10px 14px;border-radius:12px;border:3px solid #c9d3d9;margin:6px 0 10px;background:transparent;color:var(--ink)}
+.peek{margin-top:10px;padding:8px 12px;border-radius:12px;background:light-dark(#fff4c4,#3a3410);font-weight:800;min-height:20px}
+.err{color:var(--pink);font-weight:800;font-size:15px}
+.overlay{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:8;padding:16px}
+.overlay.open{display:grid}
+.overlay .card{text-align:center;max-width:520px;width:100%}
+.overlay h2{font-size:clamp(36px,6vw,54px);color:var(--pink)}
+.overlay p{font-size:20px;font-weight:800}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+/* Chromebook-size screens (about 1366x768): keep the whole game on one screen */
+@media (max-height:820px){header{padding:10px 16px 2px}header h1{font-size:clamp(28px,4.4vw,44px)}header p{font-size:15px}.card{padding:16px}.timer{width:96px;height:96px}.timer b{font-size:24px}.tiles{margin:12px 0 6px}.tile{width:clamp(46px,6vw,66px);height:clamp(54px,7vw,76px);font-size:clamp(28px,3.8vw,42px)}.slot{width:clamp(40px,5.4vw,56px);height:clamp(48px,6.4vw,64px);font-size:clamp(24px,3.4vw,36px)}.slots{margin:4px 0 10px}.msg{min-height:44px;font-size:17px}main{padding-bottom:80px}}
+.tile,.slot,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+</style>
+<button class="tbtn" id="tbtn" hidden>🧑‍🏫 Teacher</button>
+<div class="card drawer" id="drawer"></div>
+<div class="overlay" id="overlay"><div class="card" id="ovcard"></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+{
+/* Player names come from the class list in Control Center (/classgate.json "roster"), not from this page. */
+let NAMES=[];
+const WORDS=[["zany","silly in a wild, wacky way"],["spunky","full of courage and energy"],["bubbly","happy, cheerful and full of fizz"],["goofy","silly and makes people laugh"],["quirky","a little unusual in a fun way"],["jolly","happy and full of good cheer"],["witty","quick with clever, funny ideas"],["peppy","full of pep and energy"],["snazzy","stylish and flashy"],["gutsy","brave enough to try hard things"],["feisty","lively and ready to stand up for themselves"],["plucky","brave even when things are tough"],["chipper","cheerful and bright"],["jazzy","bright, bold and full of style"],["kooky","wonderfully strange and silly"],["wacky","funny in a crazy way"],["zesty","full of flavor and excitement"],["loopy","silly and a little bit dizzy"],["giggly","laughs a lot"],["bouncy","full of springy energy"],["groovy","cool and fun to be around"],["funky","cool in an unusual way"],["brainy","very smart"],["daring","willing to take bold chances"],["fearless","not afraid"],["curious","always wants to learn and explore"],["cheerful","happy and positive"],["dazzling","so amazing it shines"],["sparkly","bright and full of sparkle"],["clever","smart and quick thinking"],["loyal","sticks by their friends"],["honest","tells the truth"],["dreamy","full of big daydreams"],["sunny","bright and happy like sunshine"],["breezy","calm, easy and relaxed"],["spirited","full of energy and heart"],["lively","active and full of life"],["merry","joyful and happy"],["perky","awake, alert and cheerful"],["frisky","playful and full of energy"],["nutty","silly in a lovable way"],["bold","confident and brave"],["chatty","loves to talk"],["gabby","talks a whole lot"],["fidgety","can't sit still"],["mischievous","playfully up to tricks"],["rambunctious","wild, noisy and full of energy"],["flamboyant","bold, colorful and showy"],["boisterous","loud, lively and full of fun"],["whimsical","playful and full of fun ideas"],["zippy","fast and full of zip"],["spiffy","neat and looking sharp"],["dapper","dressed nicely and looking sharp"],["nimble","quick and light on their feet"],["gallant","brave and kind to others"],["valiant","very brave"],["jubilant","bursting with joy"],["radiant","glowing with happiness"],["wiggly","moves and wiggles a lot"],["rowdy","noisy and full of energy"],["cheeky","playfully bold and a little sassy"],["gleeful","full of happy delight"],["zealous","super excited about something"],["eccentric","unusual in a fun, one-of-a-kind way"],["brilliant","extremely smart or talented"],["creative","full of new ideas"],["generous","loves to share"],["thoughtful","thinks about others' feelings"],["patient","can wait calmly"],["energetic","full of energy"],["adventurous","loves trying new things"],["courageous","very brave"],["hilarious","super funny"],["imaginative","has a big imagination"],["outgoing","friendly and loves meeting people"],["bashful","a little shy"],["polite","uses good manners"],["humble","doesn't brag"],["jovial","friendly and full of good humor"],["spontaneous","does things on the spot"],["dynamic","full of energy and change"],["gregarious","loves being with groups of people"],["vivacious","lively and full of spirit"],["tenacious","never gives up"],["resourceful","good at finding ways to solve problems"],["charming","pleasant and easy to like"],["friendly","kind and nice to be around"],["helpful","likes to help others"],["playful","loves to play and have fun"],["sporty","loves sports and games"],["artsy","loves art and making things"],["snappy","quick and sharp"],["dashing","stylish and full of flair"],["kindhearted","has a very kind heart"],["upbeat","positive and cheerful"],["lighthearted","carefree and cheerful"],["determined","sets a goal and sticks to it"],["confident","believes in themselves"],["inventive","good at making up new things"],["fabulous","wonderfully amazing"]];
+const COLORS=["#ff3d7f","#ff8c42","#3aa0ff","#8f5cff","#00b37e","#f2b705","#ef476f","#118ab2"];
+const longest=()=>Math.max(5,...NAMES.map(n=>n.length));
+const SECS=300, CODE="1514", KEY="classmatesGame.v1";
+const $=id=>document.getElementById(id);
+
+let S={spinLock:true,scores:{},done:[],used:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby",teacherUntil:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.scores)S=Object.assign(S,s)}catch(e){}
+
+S.running=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+/* title letters */
+$("title").innerHTML="How Well Do You Know Your Classmates?".split("").map((c,i)=>c===" "?" ":`<span style="animation-delay:${i*.07}s">${c}</span>`).join("");
+
+/* sound */
+let ac=null,muted=false;
+function tone(f,d=.08,type="square",v=.05){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const tick=()=>tone(500+Math.random()*500,.04);
+const ding=()=>[660,880,1320].forEach((f,i)=>setTimeout(()=>tone(f,.18,"triangle",.08),i*110));
+const buzz=()=>tone(140,.3,"sawtooth",.06);
+const bigBuzz=()=>{for(let i=0;i<6;i++)setTimeout(()=>{tone(110,.14,"square",.09);tone(116,.14,"sawtooth",.06)},i*130)};
+let voiceOn=true;
+function say(t){if(!voiceOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+const DIRECTIONS="Welcome to How Well Do You Know Your Classmates! First, we spin to pick a player. When it is your turn, you get five minutes. The letters spin and stop on a scrambled word that describes a person. Tap the letters in the right order, then press Check. Stuck? Press Clue. Get as many words as you can before the buzzer. Ready? Let us spin!";
+const horn=()=>[523,415,330].forEach((f,i)=>setTimeout(()=>tone(f,.35,"sawtooth",.07),i*260));
+
+/* helpers */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function scramble(w){let s;do{s=shuffle([...w]).join("")}while(s===w&&new Set(w).size>1);return s}
+const rnd=()=>"ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.random()*26|0];
+function spinTiles(box,finals,cb){
+  const tiles=[...box.children];
+  tiles.forEach(t=>{t.classList.remove("land");t.classList.add("spin")});
+  let stopped=0;
+  const iv=setInterval(()=>{tiles.forEach((t,i)=>{if(t.classList.contains("spin"))t.textContent=rnd()});tick()},70);
+  tiles.forEach((t,i)=>setTimeout(()=>{t.classList.remove("spin");t.classList.add("land");t.textContent=finals[i];tone(300+i*60,.1,"triangle",.07);if(++stopped===tiles.length){clearInterval(iv);cb&&cb()}},900+i*260));
+}
+const remaining=()=>NAMES.filter(n=>!S.done.includes(n));
+const freshWords=()=>WORDS.filter(w=>!S.used.includes(w[0]));
+
+/* scoreboard */
+function board(){
+  const list=NAMES.slice().sort((a,b)=>S.scores[b]-S.scores[a]||a.localeCompare(b));
+  $("scores").innerHTML=list.map(n=>`<li class="${n===S.cur?"now":""} ${S.done.includes(n)?"done":""}"><span>${n}</span><b>${S.scores[n]}</b></li>`).join("");
+  $("left").textContent=`${remaining().length} classmates still to play · ${freshWords().length} words left in the bank`;
+}
+
+/* stage screens */
+function lobby(){
+  S.phase="lobby";const r=remaining();
+  $("stage").innerHTML=r.length?`<div class="intro"><h2>Who's on the hot seat?</h2><p>Spin the letters to pick the next player. Each player gets 5 minutes to unscramble as many words as they can.</p></div>
+  <div class="namebox" id="namebox">${"?".repeat(longest()).split("").map((c,i)=>`<div class="tile" style="background:${COLORS[i%8]}">${c}</div>`).join("")}</div>
+  <div class="row"><button class="b-spin" id="spinName">🎰 Spin for a player!</button><button class="b-clue" id="dirs">🔊 Directions</button></div>`
+  :`<div class="intro"><h2>Everyone has played! 🎉</h2><p>Check the scoreboard for our word champions.</p></div>`;
+  if(r.length){$("spinName").onclick=spinName;$("dirs").onclick=()=>say(DIRECTIONS)}
+  board();save();
+}
+function spinName(){
+  const r=remaining();if(!r.length||S.phase==="spinning")return;
+  closeOv();S.phase="spinning";S.running=false;say("Spin! Who is next?");
+  const n=r[Math.random()*r.length|0];
+  if(!$("namebox"))lobby();
+  const box=$("namebox");
+  box.innerHTML=[...n].map((c,i)=>`<div class="tile" style="background:${COLORS[i%8]}">?</div>`).join("");
+  $("spinName")&&($("spinName").disabled=true);
+  spinTiles(box,[...n.toUpperCase()],()=>{ding();burst();say(n+", you are up!");S.cur=n;S.left=SECS;S.phase="ready";board();save();
+    setTimeout(()=>{$("stage").insertAdjacentHTML("beforeend",`<p class="msg"><em>${n}</em>, you're up! Ready?</p><div class="row"><button class="b-check" id="go">▶ Start my 5 minutes</button><button class="b-clear" id="again">Spin again</button></div>`);$("spinName")?.remove();$("go").onclick=startTurn;$("again").onclick=()=>{S.phase="lobby";spinName()}},500)});
+}
+function startTurn(){say("Five minutes on the clock. Spin!");S.phase="playing";S.running=true;S.left=S.left||SECS;nextWord();}
+function play(){
+  const w=S.word;
+  $("stage").innerHTML=`<div class="who"><div class="timer" id="timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e6ebef" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--pink)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7"/></svg><b id="clock"></b></div>
+   <div><small>Player</small><div class="big" style="font-size:clamp(34px,5vw,52px)">${S.cur}</div></div><div class="pts" id="pts">${S.scores[S.cur]} pts</div></div>
+   <div class="tiles" id="tiles">${[...S.scr].map((c,i)=>`<button class="tile" data-i="${i}" style="background:${COLORS[i%8]}" aria-label="letter ${c}">${c}</button>`).join("")}</div>
+   <div class="slots" id="slots">${[...w[0]].map((_,i)=>`<div class="slot" data-s="${i}"></div>`).join("")}</div>
+   <p class="msg" id="msg">This word describes a person. Tap the letters in order!</p>
+   <div class="row"><button class="b-spin" id="spinL"></button><button class="b-check" id="check">✔ Check</button><button class="b-clue" id="clue">💡 Clue</button><button class="b-clear" id="clear">↺ Clear</button><button class="b-clear" id="skip">Skip ⏭</button></div>`;
+  $("tiles").onclick=e=>{const t=e.target.closest(".tile");if(t&&!t.classList.contains("spin"))pick(+t.dataset.i)};
+  $("slots").onclick=e=>{const s=e.target.closest(".slot");if(s&&S.picked[+s.dataset.s]!=null){S.picked.splice(+s.dataset.s,1);draw()}};
+  lockBtn();$("spinL").onclick=()=>spinLetters(false);$("check").onclick=check;$("clear").onclick=()=>{S.picked=[];draw()};
+  $("clue").onclick=()=>{$("msg").innerHTML=`💡 Clue: a person who is <em>${w[1]}</em>. It starts with <em>${w[0][0].toUpperCase()}</em>.`};
+  $("skip").onclick=()=>{$("msg").innerHTML=`The word was <em>${w[0].toUpperCase()}</em>.`;setTimeout(nextWord,1600)};
+  clock();board();
+}
+function draw(){
+  document.querySelectorAll("#tiles .tile").forEach(t=>t.classList.toggle("used",S.picked.includes(+t.dataset.i)));
+  document.querySelectorAll("#slots .slot").forEach((s,i)=>{const p=S.picked[i];s.textContent=p==null?"":S.scr[p];s.classList.toggle("filled",p!=null)});
+}
+function pick(i){if(!S.running||S.picked.includes(i)||S.picked.length>=S.scr.length)return;S.picked.push(i);tone(700,.05,"triangle");draw();if(S.picked.length===S.scr.length)setTimeout(check,250)}
+function check(){
+  if(!S.running)return;
+  const guess=S.picked.map(i=>S.scr[i]).join("").toLowerCase();
+  if(guess===S.word[0]){
+    S.scores[S.cur]++;S.running=false;ding();burst();say("Yes! "+S.word[0]+"! That means "+S.word[1]+".");
+    $("slots").classList.add("win");$("pts").textContent=S.scores[S.cur]+" pts";
+    $("msg").innerHTML=`🎉 YES! <em>${S.word[0].toUpperCase()}</em> means ${S.word[1]}!`;
+    board();save();setTimeout(()=>{if(S.phase==="playing"){S.running=true;nextWord()}},2200);
+  }else{buzz();const s=$("slots");s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");$("msg").textContent=S.picked.length<S.scr.length?"Use all the letters, then check!":"Not quite — try a new order!"}
+}
+function nextWord(){
+  const f=freshWords();
+  if(!f.length){$("msg")&&($("msg").innerHTML="The word bank is empty! Ask your teacher to reset the words.");S.running=false;return}
+  S.word=f[Math.random()*f.length|0];S.used.push(S.word[0]);S.scr=scramble(S.word[0].toUpperCase());S.picked=[];save();
+  const wasRunning=S.running;S.running=false;play();
+  spinTiles($("tiles"),[...S.scr],()=>{S.running=wasRunning||S.phase==="playing"});
+}
+function lockBtn(){const b=$("spinL");if(!b)return;b.disabled=S.spinLock;b.textContent=S.spinLock?"🔒 Spin locked":"🌀 Spin letters";b.title=S.spinLock?"Your teacher has locked spinning":"Mix up the letters again"}
+function spinLetters(teacher){
+  if(!teacher&&S.spinLock)return;
+  if(S.phase!=="playing"||!S.word||document.querySelector("#tiles .spin"))return;
+  const r=S.running;S.running=false;S.scr=scramble(S.word[0].toUpperCase());S.picked=[];
+  say("Spin!");play();spinTiles($("tiles"),[...S.scr],()=>{S.running=r||S.phase==="playing"});
+}
+
+/* timer */
+let paused=false;
+setInterval(()=>{if(S.phase==="playing"&&!paused&&S.left>0){S.left=Math.max(0,S.left-.25);if(S.left<=10&&S.left%1===0&&S.left>0)tone(880,.07);clock();if(S.left===0)timeUp();if(S.left%5===0)save()}},250);
+function clock(){if(!$("clock"))return;const s=Math.ceil(S.left);$("clock").textContent=`${s/60|0}:${String(s%60).padStart(2,"0")}`;$("arc").style.strokeDashoffset=326.7*(1-S.left/SECS);$("timer").classList.toggle("low",S.left<=30)}
+function timeUp(){
+  S.running=false;S.phase="timeup";bigBuzz();setTimeout(()=>say("I think you are weird. NEXT!"),900);if(!S.done.includes(S.cur))S.done.push(S.cur);board();save();
+  const more=remaining().length;
+  $("ovcard").innerHTML=`<h2>⏰ Time's up!</h2><p>${S.cur} unscrambled <span style="color:var(--pink)">${S.scores[S.cur]}</span> word${S.scores[S.cur]===1?"":"s"}!</p>${S.word?`<p style="font-size:17px;color:var(--soft)">The last word was <b>${S.word[0].toUpperCase()}</b>: ${S.word[1]}.</p>`:""}<div class="row">${more?`<button class="b-spin" id="ovNext">🎰 Spin for the next player</button>`:`<button class="b-check" id="ovNext">See the champions 🏆</button>`}</div>`;
+  $("overlay").classList.add("open");
+  $("ovNext").onclick=()=>{closeOv();S.cur=null;lobby();if(more)setTimeout(spinName,300)};
+}
+const closeOv=()=>$("overlay").classList.remove("open");
+
+/* teacher drawer */
+const isT=()=>{try{const ss=k=>sessionStorage.getItem(k),ls=k=>localStorage.getItem(k);const u=+(ls("echols-classgate-tmode-until")||0),r=+(ls("echols-classgate-treset")||0);return ss("ec-assign-ok2")==="1"||ss("echols-classgate-tmode")==="1"||(u>Date.now()&&!(r&&u-36e5<r))}catch(e){return false}};
+/* Student spin lock lives in /classgate.json ("classmatesSpin":"open" = unlocked; anything else = locked).
+   Mr. Echols switches it here (teacher mode) or in Control Center; every Chromebook checks every 20 seconds. */
+let lockMsg="";
+function readLock(){fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const l=j.classmatesSpin!=="open";if(l!==S.spinLock){S.spinLock=l;save();lockBtn();if($("drawer").classList.contains("open"))drawer()}}).catch(()=>{})}
+readLock();setInterval(readLock,20000);
+setInterval(()=>{$("tbtn").hidden=!isT();if(!isT())$("drawer").classList.remove("open")},2000);
+function saveLock(locked){const GA=window.GateAdmin;
+  if(!GA||!GA.hasKey()){lockMsg='This computer needs your GitHub key once. Add it in Control Center → Class list, blocked names & GitHub key.';drawer();return}
+  lockMsg="Saving…";drawer();
+  GA.load().then(j=>{j=j||{};if(locked)delete j.classmatesSpin;else j.classmatesSpin="open";return GA.save(j)})
+   .then(()=>{S.spinLock=locked;save();lockBtn();lockMsg=(locked?"Locked":"Unlocked")+" on every Chromebook. It takes about a minute to reach them.";drawer()},
+         e=>{lockMsg=e&&e.message==="conflict"?"The settings changed somewhere else. Try again.":"Could not save. Check your GitHub key, then try again.";drawer()})}
+function drawer(){
+  const d=$("drawer");
+  if(!isT()){d.innerHTML="";d.classList.remove("open");return}
+  if(false){d.innerHTML=`<h3>Teacher controls</h3><label for="tcode">Enter teacher code</label><input id="tcode" type="password" inputmode="numeric" autocomplete="off"><div class="row" style="justify-content:flex-start"><button id="tgo">Unlock</button><span class="err" id="terr"></span></div>`;
+    $("tgo").onclick=()=>{if($("tcode").value===CODE){S.teacherUntil=Date.now()+3600e3;save();drawer();$("tbtn").textContent="🔓 Teacher"}else $("terr").textContent="Wrong code"};
+    $("tcode").onkeydown=e=>{if(e.key==="Enter")$("tgo").click()};return}
+  d.innerHTML=`<h3>Teacher controls</h3><button id="t11" style="width:100%;margin-bottom:8px;background:${S.spinLock?"var(--lime)":"var(--orange)"}">${S.spinLock?"🔓 Unlock student spin":"🔒 Lock student spin"}</button>
+   <p style="margin:0 0 8px;font-size:14px;color:var(--soft)">Student spin is <b>${S.spinLock?"locked":"unlocked"}</b>. Your own spin always works.</p>${lockMsg?`<p style="margin:0 0 8px;font-size:14px;font-weight:800">${lockMsg}</p>`:""}<div class="grid">
+   <button id="t1" style="background:var(--pink);color:#fff">🌀 Spin letters</button>
+   <button id="t2" style="background:var(--grape);color:#fff">🎰 Spin next player</button>
+   <button id="t3">${paused?"▶ Resume":"⏸ Pause"} timer</button>
+   <button id="t4">➕ 1 minute</button>
+   <button id="t5" style="background:var(--sky);color:#fff">⏭ New word</button>
+   <button id="t6" style="background:var(--lime)">✔ Give a point</button>
+   <button id="t7">👀 Peek answer</button>
+   <button id="t8">⏹ End turn</button>
+   <button id="t9">${muted?"🔈 Sound on":"🔇 Sound off"}</button>
+   <button id="t12">${voiceOn?"🤐 Voice off":"🗣 Voice on"}</button>
+   <button id="t13" style="background:var(--sky);color:#fff">🔊 Read directions</button>
+   <button id="t10" style="background:#e6ebef">♻ New game</button></div>
+   <div class="peek" id="peek"></div>`;
+  $("t1").onclick=()=>spinLetters(true);
+  $("t11").onclick=()=>saveLock(!S.spinLock);
+  $("t2").onclick=()=>{if(S.phase==="playing"&&S.cur&&!S.done.includes(S.cur))S.done.push(S.cur);S.cur=null;lobby();spinName()};
+  $("t3").onclick=()=>{paused=!paused;if(S.phase==="playing")S.running=!paused;drawer()};
+  $("t4").onclick=()=>{S.left=Math.min(S.left+60,SECS+600);clock()};
+  $("t5").onclick=()=>{if(S.phase==="playing")nextWord()};
+  $("t6").onclick=()=>{if(S.cur){S.scores[S.cur]++;board();save();$("pts")&&($("pts").textContent=S.scores[S.cur]+" pts")}};
+  $("t7").onclick=()=>{$("peek").textContent=S.word?`${S.word[0].toUpperCase()} — ${S.word[1]}`:"No word yet";setTimeout(()=>$("peek")&&($("peek").textContent=""),4000)};
+  $("t8").onclick=()=>{if(S.phase==="playing"){S.left=0;timeUp()}};
+  $("t9").onclick=()=>{muted=!muted;drawer()};
+  $("t12").onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)try{speechSynthesis.cancel()}catch(e){}drawer()};
+  $("t13").onclick=()=>say(DIRECTIONS);
+  $("t10").onclick=()=>{if($("t10").dataset.sure){const t=S.teacherUntil;S={scores:Object.fromEntries(NAMES.map(n=>[n,0])),done:[],used:[],cur:null,word:null,scr:"",picked:[],left:SECS,running:false,phase:"lobby",teacherUntil:t};closeOv();lobby()}else{$("t10").dataset.sure=1;$("t10").textContent="Tap again to reset"}};
+}
+$("tbtn").onclick=()=>{$("drawer").classList.toggle("open");drawer()};
+$("tbtn").hidden=!isT();
+
+/* keyboard typing */
+addEventListener("keydown",e=>{
+  if(S.phase!=="playing"||e.target.tagName==="INPUT")return;
+  if(e.key==="Enter")return check();
+  if(e.key==="Backspace"){S.picked.pop();return draw()}
+  const k=e.key.toUpperCase();if(!/^[A-Z]$/.test(k))return;
+  const i=[...S.scr].findIndex((c,j)=>c===k&&!S.picked.includes(j));if(i>-1)pick(i);
+});
+
+/* confetti */
+const cv=$("confetti"),cx=cv.getContext("2d");let bits=[];
+function burst(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;cv.width=innerWidth;cv.height=innerHeight;for(let i=0;i<140;i++)bits.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:Math.random()*-14-4,c:COLORS[i%8],s:6+Math.random()*8,r:Math.random()*6,life:120});if(bits.length===140)requestAnimationFrame(fall)}
+function fall(){cx.clearRect(0,0,cv.width,cv.height);bits.forEach(b=>{b.vy+=.4;b.x+=b.vx;b.y+=b.vy;b.r+=.2;b.life--;cx.save();cx.translate(b.x,b.y);cx.rotate(b.r);cx.fillStyle=b.c;cx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);cx.restore()});bits=bits.filter(b=>b.life>0&&b.y<cv.height+20);if(bits.length)requestAnimationFrame(fall);else cx.clearRect(0,0,cv.width,cv.height)}
+
+/* boot: load the class list, then resume a turn in progress or start in the lobby */
+const tidy=n=>String(n||"").trim().split(/\s+/)[0].replace(/^./,c=>c.toUpperCase());
+function boot(){
+  NAMES.forEach(n=>{if(!(n in S.scores))S.scores[n]=0});
+  if(!NAMES.length){$("stage").innerHTML='<div class="intro"><h2>No class list yet</h2><p>Add your students in Control Center → Class list, then reload this page.</p></div>';board();return}
+if((S.phase==="playing"||S.phase==="ready")&&S.cur&&S.word){S.phase="playing";paused=true;play();draw();$("msg").textContent="Game resumed and paused — teacher can press Resume.";}
+else if(S.phase==="timeup"&&S.cur){timeUp()}
+else{S.phase="lobby";lobby()}
+}
+fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{
+  const out=(j.blocked||[]).map(b=>String(b).toLowerCase());
+  NAMES=(Array.isArray(j.roster)?j.roster:[]).map(tidy).filter(n=>n&&!/^(guest|demo|teacher)$/i.test(n)&&!out.includes(n.toLowerCase())).filter((n,i,a)=>a.indexOf(n)===i);
+  boot()});
+}
+</script>
+</body>
+</html>
