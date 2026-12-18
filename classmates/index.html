@@ -324,7 +324,7 @@ main{max-width:1240px;margin:0 auto;padding:12px 16px 120px;display:grid;grid-te
 </main>
 
 <style>
-.tbtn{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;background:#1b1b2f;color:#fff;z-index:12;padding:10px 26px;font-size:18px}.tbtn:active{transform:translateX(-50%) translateY(3px)}
+.tbtn{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;background:#1b1b2f;color:#fff;z-index:12;padding:5px 14px;font-size:13px}.tbtn:active{transform:translateX(-50%) translateY(3px)}
 .drawer{max-height:calc(100vh - 120px);overflow:auto;position:fixed;left:50%;transform:translateX(-50%);bottom:76px;width:min(420px,calc(100vw - 32px));z-index:13;display:none}
 .drawer.open{display:block}
 .drawer h3{font-size:24px;margin-bottom:8px}
@@ -783,7 +783,8 @@ function drawer(){
    <button id="t14" style="background:${S.part===1?"var(--lime)":"#e6ebef"}">1️⃣ Part 1: Describe</button>
    <button id="t15" style="background:${S.part===2?"var(--sun)":"#e6ebef"}">2️⃣ Part 2: Spell names</button>
    <button id="t16" style="background:${S.part===3?"var(--orange)":"#e6ebef"}">3️⃣ Part 3: Mysteries</button></div>
-   <div class="peek" id="peek"></div>`;
+   <div class="peek" id="peek"></div>
+   <p style="margin:12px 0 4px;font-weight:800">✏️ Change a score</p><div class="row" style="justify-content:flex-start;gap:6px;margin-bottom:10px"><select id="edN" style="padding:6px;font-size:16px;border-radius:10px">${NAMES.map(n=>`<option${n===S.cur?" selected":""}>${n}</option>`).join("")}</select><input id="edV" type="number" step="1" style="width:80px;padding:6px;font-size:16px;border-radius:10px"><button id="edGo" style="background:var(--lime)">Set score</button></div>`;
   $("t1").onclick=()=>spinLetters(true);
   $("t11").onclick=()=>saveLock(!S.spinLock);
   $("t18").onclick=()=>saveGame(!gameLocked);$("t19").onclick=whoScreen;
@@ -809,6 +810,8 @@ function drawer(){
   $("t3").onclick=()=>{paused=!paused;if(S.phase==="playing")S.running=!paused;drawer()};
   $("t4").onclick=()=>{S.left=Math.min(S.left+60,SECS+600);clock()};
   $("t5").onclick=()=>{if(S.phase==="playing")nextWord()};
+  {const edFill=()=>{$("edV").value=S.scores[$("edN").value]||0};edFill();$("edN").onchange=edFill;
+   $("edGo").onclick=()=>{const n=$("edN").value,v=parseInt($("edV").value,10);if(!n||isNaN(v))return;S.scores[n]=v;if(S.cur===n&&$("pts"))$("pts").textContent=v+" pts";board();save();$("edGo").textContent="✔ Saved";setTimeout(()=>$("edGo")&&($("edGo").textContent="Set score"),1500)}}
   $("t6").onclick=()=>{if(S.cur){S.scores[S.cur]++;board();save();$("pts")&&($("pts").textContent=S.scores[S.cur]+" pts")}};
   $("t7").onclick=()=>{$("peek").textContent=S.word?`${S.word[0].toUpperCase()} — ${S.word[1]}`:"No word yet";setTimeout(()=>$("peek")&&($("peek").textContent=""),4000)};
   $("t8").onclick=()=>{if(S.phase==="playing"){S.left=0;timeUp()}};
