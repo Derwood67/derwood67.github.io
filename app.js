@@ -65,6 +65,9 @@ function videoCard(v){
     <figcaption><h4>${linkWords(v.title,v)}</h4><p>${linkWords(v.desc,v)}</p>
       ${v.chips?`<div class="case-meta">${v.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}
       ${v.captionsEs?`<div class="vid-tools" role="group" aria-label="Video language and reading help">
+        <span class="vt-l">Voice / Voz:</span>
+        <button type="button" data-vo="en" aria-pressed="true">English</button><button type="button" data-vo="es" aria-pressed="false">Español</button>
+        <span class="vt-sep"></span>
         <span class="vt-l">Captions / Subtítulos:</span>
         <button type="button" data-cc="en" aria-pressed="false">English</button><button type="button" data-cc="es" aria-pressed="false">Español</button><button type="button" data-cc="off" aria-pressed="true">Off</button>
         <span class="vt-sep"></span>
@@ -83,8 +86,29 @@ function videoCard(v){
 function wireVideo(card){
   const vid=card.querySelector("video"), tools=card.querySelector(".vid-tools"); if(!vid||!tools) return;
   const tr=card.querySelector(".vid-tr"), box=card.querySelector(".vt-text"), cues={};
-  const setCC=l=>{[...vid.textTracks].forEach(t=>t.mode=(t.language===l?"showing":"disabled"));
-    tools.querySelectorAll("[data-cc]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cc===l)))};
+  const esT=[...vid.textTracks].find(t=>t.language==="es");
+  let cc="off", voice="en", speaking=false, cueEnd=0, heldBy=false;
+  const modes=()=>[...vid.textTracks].forEach(t=>t.mode=(t.language===cc?"showing":(voice==="es"&&t===esT?"hidden":"disabled")));
+  const setCC=l=>{cc=l;modes();tools.querySelectorAll("[data-cc]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cc===l)))};
+  /* Spanish voice: the English sound is muted and each Spanish line is read aloud as the video reaches it.
+     If a line takes longer to read than the English did, the video waits for it. */
+  const esVoice=()=>speechSynthesis.getVoices().find(x=>/^es[-_]/i.test(x.lang));
+  const setVoice=l=>{voice=l;speechSynthesis.cancel();speaking=false;lastCue=null;
+    if(heldBy){heldBy=false;vid.play()}
+    vid.muted=(l==="es");modes();
+    tools.querySelectorAll("[data-vo]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.vo===l)))};
+  tools.querySelectorAll("[data-vo]").forEach(b=>b.onclick=()=>setVoice(b.dataset.vo));
+  let lastCue=null;
+  const speakCue=c=>{lastCue=c;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(c.text);u.lang="es-US";u.rate=1.05;const v=esVoice();if(v)u.voice=v;
+    cueEnd=c.endTime;speaking=true;u.onend=()=>{if(lastCue!==c)return;speaking=false;if(heldBy){heldBy=false;vid.play()}};speechSynthesis.speak(u)};
+  const nowCue=()=>esT&&esT.activeCues&&esT.activeCues[0];
+  if(esT) esT.addEventListener("cuechange",()=>{if(voice!=="es"||vid.paused)return;const c=nowCue();if(c&&c!==lastCue)speakCue(c)});
+  vid.addEventListener("timeupdate",()=>{if(voice==="es"&&speaking&&!vid.paused&&vid.currentTime>=cueEnd-0.25){heldBy=true;vid.pause()}});
+  vid.addEventListener("pause",()=>{if(voice==="es"&&!heldBy)speechSynthesis.pause()});
+  vid.addEventListener("play",()=>{if(voice!=="es"||heldBy)return;const c=nowCue();
+    if(speaking)speechSynthesis.resume();else if(c&&c!==lastCue)speakCue(c)});
+  vid.addEventListener("seeking",()=>{if(voice==="es"){speechSynthesis.cancel();speaking=false;heldBy=false;lastCue=null}});
+  vid.addEventListener("volumechange",()=>{if(voice==="es"&&!vid.muted)setVoice("en")});
   tools.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>setCC(b.dataset.cc));
   const getText=l=>cues[l]?Promise.resolve(cues[l]):fetch([...vid.querySelectorAll("track")].find(t=>t.srclang===l).src)
     .then(r=>r.text()).then(s=>cues[l]=s.split(/\n\s*\n/).map(b=>b.split("\n").filter(x=>x&&!/-->|^WEBVTT/.test(x)).join(" ")).filter(Boolean));
