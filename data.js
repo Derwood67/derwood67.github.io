@@ -264,7 +264,7 @@ const CASES = [
         src: "portfolio/media/assign-an-app-demo.mp4",
         poster: "portfolio/media/assign-an-app-demo.webp",
         captions: "portfolio/media/assign-an-app-demo.vtt",
-        langs: [["es","Español","portfolio/media/assign-an-app-demo.es.vtt"],["fr","Français","portfolio/media/assign-an-app-demo.fr.vtt"],["zh","中文 (Mandarin)","portfolio/media/assign-an-app-demo.zh.vtt"],["pt","Português","portfolio/media/assign-an-app-demo.pt.vtt"],["de","Deutsch","portfolio/media/assign-an-app-demo.de.vtt"],["sw","Kiswahili","portfolio/media/assign-an-app-demo.sw.vtt"],["ja","日本語","portfolio/media/assign-an-app-demo.ja.vtt"]],
+        langs: [["es","Español","portfolio/media/assign-an-app-demo.es.vtt"]],
         link: ["Control Center", B + "lock-assign-demo/"],
       },
     ],
