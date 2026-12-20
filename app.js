@@ -59,12 +59,46 @@ function videoCard(v){
     <video controls preload="metadata" playsinline poster="${esc(v.poster)}" aria-label="${esc(v.title)}">
       <source src="${esc(v.src)}" type="video/mp4">
       ${v.captions?`<track kind="captions" src="${esc(v.captions)}" srclang="en" label="English">`:""}
+      ${v.captionsEs?`<track kind="subtitles" src="${esc(v.captionsEs)}" srclang="es" label="Español">`:""}
       <a href="${esc(v.src)}">Download the video</a>
     </video>
     <figcaption><h4>${linkWords(v.title,v)}</h4><p>${linkWords(v.desc,v)}</p>
       ${v.chips?`<div class="case-meta">${v.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}
+      ${v.captionsEs?`<div class="vid-tools" role="group" aria-label="Video language and reading help">
+        <span class="vt-l">Captions / Subtítulos:</span>
+        <button type="button" data-cc="en" aria-pressed="false">English</button><button type="button" data-cc="es" aria-pressed="false">Español</button><button type="button" data-cc="off" aria-pressed="true">Off</button>
+        <span class="vt-sep"></span>
+        <button type="button" data-tr aria-expanded="false">📄 Transcript / Transcripción</button>
+      </div>
+      <div class="vid-tr" hidden>
+        <div class="vt-row"><button type="button" data-trl="en" aria-pressed="true">English</button><button type="button" data-trl="es" aria-pressed="false">Español</button>
+          <span class="vt-sep"></span><button type="button" data-say>🔊 Read aloud</button><button type="button" data-easy aria-pressed="false">Aa Easy-read</button></div>
+        <div class="vt-text" lang="en"></div>
+      </div>`:""}
 </figcaption>
   </figure>`;
+}
+
+/* video helpers: English/Spanish captions, a transcript in either language, read aloud and an easy-read view */
+function wireVideo(card){
+  const vid=card.querySelector("video"), tools=card.querySelector(".vid-tools"); if(!vid||!tools) return;
+  const tr=card.querySelector(".vid-tr"), box=card.querySelector(".vt-text"), cues={};
+  const setCC=l=>{[...vid.textTracks].forEach(t=>t.mode=(t.language===l?"showing":"disabled"));
+    tools.querySelectorAll("[data-cc]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cc===l)))};
+  tools.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>setCC(b.dataset.cc));
+  const getText=l=>cues[l]?Promise.resolve(cues[l]):fetch([...vid.querySelectorAll("track")].find(t=>t.srclang===l).src)
+    .then(r=>r.text()).then(s=>cues[l]=s.split(/\n\s*\n/).map(b=>b.split("\n").filter(x=>x&&!/-->|^WEBVTT/.test(x)).join(" ")).filter(Boolean));
+  let lang="en";
+  const show=l=>{lang=l;speechSynthesis.cancel();getText(l).then(p=>{box.lang=l;box.innerHTML=p.map(x=>`<p>${esc(x)}</p>`).join("")});
+    tr.querySelectorAll("[data-trl]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.trl===l)));
+    tr.querySelector("[data-say]").textContent=l==="es"?"🔊 Leer en voz alta":"🔊 Read aloud"};
+  tools.querySelector("[data-tr]").onclick=e=>{const o=tr.hidden;tr.hidden=!o;e.currentTarget.setAttribute("aria-expanded",String(o));if(o)show(lang);else speechSynthesis.cancel()};
+  tr.querySelectorAll("[data-trl]").forEach(b=>b.onclick=()=>show(b.dataset.trl));
+  tr.querySelector("[data-say]").onclick=()=>{if(!("speechSynthesis" in window))return;
+    if(speechSynthesis.speaking){speechSynthesis.cancel();return}
+    getText(lang).then(p=>{const u=new SpeechSynthesisUtterance(p.join(" "));u.lang=lang==="es"?"es-US":"en-US";u.rate=.95;
+      const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;speechSynthesis.speak(u)})};
+  tr.querySelector("[data-easy]").onclick=e=>{const on=box.classList.toggle("easy");e.currentTarget.setAttribute("aria-pressed",String(on))};
 }
 
 function tile(g, show=true){const [bg,fg,glyph]=CAT[g.cat];return `
@@ -303,6 +337,7 @@ function render(){
     const [u, hash=""] = h.split("#"); l.setAttribute("href", u + (u.includes("?") ? "&" : "?") + "visitor" + (hash ? "#" + hash : ""));
   });
   if(page==="gallery") wireFilters();
+  main.querySelectorAll(".video-card").forEach(wireVideo);
   if(location.hash) main.focus({preventScroll:true});
 }
 function sessionStorageGet(){ try{ const b=sessionStorage.getItem("band"); if(BANDS[b]){BAND=b; return true;} }catch(e){} return false; }
