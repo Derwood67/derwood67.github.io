@@ -14,6 +14,7 @@ window.EC_ES_APP={words:{
 "Guest":"Invitado",
 "Switch student":"Cambiar de estudiante",
 "Base camp":"Campamento base",
+"Back to base camp":"Volver al campamento base",
 "Welcome, Guest. Each ridge has three parts. Every part is 15 steps and then a quiz gate. Pass with 8 out of 10 to open the next part.":"Bienvenido, invitado. Cada cresta tiene tres partes. Cada parte tiene 15 pasos y luego una prueba. Saca 8 de 10 para abrir la parte siguiente.",
 "Part 1: Slice and Shade":"Parte 1: Cortar y sombrear",
 "Part 2: Number Line Ledge":"Parte 2: La cornisa de la recta numérica",

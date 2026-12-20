@@ -211,7 +211,7 @@ const CASES = [
   {
     id: "tools",
     payoff: "Students get the right practice and the right help, sooner.",
-    eyebrow: "Case study 04 · Teacher tools",
+    eyebrow: "Case study 04 · Teacher Tools",
     title: "Tools for data-informed teaching",
     summary: "A connected set of tools that follow a teacher’s week: plan to standards, prepare texts, assess, then group students for support.",
     chips: ["Teacher workflow", "Standards", "Assessment", "Intervention"],
