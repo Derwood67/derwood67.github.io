@@ -274,7 +274,7 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
       <div class="prose">
         <p class="lede" style="margin-top:0">I teach a combined 4th/5th grade class at Morehead Montessori Elementary in Durham, North Carolina, where I teach the core subjects, ELA, Math, Science, &amp; Social Studies, across two grade levels and lead reading intervention groups. Earlier in my career I taught English in Florida and in England, where I prepared students for their GCSE exams.</p>
         <p>I write and edit practice passages and question sets for district CDAs, the MOY benchmark and the EOG, co-plan common assessments in our weekly PLC, and work with our MTSS, ESL and multilingual teachers on student supports. When my classroom needed tools that didn’t exist, I started building them — and found I love designing learning as much as delivering it.</p>
-        <p>That work grew into 60+ apps students use daily through Google Classroom, a reusable novel-study system and Teacher Tools. Using what my Grade 4 and 5 data shows about the skills students carry forward, I designed core subject interactive apps.</p>
+        <p>That work grew into 60+ apps students use daily through Google Classroom, a reusable novel-study system and Teacher Tools. I also designed core subject interactive apps.</p>
         <p>I build with Claude as a coding partner, publish my apps on GitHub and record demos in Camtasia. I decide what to teach and how, write the content, and test every activity in my own classroom.</p>
       </div>
     </div></section>
