@@ -1141,6 +1141,9 @@ const TOUR=[
  {tab:"train",sel:null,say:"That's the tour. Try any app on your own — everything works with sample data. Press the guided demo button anytime to hear it again."},
 ];
 const TR={on:false,i:0,voice:"speechSynthesis" in window};
+const MALE=/\b(Guy|Davis|Andrew|Brian|Christopher|Eric|Roger|Steffan|David|Mark|Daniel|Alex|Aaron|Arthur|Fred|Gordon|Rishi|Reed|Eddy|Tom|Evan|Nathan|Oliver|Thomas|George|Ryan|James|Male)\b/i;
+function maleVoice(){ const vs=speechSynthesis.getVoices().filter(v=>/^en/.test(v.lang)); return vs.find(v=>/^en-US/.test(v.lang)&&MALE.test(v.name)&&/Natural|Online|Enhanced|Premium/i.test(v.name))||vs.find(v=>/^en-US/.test(v.lang)&&MALE.test(v.name))||vs.find(v=>MALE.test(v.name))||null; }
+if("speechSynthesis" in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices(); }
 function tourStart(){
   const first=S.tab==="dash"?0:TOUR.findIndex(s=>s.tab===S.tab); stopPlayers();
   TR.on=true; TR.i=Math.max(0,first); tourShow();
@@ -1161,7 +1164,7 @@ function tourShow(){
   $("#tourVoice").checked=TR.voice;
   const next=()=>{ if(TR.on&&TOUR[TR.i]===st){ TR.i++; tourShow(); } };
   if(TR.voice&&window.speechSynthesis){
-    const u=new SpeechSynthesisUtterance(st.say); u.rate=1; const v=speechSynthesis.getVoices().find(v=>/^en-US/.test(v.lang)&&/Samantha|Aria|Jenny|Google US/.test(v.name))||speechSynthesis.getVoices().find(v=>/^en/.test(v.lang)); if(v) u.voice=v;
+    const u=new SpeechSynthesisUtterance(st.say); u.rate=1; const v=maleVoice(); if(v) u.voice=v; else u.pitch=0.85;
     u.onend=()=>{ TR.t=setTimeout(next,900); }; speechSynthesis.speak(u);
   }
 }
