@@ -280,11 +280,13 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
     </div></section>
     <section style="padding-top:0"><div class="wrap two">
       <div class="panel"><h3 style="margin-bottom:16px">Experience</h3><ul>
-        <li><b>Teacher, Grades 4 and 5</b> — Morehead Montessori Elementary, Durham, NC · 2026–present</li>
-        <li><b>5th Grade Teacher</b> — Smith Magnet &amp; Baccalaureate Elementary, Wake County, NC · 2025–2026</li>
-        <li><b>English &amp; Literature Teacher, Years 6–11</b> — Challney High School for Boys, Luton, England · 2008–2009 · GCSE preparation</li>
-        <li><b>Teacher &amp; Reading Coach, Grades 7–12</b> — Jan Mann Alternative High School for Girls, Miami, FL · 2008 · reading credit recovery</li>
-        <li><b>9th Grade ELA Teacher</b> — Colonial 9th Grade Center, Orlando, FL · 2007</li></ul></div>
+        <li><b>Elementary School Teacher</b> — Durham Public Schools (Morehead Montessori Elementary), Durham, NC · Aug 2026–present</li>
+        <li><b>Elementary School Teacher</b> — Wake County Public Schools (Smith Magnet &amp; Baccalaureate Elementary), Raleigh, NC · Nov 2024–Jun 2025</li>
+        <li><b>Graduate Research Assistant</b> — University of North Carolina at Greensboro, Greensboro, NC · Aug 2021–Jun 2022</li>
+        <li><b>Member Services Supervisor</b> — Thrive Market, Los Angeles, CA · Apr 2016–Mar 2017</li>
+        <li><b>English and British Literature, Key Stages 6–11</b> — Challney High School for Boys, Luton, England · Aug 2008–Dec 2009</li>
+        <li><b>Teacher and Reading Coach, Grades 7–12</b> — Jan Mann Alternative High School for Girls, Miami, FL · Feb 2008–Jun 2008</li>
+        <li><b>9th Grade ELA Teacher</b> — Orange County Public Schools (Colonial 9th Grade Center), Orlando, FL · Sep 2007–Dec 2007</li></ul></div>
       <div class="panel"><h3 style="margin-bottom:16px">Education &amp; certification</h3><ul>
         <li>MAT, Elementary Education — North Carolina A&amp;T State University</li>
         <li>BA, English &amp; Comparative Literature (Classical Latin and French) — The City College of New York</li>
