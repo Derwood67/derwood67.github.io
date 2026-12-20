@@ -68,9 +68,9 @@ function videoCard(v){
         return `<div class="vid-tools" role="group" aria-label="Video language and reading help">
         <span class="vt-l">Voice:</span>${B("vo",L,"en")}</div><p class="vt-note" role="status" hidden></p>
       <div class="vid-tools" role="group" aria-label="Captions"><span class="vt-l">Captions:</span>${B("cc",L,"off")}<button type="button" data-cc="off" aria-pressed="true">Off</button>
-        <span class="vt-sep"></span><button type="button" data-tr aria-expanded="false">📄 Transcript</button></div>
+        <span class="vt-sep"></span><button type="button" data-easy aria-pressed="false">Aa Easy-read</button><button type="button" data-tr aria-expanded="false">📄 Transcript</button></div>
       <div class="vid-tr" hidden>
-        <div class="vt-row">${B("trl",L,"en")}<span class="vt-sep"></span><button type="button" data-easy aria-pressed="false">Aa Easy-read</button></div>
+        <div class="vt-row">${B("trl",L,"en")}<span class="vt-sep"></span><button type="button" data-say>🔊 Read aloud</button><button type="button" data-easy aria-pressed="false">Aa Easy-read</button></div>
         <div class="vt-text" lang="en"></div>
       </div>`})():""}
 </figcaption>
@@ -115,7 +115,7 @@ function wireVideo(card){
       return texts[l]=s.split(/\n\s*\n/).map(b=>{const L=b.split("\n"),tm=L.find(x=>/-->/.test(x));if(!tm)return null;const [a,z]=tm.split("-->");
         return {t:L.filter(x=>x&&!/-->|^WEBVTT/.test(x)).join(" "),a:sec(a),z:sec(z)}}).filter(Boolean)});
   let tl="en";
-  const show=l=>{tl=l;getText(l).then(p=>{box.lang=l;box.innerHTML=p.map(x=>`<p data-a="${x.a}" data-z="${x.z}">${esc(x.t)}</p>`).join("");mark(true)});press("trl",l)};
+  const show=l=>{tl=l;speechSynthesis.cancel();getText(l).then(p=>{box.lang=l;box.innerHTML=p.map(x=>`<p data-a="${x.a}" data-z="${x.z}">${esc(x.t)}</p>`).join("");mark(true)});press("trl",l);tr.querySelector("[data-say]").textContent=SAYBTN[l]};
   /* Easy-read: the direction the video is on right now is highlighted, and the transcript keeps it in view */
   let curP=null;
   const mark=force=>{if(tr.hidden||!box.classList.contains("easy"))return;const t=vid.currentTime;
@@ -123,10 +123,16 @@ function wireVideo(card){
     box.querySelectorAll(".now").forEach(x=>x.classList.remove("now"));curP=p;if(!p)return;p.classList.add("now");
     const top=p.offsetTop-box.offsetTop-box.clientHeight/3;box.scrollTo({top:Math.max(0,top),behavior:"smooth"})};
   vid.addEventListener("timeupdate",()=>mark(false));vid.addEventListener("seeked",()=>mark(true));
-  card.querySelector("[data-tr]").onclick=e=>{const o=tr.hidden;tr.hidden=!o;e.currentTarget.setAttribute("aria-expanded",String(o));if(o)show(tl)};
+  card.querySelector("[data-tr]").onclick=e=>{const o=tr.hidden;tr.hidden=!o;e.currentTarget.setAttribute("aria-expanded",String(o));if(o)show(tl);else speechSynthesis.cancel()};
+  tr.querySelector("[data-say]").onclick=()=>{if(speechSynthesis.speaking){speechSynthesis.cancel();return}
+    getText(tl).then(p=>{const u=new SpeechSynthesisUtterance(p.map(x=>x.t).join(" "));u.lang=SAY[tl];u.rate=.95;const v=pickVoice(tl);if(v)u.voice=v;speechSynthesis.speak(u)})};
   card.querySelectorAll("[data-trl]").forEach(b=>b.onclick=()=>show(b.dataset.trl));
-  card.querySelector("[data-easy]").onclick=e=>{const on=box.classList.toggle("easy");e.currentTarget.setAttribute("aria-pressed",String(on));
-    if(on)mark(true);else{box.querySelectorAll(".now").forEach(x=>x.classList.remove("now"));curP=null}};
+  /* Easy-read (both buttons do the same thing): big, spaced-out captions on a yellow strip over the video
+     (captions turn on if they were off), and the highlighted, spaced-out transcript */
+  const setEasy=on=>{box.classList.toggle("easy",on);card.classList.toggle("easycc",on);
+    card.querySelectorAll("[data-easy]").forEach(b=>b.setAttribute("aria-pressed",String(on)));
+    if(on){if(cc==="off")setCC(voice==="en"?"en":voice);mark(true)}else{box.querySelectorAll(".now").forEach(x=>x.classList.remove("now"));curP=null}};
+  card.querySelectorAll("[data-easy]").forEach(b=>b.onclick=()=>setEasy(!card.classList.contains("easycc")));
 }
 
 function tile(g, show=true){const [bg,fg,glyph]=CAT[g.cat];return `
