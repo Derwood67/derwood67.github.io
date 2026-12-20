@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support Desk Suite — Darren D. Echols</title>
+<meta name="description" content="A customer service suite demo: manager dashboard with live call monitoring, agent call screen, call quality scorecard, rep coaching, client success and retention, call log and new hire training. Made-up customers and calls.">
+<link rel="icon" href="../shared/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1f2a37;--ink-2:#4d5a68;--paper:#f5f4f0;--card:#fff;--line:#e1dfd8;
+  --teal:#2f6b6a;--teal-2:#e4eeec;--gold:#c8a464;--gold-2:#f3ecde;--plum:#475a78;--plum-2:#e6eaf1;
+  --green:#3f7a4f;--green-2:#e5f0e7;--amber:#9a6a12;--amber-2:#f7ecd6;--red:#a63d3d;--red-2:#f6e3e1;
+  --serif:"Fraunces",Georgia,serif;--sans:"Inter",system-ui,-apple-system,sans-serif;
+  --shadow:0 1px 2px rgba(28,34,48,.06),0 8px 24px rgba(28,34,48,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--serif);margin:0;line-height:1.15;letter-spacing:-.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* top bar */
+.top{background:var(--ink);color:#fff}
+.top-in{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.logo i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--gold);color:var(--ink);font:700 15px var(--serif);font-style:normal}
+.logo small{display:block;font-weight:500;font-size:12px;color:#c9d1db}
+.demo-tag{background:rgba(200,164,100,.18);color:var(--gold);border:1px solid rgba(200,164,100,.5);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.top .sp{flex:1}
+.top a.back{color:#dfe5ec;text-decoration:none;font-size:14px}
+.top a.back:hover{color:#fff;text-decoration:underline}
+.speed{display:flex;align-items:center;gap:6px;font-size:13px;color:#c9d1db}
+.speed button{background:transparent;border:1px solid #5b6878;color:#fff;border-radius:8px;padding:4px 10px;font-size:13px}
+.speed button[aria-pressed="true"]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+
+.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs-in{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+.tabs button{background:none;border:0;padding:14px 16px;font-weight:600;color:var(--ink-2);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+.tabs button .badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.tabs button .badge:empty{display:none}
+
+main{max-width:1280px;margin:0 auto;padding:22px 20px 60px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.intro h1{font-size:28px}
+.intro p{margin:4px 0 0;color:var(--ink-2);max-width:720px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+.card h2{font-size:19px;margin-bottom:12px}
+.card h3{font-size:16px;font-family:var(--sans);font-weight:700;margin-bottom:8px}
+.grid{display:grid;gap:16px}
+.muted{color:var(--ink-2)}
+.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.teal{background:var(--teal)}
+.btn.red{background:var(--red)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-oncall{background:var(--plum-2);color:var(--plum)}
+.st-available{background:var(--green-2);color:var(--green)}
+.st-wrap{background:var(--amber-2);color:var(--amber)}
+.st-break{background:#eee;color:#6b6b6b}
+.st-queue{background:var(--red-2);color:var(--red)}
+
+/* KPI tiles */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi span{display:block;font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.kpi b{display:block;font:700 28px var(--serif);margin-top:2px}
+.kpi small{font-size:12px;color:var(--ink-2)}
+.kpi.warn{border-color:var(--amber);background:var(--amber-2)}
+.kpi.bad{border-color:var(--red);background:var(--red-2)}
+@media (max-width:1050px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+
+.dash{grid-template-columns:1.25fr 1fr}
+@media (max-width:980px){.dash{grid-template-columns:1fr}}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid #efede8;vertical-align:middle}
+tr.sel td{background:var(--gold-2)}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#faf8f3}
+.who{display:flex;align-items:center;gap:9px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.mood{display:inline-block;width:54px;height:8px;border-radius:99px;background:#e9e6df;position:relative;overflow:hidden;vertical-align:middle}
+.mood i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.flag{color:var(--red);font-weight:700}
+
+/* transcript */
+.tx{height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfaf7;display:flex;flex-direction:column;gap:8px}
+.ln{max-width:88%;padding:8px 12px;border-radius:12px;font-size:14px}
+.ln small{display:block;font-size:11px;font-weight:600;opacity:.75;margin-bottom:1px}
+.ln.cust{background:#fff;border:1px solid var(--line);align-self:flex-start}
+.ln.agent{background:var(--teal-2);align-self:flex-end}
+.ln.coach{background:var(--gold-2);border:1px dashed var(--gold);align-self:center;font-size:13px}
+.ln.sys{align-self:center;color:var(--ink-2);font-size:12px;background:none;padding:2px}
+.empty{color:var(--ink-2);text-align:center;margin:auto;font-size:14px;padding:20px}
+.alerts{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}
+.alert{display:flex;gap:10px;align-items:start;padding:9px 12px;border-radius:10px;font-size:14px}
+.alert.a-red{background:var(--red-2);color:#6d2424}
+.alert.a-amber{background:var(--amber-2);color:#5c3f08}
+.alert b{font-weight:700}
+.alert button{margin-left:auto}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.input{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;width:100%}
+.input:focus{border-color:var(--teal);outline:none}
+.bars{display:flex;align-items:end;gap:5px;height:70px;margin-top:6px}
+.bars i{flex:1;background:var(--teal);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+.bars-l{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2)}
+
+/* agent desk */
+.desk{grid-template-columns:300px 1fr 300px}
+@media (max-width:1050px){.desk{grid-template-columns:1fr}}
+.prof dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+.prof dt{color:var(--ink-2)}
+.prof dd{margin:0;font-weight:600}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.choice{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.choice:hover{border-color:var(--teal);background:var(--teal-2)}
+.coachbox{background:var(--gold-2);border:1px dashed var(--gold);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.statusbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.timer{font:700 22px var(--serif)}
+label.f{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);max-width:360px;font-size:14px;z-index:30;opacity:0;transform:translateY(10px);transition:.25s}
+.toast.show{opacity:1;transform:none}
+
+/* QA */
+.qa{grid-template-columns:280px 1fr 1fr}
+@media (max-width:1050px){.qa{grid-template-columns:1fr}}
+.calllist{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto}
+.callitem{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.callitem[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-2)}
+.callitem b{display:block;font-size:14px}
+.crit{border-top:1px solid #efede8;padding:10px 0}
+.crit:first-of-type{border-top:0}
+.crit p{margin:2px 0 6px;font-size:13px;color:var(--ink-2)}
+.scale{display:flex;gap:6px}
+.scale label{flex:1;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:5px 0;font-size:13px;font-weight:600;cursor:pointer}
+.scale input{position:absolute;opacity:0}
+.scale input:checked+span{color:#fff}
+.scale label:has(input:checked){background:var(--teal);border-color:var(--teal);color:#fff}
+.scale label:has(input:focus-visible){outline:3px solid var(--gold)}
+.hint{font-size:12px;padding:6px 10px;border-radius:8px;background:var(--plum-2);color:var(--plum);margin-top:6px}
+.total{font:700 34px var(--serif)}
+
+/* training */
+.train{grid-template-columns:280px 1fr}
+@media (max-width:900px){.train{grid-template-columns:1fr}}
+.mods{display:flex;flex-direction:column;gap:8px}
+.mod{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.mod[aria-current="true"]{border-color:var(--teal);background:var(--teal-2)}
+.mod .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--plum-2);color:var(--plum);font-weight:700;font-size:13px;flex:none}
+.mod.done .n{background:var(--green);color:#fff}
+.prog{height:10px;background:#e9e6df;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
+.lesson p,.lesson li{font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+.steps div{background:var(--teal-2);border-radius:10px;padding:10px;text-align:center;font-size:13px}
+.steps b{display:block;font:700 20px var(--serif);color:var(--teal)}
+@media (max-width:700px){.steps{grid-template-columns:repeat(3,1fr)}}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.q p{margin:0 0 8px;font-weight:600}
+.q button{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:14px}
+.q button.right{border-color:var(--green);background:var(--green-2)}
+.q button.wrong{border-color:var(--red);background:var(--red-2)}
+.fb{font-size:14px;margin-top:8px}
+.fb.good{color:var(--green)}
+.fb.bad{color:var(--red)}
+.note{align-self:stretch;font-size:12.5px;padding:6px 10px;border-radius:8px;border-left:3px solid}
+.note.good{background:var(--green-2);border-color:var(--green);color:#24502f}
+.note.try{background:var(--amber-2);border-color:var(--amber);color:#5c3f08}
+.player .prog i{transition:width .3s}
+tr.sample td{background:#fbf6ea}
+.tour-btn{background:var(--gold);color:var(--ink);border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;animation:pulse 2.4s ease-in-out 3}
+.tour-btn span{font-weight:500;opacity:.8}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(200,164,100,.35)}}
+.tour{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#fff;border:2px solid var(--gold);border-radius:16px;box-shadow:0 12px 40px rgba(28,34,48,.25);padding:14px 16px;z-index:40}
+.tour p{margin:8px 0 12px;font-size:16px;line-height:1.45}
+.tour-hi{outline:4px solid var(--gold)!important;outline-offset:4px;border-radius:16px;position:relative;z-index:3;transition:outline-color .3s}
+.tour .btn.ghost{border-width:1.5px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><i>BI</i><div>Basket Insights · Client Support Desk<small>Customer service suite for a consumer data company</small></div></div>
+    <span class="demo-tag">Demo · made-up clients and calls</span>
+    <span class="sp"></span>
+    <div class="speed" role="group" aria-label="Demo speed">
+      <span>Demo speed</span>
+      <button data-sp="0" aria-pressed="false">Pause</button>
+      <button data-sp="1" aria-pressed="true">1×</button>
+      <button data-sp="2" aria-pressed="false">2×</button>
+    </div>
+    <button class="tour-btn" id="tourGo">▶ Guided demo <span>with voice</span></button>
+    <a class="back" href="../business/">← Back to portfolio</a>
+  </div>
+</header>
+<nav class="tabs" aria-label="Suite apps">
+  <div class="tabs-in" role="tablist">
+    <button role="tab" data-tab="dash" aria-selected="true">Manager dashboard<span class="badge" id="alertBadge"></span></button>
+    <button role="tab" data-tab="agent" aria-selected="false">Agent call screen</button>
+    <button role="tab" data-tab="qa" aria-selected="false">Call quality scorecard</button>
+    <button role="tab" data-tab="coach" aria-selected="false">Rep coaching</button>
+    <button role="tab" data-tab="cs" aria-selected="false">Client success</button>
+    <button role="tab" data-tab="log" aria-selected="false">Call log</button>
+    <button role="tab" data-tab="train" aria-selected="false">New hire training</button>
+  </div>
+</nav>
+<main id="main"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tour" id="tour" hidden role="dialog" aria-label="Guided demo">
+  <div class="row" style="justify-content:space-between"><b id="tourStep" class="small"></b>
+    <label class="small"><input type="checkbox" id="tourVoice"> Voice directions</label></div>
+  <p id="tourText" aria-live="polite"></p>
+  <div class="row" style="justify-content:space-between"><button class="btn ghost sm" id="tourStop">Stop</button>
+    <div class="row"><button class="btn ghost sm" id="tourBack">← Back</button><button class="btn teal sm" id="tourNext">Next →</button></div></div>
+</div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const SCALE = 6;                         // 1 demo second shows as 6 seconds on the clocks
+const fmt = s => { s = Math.max(0, Math.round(s*SCALE)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+const initials = n => n.split(" ").map(w=>w[0]).join("").slice(0,2);
+const COLORS = ["#2f6b6a","#475a78","#9a6a12","#3d6585","#5a7a5e","#7a4f6b","#a63d3d","#4d5a68","#1f2a37"];
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),3800); }
+
+/* ---------- call scripts ----------
+   c = customer line (d = mood change)
+   o = agent choices: [text, mood change, skill tag]; first choice is the best practice  */
+const SCEN = [
+ {topic:"Numbers don't match", cust:{name:"Dana Whitfield", since:"2022", plan:"Enterprise · renews in 140 days", order:"Insights platform · 2 data feeds", tickets:"1 open", note:"Insights Manager at Bright Orchard Foods"}, mood:-1, steps:[
+  {c:"Hi. Our household penetration in your platform is way lower than what our retailer's sales data shows. My VP is asking which number is right."},
+  {o:[["That's a stressful question to get from your VP, and I'll help you explain it. Can I have your name and company email so I can pull up your account?",2,"empathy+verify"],["What report are you looking at?",0,"verify"],["Our data is usually right.",-2,""]]},
+  {c:"Dana Whitfield, dana.whitfield@brightorchard.example."},
+  {o:[["Thanks, Dana. The two numbers measure different things. Retailer data counts every sale in their stores. Our panel shows how many households bought, across every store and online, projected from verified shopper receipts.",1,"clear"],["They're just different data sets.",0,""],["The retailer data is probably wrong.",-2,""]]},
+  {c:"Okay, but how do I explain that in one slide?",d:-1},
+  {o:[["I can send you a one-page explainer you can drop into your deck, and set up a 20-minute session to walk through it with your team. Which would help more, or both?",2,"options"],["There's an article in the help center.",0,""],["That's really up to you.",-3,""]]},
+  {c:"Both, honestly. Thursday works for the session."},
+  {o:[["Done. The explainer is in your inbox now, and Thursday at 2 pm is booked with your whole team invited. Is there anything else I can help with today?",1,"confirm+close"],["Okay, I'll set it up.",0,""]]},
+  {c:"No, that really helps. Thanks.",d:1}]},
+ {topic:"Data feed is late", cust:{name:"Marcus Bell", since:"2021", plan:"Enterprise · renews in 60 days", order:"Weekly panel data feed", tickets:"2 (data delivery)", note:"Data Engineer at Tidewell Beverages"}, mood:-2, steps:[
+  {c:"Our weekly data feed didn't land this morning, and our dashboards are blank. I have a leadership meeting at noon."},
+  {o:[["I'm sorry — blank dashboards before a meeting is the worst timing. I'll find out right now. Can you confirm your name and company email?",2,"empathy+verify"],["What's your account number?",0,"verify"],["Feeds are sometimes late.",-3,""]]},
+  {c:"Marcus Bell, mbell@tidewell.example."},
+  {o:[["Thank you, Marcus. I see this week's file failed a quality check at 4 am. The data team fixed it, and it's re-running now. It should arrive by 10:30 am.",1,"clear"],["It looks like there was a problem.",0,""],["I don't see any issue on our side.",-2,""]]},
+  {c:"10:30 is cutting it close.",d:-1},
+  {o:[["Understood. While you wait, I can email last week's file and a quick summary of this week's top numbers so you have something for noon. I'll also call you the moment the feed lands.",2,"options"],["It should be fine.",0,""],["There's nothing else I can do.",-2,""]]},
+  {c:"Yes, please send the summary. That saves me."},
+  {o:[["It's on its way. I've also added a note to your account so our data team flags you first if this happens again. Anything else I can help with?",1,"confirm+close"],["Sure.",-1,""]]},
+  {c:"No, that's it. Thanks for moving fast.",d:1}]},
+ {topic:"Renewal concerns", cust:{name:"Elena Park", since:"2024", plan:"Growth · renews in 21 days", order:"Insights platform · 8 seats", tickets:"None", note:"Only 3 of 8 seats used last month"}, mood:-1, steps:[
+  {c:"Our contract is up soon, and honestly, my team isn't using the platform much. I'm not sure we'll renew."},
+  {o:[["Thank you for telling me — that's really useful. Before we talk options, can you confirm your name and company email?",1,"verify"],["Why aren't they using it?",-1,""],["The contract renews automatically.",-2,""]]},
+  {c:"Elena Park, elena.park@northpeakpet.example. Most of my team says it takes too long to build reports."},
+  {o:[["That makes sense — if it feels slow, people stop using it. I can set up your team's five most-used reports as saved templates and run a free 45-minute training. Or we can talk about a smaller plan. Which sounds better?",2,"options"],["Most clients love the reports.",-1,""],["I can send the training videos.",0,""]]},
+  {c:"Templates and training would actually help a lot.",d:1},
+  {o:[["Great. I've booked the training for next Tuesday and I'll have the templates ready before then. Let's check in after two weeks to see if usage goes up before you decide on renewal.",1,"clear"],["Okay, I'll let the team know.",-1,""]]},
+  {c:"That's fair. Thank you."},
+  {o:[["You'll get the invite in a few minutes. Is there anything else I can help with?",1,"confirm+close"],["Okay.",0,""]]},
+  {c:"No, thanks so much.",d:1}]},
+ {topic:"New user access", cust:{name:"Walter Hughes", since:"2019", plan:"Enterprise · renews in 210 days", order:"Insights platform · 25 seats", tickets:"None", note:"Account admin at Greenlane Home Care"}, mood:0, steps:[
+  {c:"Hi, I've got two new analysts starting Monday and they need logins."},
+  {o:[["Welcome to the new hires! I can help with that. Since you're adding users, I need to confirm you're an account admin — can I have your name and company email?",2,"empathy+verify"],["Send me their emails.",-1,""],["You can do that yourself in settings.",-1,""]]},
+  {c:"Walter Hughes, whughes@greenlane.example."},
+  {o:[["Thanks, Walter — you're the admin. You're using 23 of 25 seats, so there's room for both. If you give me their names and work emails, I'll send invites now and enroll them in our new-user training.",2,"options"],["You have space.",0,""],["You'll need to buy more seats.",-2,""]]},
+  {c:"Perfect. Priya Nair and Sam Ortiz, same email format.",d:1},
+  {o:[["Done — both invites are sent, and they're enrolled in Tuesday's new-user training. That puts you at 25 of 25 seats. Anything else I can help with?",1,"confirm+close"],["Okay, sent.",0,""]]},
+  {c:"No, that's everything. Thank you.",d:1}]},
+ {topic:"Survey sample too small", cust:{name:"Aisha Grant", since:"2025", plan:"Pilot · day 40 of 90", order:"Instant Surveys add-on", tickets:"None", note:"Brand Manager at Saltmarsh Snacks"}, mood:0, steps:[
+  {c:"I ran a quick survey of our buyers, but it says the sample is too small to show results. What happened?"},
+  {o:[["Let's figure it out. Can I have your name and company email?",1,"verify"],["Surveys need more people.",-1,""],["Did you set it up right?",-2,""]]},
+  {c:"Aisha Grant, agrant@saltmarsh.example."},
+  {o:[["Thanks, Aisha. Your survey targeted buyers of one flavor in one region, so only 38 people qualified. We need at least 100 to show reliable results. If we widen it to all your flavors in that region, about 260 qualify.",2,"clear"],["You need 100 people.",0,""],["That's just how it works.",-2,""]]},
+  {c:"Oh, that makes sense. Can I still see the flavor buyers on their own?",d:1},
+  {o:[["Yes — you'll be able to filter to them as a group, with a note that the number is small. I can relaunch it with the wider group now, at no extra cost.",2,"options"],["Probably.",-1,""]]},
+  {c:"Please do."},
+  {o:[["Done. It's relaunched, and results should be ready in about two days. Anything else I can help with?",1,"confirm+close"],["Okay, done.",0,""]]},
+  {c:"Nope, that's great!",d:1}]},
+ {topic:"How to build a people group", cust:{name:"Gloria Simmons", since:"2023", plan:"Enterprise · renews in 95 days", order:"Insights platform · 12 seats", tickets:"None", note:"New Insights Analyst at Copperleaf Coffee"}, mood:-1, steps:[
+  {c:"I'm new, and my manager asked me to look at shoppers who switched away from our brand. I can't figure out how to set that up."},
+  {o:[["No problem — everyone's new to it at first, and I'll walk you through it step by step. Can you confirm your name and company email?",2,"empathy+verify"],["Have you watched the training videos?",-1,""],["That's an advanced feature.",-1,""]]},
+  {c:"Gloria Simmons, gsimmons@copperleaf.example."},
+  {o:[["Thank you, Gloria. Click People Groups, then New Group. Choose “bought our brand last year” and “did not buy this year.” That's your lapsed buyers. Tell me when you see the Save button.",2,"clear"],["Make a people group for lapsed buyers.",0,""],["It's all in the help center.",-3,""]]},
+  {c:"Okay… I see it. Saved!",d:1},
+  {o:[["Nice! Now open the Brand Switching report and pick that group. You'll see which brands they switched to. I'll also email you these steps.",1,"clear"],["Now run a report.",0,""]]},
+  {c:"Wow, there it is. My manager is going to love this.",d:1},
+  {o:[["That's great to hear! Is there anything else I can help you with today?",1,"confirm+close"],["Great. Bye.",0,""]]},
+  {c:"No, you made that easy. Thank you.",d:1}]},
+];
+
+const AGENT_NAMES = [["Maya Torres",.8],["Jordan Lee",.6],["Priya Shah",.85],["Andre Wilson",.5],["Sofia Ramirez",.7],["Ethan Brooks",.45],["Keisha Grant",.75],["Liam Chen",.6]];
+const DISPOS = ["Data question","Data feed / delivery","Renewal / value","Access & seats","Survey / methodology","Platform how-to","Other"];
+
+/* ---------- state ---------- */
+let S;
+function freshState(){
+  S = { t:0, speed:1, tab:"dash", queue:[], live:{}, done:[], agents:[], arrivals:[], nextArrival:3, sel:null, nextId:1001,
+        alertsSeen:new Set(), alerts:[], qa:[], qaSel:null, flagged:new Set(),
+        you:{status:"Available", since:0, call:null, coach:[]}, train:{mod:0, done:new Set(), quiz:{}}, practice:null };
+  AGENT_NAMES.forEach(([name,skill],i) => S.agents.push({id:"a"+i, name, skill, status:"Available", since:-rnd(0,40), call:null, color:COLORS[i]}));
+  S.agents.push({id:"you", name:"You (demo)", skill:1, status:"Available", since:0, call:null, color:COLORS[8], you:true});
+  // earlier today: finished calls so the dashboard and scorecard have history
+  for(let k=0;k<34;k++){ const a=pick(S.agents.filter(x=>!x.you)); S.done.push(simulateFull(a, -rnd(200,3000))); }
+  S.done.sort((x,y)=>x.endAt-y.endAt);
+  for(let k=0;k<3;k++) S.queue.push(newCall(-k*2));
+  for(let k=0;k<4;k++){ const a=S.agents[k*2]; assign(a, newCall(-rnd(4,10))); for(let j=0;j<rnd(1,4);j++) advance(S.live[a.call]); }
+  for(let k=0;k<12;k++) S.arrivals.push(rnd(0,3));
+}
+function newCall(at){ const si=rnd(0,SCEN.length-1); return {id:S.nextId++, si, cust:SCEN[si].cust, topic:SCEN[si].topic, mood:SCEN[si].mood, enq:at, step:0, lines:[], tags:[], state:"queue", nextAt:0}; }
+function assign(a, call){
+  call.agent=a.id; call.agentName=a.name; call.ans=S.t; call.wait=Math.max(0,S.t-call.enq); call.state="live"; call.nextAt=S.t+1;
+  call.lines.push({w:"sys",x:"Call connected to "+a.name}); S.live[call.id]=call; a.status="On call"; a.since=S.t; a.call=call.id;
+}
+function advance(call){
+  const sc=SCEN[call.si], st=sc.steps[call.step];
+  if(!st){ endCall(call); return; }
+  if(st.c){ call.lines.push({w:"cust",x:st.c}); call.mood+=st.d||0; call.step++; call.nextAt=S.t+rnd(2,3); return; }
+  const a=agentById(call.agent);
+  if(a.you){ call.waiting=true; return; }
+  const r=Math.random(); const opt = r<a.skill ? st.o[0] : (r<a.skill+(1-a.skill)*.65 ? st.o[1] : st.o[st.o.length-1]);
+  sayAgent(call, opt);
+}
+function sayAgent(call, opt){
+  call.lines.push({w:"agent",x:opt[0]}); call.mood+=opt[1]; call.tags.push(opt[2]||""); call.best=(call.best||0)+(opt===SCEN[call.si].steps[call.step].o[0]?1:0);
+  call.choices=(call.choices||0)+1; call.step++; call.waiting=false; call.nextAt=S.t+rnd(2,3);
+  if(!SCEN[call.si].steps[call.step]) call.nextAt=S.t+1;
+}
+function csatOf(m){ return m>=4?5:m>=2?4:m>=0?3:m>=-2?2:1; }
+function endCall(call){
+  const a=agentById(call.agent);
+  call.state="done"; call.endAt=S.t; call.dur=S.t-call.ans; call.csat=csatOf(call.mood); call.fcr=call.mood>=0;
+  call.lines.push({w:"sys",x:"Call ended · "+fmt(call.dur)});
+  delete S.live[call.id]; S.done.push(call); logCall(call);
+  a.status="Wrap-up"; a.since=S.t; a.call=null;
+  if(a.you){ S.you.wrapCall=call; render(); toast("Call ended. Finish your wrap-up notes."); }
+  if(S.sel===call.id) S.sel=null;
+}
+function simulateFull(a, endAt){
+  const c=newCall(endAt-60); c.agent=a.id; c.agentName=a.name; c.ans=endAt-40; c.wait=rnd(0,9); c.state="live";
+  c.lines.push({w:"sys",x:"Call connected to "+a.name});
+  const saveT=S.t; while(SCEN[c.si].steps[c.step]){ advance(c); }
+  S.t=saveT; c.state="done"; c.endAt=endAt; c.dur=rnd(28,75); c.csat=csatOf(c.mood); c.fcr=c.mood>=0; c.lines.push({w:"sys",x:"Call ended · "+fmt(c.dur)});
+  return c;
+}
+const agentById = id => S.agents.find(a=>a.id===id);
+
+/* ---------- clock ---------- */
+function tick(){
+  S.t++;
+  if(S.t>=S.nextArrival){ S.queue.push(newCall(S.t)); S.arrivals[S.arrivals.length-1]++; S.nextArrival=S.t+rnd(5,11); }
+  if(S.t%10===0){ S.arrivals.push(0); if(S.arrivals.length>12) S.arrivals.shift(); }
+  for(const a of S.agents){
+    if(a.you) continue;
+    if(a.status==="Available"){
+      if(S.queue.length && S.t-a.since>=2) assign(a, S.queue.shift());
+      else if(S.t-a.since>=3 && maybeOutbound(a)) {}
+      else if(Math.random()<.004){ a.status="Break"; a.since=S.t; a.breakLen=rnd(15,30); }
+    } else if(a.status==="Break" && S.t-a.since>=a.breakLen){ a.status="Available"; a.since=S.t; }
+    else if(a.status==="Wrap-up" && S.t-a.since>=rnd(4,7)){ a.status="Available"; a.since=S.t; }
+  }
+  for(const c of Object.values(S.live)) if(c.out){ if(S.t>=c.endT) endOutbound(c); }
+  else if(!c.waiting && S.t>=c.nextAt){ const was=c.lines.length, ww=c.waiting; advance(c); if(c.agent==="you" && (c.lines.length!==was||c.waiting!==ww)) renderYouCall(); }
+  checkAlerts();
+  if(S.tab==="dash") updateDash(); else if(S.tab==="agent") updateAgentClock();
+}
+let ticker=null;
+function setSpeed(sp){
+  S.speed=sp; clearInterval(ticker); if(sp) ticker=setInterval(tick, 1000/sp);
+  document.querySelectorAll(".speed button").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.sp===sp)));
+}
+
+/* ---------- alerts ---------- */
+function checkAlerts(){
+  const add=(key,level,html,callId)=>{ if(S.alertsSeen.has(key)) return; S.alertsSeen.add(key); S.alerts.unshift({key,level,html,callId,t:S.t}); if(S.alerts.length>20) S.alerts.pop(); };
+  for(const c of Object.values(S.live)){
+    if(c.mood<=-3) add("mood"+c.id,"red",`<b>Upset caller</b> on ${esc(c.agentName)}'s call (${esc(c.topic)}). Listen in or whisper a tip.`,c.id);
+    if(S.t-c.ans>=50) add("long"+c.id,"amber",`<b>Long call</b>: ${esc(c.agentName)} is past ${fmt(50)} on ${esc(c.topic)}.`,c.id);
+  }
+  const old=S.queue.find(c=>S.t-c.enq>=10);
+  if(old) add("q"+old.id,"amber",`<b>Caller waiting</b> ${fmt(S.t-old.enq)} in the queue. Move an agent off break or take a call.`,null);
+  const open=S.alerts.filter(a=>!a.ack).length; $("#alertBadge").textContent = open||"";
+}
+
+/* ---------- KPIs ---------- */
+function kpis(){
+  const d=S.done, n=d.length||1;
+  const aht=d.reduce((s,c)=>s+c.dur,0)/n;
+  const sl=Math.round(100*d.filter(c=>c.wait<=5).length/n);
+  const csat=(d.reduce((s,c)=>s+c.csat,0)/n);
+  const fcr=Math.round(100*d.filter(c=>c.fcr).length/n);
+  const longest=S.queue.length?Math.max(...S.queue.map(c=>S.t-c.enq)):0;
+  return {aht,sl,csat,fcr,longest,handled:d.length};
+}
+
+/* ---------- views ---------- */
+const main=$("#main");
+function render(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.tab===S.tab)));
+  ({dash:viewDash, agent:viewAgent, qa:viewQA, coach:viewCoach, cs:viewCS, log:viewLog, train:viewTrain})[S.tab]();
+}
+
+/* ---- Manager dashboard ---- */
+function viewDash(){
+  main.innerHTML=`
+  <div class="intro"><div><h1>Manager dashboard</h1>
+    <p>Watch the queue and your team live, listen in on any call, whisper coaching tips only the agent can see, and flag calls for quality review. Clocks run at ${SCALE}× so a full shift fits in a few minutes.</p></div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid dash">
+    <div class="grid" style="align-content:start">
+      <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Team board</h2><span class="small muted">Select a live call to listen in</span></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Agent</th><th>Status</th><th>Time</th><th>Call</th><th>Caller mood</th></tr></thead><tbody id="board"></tbody></table></div></div>
+      <div class="card"><h2>Queue</h2><div id="queue"></div>
+        <div class="bars-l" style="margin-top:14px"><span>Calls coming in · last 2 minutes</span></div><div class="bars" id="bars" aria-hidden="true"></div></div>
+      <div class="card"><h2>Team today</h2><div style="overflow-x:auto"><table><thead><tr><th>Agent</th><th>Calls</th><th>Avg handle</th><th>CSAT</th><th>Resolved</th><th>QA</th></tr></thead><tbody id="team"></tbody></table></div></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2>Alerts</h2><div class="alerts" id="alerts" aria-live="polite"></div></div>
+      <div class="card" id="listen">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0" id="lhead">Listen in</h2><span id="lmeta" class="small muted"></span></div>
+        <div class="tx" id="ltx" aria-live="polite"></div>
+        <label class="f" for="whisper">Whisper to agent <span class="muted" style="font-weight:400">(the caller can't hear this)</span></label>
+        <div class="row" style="flex-wrap:nowrap"><input class="input" id="whisper" placeholder="e.g. Offer a training session" maxlength="140"><button class="btn teal sm" id="wsend">Send</button></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="barge">Join the call</button><button class="btn ghost sm" id="flag">Flag for QA review</button></div>
+      </div>
+    </div>
+  </div>`;
+  $("#wsend").onclick=sendWhisper; $("#whisper").onkeydown=e=>{ if(e.key==="Enter") sendWhisper(); };
+  $("#barge").onclick=()=>{ const c=S.live[S.sel]; if(!c) return; c.lines.push({w:"coach",x:"Manager joined the call: “Hi, this is the support manager. I'm here to make sure we get this fixed for you today.”"}); c.mood+=1; toast("You joined the call."); updateDash(); };
+  $("#flag").onclick=()=>{ if(!S.sel) return; S.flagged.add(S.sel); toast("Flagged. It will be first in the scorecard list when the call ends."); updateDash(); };
+  updateDash();
+}
+function dashClick(e){
+  const tr=e.target.closest("tr[data-call]"); if(tr){ S.sel=+tr.dataset.call; updateDash(); return; }
+  const al=e.target.closest("[data-ack]"); if(al){ const a=S.alerts.find(x=>x.key===al.dataset.ack); if(a){ a.ack=true; if(a.callId && S.live[a.callId]) S.sel=a.callId; } checkAlerts(); updateDash(); }
+}
+function moodBar(m){ const p=Math.max(5,Math.min(100,50+m*10)); const col=m<=-3?"var(--red)":m<0?"var(--amber)":"var(--green)"; const word=m<=-3?"Upset":m<0?"Unhappy":m<2?"Calm":"Happy"; return `<span class="mood" aria-hidden="true"><i style="width:${p}%;background:${col}"></i></span> <span class="small">${word}</span>`; }
+function updateDash(){
+  if(!$("#kpis")) return;
+  const k=kpis();
+  const tile=(l,v,sub,cls="")=>`<div class="kpi ${cls}"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
+  $("#kpis").innerHTML=
+    tile("In queue",S.queue.length,"callers waiting",S.queue.length>=4?"bad":S.queue.length>=2?"warn":"")+
+    tile("Longest wait",fmt(k.longest),"goal under 1:00",k.longest*SCALE>=60?"bad":k.longest*SCALE>=30?"warn":"")+
+    tile("Service level",k.sl+"%","answered in 30 sec · goal 80%",k.sl<80?"warn":"")+
+    tile("Avg handle time",fmt(k.aht),"goal under 6:00")+
+    tile("CSAT",k.csat.toFixed(1)+" / 5","customer rating",k.csat<3.5?"warn":"")+
+    tile("Resolved first call",k.fcr+"%",k.handled+" calls handled today");
+  $("#board").innerHTML=S.agents.map(a=>{
+    const c=a.call&&S.live[a.call]; const cls={"On call":"st-oncall","Available":"st-available","Wrap-up":"st-wrap","Break":"st-break"}[a.status];
+    const fl=c&&S.flagged.has(c.id)?' <span class="flag" title="Flagged for QA">⚑</span>':"";
+    return `<tr ${c?`class="click${S.sel===c.id?" sel":""}" data-call="${c.id}" tabindex="0"`:""}>
+      <td><div class="who"><span class="av" style="background:${a.color}">${a.you?"You":initials(a.name)}</span>${esc(a.name)}</div></td>
+      <td><span class="pill ${cls}">${a.status}</span></td><td>${fmt(S.t-a.since)}</td>
+      <td>${c?esc(c.topic)+fl:'<span class="muted">—</span>'}</td><td>${c?moodBar(c.mood):""}</td></tr>`;
+  }).join("");
+  $("#board").querySelectorAll("tr[data-call]").forEach(tr=>tr.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); S.sel=+tr.dataset.call; updateDash(); }});
+  $("#queue").innerHTML=S.queue.length?`<table><tbody>${S.queue.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.cust.name)}</td><td>${esc(c.topic)}</td><td><span class="pill st-queue">Waiting ${fmt(S.t-c.enq)}</span></td></tr>`).join("")}</tbody></table>`:'<p class="muted small" style="margin:0">No one is waiting.</p>';
+  const mx=Math.max(3,...S.arrivals); $("#bars").innerHTML=S.arrivals.map(v=>`<i style="height:${Math.round(100*v/mx)}%"></i>`).join("");
+  $("#team").innerHTML=S.agents.map(a=>{
+    const d=S.done.filter(c=>c.agent===a.id), n=d.length; const q=S.qa.filter(x=>x.agent===a.id);
+    return `<tr><td>${esc(a.name)}</td><td>${n}</td><td>${n?fmt(d.reduce((s,c)=>s+c.dur,0)/n):"—"}</td><td>${n?(d.reduce((s,c)=>s+c.csat,0)/n).toFixed(1):"—"}</td><td>${n?Math.round(100*d.filter(c=>c.fcr).length/n)+"%":"—"}</td><td>${q.length?Math.round(q.reduce((s,x)=>s+x.pct,0)/q.length)+"%":"—"}</td></tr>`;
+  }).join("");
+  const al=S.alerts.slice(0,8);
+  $("#alerts").innerHTML=al.length?al.map(a=>`<div class="alert a-${a.level}" style="${a.ack?"opacity:.5":""}"><span>${a.html}</span>${a.ack?"":`<button class="btn ghost sm" data-ack="${a.key}">${a.callId&&S.live[a.callId]?"Listen":"Got it"}</button>`}</div>`).join(""):'<p class="muted small" style="margin:0">All clear.</p>';
+  const c=S.live[S.sel], tx=$("#ltx"), atBottom=tx.scrollHeight-tx.scrollTop-tx.clientHeight<30;
+  $("#lhead").textContent=c?"Listening: "+c.agentName:"Listen in";
+  $("#lmeta").innerHTML=c?`${esc(c.cust.name)} · ${esc(c.topic)} · ${fmt(S.t-c.ans)}`:"";
+  tx.innerHTML=c?c.lines.map(lineHTML).join(""):'<p class="empty">Pick a call on the team board, or press <b>Listen</b> on an alert.</p>';
+  if(atBottom) tx.scrollTop=tx.scrollHeight;
+  ["#wsend","#barge","#flag","#whisper"].forEach(s=>$(s).disabled=!c);
+}
+function lineHTML(l){
+  if(l.w==="sys") return `<div class="ln sys">${esc(l.x)}</div>`;
+  if(l.w==="coach") return `<div class="ln coach"><small>Manager</small>${esc(l.x)}</div>`;
+  return `<div class="ln ${l.w}"><small>${l.w==="cust"?"Caller":"Agent"}</small>${esc(l.x)}</div>`;
+}
+function sendWhisper(){
+  const c=S.live[S.sel], v=$("#whisper").value.trim(); if(!c||!v) return;
+  c.lines.push({w:"coach",x:"Whisper to agent: "+v});
+  if(c.agent==="you"){ S.you.coach.push(v); }
+  else if(!c.out&&SCEN[c.si].steps[c.step]&&SCEN[c.si].steps[c.step].o){ c.mood+=1; }
+  $("#whisper").value=""; toast("Whisper sent to "+c.agentName+"."); updateDash();
+}
+
+/* ---- Agent call screen ---- */
+function viewAgent(){
+  const y=agentById("you");
+  main.innerHTML=`
+  <div class="intro"><div><h1>Agent call screen</h1>
+    <p>Take the next call in the queue, check the client's account, and choose how to respond. Your manager can see this call on the dashboard and send you tips.</p></div></div>
+  <div class="statusbar card" style="padding:12px 16px">
+    <span class="av" style="background:${y.color}">You</span><b>Your status:</b>
+    <span id="ystat"></span><span class="timer" id="ytime"></span><span class="sp" style="flex:1"></span>
+    <button class="btn teal" id="take">Take next call</button>
+    <button class="btn ghost sm" id="brk"></button>
+  </div>
+  <div class="grid desk">
+    <div class="card prof" id="prof"></div>
+    <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Call</h2><span id="ymood"></span></div>
+      <div class="tx" id="ytx" aria-live="polite"></div><div class="choices" id="ych"></div></div>
+    <div class="card" id="side"></div>
+  </div>`;
+  $("#take").onclick=()=>{ if(!S.queue.length){ toast("No callers waiting right now."); return; } assign(y, S.queue.shift()); S.you.coach=[]; S.you.wrapCall=null; renderYouCall(); };
+  $("#brk").onclick=()=>{ if(y.status==="Available"){ y.status="Break"; } else if(y.status==="Break"){ y.status="Available"; } y.since=S.t; renderYouCall(); };
+  renderYouCall();
+}
+function updateAgentClock(){
+  const y=agentById("you"); if(!$("#ytime")) return;
+  $("#ytime").textContent=fmt(S.t-y.since);
+  $("#take").disabled=y.status!=="Available"||!S.queue.length;
+  $("#take").textContent=S.queue.length?`Take next call (${S.queue.length} waiting)`:"No callers waiting";
+  if(S.you.coach.length!==(updateAgentClock.n||0)){ updateAgentClock.n=S.you.coach.length; renderSide(); if(S.you.coach.length) toast("New tip from your manager."); }
+}
+function renderYouCall(){
+  if(S.tab!=="agent"||!$("#ytx")) return;
+  const y=agentById("you"), c=y.call&&S.live[y.call], w=S.you.wrapCall, show=c||w;
+  const cls={"On call":"st-oncall","Available":"st-available","Wrap-up":"st-wrap","Break":"st-break"}[y.status];
+  $("#ystat").innerHTML=`<span class="pill ${cls}">${y.status}</span>`;
+  $("#brk").textContent=y.status==="Break"?"End break":"Go on break"; $("#brk").disabled=!(y.status==="Available"||y.status==="Break");
+  updateAgentClock();
+  $("#prof").innerHTML=show?`<h2>Client</h2><dl><dt>Name</dt><dd>${esc(show.cust.name)}</dd><dt>Client since</dt><dd>${esc(show.cust.since)}</dd><dt>Contract</dt><dd>${esc(show.cust.plan)}</dd><dt>Products</dt><dd>${esc(show.cust.order)}</dd><dt>Past tickets</dt><dd>${esc(show.cust.tickets)}</dd></dl>
+     <div class="hint" style="margin-top:12px"><b>Account note:</b> ${esc(show.cust.note)}</div>
+     <p class="small muted" style="margin-top:12px">Verify the caller's name and company email, and that they're an authorized user, before you talk about the account.</p>`
+    :`<h2>Client</h2><p class="muted">The caller's account shows up here when you take a call.</p>`;
+  const tx=$("#ytx");
+  tx.innerHTML=show?show.lines.map(lineHTML).join(""):'<p class="empty">You are not on a call. Press <b>Take next call</b>.</p>'; tx.scrollTop=tx.scrollHeight;
+  $("#ymood").innerHTML=show?"Caller mood "+moodBar(show.mood):"";
+  const st=c&&SCEN[c.si].steps[c.step];
+  if(c&&c.waiting&&st&&st.o){
+    const opts=st.o.map((o,i)=>({o,i})).sort(()=>Math.random()-.5);
+    $("#ych").innerHTML=`<p class="small muted" style="margin:0">Choose your response:</p>`+opts.map(({i})=>`<button class="choice" data-o="${i}">${esc(st.o[i][0])}</button>`).join("");
+    $("#ych").querySelectorAll("button").forEach(b=>b.onclick=()=>{ sayAgent(c, st.o[+b.dataset.o]); renderYouCall(); });
+  } else $("#ych").innerHTML=c?'<p class="small muted" style="margin:0">Listening to the caller…</p>':"";
+  renderSide();
+}
+function renderSide(){
+  const y=agentById("you"), w=S.you.wrapCall, side=$("#side"); if(!side) return;
+  const tips=S.you.coach.length?S.you.coach.map(t=>`<div class="coachbox">💬 ${esc(t)}</div>`).join(""):'<p class="small muted">Tips your manager whispers during a call show up here. Try it: take a call, open the Manager dashboard, select your call and send a whisper.</p>';
+  if(y.status==="Wrap-up"&&w){
+    side.innerHTML=`<h2>Wrap-up</h2>
+      <label class="f" for="dispo">Reason for call</label><select class="input" id="dispo">${DISPOS.map(d=>`<option>${d}</option>`).join("")}</select>
+      <label class="f" for="notes">Notes for the account</label><textarea class="input" id="notes" rows="4" placeholder="What happened and what you did"></textarea>
+      <label class="f"><input type="checkbox" id="res" ${w.fcr?"checked":""}> Resolved on this call</label>
+      <button class="btn teal" id="finish" style="margin-top:10px">Finish wrap-up</button>
+      <h3 style="margin-top:18px">How it went</h3>
+      <p class="small" style="margin:0">Caller rating: <b>${w.csat} / 5</b> · Length: <b>${fmt(w.dur)}</b><br>Best-practice answers: <b>${w.best||0} of ${w.choices||0}</b></p>
+      <h3 style="margin-top:14px">Manager tips</h3>${tips}`;
+    $("#dispo").value=DISPOS.find(d=>d.toLowerCase().includes(w.topic.split(" ")[0].toLowerCase()))||DISPOS[0];
+    $("#finish").onclick=()=>{ w.dispo=$("#dispo").value; w.notes=$("#notes").value.trim(); w.fcr=$("#res").checked; y.status="Available"; y.since=S.t; S.you.wrapCall=null; toast("Wrap-up saved. You're available."); renderYouCall(); };
+  } else side.innerHTML=`<h2>Manager tips</h2>${tips}
+      <h3 style="margin-top:16px">Call flow</h3><ol class="small" style="padding-left:18px;margin:0"><li>Greet and show you care</li><li>Verify name + company email</li><li>Explain clearly</li><li>Offer choices</li><li>Confirm and close</li></ol>`;
+}
+
+/* ---- QA scorecard ---- */
+const CRIT=[
+ ["Greeting & tone","Warm, calm and professional from the first line."],
+ ["Verification","Confirmed the caller's identity before discussing the account."],
+ ["Empathy","Named the caller's feeling or problem before fixing it."],
+ ["Clear explanation","Explained what happened in plain words, with specifics."],
+ ["Resolution","Offered a fair fix or choices and solved the problem."],
+ ["Closing","Confirmed next steps and asked if anything else was needed."],
+];
+const TAGMAP={0:["empathy"],1:["verify"],2:["empathy"],3:["clear"],4:["options"],5:["close"]};
+function viewQA(){
+  main.innerHTML=`
+  <div class="intro"><div><h1>Call quality scorecard</h1>
+    <p>Pick a finished call, read the transcript and score it on six skills (1–4). Scores feed the Team table on the dashboard and the coaching log below.</p></div></div>
+  <div class="grid qa">
+    <div class="card"><h2>Finished calls</h2><div class="calllist" id="clist"></div></div>
+    <div class="card"><h2 id="qhead">Transcript</h2><div class="tx" id="qtx" style="height:560px"></div></div>
+    <div class="card" id="rub"></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Coaching log</h2><div id="log"></div></div>`;
+  qaList(); qaPick(S.qaSel);
+}
+function qaList(){
+  const fl=[...S.done].reverse().sort((a,b)=>(S.flagged.has(b.id)-S.flagged.has(a.id)));
+  $("#clist").innerHTML=fl.slice(0,40).map(c=>{ const sc=S.qa.find(x=>x.call===c.id);
+    return `<button class="callitem" data-c="${c.id}" aria-pressed="${S.qaSel===c.id}"><b>${S.flagged.has(c.id)?'<span class="flag">⚑</span> ':""}${esc(c.topic)}</b>${esc(c.agentName)} · ${fmt(c.dur)} · rated ${c.csat}/5${sc?` · <b style="display:inline">QA ${sc.pct}%</b>`:""}</button>`; }).join("");
+  $("#clist").querySelectorAll("button").forEach(b=>b.onclick=()=>{ S.qaSel=+b.dataset.c; qaList(); qaPick(S.qaSel); });
+  renderLog();
+}
+function qaPick(id){
+  const c=S.done.find(x=>x.id===id);
+  $("#qhead").textContent=c?c.agentName+" · "+c.topic:"Transcript";
+  $("#qtx").innerHTML=c?c.lines.map(lineHTML).join(""):'<p class="empty">Choose a call from the list. Flagged calls (⚑) come first.</p>';
+  if(!c){ $("#rub").innerHTML='<h2>Scorecard</h2><p class="muted">The scoring rubric opens when you choose a call.</p>'; return; }
+  const prev=S.qa.find(x=>x.call===id);
+  $("#rub").innerHTML=`<h2>Scorecard</h2>`+CRIT.map(([n,d],i)=>{
+    const used=(c.tags||[]).join(" "); const seen=TAGMAP[i].some(t=>used.includes(t));
+    return `<div class="crit"><b>${n}</b><p>${d}</p><div class="scale" role="radiogroup" aria-label="${n}">${[1,2,3,4].map(v=>`<label><input type="radio" name="c${i}" value="${v}" ${prev&&prev.scores[i]===v?"checked":""}><span>${v}</span></label>`).join("")}</div>
+      ${i>0&&i<5?`<div class="hint">${seen?"✓ The transcript shows this skill.":"Look closely — this skill may be missing."}</div>`:""}</div>`;
+  }).join("")+`
+    <label class="f" for="qnote">Coaching note</label><textarea class="input" id="qnote" rows="3" placeholder="One thing that went well and one thing to try next time">${prev?esc(prev.note):""}</textarea>
+    <div class="row" style="justify-content:space-between;margin-top:12px"><div><span class="small muted">Score</span><div class="total" id="qtot">—</div></div><button class="btn teal" id="qsave">Save score</button></div>`;
+  const calc=()=>{ const s=CRIT.map((_,i)=>{ const r=$(`input[name=c${i}]:checked`); return r?+r.value:0; }); const done=s.every(Boolean); $("#qtot").textContent=done?Math.round(100*s.reduce((a,b)=>a+b,0)/24)+"%":"—"; return {s,done}; };
+  $("#rub").addEventListener("change",calc); calc();
+  $("#qsave").onclick=()=>{ const {s,done}=calc(); if(!done){ toast("Score all six skills first."); return; }
+    const rec={call:c.id, agent:c.agent, agentName:c.agentName, topic:c.topic, scores:s, pct:Math.round(100*s.reduce((a,b)=>a+b,0)/24), note:$("#qnote").value.trim(), t:S.t};
+    S.qa=S.qa.filter(x=>x.call!==c.id); S.qa.push(rec); S.flagged.delete(c.id); toast("Score saved for "+c.agentName+"."); qaList(); };
+}
+function renderLog(){
+  const el=$("#log"); if(!el) return;
+  el.innerHTML=S.qa.length?`<div style="overflow-x:auto"><table><thead><tr><th>Agent</th><th>Call</th><th>Score</th><th>Weakest skill</th><th>Coaching note</th></tr></thead><tbody>${[...S.qa].reverse().map(r=>{ const lo=r.scores.indexOf(Math.min(...r.scores)); return `<tr><td>${esc(r.agentName)}</td><td>${esc(r.topic)}</td><td><b>${r.pct}%</b></td><td>${CRIT[lo][0]}</td><td>${esc(r.note)||'<span class="muted">—</span>'}</td></tr>`; }).join("")}</tbody></table></div>`
+    :'<p class="muted small" style="margin:0">No calls scored yet. Scores you save show up here, ready for one-on-one coaching.</p>';
+}
+
+/* ---- New hire training ---- */
+const MODS=[
+ {t:"The call flow", body:`<p>Our clients are brand and retail teams who use our consumer purchase data to make big decisions. Every call follows the same six steps, so clients always know what happens next.</p>
+   <div class="steps"><div><b>1</b>Greet</div><div><b>2</b>Verify</div><div><b>3</b>Listen</div><div><b>4</b>Explain</div><div><b>5</b>Resolve</div><div><b>6</b>Close</div></div>
+   <p>Keep the caller informed while you work: “I'm pulling up your order now.” Silence on a phone call feels much longer than it is.</p>`,
+  q:[["What comes right after the greeting?",["Verify the caller","Offer a refund","Explain the policy"],0,"Always verify before you talk about an account."],
+     ["A caller goes quiet while you search their account. What should you do?",["Stay silent so you can focus","Say what you are doing","Put them on hold right away"],1,"Narrating your work keeps the caller calm and on the line."]]},
+ {t:"Calming an upset caller", body:`<p>Use <b>HEARD</b> when a caller is upset:</p>
+   <ul><li><b>Hear</b> — let them finish without interrupting.</li><li><b>Empathize</b> — “Blank dashboards before a meeting is the worst timing.”</li><li><b>Apologize</b> — for the experience, even if it wasn't your fault.</li><li><b>Resolve</b> — offer a fix, or two choices.</li><li><b>Diagnose</b> — after the call, note what caused it so it doesn't happen again.</li></ul>
+   <p>Giving a choice (“I can send a one-page explainer or set up a training session — which helps more?”) gives the caller back some control.</p>`,
+  q:[["What does the E in HEARD stand for?",["Explain","Empathize","Escalate"],1,"Empathize: show you understand how they feel."],
+     ["Which response gives an upset caller the most control?",["“That's our policy.”","“I can do A or B — which works better for you?”","“Let me get my supervisor.”"],1,"Offering choices helps a caller feel heard and in control."]]},
+ {t:"Privacy and verification", body:`<p>Before you discuss any account, confirm the caller's <b>name and company email</b>, and that they are an authorized user on that account.</p>
+   <ul><li>Only an account admin can add users, change seats or see billing.</li><li>Never share one client's data, reports or results with another client.</li><li>If the caller can't verify, you can give general how-to help, but no account details.</li><li>Write account notes for the next agent: facts, not opinions.</li></ul>`,
+  q:[["A caller asks to add two new users. What do you check first?",["That they are the account admin","That they like the platform","Nothing — just add them"],0,"Only an account admin can add users or change seats."],
+     ["Which account note is best?",["“Client was rude.”","“Weekly feed failed QC; re-ran, landed 10:25 am; sent summary.”","“Fixed it.”"],1,"Good notes are facts the next agent can act on."]]},
+ {t:"Using the support desk", body:`<p>Your <b>status</b> tells the system whether to send you calls:</p>
+   <ul><li><b>Available</b> — ready for the next call.</li><li><b>On call</b> — set automatically when you answer.</li><li><b>Wrap-up</b> — finish notes and the call reason before taking another call.</li><li><b>Break</b> — no calls will reach you.</li></ul>
+   <p>Your manager may <b>listen in</b> and send a <b>whisper</b>: a tip that only you can see. Use it — it's there to help, not to judge.</p>`,
+  q:[["When should you write your call notes?",["During wrap-up","At the end of your shift","Only if the call went badly"],0,"Wrap-up is the time for notes, while the call is fresh."],
+     ["Your manager sends a whisper during a call. Who can see it?",["You and the caller","Only you","The whole team"],1,"Whispers are private coaching tips for the agent only."]]},
+ {t:"Practice call", practice:true},
+];
+function viewTrain(){
+  const tr=S.train, pct=Math.round(100*tr.done.size/MODS.length);
+  main.innerHTML=`
+  <div class="intro"><div><h1>New hire training</h1><p>Short lessons with quick checks, then a practice call with feedback on every answer. Finish all five to be ready for live calls.</p></div></div>
+  <div class="grid train">
+    <div class="card"><h2>Your progress</h2><div class="prog" aria-label="Progress ${pct}%"><i style="width:${pct}%"></i></div><p class="small muted" style="margin:0 0 12px">${tr.done.size} of ${MODS.length} complete${pct===100?" · Ready for live calls 🎉":""}</p>
+      <div class="mods">${MODS.map((m,i)=>`<button class="mod${tr.done.has(i)?" done":""}" data-m="${i}" aria-current="${tr.mod===i}"><span class="n">${tr.done.has(i)?"✓":i+1}</span>${m.t}</button>`).join("")}</div></div>
+    <div class="card lesson" id="lesson"></div>
+  </div>`;
+  main.querySelectorAll(".mod").forEach(b=>b.onclick=()=>{ tr.mod=+b.dataset.m; viewTrain(); });
+  const m=MODS[tr.mod];
+  if(m.practice){ renderPractice(); return; }
+  const ans=tr.quiz[tr.mod]||(tr.quiz[tr.mod]={});
+  $("#lesson").innerHTML=`<h2>${tr.mod+1}. ${m.t}</h2>${m.body}<h3 style="margin-top:18px">Quick check</h3>`+m.q.map(([q,opts,right,why],qi)=>`
+    <div class="q"><p>${q}</p>${opts.map((o,oi)=>`<button data-q="${qi}" data-o="${oi}" class="${ans[qi]!==undefined?(oi===right?"right":oi===ans[qi]?"wrong":""):""}" ${ans[qi]!==undefined?"disabled":""}>${esc(o)}</button>`).join("")}
+    ${ans[qi]!==undefined?`<div class="fb ${ans[qi]===right?"good":"bad"}">${ans[qi]===right?"Correct.":"Not quite."} ${why}</div>`:""}</div>`).join("");
+  $("#lesson").querySelectorAll(".q button").forEach(b=>b.onclick=()=>{
+    ans[+b.dataset.q]=+b.dataset.o;
+    if(m.q.every((qq,qi)=>ans[qi]===qq[2])) { tr.done.add(tr.mod); toast("Lesson complete!"); }
+    else if(Object.keys(ans).length===m.q.length) { toast("Review the lesson and try again."); setTimeout(()=>{ tr.quiz[tr.mod]={}; viewTrain(); },1800); }
+    viewTrain(); });
+}
+const WHY=["Best practice: it shows care and moves the call forward.","Okay, but it misses a chance to show care or be specific.","This would make the caller more upset."];
+function renderPractice(){
+  const tr=S.train; let p=S.practice;
+  const el=$("#lesson");
+  if(!p){ el.innerHTML=`<h2>5. Practice call</h2><p>Take a full practice call. After each answer you'll see why it worked or didn't. Score 80% or higher to pass.</p><button class="btn teal" id="pstart">Start practice call</button>`; $("#pstart").onclick=()=>{ S.practice={si:rnd(0,SCEN.length-1),step:0,mood:0,pts:0,max:0,lines:[],fb:null}; S.practice.mood=SCEN[S.practice.si].mood; advP(); renderPractice(); }; return; }
+  const sc=SCEN[p.si], st=sc.steps[p.step];
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Practice: ${esc(sc.topic)}</h2><span>Caller mood ${moodBar(p.mood)}</span></div>
+    <p class="small muted">Caller: ${esc(sc.cust.name)} · ${esc(sc.cust.plan)} · ${esc(sc.cust.order)}</p>
+    <div class="tx" id="ptx">${p.lines.map(lineHTML).join("")}</div>
+    ${p.fb?`<div class="fb ${p.fb[0]?"good":"bad"}" style="margin-top:10px">${esc(p.fb[1])}</div>`:""}
+    <div class="choices" id="pch"></div>`;
+  $("#ptx").scrollTop=1e6;
+  if(st&&st.o){ const order=st.o.map((_,i)=>i).sort(()=>Math.random()-.5);
+    $("#pch").innerHTML=order.map(i=>`<button class="choice" data-o="${i}">${esc(st.o[i][0])}</button>`).join("");
+    $("#pch").querySelectorAll("button").forEach(b=>b.onclick=()=>{ const i=+b.dataset.o, o=st.o[i];
+      p.lines.push({w:"agent",x:o[0]}); p.mood+=o[1]; p.max+=2; p.pts+= i===0?2:(o[1]>=0?1:0);
+      p.fb=[i===0, i===0?WHY[0]:o[1]>=0?WHY[1]:WHY[2]]; p.step++; advP(); renderPractice(); });
+  } else {
+    const pct=Math.round(100*p.pts/p.max), pass=pct>=80; if(pass) tr.done.add(4);
+    $("#pch").innerHTML=`<div class="card" style="background:${pass?"var(--green-2)":"var(--amber-2)"};box-shadow:none"><h3>${pass?"Passed":"Almost there"} · ${pct}%</h3><p class="small" style="margin:0 0 10px">${pass?"Nice work — you're ready to take live calls.":"You need 80% to pass. Try another practice call."} Caller rating: ${csatOf(p.mood)} / 5.</p><button class="btn teal sm" id="again">Another practice call</button></div>`;
+    $("#again").onclick=()=>{ S.practice=null; viewTrain(); };
+    if(pass) setTimeout(()=>{ if(S.tab==="train") { const pr=main.querySelector(".prog i"); if(pr) pr.style.width=Math.round(100*tr.done.size/MODS.length)+"%"; } },50);
+  }
+}
+function advP(){ const p=S.practice, sc=SCEN[p.si]; while(sc.steps[p.step]&&sc.steps[p.step].c){ p.lines.push({w:"cust",x:sc.steps[p.step].c}); p.mood+=sc.steps[p.step].d||0; p.step++; } }
+
+/* ---------- call log, coaching, client success: shared data ---------- */
+const clock = t => { const s=13*3600+Math.round(t*SCALE); let h=Math.floor(s/3600)%24, m=Math.floor(s%3600/60); const ap=h>=12?"PM":"AM"; h=h%12||12; return h+":"+String(m).padStart(2,"0")+" "+ap; };
+const ACCTS=[
+ ["Dana Whitfield","Bright Orchard Foods","Enterprise",140,14,20,1,4.0],["Marcus Bell","Tidewell Beverages","Enterprise",60,9,15,2,2.5],["Elena Park","Northpeak Pet Co.","Growth",21,3,8,0,3.5],
+ ["Walter Hughes","Greenlane Home Care","Enterprise",210,23,25,0,4.5],["Aisha Grant","Saltmarsh Snacks","Pilot",50,2,5,0,4.0],["Gloria Simmons","Copperleaf Coffee","Enterprise",95,10,12,1,4.0],
+ ["Ray Okafor","Fieldstone Bakery","Growth",28,2,10,3,2.0],["Hannah Weiss","Bluecrest Personal Care","Growth",14,4,10,1,3.0],["Carlos Mendez","Riverbend Dairy","Enterprise",300,30,30,0,5.0],
+ ["Tasha Monroe","Sunpath Beauty","Growth",75,6,8,0,4.0],["Ben Albright","Kettle & Co. Soups","Pilot",9,1,5,1,3.0],["Nadia Farouk","Harborview Grocers","Enterprise",45,11,20,2,3.0]];
+const OFFERS=["Free team training workshop","Quarterly business review","Saved report templates set up","2 extra seats free for 90 days"];
+const OUTCOMES=["Reached · renewal confirmed","Reached · booked training","Reached · has concerns","Reached · plans not to renew","Left voicemail","No answer"];
+function health(a){ let h=100; const u=a.used/a.seats; if(u<.4)h-=30; else if(u<.7)h-=15; h-=a.tickets*8; if(a.csat<3)h-=20; else if(a.csat<4)h-=8; if(a.renew<=30)h-=10; if(a.plan==="Pilot")h-=10; if(a.status==="Saved")h=Math.max(h,75); if(a.status==="Canceled")h=0; return Math.max(0,Math.min(100,h)); }
+const risk = a => { const h=health(a); return a.status==="Canceled"?"Lost":h<50?"High":h<70?"Medium":"Low"; };
+const PLAY={High:"Call this week. Ask what's getting in the way, then offer a training workshop or saved report templates.",Medium:"Send a check-in with a tip for their most-used report. Offer a quarterly business review.",Low:"Share a new feature that fits their goals and ask for a case study or referral.",Lost:"Send a win-back note in 60 days with what's new."};
+
+function seedExtra(){
+  S.log=[]; S.done.forEach(c=>logCall(c,true));
+  S.accounts=ACCTS.map(([name,company,plan,renew,used,seats,tickets,csat],i)=>({id:i,name,company,plan,renew,used,seats,tickets,csat,status:"Active",notes:[]}));
+  for(let k=0;k<10;k++){ const a=pick(S.accounts), ag=pick(S.agents.filter(x=>!x.you)); S.log.push({dir:"Out",t:-rnd(100,2800),cust:a.name,agentName:ag.name,agent:ag.id,reason:pick(["Renewal check-in","Training follow-up","Retention call"]),dur:rnd(6,20),outcome:pick(OUTCOMES)}); }
+  S.log.sort((a,b)=>a.t-b.t);
+  S.logSel="sample-in";
+  // past quality scores so coaching has history
+  S.agents.filter(a=>!a.you).forEach(a=>{ S.done.filter(c=>c.agent===a.id).slice(0,2).forEach(c=>{
+    const base=1.5+2.5*(c.best||0)/(c.choices||1); const sc=CRIT.map(()=>Math.max(1,Math.min(4,Math.round(base+(Math.random()-.5)*1.4))));
+    S.qa.push({call:c.id,agent:a.id,agentName:a.name,topic:c.topic,scores:sc,pct:Math.round(100*sc.reduce((x,y)=>x+y,0)/24),note:"",t:c.endAt}); }); });
+  S.coach={}; S.agents.forEach(a=>S.coach[a.id]={goal:"",sessions:[]});
+  S.coach.a5.goal="Raise CSAT to 4.0 by using empathy statements early in the call.";
+  S.coach.a5.sessions.push({t:-2400,note:"Listened to two calls together. Ethan solves the problem fast but skips the empathy step, so callers stay tense.",actions:[{x:"Use one empathy line in the first 30 seconds",done:true},{x:"Finish the HEARD lesson again",done:false}]});
+  S.coach.a3.goal="Keep average handle time under 6:00 without rushing the close.";
+  S.coach.a3.sessions.push({t:-1800,note:"Andre explains well but repeats steps. Practiced a shorter explanation script.",actions:[{x:"Try the 3-sentence explanation on 5 calls",done:false}]});
+  S.coachSel="a5"; S.coachSample="in"; S.acctSel=1; S.logDir="All"; S.logQ=""; S.logAgent="";
+}
+function logCall(c,seed){ if(!S.log) return; S.log.push({dir:"In",t:c.endAt-(c.dur||0),cust:c.cust.name,agentName:c.agentName,agent:c.agent,reason:c.topic,dur:c.dur,outcome:"Rated "+c.csat+"/5"+(c.fcr?" · resolved":" · follow-up needed"),callId:c.id}); if(!seed&&S.tab==="log"&&!Object.values(PLAY_ST).some(x=>x.on)) viewLog(); if(!seed){ const a=S.accounts&&S.accounts.find(x=>x.name===c.cust.name); if(a){ a.last=S.t; if(c.topic==="Renewal concerns"&&c.mood>=2){ a.status="Saved"; a.used=Math.min(a.seats,a.used+3); } } } }
+
+/* simulated outbound follow-up calls */
+function maybeOutbound(a){
+  if(Math.random()>.02||S.queue.length) return false;
+  const acc=pick(S.accounts.filter(x=>x.status!=="Canceled")); const reason=risk(acc)==="High"?"Retention call":pick(["Training follow-up","Renewal check-in"]);
+  const c={id:S.nextId++,out:true,cust:{name:acc.name,plan:acc.plan,company:acc.company},topic:"↗ "+reason,reason,mood:0,lines:[{w:"sys",x:"Outgoing call to "+acc.name}],agent:a.id,agentName:a.name,ans:S.t,endT:S.t+rnd(6,14),state:"live"};
+  c.lines.push({w:"agent",x:"Hi, this is "+a.name.split(" ")[0]+" from Basket Insights. I'm calling to check in on how "+acc.company+"'s team is using the platform. Do you have a minute?"});
+  S.live[c.id]=c; a.status="On call"; a.since=S.t; a.call=c.id; return true;
+}
+function endOutbound(c){
+  const a=agentById(c.agent); const outcome=pick(OUTCOMES);
+  c.lines.push({w:"sys",x:"Call ended · "+outcome});
+  S.log.push({dir:"Out",t:c.ans,cust:c.cust.name,agentName:c.agentName,agent:c.agent,reason:c.reason,dur:S.t-c.ans,outcome});
+  const acc=S.accounts.find(x=>x.name===c.cust.name); if(acc){ acc.last=S.t; applyOutcome(acc,outcome); }
+  delete S.live[c.id]; a.status="Wrap-up"; a.since=S.t; a.call=null; if(S.sel===c.id) S.sel=null;
+  const playing=Object.values(PLAY_ST).some(x=>x.on);
+  if(S.tab==="log"&&!playing) viewLog(); if(S.tab==="cs"&&!document.activeElement.closest("#main input,#main select")) viewCS();
+}
+function applyOutcome(acc,o){ if(o.includes("renewal confirmed")){ acc.status="Saved"; acc.renew=365; } else if(o.includes("booked training")){ acc.status="Saved"; acc.used=Math.min(acc.seats,acc.used+2); } else if(o.includes("not to renew")){ acc.status="Canceled"; } }
+
+/* ---- Rep coaching ---- */
+const SKILLTIP=["Smile while you talk and use the caller's name — it changes your tone.","Ask for name plus one detail on every call, even regulars.","Name the feeling first: “I'd be frustrated too.” Then fix it.","Explain in three short sentences: what happened, what you did, what's next.","Offer two choices so the caller feels in control.","Always confirm the next step and ask “Is there anything else?”"];
+function repStats(id){
+  const d=S.done.filter(c=>c.agent===id), n=d.length, q=S.qa.filter(x=>x.agent===id);
+  return {n, aht:n?d.reduce((s,c)=>s+c.dur,0)/n:0, csat:n?d.reduce((s,c)=>s+c.csat,0)/n:0, fcr:n?Math.round(100*d.filter(c=>c.fcr).length/n):0,
+    qa:q.length?Math.round(q.reduce((s,x)=>s+x.pct,0)/q.length):null, skills:CRIT.map((_,i)=>q.length?q.reduce((s,x)=>s+x.scores[i],0)/q.length:null), calls:d.slice(-5).reverse(),
+    out:S.log.filter(l=>l.dir==="Out"&&l.agent===id).length};
+}
+function viewCoach(){
+  const id=S.coachSel, a=agentById(id), r=repStats(id), plan=S.coach[id];
+  const goal=(l,v,ok,g)=>`<div class="kpi ${v==="—"?"":ok?"":"warn"}"><span>${l}</span><b>${v}</b><small>${v==="—"?"no data yet":(g?(ok?"✓ meets goal · ":"below goal · ")+g:"today")}</small></div>`;
+  const low=r.skills.every(x=>x===null)?null:r.skills.indexOf(Math.min(...r.skills.filter(x=>x!==null)));
+  main.innerHTML=`
+  <div class="intro"><div><h1>Rep coaching</h1><p>See how each rep is doing against team goals, find the skill to work on, and keep one-on-one notes and action items in one place.</p></div>
+    <label class="small" style="font-weight:600">Rep&nbsp; <select class="input" id="rep" style="width:auto;display:inline-block">${S.agents.map(x=>`<option value="${x.id}" ${x.id===id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label></div>
+  <div class="kpis">
+    ${goal("Calls today",r.n||"—",true,"")}
+    ${goal("Avg handle time",r.n?fmt(r.aht):"—",r.aht*SCALE<=360,"goal 6:00")}
+    ${goal("CSAT",r.n?r.csat.toFixed(1):"—",r.csat>=4,"goal 4.0")}
+    ${goal("Resolved first call",r.n?r.fcr+"%":"—",r.fcr>=80,"goal 80%")}
+    ${goal("Quality score",r.qa===null?"—":r.qa+"%",r.qa>=85,"goal 85%")}
+    ${goal("Outgoing calls",r.out||"—",true,"")}
+  </div>
+  <div class="grid dash">
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2>Skills from quality scores</h2>
+        ${r.skills.map((v,i)=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span class="small"><b>${CRIT[i][0]}</b></span><span class="small">${v===null?"—":v.toFixed(1)+" / 4"}</span></div><div class="prog" style="margin:4px 0"><i style="width:${v===null?0:v/4*100}%;background:${i===low?"var(--amber)":"var(--teal)"}"></i></div></div>`).join("")}
+        ${low!==null?`<div class="coachbox"><b>Suggested focus: ${CRIT[low][0]}</b><br>${SKILLTIP[low]}</div>`:`<p class="small muted">Score some of ${esc(a.name)}'s calls in the scorecard to see skills here.</p>`}</div>
+      <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Sample call for coaching</h2>
+        <div class="row">${["in","out"].map(k=>`<button class="btn sm ${S.coachSample===k?"":"ghost"}" data-cs="${k}" aria-pressed="${S.coachSample===k}">${k==="in"?"↙ Incoming":"↗ Outgoing"}</button>`).join("")}</div></div>
+        <p class="small muted" style="margin:0 0 10px">A model call to listen to together in a one-on-one. Green notes show what went well; amber notes show what to try next time.</p>
+        <div id="cplayer">${player("coach-"+S.coachSample, SAMPLES[S.coachSample], SAMPLES[S.coachSample].lines, true)}</div></div>
+      <div class="card"><h2>Recent calls</h2>${r.calls.length?`<table><tbody>${r.calls.map(c=>{ const q=S.qa.find(x=>x.call===c.id); return `<tr><td>${esc(c.topic)}</td><td>${fmt(c.dur)}</td><td>${c.csat}/5</td><td>${q?`QA ${q.pct}%`:`<button class="btn ghost sm" data-score="${c.id}">Score it</button>`}</td></tr>`; }).join("")}</tbody></table>`:'<p class="small muted" style="margin:0">No calls yet today.</p>'}</div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2>Coaching goal</h2><textarea class="input" id="cgoal" rows="2" placeholder="e.g. Raise CSAT to 4.0 this month">${esc(plan.goal)}</textarea><button class="btn ghost sm" id="gsave" style="margin-top:8px">Save goal</button></div>
+      <div class="card"><h2>New one-on-one</h2>
+        <label class="f" for="cnote">Notes</label><textarea class="input" id="cnote" rows="3" placeholder="What you talked about and what you heard on their calls"></textarea>
+        <label class="f" for="cact">Action items <span class="muted" style="font-weight:400">(one per line)</span></label><textarea class="input" id="cact" rows="3" placeholder="${low!==null?esc(SKILLTIP[low]):"Practice the closing line on every call"}"></textarea>
+        <button class="btn teal" id="csave" style="margin-top:10px">Save one-on-one</button></div>
+      <div class="card"><h2>Past one-on-ones</h2><div id="sess">${plan.sessions.length?[...plan.sessions].reverse().map((s,si)=>`<div class="crit"><b class="small">${clock(s.t)} today</b><p style="color:var(--ink)">${esc(s.note)}</p>${s.actions.map((x,ai)=>`<label class="small" style="display:block"><input type="checkbox" data-s="${plan.sessions.length-1-si}" data-a="${ai}" ${x.done?"checked":""}> ${esc(x.x)}</label>`).join("")}</div>`).join(""):'<p class="small muted" style="margin:0">No one-on-ones yet.</p>'}</div></div>
+    </div>
+  </div>`;
+  $("#rep").onchange=e=>{ S.coachSel=e.target.value; viewCoach(); };
+  const cpRe=()=>{ const k="coach-"+S.coachSample, sm=SAMPLES[S.coachSample]; $("#cplayer").innerHTML=player(k,sm,sm.lines,true); wirePlayer($("#cplayer"),k,sm.lines,cpRe); };
+  wirePlayer(main,"coach-"+S.coachSample,SAMPLES[S.coachSample].lines,cpRe);
+  main.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{ stopPlayers(); S.coachSample=b.dataset.cs; viewCoach(); });
+  $("#gsave").onclick=()=>{ plan.goal=$("#cgoal").value.trim(); toast("Goal saved."); };
+  $("#csave").onclick=()=>{ const note=$("#cnote").value.trim(), acts=$("#cact").value.split("\n").map(x=>x.trim()).filter(Boolean); if(!note&&!acts.length){ toast("Add notes or an action item first."); return; } plan.sessions.push({t:S.t,note,actions:acts.map(x=>({x,done:false}))}); toast("One-on-one saved for "+a.name+"."); viewCoach(); };
+  main.querySelectorAll("#sess input").forEach(cb=>cb.onchange=()=>{ plan.sessions[+cb.dataset.s].actions[+cb.dataset.a].done=cb.checked; });
+  main.querySelectorAll("[data-score]").forEach(b=>b.onclick=()=>{ S.qaSel=+b.dataset.score; S.tab="qa"; render(); });
+}
+
+/* ---- Client success & retention ---- */
+function viewCS(){
+  const A=S.accounts, sel=A.find(x=>x.id===S.acctSel)||A[0];
+  const high=A.filter(a=>risk(a)==="High").length, soon=A.filter(a=>a.status!=="Canceled"&&a.renew<=30).length, saved=A.filter(a=>a.status==="Saved").length;
+  const ret=Math.round(100*A.filter(a=>a.status!=="Canceled").length/A.length);
+  const rk={High:"st-queue",Medium:"st-wrap",Low:"st-available",Lost:"st-break"};
+  const timeline=S.log.filter(l=>l.cust===sel.name).map(l=>({t:l.t,html:`<b>${l.dir==="In"?"↙ Incoming":"↗ Outgoing"} call</b> · ${esc(l.reason)} · ${esc(l.agentName)}<br><span class="muted">${esc(l.outcome)}</span>`}))
+    .concat(sel.notes.map(n=>({t:n.t,html:`<b>${esc(n.kind)}</b> · ${esc(n.x)}`}))).sort((a,b)=>b.t-a.t);
+  main.innerHTML=`
+  <div class="intro"><div><h1>Client success &amp; retention</h1><p>Spot client accounts at risk before renewal. Each account gets a health score from seat usage, support tickets, ratings and renewal date, plus a suggested next step.</p></div></div>
+  <div class="kpis">
+    <div class="kpi ${high?"bad":""}"><span>High risk</span><b>${high}</b><small>need a call this week</small></div>
+    <div class="kpi"><span>Renewing soon</span><b>${soon}</b><small>in the next 30 days</small></div>
+    <div class="kpi"><span>Saved</span><b>${saved}</b><small>renewed or re-engaged</small></div>
+    <div class="kpi"><span>Retention rate</span><b>${ret}%</b><small>goal 90%</small></div>
+    <div class="kpi"><span>Outgoing calls</span><b>${S.log.filter(l=>l.dir==="Out").length}</b><small>today</small></div>
+    <div class="kpi"><span>Avg health</span><b>${Math.round(A.reduce((s,a)=>s+health(a),0)/A.length)}</b><small>out of 100</small></div>
+  </div>
+  <div class="grid dash">
+    <div class="card"><h2>Accounts</h2><div style="overflow-x:auto"><table><thead><tr><th>Client</th><th>Contract</th><th>Renews</th><th>Health</th><th>Risk</th></tr></thead><tbody>
+      ${[...A].sort((a,b)=>health(a)-health(b)).map(a=>`<tr class="click${a.id===sel.id?" sel":""}" data-acct="${a.id}" tabindex="0"><td><b>${esc(a.company)}</b>${a.status==="Saved"?` <span class="pill st-available" style="margin-left:4px">Saved</span>`:a.status==="Canceled"?` <span class="pill st-break" style="margin-left:4px">Not renewing</span>`:""}<div class="small muted">${esc(a.name)}</div></td><td class="small">${esc(a.plan)}</td><td class="small">${a.status==="Canceled"?"—":a.renew+" days"}</td><td><span class="mood" aria-hidden="true"><i style="width:${health(a)}%;background:${health(a)<50?"var(--red)":health(a)<70?"var(--amber)":"var(--green)"}"></i></span> ${health(a)}</td><td><span class="pill ${rk[risk(a)]}">${risk(a)}</span></td></tr>`).join("")}
+    </tbody></table></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card prof"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">${esc(sel.company)}</h2><span class="pill ${rk[risk(sel)]}">${risk(sel)} risk</span></div>
+        <dl><dt>Main contact</dt><dd>${esc(sel.name)}</dd><dt>Contract</dt><dd>${esc(sel.plan)}</dd><dt>Renews in</dt><dd>${sel.status==="Canceled"?"Not renewing":sel.renew+" days"}</dd><dt>Seats used</dt><dd>${sel.used} of ${sel.seats} (${Math.round(100*sel.used/sel.seats)}%)</dd><dt>Open tickets</dt><dd>${sel.tickets}</dd><dt>Avg rating</dt><dd>${sel.csat.toFixed(1)} / 5</dd><dt>Health score</dt><dd>${health(sel)} / 100</dd></dl>
+        <div class="coachbox"><b>Next step:</b> ${PLAY[risk(sel)]}</div></div>
+      <div class="card"><h2>Log an outgoing call</h2>
+        <div class="row" style="flex-wrap:nowrap"><select class="input" id="oby" aria-label="Who made the call">${S.agents.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select><select class="input" id="oout" aria-label="Outcome">${OUTCOMES.map(o=>`<option>${o}</option>`).join("")}</select></div>
+        <input class="input" id="onote" placeholder="Notes (optional)" style="margin-top:8px">
+        <div class="row" style="margin-top:10px"><button class="btn teal sm" id="olog">Log call</button><select class="input" id="offer" style="width:auto">${OFFERS.map(o=>`<option>${o}</option>`).join("")}</select><button class="btn ghost sm" id="osend">Send offer</button></div></div>
+      <div class="card"><h2>Account timeline</h2><div class="alerts" style="max-height:260px">${timeline.length?timeline.map(e=>`<div class="alert" style="background:#faf8f3;display:block"><span class="small muted">${clock(e.t)}</span><br>${e.html}</div>`).join(""):'<p class="small muted" style="margin:0">No calls or offers yet today.</p>'}</div></div>
+    </div>
+  </div>`;
+  $("#oby").value="you";
+  main.querySelectorAll("tr[data-acct]").forEach(tr=>{ const go=()=>{ S.acctSel=+tr.dataset.acct; viewCS(); }; tr.onclick=go; tr.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }; });
+  $("#olog").onclick=()=>{ const ag=agentById($("#oby").value), o=$("#oout").value, n=$("#onote").value.trim();
+    S.log.push({dir:"Out",t:S.t,cust:sel.name,agentName:ag.name,agent:ag.id,reason:risk(sel)==="High"?"Retention call":"Follow-up call",dur:rnd(5,15),outcome:o+(n?" · "+n:"")});
+    applyOutcome(sel,o); sel.last=S.t; toast("Outgoing call logged for "+sel.company+"."); viewCS(); };
+  $("#osend").onclick=()=>{ const o=$("#offer").value; sel.notes.push({t:S.t,kind:"Offer sent",x:o}); if(sel.status==="Active") sel.csat=Math.min(5,sel.csat+.3); toast("Offer sent: "+o+"."); viewCS(); };
+}
+
+/* ---- Call log ---- */
+function viewLog(){
+  const q=(S.logQ||"").toLowerCase();
+  const rows=[...S.log].reverse().filter(l=>(S.logDir==="All"||l.dir===S.logDir)&&(!S.logAgent||l.agent===S.logAgent)&&(!q||(l.cust+" "+l.reason+" "+l.outcome+" "+l.agentName).toLowerCase().includes(q)));
+  const nIn=S.log.filter(l=>l.dir==="In").length, nOut=S.log.length-nIn;
+  const keepFocus=document.activeElement&&document.activeElement.id==="lq";
+  main.innerHTML=`
+  <div class="intro"><div><h1>Call log</h1><p>Every incoming and outgoing call, with who handled it, why, how long it took and how it ended. New calls are added as they finish.</p></div>
+    <button class="btn ghost sm" id="csv">Download as spreadsheet (CSV)</button></div>
+  <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi"><span>All calls</span><b>${S.log.length}</b><small>today</small></div>
+    <div class="kpi"><span>↙ Incoming</span><b>${nIn}</b><small>customers who called in</small></div>
+    <div class="kpi"><span>↗ Outgoing</span><b>${nOut}</b><small>follow-ups and retention</small></div>
+    <div class="kpi"><span>Avg length</span><b>${fmt(S.log.reduce((s,l)=>s+(l.dur||0),0)/(S.log.length||1))}</b><small>all calls</small></div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:12px">
+      <div class="speed" role="group" aria-label="Direction" style="color:var(--ink)">${["All","In","Out"].map(d=>`<button class="btn sm ${S.logDir===d?"":"ghost"}" data-dir="${d}" aria-pressed="${S.logDir===d}">${d==="All"?"All":d==="In"?"↙ Incoming":"↗ Outgoing"}</button>`).join("")}</div>
+      <select class="input" id="lag" style="width:auto" aria-label="Agent"><option value="">All agents</option>${S.agents.map(a=>`<option value="${a.id}" ${S.logAgent===a.id?"selected":""}>${esc(a.name)}</option>`).join("")}</select>
+      <input class="input" id="lq" placeholder="Search customer, reason or outcome" value="${esc(S.logQ||"")}" style="max-width:300px">
+    </div>
+    <div class="card" style="box-shadow:none;margin-bottom:14px;background:#fbfaf7" id="lplayer"></div>
+    <p class="small muted" style="margin:0 0 6px">Select any call to read or play its transcript. The two sample calls are pinned at the top.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Direction</th><th>Customer</th><th>Agent</th><th>Reason</th><th>Length</th><th>Outcome</th></tr></thead><tbody>
+      ${["in","out"].filter(k=>S.logDir==="All"||SAMPLES[k].dir===S.logDir).map(k=>{ const m=SAMPLES[k]; return `<tr class="click sample${S.logSel==="sample-"+k?" sel":""}" data-lk="sample-${k}" tabindex="0"><td class="small"><b>Sample</b></td><td><span class="pill ${m.dir==="In"?"st-oncall":"st-available"}">${m.dir==="In"?"↙ In":"↗ Out"}</span></td><td>${esc(m.cust)}</td><td>${esc(m.agent)}</td><td>${esc(m.reason)}</td><td>${m.len}</td><td class="small">${esc(m.outcome)}</td></tr>`; }).join("")}
+      ${rows.slice(0,150).map(l=>`<tr class="click${S.logSel===l?" sel":""}" data-lk="${S.log.indexOf(l)}" tabindex="0"><td class="small">${clock(l.t)}</td><td><span class="pill ${l.dir==="In"?"st-oncall":"st-available"}">${l.dir==="In"?"↙ In":"↗ Out"}</span></td><td>${esc(l.cust)}${(()=>{ const ac=S.accounts.find(x=>x.name===l.cust); return ac?`<div class="small muted">${esc(ac.company)}</div>`:""; })()}</td><td>${esc(l.agentName)}</td><td>${esc(l.reason)}</td><td>${fmt(l.dur||0)}</td><td class="small">${esc(l.outcome)}</td></tr>`).join("")||'<tr><td colspan="7" class="muted">No calls match.</td></tr>'}
+    </tbody></table></div></div>`;
+  main.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{ S.logDir=b.dataset.dir; viewLog(); });
+  const sel=S.logSel, isS=typeof sel==="string", key=isS?sel:"log-"+S.log.indexOf(sel);
+  const meta=isS?SAMPLES[sel.slice(7)]:(sel?{title:(sel.dir==="In"?"Incoming":"Outgoing")+" call · "+sel.reason,dir:sel.dir,cust:sel.cust,agent:sel.agentName,len:fmt(sel.dur||0),outcome:sel.outcome}:null);
+  const lines=isS?SAMPLES[sel.slice(7)].lines:(sel?logLines(sel):[]);
+  const lpRe=()=>{ const el=$("#lplayer"); if(!el) return; el.innerHTML=meta?player(key,meta,lines,isS):'<p class="muted small" style="margin:0">Select a call below to see its transcript.</p>'; if(meta) wirePlayer(el,key,lines,lpRe); };
+  lpRe();
+  main.querySelectorAll("tr[data-lk]").forEach(tr=>{ const go=()=>{ stopPlayers(); const v=tr.dataset.lk; S.logSel=v.startsWith("sample")?v:S.log[+v]; viewLog(); $("#lplayer").scrollIntoView({block:"nearest",behavior:"smooth"}); }; tr.onclick=go; tr.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }; });
+  $("#lag").onchange=e=>{ S.logAgent=e.target.value; viewLog(); };
+  $("#lq").oninput=e=>{ S.logQ=e.target.value; viewLog(); };
+  if(keepFocus){ const i=$("#lq"); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
+  $("#csv").onclick=()=>{ const head=["Time","Direction","Customer","Agent","Reason","Length","Outcome"];
+    const lines=[head].concat(rows.map(l=>[clock(l.t),l.dir==="In"?"Incoming":"Outgoing",l.cust,l.agentName,l.reason,fmt(l.dur||0),l.outcome])).map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","));
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"})); a.download="basket-insights-call-log.csv"; a.click(); };
+}
+
+/* ---------- sample calls (playable, with coaching notes) ---------- */
+const SAMPLES={
+ in:{title:"Sample incoming call · Data doesn't match",dir:"In",cust:"Nadia Farouk · Harborview Grocers",agent:"Priya Shah",reason:"Data question",len:"6:04",outcome:"Rated 5/5 · resolved",
+  lines:[
+   ["agent","Thank you for calling Basket Insights client support, this is Priya. How can I help you today?",["good","Warm greeting with her name — the caller knows who they're talking to."]],
+   ["cust","Hi. Our share of the frozen aisle in your platform is 4 points lower than what our own store data says. I present to our category team tomorrow and I don't know which number to trust."],
+   ["agent","That's a tough spot the day before a presentation, and I'll help you get clear on it. First, can I have your name and company email?",["good","Empathy first, then verification."]],
+   ["cust","Nadia Farouk, nfarouk@harborview.example."],
+   ["agent","Thanks, Nadia. I'm opening your account now… Your store data counts every sale in your own stores. Our panel shows how your shoppers spend across all stores and online, so your share is measured against a bigger market. Both numbers are right — they answer different questions.",["good","Narrates while she looks, then explains in plain words with no jargon."]],
+   ["cust","Okay, that makes sense. But how do I say that to a room of people in thirty seconds?"],
+   ["agent","Here's a simple way: “Our stores tell us how we sell. The panel tells us how our shoppers buy everywhere.” I can also send you a one-page explainer with a chart for your deck, or join your meeting for five minutes. Which would help more?",["good","Gives her words she can use right away, plus two choices."]],
+   ["cust","The one-pager is perfect. I'll use that line too."],
+   ["agent","It's in your inbox now. I've also added a note to your account so your account manager knows this came up. Is there anything else I can help with today?",["good","Confirms the next step and checks for anything else."]],
+   ["cust","No, that's it. You saved my afternoon."],
+   ["agent","Good luck tomorrow, Nadia. Have a great evening.",["try","Could offer a follow-up: “I'll check in Friday to see how the presentation went.”"]]]},
+ out:{title:"Sample outgoing call · Renewal check-in",dir:"Out",cust:"Ray Okafor · Fieldstone Bakery",agent:"Keisha Grant",reason:"Retention call",len:"5:18",outcome:"Reached · booked training",
+  lines:[
+   ["agent","Hi, is this Ray? This is Keisha from Basket Insights. Your renewal is coming up next month, and I wanted to check how things are going for your team. Do you have a few minutes?",["good","Says who she is, why she's calling, and asks permission."]],
+   ["cust","Sure. Honestly, I wasn't sure we'd renew."],
+   ["agent","I really appreciate you telling me. Can I ask what's been getting in the way?",["good","Open question — finds the real reason before offering anything."]],
+   ["cust","We have ten seats, and only two people log in. Everyone else says the reports take too long to set up."],
+   ["agent","That makes sense. If a tool feels slow, people go back to spreadsheets. And I see you've had three support tickets this quarter — I'm sorry those were part of the experience too.",["good","Reflects back the problem and owns the support tickets."]],
+   ["cust","Yeah. The data is good, it's just hard to get to."],
+   ["agent","Here are two ideas. I can build saved templates for your five most-used reports and run a 45-minute training for the whole team. Or, if fewer people need it, we can look at a smaller plan at renewal. Which sounds better?",["good","Two clear choices, including a smaller plan. No pressure."]],
+   ["cust","Templates and training. If people actually use it, it's worth it."],
+   ["agent","Done. The training is booked for Tuesday at 11, and the templates will be ready before then. I'll check your team's usage two weeks after the training, and we'll talk renewal from there.",["good","Acts right away and sets a clear follow-up."]],
+   ["cust","That works. Thanks, Keisha."],
+   ["agent","Thank you, Ray. Is there anything else I can help with?",["try","Could ask which report matters most to his VP, so the training starts there."]]]},
+};
+function outLines(l){
+  const first=l.agentName.split(" ")[0], o=l.outcome, acc=(S.accounts||[]).find(x=>x.name===l.cust), co=acc?acc.company:"your team";
+  const L=[["sys","Outgoing call to "+l.cust+(acc?" · "+co:"")],["agent","Hi "+l.cust.split(" ")[0]+", this is "+first+" from Basket Insights. I'm checking in on how "+co+" is using the platform. Do you have a few minutes?"]];
+  if(/voicemail/i.test(o)) return [L[0],["agent","Hi "+l.cust.split(" ")[0]+", it's "+first+" from Basket Insights, checking in before your renewal. I'd love to set up a quick review of your team's reports. Call me back at 1-800-555-0199. Thanks!"],["sys","Left voicemail"]];
+  if(/no answer/i.test(o)) return [L[0],["sys","No answer after 6 rings"]];
+  L.push(["cust","Sure, I have a few minutes."]);
+  if(/renewal confirmed/.test(o)) L.push(["agent","Your renewal is coming up. How has the data been working for your team?"],["cust","Really well. The brand switching report is in every monthly review now."],["agent","That's great to hear. I'll send the renewal paperwork today, and I'd love to feature your team in a short case study if you're open to it."]);
+  else if(/booked training/.test(o)) L.push(["agent","I noticed only a few seats were used last month. Is anything getting in the way?"],["cust","People don't know where to start."],["agent","Let's fix that. I've booked a 45-minute training for your team on Tuesday and I'll set up saved templates for your top reports."]);
+  else if(/not to renew/.test(o)) L.push(["agent","How are things going with the platform?"],["cust","We've decided not to renew. Budgets got cut."],["agent","I understand, and thank you for telling me. I'll make sure your team can export saved reports before the contract ends. We'd love to work with you again."]);
+  else L.push(["agent","How are things going with the platform?"],["cust","Mixed. Our numbers don't always match our retailer data."],["agent","That's a common question. I'll send a one-page explainer today and set up a review with your team so everyone reads the data the same way."]);
+  return L.concat([["sys","Call ended · "+o]]);
+}
+function logLines(l){
+  if(l.sample) return SAMPLES[l.sample].lines;
+  if(l.dir==="In"){ const c=S.done.find(x=>x.id===l.callId); return c?c.lines.map(x=>[x.w,x.x]):[]; }
+  return l.lines||(l.lines=outLines(l));
+}
+/* player: reveals a transcript line by line; can read it aloud with two voices */
+const PLAY_ST={};
+function player(key, meta, lines, withNotes){
+  const st=PLAY_ST[key]||(PLAY_ST[key]={i:withNotes?0:lines.length, on:false, voice:false});
+  const shown=lines.slice(0,st.i);
+  const canSpeak="speechSynthesis" in window;
+  return `<div class="player" data-key="${key}">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div><b>${esc(meta.title||"Call transcript")}</b><div class="small muted">${meta.dir==="In"?"↙ Incoming":"↗ Outgoing"} · ${esc(meta.cust)} · ${esc(meta.agent)} · ${esc(meta.len)} · ${esc(meta.outcome)}</div></div>
+      <div class="row"><button class="btn sm teal" data-pl="play">${st.on?"❚❚ Pause":st.i>=lines.length?"↺ Play again":"▶ Play call"}</button>
+        <button class="btn sm ghost" data-pl="all">Show all</button>
+        ${canSpeak?`<label class="small"><input type="checkbox" data-pl="voice" ${st.voice?"checked":""}> Read aloud</label>`:""}</div></div>
+    <div class="prog" style="margin:0 0 8px"><i style="width:${Math.round(100*st.i/(lines.length||1))}%"></i></div>
+    <div class="tx" style="height:${withNotes?380:300}px">${shown.map(([w,x,n])=>`${lineHTML({w,x})}${withNotes&&n?`<div class="note ${n[0]}">${n[0]==="good"?"✓ Did well":"→ Try next time"}: ${esc(n[1])}</div>`:""}`).join("")||'<p class="empty">Press <b>Play call</b> to hear how it went, line by line.</p>'}</div>
+  </div>`;
+}
+function wirePlayer(root, key, lines, rerender){
+  const st=PLAY_ST[key], el=root.querySelector(`.player[data-key="${key}"]`); if(!el) return;
+  const tx=el.querySelector(".tx"); tx.scrollTop=tx.scrollHeight;
+  const step=()=>{ if(!st.on) return; if(st.i>=lines.length){ st.on=false; rerender(); return; }
+    st.i++; rerender(); const [w,x]=lines[st.i-1];
+    if(st.voice&&w!=="sys"){ const u=new SpeechSynthesisUtterance(x); u.rate=1.05; u.pitch=w==="cust"?0.8:1.2; const vs=speechSynthesis.getVoices().filter(v=>/^en/.test(v.lang)); if(vs.length>1) u.voice=w==="cust"?vs[0]:vs[1]; u.onend=()=>{ st.t=setTimeout(step,350); }; speechSynthesis.speak(u); }
+    else st.t=setTimeout(step, w==="sys"?700:1900); };
+  el.querySelector('[data-pl="play"]').onclick=()=>{ if(st.on){ st.on=false; clearTimeout(st.t); if(window.speechSynthesis) speechSynthesis.cancel(); rerender(); return; }
+    if(st.i>=lines.length) st.i=0; st.on=true; rerender(); step(); };
+  el.querySelector('[data-pl="all"]').onclick=()=>{ st.on=false; clearTimeout(st.t); if(window.speechSynthesis) speechSynthesis.cancel(); st.i=lines.length; rerender(); };
+  const v=el.querySelector('[data-pl="voice"]'); if(v) v.onchange=()=>{ st.voice=v.checked; if(!v.checked&&window.speechSynthesis) speechSynthesis.cancel(); };
+}
+function stopPlayers(){ Object.values(PLAY_ST).forEach(st=>{ st.on=false; clearTimeout(st.t); }); if(window.speechSynthesis) speechSynthesis.cancel(); }
+
+/* ---------- guided demo with voice directions ---------- */
+const TOUR=[
+ {tab:"dash",sel:null,say:"Welcome to the Basket Insights client support desk. Our clients are brand and retail teams who use our shopper data. Everything here is a demo with made-up clients and calls. I'll walk you through each app."},
+ {tab:"dash",sel:"#kpis",say:"These tiles show the queue, the longest wait, service level, average handle time, client rating and first-call resolution. A tile turns amber or red when the team misses a goal."},
+ {tab:"dash",sel:"#board",act:()=>{ const c=Object.values(S.live).find(x=>!x.out)||Object.values(S.live)[0]; if(c){ S.sel=c.id; updateDash(); } },say:"The team board shows every rep's status and how long they've been in it. I've selected a live call so we can listen in."},
+ {tab:"dash",sel:"#listen",say:"Here is that call's live transcript. A manager can whisper a tip that only the rep sees, join the call, or flag it for a quality review."},
+ {tab:"dash",sel:"#alerts",say:"Alerts pop up for upset callers, long calls, and clients waiting too long in the queue."},
+ {tab:"agent",sel:".statusbar",say:"This is the agent call screen. A rep sets their status and takes the next call from the queue."},
+ {tab:"agent",sel:"#prof",say:"When a call connects, the client's account shows here: contract, products and account notes. Reps verify the caller's name and company email first."},
+ {tab:"agent",sel:"#ytx",say:"The rep reads the conversation and chooses how to respond. Every choice changes the caller's mood and the final rating."},
+ {tab:"qa",sel:"#clist",say:"The call quality scorecard lists finished calls. Calls a manager flagged come first."},
+ {tab:"qa",sel:"#rub",act:()=>{ const b=$(".callitem"); if(b) b.click(); },say:"A manager reads the transcript and scores six skills from one to four. Hints show whether the transcript shows each skill. Scores feed the team table and the coaching log."},
+ {tab:"coach",sel:".kpis",say:"Rep coaching compares each rep to team goals, like handle time, client rating and quality score."},
+ {tab:"coach",sel:"#cplayer",say:"Managers can play a sample call during a one-on-one. Green notes show what went well. Amber notes show what to try next time. Below, they save notes and action items."},
+ {tab:"cs",sel:".dash .card",say:"Client success ranks every account by a health score, built from seat usage, support tickets, ratings and renewal date."},
+ {tab:"cs",sel:".coachbox",say:"Each account gets a suggested next step. Log outgoing calls and offers here, and they show up on the account timeline."},
+ {tab:"log",sel:"#lplayer",say:"The call log records every incoming and outgoing call. Select any call to read or play its transcript. Two sample calls are pinned at the top. You can also download the log as a spreadsheet."},
+ {tab:"train",sel:".mods",say:"New hire training has four short lessons with quick checks, then a practice call that gives feedback on every answer."},
+ {tab:"train",sel:null,say:"That's the tour. Try any app on your own — everything works with sample data. Press the guided demo button anytime to hear it again."},
+];
+const TR={on:false,i:0,voice:"speechSynthesis" in window};
+function tourStart(){
+  const first=S.tab==="dash"?0:TOUR.findIndex(s=>s.tab===S.tab); stopPlayers();
+  TR.on=true; TR.i=Math.max(0,first); tourShow();
+}
+function tourStop(){ TR.on=false; clearTimeout(TR.t); if(window.speechSynthesis) speechSynthesis.cancel(); document.querySelectorAll(".tour-hi").forEach(e=>e.classList.remove("tour-hi")); $("#tour").hidden=true; }
+function tourShow(){
+  clearTimeout(TR.t); if(window.speechSynthesis) speechSynthesis.cancel();
+  const st=TOUR[TR.i]; if(!st){ tourStop(); return; }
+  if(S.tab!==st.tab){ S.tab=st.tab; history.replaceState(null,"","#"+S.tab); render(); }
+  if(st.act) st.act();
+  document.querySelectorAll(".tour-hi").forEach(e=>e.classList.remove("tour-hi"));
+  const el=st.sel&&$(st.sel); const box=el&&(el.closest(".card,.kpis,.statusbar")||el);
+  if(box){ box.classList.add("tour-hi"); box.scrollIntoView({block:"center",behavior:"smooth"}); } else window.scrollTo({top:0,behavior:"smooth"});
+  const t=$("#tour"); t.hidden=false;
+  $("#tourStep").textContent=`Step ${TR.i+1} of ${TOUR.length}`;
+  $("#tourText").textContent=st.say;
+  $("#tourBack").disabled=TR.i===0; $("#tourNext").textContent=TR.i===TOUR.length-1?"Finish":"Next →";
+  $("#tourVoice").checked=TR.voice;
+  const next=()=>{ if(TR.on&&TOUR[TR.i]===st){ TR.i++; tourShow(); } };
+  if(TR.voice&&window.speechSynthesis){
+    const u=new SpeechSynthesisUtterance(st.say); u.rate=1; const v=speechSynthesis.getVoices().find(v=>/^en-US/.test(v.lang)&&/Samantha|Aria|Jenny|Google US/.test(v.name))||speechSynthesis.getVoices().find(v=>/^en/.test(v.lang)); if(v) u.voice=v;
+    u.onend=()=>{ TR.t=setTimeout(next,900); }; speechSynthesis.speak(u);
+  }
+}
+/* ---------- start ---------- */
+freshState(); seedExtra();
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ stopPlayers(); if(TR.on) tourStop(); S.tab=b.dataset.tab; history.replaceState(null,"","#"+S.tab); window.scrollTo(0,0); render(); });
+main.addEventListener("click", e=>{ if(S.tab==="dash") dashClick(e); });
+document.querySelectorAll(".speed button").forEach(b=>b.onclick=()=>setSpeed(+b.dataset.sp));
+$("#tourGo").onclick=tourStart; $("#tourStop").onclick=tourStop;
+$("#tourNext").onclick=()=>{ TR.i++; tourShow(); }; $("#tourBack").onclick=()=>{ TR.i=Math.max(0,TR.i-1); tourShow(); };
+$("#tourVoice").onchange=e=>{ TR.voice=e.target.checked; if(!TR.voice&&window.speechSynthesis) speechSynthesis.cancel(); else tourShow(); };
+if(!TR.voice) $("#tourVoice").disabled=true;
+document.addEventListener("keydown",e=>{ if(TR.on&&e.key==="Escape") tourStop(); });
+const hashTab=location.hash.replace("#",""); if(["dash","agent","qa","coach","cs","log","train"].includes(hashTab)) S.tab=hashTab;
+render(); setSpeed(1);
+if(hashTab==="tour"){ history.replaceState(null,"","#dash"); tourStart(); }
+</script>
+</body>
+</html>
