@@ -254,6 +254,7 @@ const CASES = [
       ["Assess","Smart Grading (Demo)","Scores work 1–4 on every standard an assignment covers, then produces class graphs, student reports and leveled worksheets.", B + "smart-grading-demo/"],
       ["Respond","Intervention Groups (Demo)","Set reading goals, track progress and adjust groups from the data. Used with my own intervention groups.", B + "intervention-groups-demo/"],
       ["Respond","Weekly Behavior Log (Demo)","Track patterns across a week.", B + "behavior-log/?visitor"],
+      ["Manage","Lock & Assign (Demo)","Lock every app at once, or assign an app to just the students who need it. Made-up students.", B + "lock-assign-demo/"],
     ],
     videos: [
       {

@@ -10,7 +10,7 @@ const CAT = {
   "Review":["var(--gold-2)","#8a5a00","✓"],
   "Tools":["var(--plum-2)","var(--plum)","⚙"],
 };
-const STAGE = {Plan:"var(--sky)",Prepare:"var(--teal)",Assess:"var(--coral)",Respond:"var(--plum)",Fractions:"var(--sky)",Operations:"var(--coral)",Fluency:"var(--plum)",Review:"#8a5a00",Lab:"var(--teal)",Lesson:"var(--sky)",Games:"var(--coral)",Practice:"var(--plum)",Vocabulary:"#8a5a00"};
+const STAGE = {Plan:"var(--sky)",Prepare:"var(--teal)",Assess:"var(--coral)",Respond:"var(--plum)",Manage:"#8a5a00",Fractions:"var(--sky)",Operations:"var(--coral)",Fluency:"var(--plum)",Review:"#8a5a00",Lab:"var(--teal)",Lesson:"var(--sky)",Games:"var(--coral)",Practice:"var(--plum)",Vocabulary:"#8a5a00"};
 
 function art(id){
   if(id==="reading45") return `<div class="case-art" style="background:var(--coral-2)"><div class="bridge-art" aria-hidden="true">
