@@ -189,6 +189,20 @@ tr.sample td{background:#fbf6ea}
 .tour p{margin:8px 0 12px;font-size:16px;line-height:1.45}
 .tour-hi{outline:4px solid var(--gold)!important;outline-offset:4px;border-radius:16px;position:relative;z-index:3;transition:outline-color .3s}
 .tour .btn.ghost{border-width:1.5px}
+.chatdesk{grid-template-columns:280px 1fr 300px}
+@media (max-width:1050px){.chatdesk{grid-template-columns:1fr}}
+.chatlist{display:flex;flex-direction:column;gap:8px}
+.chatitem{position:relative;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;line-height:1.35}
+.chatitem[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-2)}
+.chatitem .ct{float:right}
+.chatitem .dot{position:absolute;left:-5px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.st-chat{background:#e3f1ef;color:#2f8a7f}
+.st-chatting{background:#e3f1ef;color:#2f8a7f}
+.chatmini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.chatmini div{background:#faf8f3;border-radius:10px;padding:8px 10px}
+.chatmini span{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
+.chatmini b{font:700 20px var(--serif)}
+@media (max-width:560px){.chatmini{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -211,6 +225,7 @@ tr.sample td{background:#fbf6ea}
   <div class="tabs-in" role="tablist">
     <button role="tab" data-tab="dash" aria-selected="true">Manager dashboard<span class="badge" id="alertBadge"></span></button>
     <button role="tab" data-tab="agent" aria-selected="false">Agent call screen</button>
+    <button role="tab" data-tab="chat" aria-selected="false">Live chat<span class="badge" id="chatBadge"></span></button>
     <button role="tab" data-tab="qa" aria-selected="false">Call quality scorecard</button>
     <button role="tab" data-tab="coach" aria-selected="false">Rep coaching</button>
     <button role="tab" data-tab="cs" aria-selected="false">Client success</button>
@@ -305,46 +320,112 @@ const SCEN = [
   {c:"No, you made that easy. Thank you.",d:1}]},
 ];
 
+const CHAT_SCEN = [
+ {topic:"Export won't download", cust:{name:"Ben Albright", since:"2026", plan:"Pilot · day 81 of 90", order:"Insights platform · 5 seats", tickets:"1 open", note:"Category Analyst at Kettle & Co. Soups"}, mood:-1, steps:[
+  {c:"Hi! I'm trying to export the Shopper Profile report to Excel and nothing happens when I click Export."},
+  {o:[["Hi Ben! Sorry about that — let's get it working. Can you confirm your name and company email?",2,"empathy+verify"],["What browser are you using?",0,"verify"],["Exports work fine on our end.",-2,""]]},
+  {c:"Ben Albright, balbright@kettleco.example"},
+  {o:[["Thanks, Ben! Big exports build in the background. Check the bell icon at the top right in about a minute — your file will be there.",2,"clear"],["It's probably still loading.",0,""],["Try again later.",-2,""]]},
+  {c:"Oh! There it is. I never noticed the bell.",d:1},
+  {o:[["Glad it worked! I'll send you a short guide to exports too. Anything else I can help with today?",1,"confirm+close"],["Great.",0,""]]},
+  {c:"Nope, that's all. Thanks!",d:1}]},
+ {topic:"Can't find a report", cust:{name:"Tasha Monroe", since:"2023", plan:"Growth · renews in 75 days", order:"Insights platform · 8 seats", tickets:"None", note:"Brand Manager at Sunpath Beauty"}, mood:-1, steps:[
+  {c:"Where did the Brand Switching report go? It's not on my home page anymore."},
+  {o:[["I can help you find it! First, can you confirm your name and company email?",1,"verify"],["We changed the layout.",-1,""],["Did you delete it?",-2,""]]},
+  {c:"Tasha Monroe, tmonroe@sunpath.example"},
+  {o:[["Thanks, Tasha. The new layout moved it to Reports, then Loyalty. Select the star next to it and it'll pin back to your home page.",2,"clear"],["It's under Reports now.",0,""],["You'll have to look around.",-3,""]]},
+  {c:"Found it and starred it. Much better.",d:1},
+  {o:[["Perfect! Is there anything else I can help you with?",1,"confirm+close"],["Okay.",0,""]]},
+  {c:"That's it, thank you!",d:1}]},
+ {topic:"Locked out", cust:{name:"Hannah Weiss", since:"2024", plan:"Growth · renews in 14 days", order:"Insights platform · 10 seats", tickets:"1 (access)", note:"Shopper Insights Lead at Bluecrest Personal Care"}, mood:-2, steps:[
+  {c:"I'm locked out after too many password tries and I have a meeting in 20 minutes."},
+  {o:[["Oh no — let's get you in fast. Can you confirm your name and company email so I can unlock it?",2,"empathy+verify"],["You'll need to wait 30 minutes.",-2,""],["What's your username?",0,"verify"]]},
+  {c:"Hannah Weiss, hweiss@bluecrest.example"},
+  {o:[["Thanks, Hannah. I've unlocked your account and sent a reset link to that email. It works for 15 minutes.",2,"clear"],["Reset link sent.",0,""],["Try to remember your password next time.",-3,""]]},
+  {c:"Got it… and I'm in. Phew.",d:1},
+  {o:[["So glad! Good luck in your meeting. Anything else I can do?",1,"confirm+close"],["Okay, bye.",0,""]]},
+  {c:"No, you saved me. Thanks!",d:1}]},
+ {topic:"Invoice copy", cust:{name:"Nadia Farouk", since:"2021", plan:"Enterprise · renews in 45 days", order:"Insights platform · 20 seats", tickets:"2 open", note:"Account admin at Harborview Grocers"}, mood:0, steps:[
+  {c:"Can I get a copy of last quarter's invoice? Our finance team is asking."},
+  {o:[["Happy to help! Invoices go to account admins, so can you confirm your name and company email?",2,"verify"],["Sure, sending it.",-1,""],["Ask your finance team to email us.",-2,""]]},
+  {c:"Nadia Farouk, nfarouk@harborview.example"},
+  {o:[["Thanks, Nadia — you're an admin. I've emailed the Q3 invoice as a PDF. You can also find every invoice under Settings, then Billing.",2,"clear"],["I emailed it.",0,""]]},
+  {c:"Great, I didn't know about the Billing page.",d:1},
+  {o:[["Now you'll never have to wait on us! Anything else I can help with?",1,"confirm+close"],["Okay.",0,""]]},
+  {c:"That's all, thanks.",d:1}]},
+ {topic:"New product missing", cust:{name:"Carlos Mendez", since:"2018", plan:"Enterprise · renews in 300 days", order:"Insights platform · 2 data feeds", tickets:"None", note:"Category Director at Riverbend Dairy"}, mood:-1, steps:[
+  {c:"Our new oat milk isn't showing up in the dairy alternatives category. It launched last month."},
+  {o:[["Congrats on the launch! Let me look into it. Can you confirm your name and company email?",2,"empathy+verify"],["What's the product name?",0,"verify"],["We don't control categories.",-2,""]]},
+  {c:"Carlos Mendez, cmendez@riverbend.example"},
+  {o:[["Thanks, Carlos. New items appear once they show up on enough shopper receipts — usually 4 to 6 weeks after launch. I've asked our data team to check yours this week.",2,"clear"],["It'll show up eventually.",0,""],["You'll just have to wait.",-2,""]]},
+  {c:"Okay, that helps. Can you let me know when it's added?",d:1},
+  {o:[["Yes — I've set a follow-up, and you'll get an email when it's in. Anything else I can help with?",1,"confirm+close"],["Sure.",0,""]]},
+  {c:"No, that's great. Thanks!",d:1}]},
+];
+const scenOf = c => c.chat ? CHAT_SCEN[c.si] : SCEN[c.si];
+const CHAT_AGENTS=[["Nia Brooks",.8],["Omar Haddad",.6]];
+const allDone = () => S.done.concat(S.chatDone||[]);
 const AGENT_NAMES = [["Maya Torres",.8],["Jordan Lee",.6],["Priya Shah",.85],["Andre Wilson",.5],["Sofia Ramirez",.7],["Ethan Brooks",.45],["Keisha Grant",.75],["Liam Chen",.6]];
 const DISPOS = ["Data question","Data feed / delivery","Renewal / value","Access & seats","Survey / methodology","Platform how-to","Other"];
 
 /* ---------- state ---------- */
 let S;
 function freshState(){
-  S = { t:0, speed:1, tab:"dash", queue:[], live:{}, done:[], agents:[], arrivals:[], nextArrival:3, sel:null, nextId:1001,
+  S = { t:0, speed:1, tab:"dash", queue:[], live:{}, done:[], chatQueue:[], chatDone:[], nextChat:4, youChatSel:null, agents:[], arrivals:[], nextArrival:3, sel:null, nextId:1001,
         alertsSeen:new Set(), alerts:[], qa:[], qaSel:null, flagged:new Set(),
         you:{status:"Available", since:0, call:null, coach:[]}, train:{mod:0, done:new Set(), quiz:{}}, practice:null };
   AGENT_NAMES.forEach(([name,skill],i) => S.agents.push({id:"a"+i, name, skill, status:"Available", since:-rnd(0,40), call:null, color:COLORS[i]}));
-  S.agents.push({id:"you", name:"You (demo)", skill:1, status:"Available", since:0, call:null, color:COLORS[8], you:true});
+  CHAT_AGENTS.forEach(([name,skill],i)=>S.agents.push({id:"c"+i, name, skill, status:"Available", since:-rnd(0,40), call:null, chats:[], chat:true, color:["#2f8a7f","#6b5a9a"][i]}));
+  S.agents.push({id:"you", name:"You (demo)", skill:1, status:"Available", since:0, call:null, chats:[], color:COLORS[8], you:true});
   // earlier today: finished calls so the dashboard and scorecard have history
-  for(let k=0;k<34;k++){ const a=pick(S.agents.filter(x=>!x.you)); S.done.push(simulateFull(a, -rnd(200,3000))); }
+  for(let k=0;k<34;k++){ const a=pick(S.agents.filter(x=>!x.you&&!x.chat)); S.done.push(simulateFull(a, -rnd(200,3000))); }
   S.done.sort((x,y)=>x.endAt-y.endAt);
   for(let k=0;k<3;k++) S.queue.push(newCall(-k*2));
   for(let k=0;k<4;k++){ const a=S.agents[k*2]; assign(a, newCall(-rnd(4,10))); for(let j=0;j<rnd(1,4);j++) advance(S.live[a.call]); }
   for(let k=0;k<12;k++) S.arrivals.push(rnd(0,3));
+  for(let k=0;k<16;k++){ const a=pick(S.agents.filter(x=>x.chat)); const c=newChat(0); c.agent=a.id; c.agentName=a.name; c.ans=0; c.state="live"; c.lines.push({w:"sys",x:"Chat started with "+a.name});
+    while(scenOf(c).steps[c.step]) advance(c); c.state="done"; c.endAt=-rnd(150,3000); c.dur=rnd(25,60); c.wait=rnd(0,6); c.first=rnd(1,4); c.csat=csatOf(c.mood); c.fcr=c.mood>=0; c.lines.push({w:"sys",x:"Chat ended · "+fmt(c.dur)}); S.chatDone.push(c); }
+  S.chatDone.sort((x,y)=>x.endAt-y.endAt);
+  S.chatQueue.push(newChat(-2));
+  S.agents.filter(a=>a.chat).forEach(a=>{ const c=newChat(-rnd(3,8)); assignChat(a,c); advance(c); });
 }
 function newCall(at){ const si=rnd(0,SCEN.length-1); return {id:S.nextId++, si, cust:SCEN[si].cust, topic:SCEN[si].topic, mood:SCEN[si].mood, enq:at, step:0, lines:[], tags:[], state:"queue", nextAt:0}; }
+function newChat(at){ const si=rnd(0,CHAT_SCEN.length-1); return {id:S.nextId++, chat:true, si, cust:CHAT_SCEN[si].cust, topic:CHAT_SCEN[si].topic, mood:CHAT_SCEN[si].mood, enq:at, step:0, lines:[], tags:[], state:"queue", nextAt:0}; }
+function assignChat(a, c){
+  c.agent=a.id; c.agentName=a.name; c.ans=S.t; c.wait=Math.max(0,S.t-c.enq); c.state="live"; c.nextAt=S.t+1;
+  c.lines.push({w:"sys",x:"Chat started with "+a.name}); S.live[c.id]=c; a.chats.push(c.id); a.lastTake=S.t;
+  if(!a.you){ a.status="Chatting"; if(a.chats.length===1) a.since=S.t; }
+}
 function assign(a, call){
   call.agent=a.id; call.agentName=a.name; call.ans=S.t; call.wait=Math.max(0,S.t-call.enq); call.state="live"; call.nextAt=S.t+1;
   call.lines.push({w:"sys",x:"Call connected to "+a.name}); S.live[call.id]=call; a.status="On call"; a.since=S.t; a.call=call.id;
 }
 function advance(call){
-  const sc=SCEN[call.si], st=sc.steps[call.step];
+  const sc=scenOf(call), st=sc.steps[call.step];
   if(!st){ endCall(call); return; }
-  if(st.c){ call.lines.push({w:"cust",x:st.c}); call.mood+=st.d||0; call.step++; call.nextAt=S.t+rnd(2,3); return; }
+  if(st.c){ call.lines.push({w:"cust",x:st.c,ch:call.chat?1:0}); call.mood+=st.d||0; call.step++; call.nextAt=S.t+rnd(2,3); if(call.chat&&call.agent==="you"&&S.youChatSel!==call.id) call.unread=true; return; }
   const a=agentById(call.agent);
   if(a.you){ call.waiting=true; return; }
   const r=Math.random(); const opt = r<a.skill ? st.o[0] : (r<a.skill+(1-a.skill)*.65 ? st.o[1] : st.o[st.o.length-1]);
   sayAgent(call, opt);
 }
 function sayAgent(call, opt){
-  call.lines.push({w:"agent",x:opt[0]}); call.mood+=opt[1]; call.tags.push(opt[2]||""); call.best=(call.best||0)+(opt===SCEN[call.si].steps[call.step].o[0]?1:0);
+  if(call.chat&&call.first===undefined) call.first=S.t-call.ans;
+  call.lines.push({w:"agent",x:opt[0]}); call.mood+=opt[1]; call.tags.push(opt[2]||""); call.best=(call.best||0)+(opt===scenOf(call).steps[call.step].o[0]?1:0);
   call.choices=(call.choices||0)+1; call.step++; call.waiting=false; call.nextAt=S.t+rnd(2,3);
-  if(!SCEN[call.si].steps[call.step]) call.nextAt=S.t+1;
+  if(!scenOf(call).steps[call.step]) call.nextAt=S.t+1;
 }
 function csatOf(m){ return m>=4?5:m>=2?4:m>=0?3:m>=-2?2:1; }
 function endCall(call){
   const a=agentById(call.agent);
+  if(call.chat){
+    call.state="done"; call.endAt=S.t; call.dur=S.t-call.ans; call.csat=csatOf(call.mood); call.fcr=call.mood>=0;
+    call.lines.push({w:"sys",x:"Chat ended · client rated it "+call.csat+"/5"}); delete S.live[call.id]; S.chatDone.push(call); logCall(call);
+    if(S.sel===call.id) S.sel=null;
+    if(a.you){ renderYouChat(); toast("Chat with "+call.cust.name+" ended · rated "+call.csat+"/5"); }
+    else { a.chats=a.chats.filter(x=>x!==call.id); if(!a.chats.length){ a.status="Available"; a.since=S.t; } }
+    return;
+  }
   call.state="done"; call.endAt=S.t; call.dur=S.t-call.ans; call.csat=csatOf(call.mood); call.fcr=call.mood>=0;
   call.lines.push({w:"sys",x:"Call ended · "+fmt(call.dur)});
   delete S.live[call.id]; S.done.push(call); logCall(call);
@@ -355,7 +436,7 @@ function endCall(call){
 function simulateFull(a, endAt){
   const c=newCall(endAt-60); c.agent=a.id; c.agentName=a.name; c.ans=endAt-40; c.wait=rnd(0,9); c.state="live";
   c.lines.push({w:"sys",x:"Call connected to "+a.name});
-  const saveT=S.t; while(SCEN[c.si].steps[c.step]){ advance(c); }
+  const saveT=S.t; while(scenOf(c).steps[c.step]){ advance(c); }
   S.t=saveT; c.state="done"; c.endAt=endAt; c.dur=rnd(28,75); c.csat=csatOf(c.mood); c.fcr=c.mood>=0; c.lines.push({w:"sys",x:"Call ended · "+fmt(c.dur)});
   return c;
 }
@@ -365,9 +446,11 @@ const agentById = id => S.agents.find(a=>a.id===id);
 function tick(){
   S.t++;
   if(S.t>=S.nextArrival){ S.queue.push(newCall(S.t)); S.arrivals[S.arrivals.length-1]++; S.nextArrival=S.t+rnd(5,11); }
+  if(S.t>=S.nextChat){ S.chatQueue.push(newChat(S.t)); S.nextChat=S.t+rnd(6,11); updateChatBadge(); }
+  for(const a of S.agents) if(a.chat && a.chats.length<2 && S.chatQueue.length && S.t-S.chatQueue[0].enq>=8 && S.t-(a.lastTake||-99)>=4) { assignChat(a, S.chatQueue.shift()); updateChatBadge(); }
   if(S.t%10===0){ S.arrivals.push(0); if(S.arrivals.length>12) S.arrivals.shift(); }
   for(const a of S.agents){
-    if(a.you) continue;
+    if(a.you||a.chat) continue;
     if(a.status==="Available"){
       if(S.queue.length && S.t-a.since>=2) assign(a, S.queue.shift());
       else if(S.t-a.since>=3 && maybeOutbound(a)) {}
@@ -376,9 +459,9 @@ function tick(){
     else if(a.status==="Wrap-up" && S.t-a.since>=rnd(4,7)){ a.status="Available"; a.since=S.t; }
   }
   for(const c of Object.values(S.live)) if(c.out){ if(S.t>=c.endT) endOutbound(c); }
-  else if(!c.waiting && S.t>=c.nextAt){ const was=c.lines.length, ww=c.waiting; advance(c); if(c.agent==="you" && (c.lines.length!==was||c.waiting!==ww)) renderYouCall(); }
+  else if(!c.waiting && S.t>=c.nextAt){ const was=c.lines.length, ww=c.waiting; advance(c); if(c.agent==="you" && (c.lines.length!==was||c.waiting!==ww)) (c.chat?renderYouChat:renderYouCall)(); }
   checkAlerts();
-  if(S.tab==="dash") updateDash(); else if(S.tab==="agent") updateAgentClock();
+  if(S.tab==="dash") updateDash(); else if(S.tab==="agent") updateAgentClock(); else if(S.tab==="chat") updateChatClock();
 }
 let ticker=null;
 function setSpeed(sp){
@@ -390,8 +473,8 @@ function setSpeed(sp){
 function checkAlerts(){
   const add=(key,level,html,callId)=>{ if(S.alertsSeen.has(key)) return; S.alertsSeen.add(key); S.alerts.unshift({key,level,html,callId,t:S.t}); if(S.alerts.length>20) S.alerts.pop(); };
   for(const c of Object.values(S.live)){
-    if(c.mood<=-3) add("mood"+c.id,"red",`<b>Upset caller</b> on ${esc(c.agentName)}'s call (${esc(c.topic)}). Listen in or whisper a tip.`,c.id);
-    if(S.t-c.ans>=50) add("long"+c.id,"amber",`<b>Long call</b>: ${esc(c.agentName)} is past ${fmt(50)} on ${esc(c.topic)}.`,c.id);
+    if(c.mood<=-3) add("mood"+c.id,"red",c.chat?`<b>Upset client</b> in ${esc(c.agentName)}'s chat (${esc(c.topic)}). Watch it or whisper a tip.`:`<b>Upset caller</b> on ${esc(c.agentName)}'s call (${esc(c.topic)}). Listen in or whisper a tip.`,c.id);
+    if(!c.chat&&S.t-c.ans>=50) add("long"+c.id,"amber",`<b>Long call</b>: ${esc(c.agentName)} is past ${fmt(50)} on ${esc(c.topic)}.`,c.id);
   }
   const old=S.queue.find(c=>S.t-c.enq>=10);
   if(old) add("q"+old.id,"amber",`<b>Caller waiting</b> ${fmt(S.t-old.enq)} in the queue. Move an agent off break or take a call.`,null);
@@ -413,7 +496,7 @@ function kpis(){
 const main=$("#main");
 function render(){
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.tab===S.tab)));
-  ({dash:viewDash, agent:viewAgent, qa:viewQA, coach:viewCoach, cs:viewCS, log:viewLog, train:viewTrain})[S.tab]();
+  ({dash:viewDash, agent:viewAgent, chat:viewChat, qa:viewQA, coach:viewCoach, cs:viewCS, log:viewLog, train:viewTrain})[S.tab]();
 }
 
 /* ---- Manager dashboard ---- */
@@ -426,6 +509,8 @@ function viewDash(){
     <div class="grid" style="align-content:start">
       <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Team board</h2><span class="small muted">Select a live call to listen in</span></div>
         <div style="overflow-x:auto"><table><thead><tr><th>Agent</th><th>Status</th><th>Time</th><th>Call</th><th>Caller mood</th></tr></thead><tbody id="board"></tbody></table></div></div>
+      <div class="card" id="chatcard"><div class="row" style="justify-content:space-between"><h2 style="margin:0 0 12px">Live chat</h2><span class="small muted">Select a chat to watch it</span></div>
+        <div class="chatmini" id="chatmini"></div><div style="overflow-x:auto"><table><tbody id="chatrows"></tbody></table></div></div>
       <div class="card"><h2>Queue</h2><div id="queue"></div>
         <div class="bars-l" style="margin-top:14px"><span>Calls coming in · last 2 minutes</span></div><div class="bars" id="bars" aria-hidden="true"></div></div>
       <div class="card"><h2>Team today</h2><div style="overflow-x:auto"><table><thead><tr><th>Agent</th><th>Calls</th><th>Avg handle</th><th>CSAT</th><th>Resolved</th><th>QA</th></tr></thead><tbody id="team"></tbody></table></div></div>
@@ -435,14 +520,14 @@ function viewDash(){
       <div class="card" id="listen">
         <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0" id="lhead">Listen in</h2><span id="lmeta" class="small muted"></span></div>
         <div class="tx" id="ltx" aria-live="polite"></div>
-        <label class="f" for="whisper">Whisper to agent <span class="muted" style="font-weight:400">(the caller can't hear this)</span></label>
+        <label class="f" for="whisper">Whisper to agent <span class="muted" style="font-weight:400" id="wnote">(the caller can't hear this)</span></label>
         <div class="row" style="flex-wrap:nowrap"><input class="input" id="whisper" placeholder="e.g. Offer a training session" maxlength="140"><button class="btn teal sm" id="wsend">Send</button></div>
         <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="barge">Join the call</button><button class="btn ghost sm" id="flag">Flag for QA review</button></div>
       </div>
     </div>
   </div>`;
   $("#wsend").onclick=sendWhisper; $("#whisper").onkeydown=e=>{ if(e.key==="Enter") sendWhisper(); };
-  $("#barge").onclick=()=>{ const c=S.live[S.sel]; if(!c) return; c.lines.push({w:"coach",x:"Manager joined the call: “Hi, this is the support manager. I'm here to make sure we get this fixed for you today.”"}); c.mood+=1; toast("You joined the call."); updateDash(); };
+  $("#barge").onclick=()=>{ const c=S.live[S.sel]; if(!c) return; c.lines.push({w:"coach",x:"Manager joined the "+(c.chat?"chat":"call")+": “Hi, this is the support manager. I'm here to make sure we get this fixed for you today.”"}); c.mood+=1; toast("You joined the call."); updateDash(); };
   $("#flag").onclick=()=>{ if(!S.sel) return; S.flagged.add(S.sel); toast("Flagged. It will be first in the scorecard list when the call ends."); updateDash(); };
   updateDash();
 }
@@ -463,6 +548,10 @@ function updateDash(){
     tile("CSAT",k.csat.toFixed(1)+" / 5","customer rating",k.csat<3.5?"warn":"")+
     tile("Resolved first call",k.fcr+"%",k.handled+" calls handled today");
   $("#board").innerHTML=S.agents.map(a=>{
+    if(a.chat||(a.you&&!a.call&&a.status==="Available"&&a.chats.some(id=>S.live[id]))){ const cs=a.chats.map(id=>S.live[id]).filter(Boolean), c0=cs[0];
+      return `<tr ${c0?`class="click${cs.some(x=>x.id===S.sel)?" sel":""}" data-call="${c0.id}" tabindex="0"`:""}><td><div class="who"><span class="av" style="background:${a.color}">${initials(a.name)}</span>${esc(a.name)}</div></td>
+        <td><span class="pill ${cs.length?"st-chatting":"st-available"}">${cs.length?"Chatting":"Available"}</span></td><td>${fmt(S.t-a.since)}</td>
+        <td>${cs.length?`💬 ${cs.length} chat${cs.length>1?"s":""} · ${esc(c0.topic)}`:'<span class="muted">—</span>'}</td><td>${c0?moodBar(Math.min(...cs.map(x=>x.mood))):""}</td></tr>`; }
     const c=a.call&&S.live[a.call]; const cls={"On call":"st-oncall","Available":"st-available","Wrap-up":"st-wrap","Break":"st-break"}[a.status];
     const fl=c&&S.flagged.has(c.id)?' <span class="flag" title="Flagged for QA">⚑</span>':"";
     return `<tr ${c?`class="click${S.sel===c.id?" sel":""}" data-call="${c.id}" tabindex="0"`:""}>
@@ -471,31 +560,36 @@ function updateDash(){
       <td>${c?esc(c.topic)+fl:'<span class="muted">—</span>'}</td><td>${c?moodBar(c.mood):""}</td></tr>`;
   }).join("");
   $("#board").querySelectorAll("tr[data-call]").forEach(tr=>tr.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); S.sel=+tr.dataset.call; updateDash(); }});
+  const lc=Object.values(S.live).filter(x=>x.chat), cd=S.chatDone, cn=cd.length||1;
+  $("#chatmini").innerHTML=`<div><span>Waiting</span><b>${S.chatQueue.length}</b></div><div><span>Active</span><b>${lc.length}</b></div><div><span>First reply</span><b>${fmt(cd.reduce((s,c)=>s+(c.first||0),0)/cn)}</b></div><div><span>Chat CSAT</span><b>${(cd.reduce((s,c)=>s+c.csat,0)/cn).toFixed(1)}</b></div>`;
+  $("#chatrows").innerHTML=lc.length?lc.map(c=>`<tr class="click${S.sel===c.id?" sel":""}" data-call="${c.id}" tabindex="0"><td>💬 ${esc(c.cust.name)}</td><td>${esc(c.topic)}</td><td>${esc(c.agentName)}</td><td>${moodBar(c.mood)}</td></tr>`).join("")
+    :'<tr><td class="muted small">No active chats.</td></tr>';
+  $("#chatrows").querySelectorAll("tr[data-call]").forEach(tr=>tr.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); S.sel=+tr.dataset.call; updateDash(); }});
   $("#queue").innerHTML=S.queue.length?`<table><tbody>${S.queue.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.cust.name)}</td><td>${esc(c.topic)}</td><td><span class="pill st-queue">Waiting ${fmt(S.t-c.enq)}</span></td></tr>`).join("")}</tbody></table>`:'<p class="muted small" style="margin:0">No one is waiting.</p>';
   const mx=Math.max(3,...S.arrivals); $("#bars").innerHTML=S.arrivals.map(v=>`<i style="height:${Math.round(100*v/mx)}%"></i>`).join("");
   $("#team").innerHTML=S.agents.map(a=>{
-    const d=S.done.filter(c=>c.agent===a.id), n=d.length; const q=S.qa.filter(x=>x.agent===a.id);
+    const d=allDone().filter(c=>c.agent===a.id), n=d.length; const q=S.qa.filter(x=>x.agent===a.id);
     return `<tr><td>${esc(a.name)}</td><td>${n}</td><td>${n?fmt(d.reduce((s,c)=>s+c.dur,0)/n):"—"}</td><td>${n?(d.reduce((s,c)=>s+c.csat,0)/n).toFixed(1):"—"}</td><td>${n?Math.round(100*d.filter(c=>c.fcr).length/n)+"%":"—"}</td><td>${q.length?Math.round(q.reduce((s,x)=>s+x.pct,0)/q.length)+"%":"—"}</td></tr>`;
   }).join("");
   const al=S.alerts.slice(0,8);
   $("#alerts").innerHTML=al.length?al.map(a=>`<div class="alert a-${a.level}" style="${a.ack?"opacity:.5":""}"><span>${a.html}</span>${a.ack?"":`<button class="btn ghost sm" data-ack="${a.key}">${a.callId&&S.live[a.callId]?"Listen":"Got it"}</button>`}</div>`).join(""):'<p class="muted small" style="margin:0">All clear.</p>';
   const c=S.live[S.sel], tx=$("#ltx"), atBottom=tx.scrollHeight-tx.scrollTop-tx.clientHeight<30;
-  $("#lhead").textContent=c?"Listening: "+c.agentName:"Listen in";
+  $("#lhead").textContent=c?(c.chat?"Watching chat: ":"Listening: ")+c.agentName:"Listen in";
   $("#lmeta").innerHTML=c?`${esc(c.cust.name)} · ${esc(c.topic)} · ${fmt(S.t-c.ans)}`:"";
   tx.innerHTML=c?c.lines.map(lineHTML).join(""):'<p class="empty">Pick a call on the team board, or press <b>Listen</b> on an alert.</p>';
   if(atBottom) tx.scrollTop=tx.scrollHeight;
-  ["#wsend","#barge","#flag","#whisper"].forEach(s=>$(s).disabled=!c);
+  ["#wsend","#barge","#flag","#whisper"].forEach(s=>$(s).disabled=!c); $("#barge").textContent=c&&c.chat?"Join the chat":"Join the call"; $("#wnote").textContent=c&&c.chat?"(the client can't see this)":"(the caller can't hear this)";
 }
 function lineHTML(l){
   if(l.w==="sys") return `<div class="ln sys">${esc(l.x)}</div>`;
   if(l.w==="coach") return `<div class="ln coach"><small>Manager</small>${esc(l.x)}</div>`;
-  return `<div class="ln ${l.w}"><small>${l.w==="cust"?"Caller":"Agent"}</small>${esc(l.x)}</div>`;
+  return `<div class="ln ${l.w}"><small>${l.w==="cust"?(l.ch?"Client":"Caller"):"Agent"}</small>${esc(l.x)}</div>`;
 }
 function sendWhisper(){
   const c=S.live[S.sel], v=$("#whisper").value.trim(); if(!c||!v) return;
   c.lines.push({w:"coach",x:"Whisper to agent: "+v});
-  if(c.agent==="you"){ S.you.coach.push(v); }
-  else if(!c.out&&SCEN[c.si].steps[c.step]&&SCEN[c.si].steps[c.step].o){ c.mood+=1; }
+  if(c.agent==="you"){ if(c.chat){ (c.coach=c.coach||[]).push(v); renderYouChat(); } else S.you.coach.push(v); }
+  else if(!c.out&&scenOf(c).steps[c.step]&&scenOf(c).steps[c.step].o){ c.mood+=1; }
   $("#whisper").value=""; toast("Whisper sent to "+c.agentName+"."); updateDash();
 }
 
@@ -542,7 +636,7 @@ function renderYouCall(){
   const tx=$("#ytx");
   tx.innerHTML=show?show.lines.map(lineHTML).join(""):'<p class="empty">You are not on a call. Press <b>Take next call</b>.</p>'; tx.scrollTop=tx.scrollHeight;
   $("#ymood").innerHTML=show?"Caller mood "+moodBar(show.mood):"";
-  const st=c&&SCEN[c.si].steps[c.step];
+  const st=c&&scenOf(c).steps[c.step];
   if(c&&c.waiting&&st&&st.o){
     const opts=st.o.map((o,i)=>({o,i})).sort(()=>Math.random()-.5);
     $("#ych").innerHTML=`<p class="small muted" style="margin:0">Choose your response:</p>`+opts.map(({i})=>`<button class="choice" data-o="${i}">${esc(st.o[i][0])}</button>`).join("");
@@ -568,6 +662,72 @@ function renderSide(){
       <h3 style="margin-top:16px">Call flow</h3><ol class="small" style="padding-left:18px;margin:0"><li>Greet and show you care</li><li>Verify name + company email</li><li>Explain clearly</li><li>Offer choices</li><li>Confirm and close</li></ol>`;
 }
 
+/* ---- Live chat (rep's chat desk) ---- */
+function updateChatBadge(){ const b=$("#chatBadge"); if(!b) return; const y=agentById("you"); const unread=(y.chats||[]).map(id=>S.live[id]).filter(c=>c&&c.unread).length; b.textContent=unread||""; b.style.background=unread?"":""; }
+function chatOf(id){ return S.live[id]||S.chatDone.find(c=>c.id===id); }
+function viewChat(){
+  main.innerHTML=`
+  <div class="intro"><div><h1>Live chat</h1>
+    <p>Clients chat in from the platform's help button. You can handle up to three chats at once: pick a chat, use a quick reply or type your own, and watch for tips from your manager.</p></div></div>
+  <div class="statusbar card chat-bar" style="padding:12px 16px">
+    <span class="av" style="background:${agentById("you").color}">You</span><b>Chats:</b><span id="cstat"></span><span class="sp" style="flex:1"></span>
+    <button class="btn teal" id="ctake">Accept next chat</button>
+  </div>
+  <div class="grid chatdesk">
+    <div class="card"><h2>Your chats</h2><div class="chatlist" id="clistY"></div></div>
+    <div class="card chat-wrap"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0" id="chead">Chat</h2><span id="cmood"></span></div>
+      <div class="tx" id="ctx" aria-live="polite"></div><div id="ctyping" class="small muted" style="height:20px;margin-top:4px"></div>
+      <div id="creply"></div></div>
+    <div class="card prof" id="cside"></div>
+  </div>`;
+  $("#ctake").onclick=()=>{ const y=agentById("you"); const open=y.chats.filter(id=>S.live[id]).length; if(open>=3){ toast("You're at three chats. Finish one first."); return; } if(!S.chatQueue.length){ toast("No chats waiting right now."); return; }
+    const c=S.chatQueue.shift(); assignChat(y,c); S.youChatSel=c.id; renderYouChat(); };
+  renderYouChat();
+}
+function updateChatClock(){
+  const y=agentById("you"); if(!$("#ctake")) return;
+  const open=y.chats.filter(id=>S.live[id]).length;
+  $("#cstat").innerHTML=`<span class="pill ${open?"st-oncall":"st-available"}">${open} of 3 open</span>`;
+  $("#ctake").disabled=open>=3||!S.chatQueue.length;
+  $("#ctake").textContent=S.chatQueue.length?`Accept next chat (${S.chatQueue.length} waiting)`:"No chats waiting";
+  y.chats.forEach(id=>{ const el=document.querySelector(`[data-chat="${id}"] .ct`); const c=chatOf(id); if(el&&c) el.textContent=c.state==="done"?"Ended":fmt(S.t-c.ans); });
+}
+function renderYouChat(){
+  updateChatBadge();
+  if(S.tab!=="chat"||!$("#ctx")) return;
+  const y=agentById("you");
+  if(!y.chats.includes(S.youChatSel)) S.youChatSel=y.chats[0]||null;
+  const sel=chatOf(S.youChatSel); if(sel) sel.unread=false; updateChatBadge();
+  $("#clistY").innerHTML=y.chats.length?y.chats.map(id=>{ const c=chatOf(id); const last=[...c.lines].reverse().find(l=>l.w==="cust"||l.w==="agent");
+    return `<button class="chatitem" data-chat="${id}" aria-pressed="${id===S.youChatSel}">${c.unread?'<i class="dot" aria-label="New message"></i>':""}<b>${esc(c.cust.name)}</b><span class="ct small muted">${c.state==="done"?"Ended":fmt(S.t-c.ans)}</span><br><span class="small">${esc(c.topic)}</span><br><span class="small muted">${last?esc(last.x.slice(0,48))+(last.x.length>48?"…":""):""}</span></button>`; }).join("")
+    :'<p class="small muted" style="margin:0">No chats yet. Press <b>Accept next chat</b>.</p>';
+  $("#clistY").querySelectorAll("[data-chat]").forEach(b=>b.onclick=()=>{ S.youChatSel=+b.dataset.chat; renderYouChat(); });
+  updateChatClock();
+  const c=sel;
+  $("#chead").textContent=c?"Chat with "+c.cust.name:"Chat";
+  $("#cmood").innerHTML=c?"Client mood "+moodBar(c.mood):"";
+  const tx=$("#ctx"); tx.innerHTML=c?c.lines.map(lineHTML).join(""):'<p class="empty">Pick a chat on the left, or accept a new one.</p>'; tx.scrollTop=tx.scrollHeight;
+  const st=c&&c.state!=="done"&&scenOf(c).steps[c.step];
+  $("#ctyping").textContent=c&&c.state!=="done"&&!c.waiting&&st&&st.c?c.cust.name.split(" ")[0]+" is typing…":"";
+  const r=$("#creply");
+  if(c&&c.state==="done"){
+    r.innerHTML=`<div class="coachbox" style="margin-top:8px">Chat ended. ${esc(c.cust.name.split(" ")[0])} rated it <b>${c.csat}/5</b>. <button class="btn sm teal" id="cclose" style="margin-left:8px">Close chat</button></div>`;
+    $("#cclose").onclick=()=>{ y.chats=y.chats.filter(x=>x!==c.id); S.youChatSel=null; renderYouChat(); };
+  } else if(c&&c.waiting&&st&&st.o){
+    const order=st.o.map((_,i)=>i).sort(()=>Math.random()-.5);
+    r.innerHTML=`<p class="small muted" style="margin:6px 0">Quick replies</p><div class="choices" style="margin-top:0">${order.map(i=>`<button class="choice" data-o="${i}">${esc(st.o[i][0])}</button>`).join("")}</div>
+      <div class="row" style="flex-wrap:nowrap;margin-top:10px"><input class="input" id="cown" placeholder="Or type your own reply" maxlength="200"><button class="btn teal sm" id="csend">Send</button></div>`;
+    r.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ sayAgent(c, st.o[+b.dataset.o]); renderYouChat(); });
+    const own=()=>{ const v=$("#cown").value.trim(); if(!v) return; sayAgent(c,[v,0,""]); renderYouChat(); };
+    $("#csend").onclick=own; $("#cown").onkeydown=e=>{ if(e.key==="Enter") own(); };
+  } else r.innerHTML=c?'<p class="small muted" style="margin:8px 0 0">Waiting for the client…</p>':"";
+  const tips=c&&c.coach&&c.coach.length?c.coach.map(t=>`<div class="coachbox">💬 ${esc(t)}</div>`).join(""):'<p class="small muted">Tips your manager whispers on this chat show up here.</p>';
+  $("#cside").innerHTML=c?`<h2>Client</h2><dl><dt>Name</dt><dd>${esc(c.cust.name)}</dd><dt>Client since</dt><dd>${esc(c.cust.since)}</dd><dt>Contract</dt><dd>${esc(c.cust.plan)}</dd><dt>Products</dt><dd>${esc(c.cust.order)}</dd></dl>
+      <div class="hint" style="margin-top:12px"><b>Account note:</b> ${esc(c.cust.note)}</div><h3 style="margin-top:16px">Manager tips</h3>${tips}
+      <h3 style="margin-top:14px">Chat tips</h3><ul class="small" style="padding-left:18px;margin:0"><li>Reply within 1 minute</li><li>Keep messages short</li><li>Link to the exact page or button</li></ul>`
+    :`<h2>Client</h2><p class="muted">The client's account shows here when you open a chat.</p>`;
+}
+
 /* ---- QA scorecard ---- */
 const CRIT=[
  ["Greeting & tone","Warm, calm and professional from the first line."],
@@ -591,14 +751,14 @@ function viewQA(){
   qaList(); qaPick(S.qaSel);
 }
 function qaList(){
-  const fl=[...S.done].reverse().sort((a,b)=>(S.flagged.has(b.id)-S.flagged.has(a.id)));
+  const fl=[...allDone()].sort((a,b)=>b.endAt-a.endAt).sort((a,b)=>(S.flagged.has(b.id)-S.flagged.has(a.id)));
   $("#clist").innerHTML=fl.slice(0,40).map(c=>{ const sc=S.qa.find(x=>x.call===c.id);
-    return `<button class="callitem" data-c="${c.id}" aria-pressed="${S.qaSel===c.id}"><b>${S.flagged.has(c.id)?'<span class="flag">⚑</span> ':""}${esc(c.topic)}</b>${esc(c.agentName)} · ${fmt(c.dur)} · rated ${c.csat}/5${sc?` · <b style="display:inline">QA ${sc.pct}%</b>`:""}</button>`; }).join("");
+    return `<button class="callitem" data-c="${c.id}" aria-pressed="${S.qaSel===c.id}"><b>${S.flagged.has(c.id)?'<span class="flag">⚑</span> ':""}${c.chat?"💬 ":""}${esc(c.topic)}</b>${esc(c.agentName)} · ${fmt(c.dur)} · rated ${c.csat}/5${sc?` · <b style="display:inline">QA ${sc.pct}%</b>`:""}</button>`; }).join("");
   $("#clist").querySelectorAll("button").forEach(b=>b.onclick=()=>{ S.qaSel=+b.dataset.c; qaList(); qaPick(S.qaSel); });
   renderLog();
 }
 function qaPick(id){
-  const c=S.done.find(x=>x.id===id);
+  const c=allDone().find(x=>x.id===id);
   $("#qhead").textContent=c?c.agentName+" · "+c.topic:"Transcript";
   $("#qtx").innerHTML=c?c.lines.map(lineHTML).join(""):'<p class="empty">Choose a call from the list. Flagged calls (⚑) come first.</p>';
   if(!c){ $("#rub").innerHTML='<h2>Scorecard</h2><p class="muted">The scoring rubric opens when you choose a call.</p>'; return; }
@@ -640,6 +800,7 @@ const MODS=[
      ["Which account note is best?",["“Client was rude.”","“Weekly feed failed QC; re-ran, landed 10:25 am; sent summary.”","“Fixed it.”"],1,"Good notes are facts the next agent can act on."]]},
  {t:"Using the support desk", body:`<p>Your <b>status</b> tells the system whether to send you calls:</p>
    <ul><li><b>Available</b> — ready for the next call.</li><li><b>On call</b> — set automatically when you answer.</li><li><b>Wrap-up</b> — finish notes and the call reason before taking another call.</li><li><b>Break</b> — no calls will reach you.</li></ul>
+   <p><b>Live chat</b> works alongside calls. You can handle up to three chats at once. Reply within a minute, keep messages short, and point to the exact page or button.</p>
    <p>Your manager may <b>listen in</b> and send a <b>whisper</b>: a tip that only you can see. Use it — it's there to help, not to judge.</p>`,
   q:[["When should you write your call notes?",["During wrap-up","At the end of your shift","Only if the call went badly"],0,"Wrap-up is the time for notes, while the call is fresh."],
      ["Your manager sends a whisper during a call. Who can see it?",["You and the caller","Only you","The whole team"],1,"Whispers are private coaching tips for the agent only."]]},
@@ -707,13 +868,13 @@ const risk = a => { const h=health(a); return a.status==="Canceled"?"Lost":h<50?
 const PLAY={High:"Call this week. Ask what's getting in the way, then offer a training workshop or saved report templates.",Medium:"Send a check-in with a tip for their most-used report. Offer a quarterly business review.",Low:"Share a new feature that fits their goals and ask for a case study or referral.",Lost:"Send a win-back note in 60 days with what's new."};
 
 function seedExtra(){
-  S.log=[]; S.done.forEach(c=>logCall(c,true));
+  S.log=[]; S.done.forEach(c=>logCall(c,true)); S.chatDone.forEach(c=>logCall(c,true));
   S.accounts=ACCTS.map(([name,company,plan,renew,used,seats,tickets,csat],i)=>({id:i,name,company,plan,renew,used,seats,tickets,csat,status:"Active",notes:[]}));
-  for(let k=0;k<10;k++){ const a=pick(S.accounts), ag=pick(S.agents.filter(x=>!x.you)); S.log.push({dir:"Out",t:-rnd(100,2800),cust:a.name,agentName:ag.name,agent:ag.id,reason:pick(["Renewal check-in","Training follow-up","Retention call"]),dur:rnd(6,20),outcome:pick(OUTCOMES)}); }
+  for(let k=0;k<10;k++){ const a=pick(S.accounts), ag=pick(S.agents.filter(x=>!x.you&&!x.chat)); S.log.push({dir:"Out",t:-rnd(100,2800),cust:a.name,agentName:ag.name,agent:ag.id,reason:pick(["Renewal check-in","Training follow-up","Retention call"]),dur:rnd(6,20),outcome:pick(OUTCOMES)}); }
   S.log.sort((a,b)=>a.t-b.t);
   S.logSel="sample-in";
   // past quality scores so coaching has history
-  S.agents.filter(a=>!a.you).forEach(a=>{ S.done.filter(c=>c.agent===a.id).slice(0,2).forEach(c=>{
+  S.agents.filter(a=>!a.you).forEach(a=>{ allDone().filter(c=>c.agent===a.id).slice(0,2).forEach(c=>{
     const base=1.5+2.5*(c.best||0)/(c.choices||1); const sc=CRIT.map(()=>Math.max(1,Math.min(4,Math.round(base+(Math.random()-.5)*1.4))));
     S.qa.push({call:c.id,agent:a.id,agentName:a.name,topic:c.topic,scores:sc,pct:Math.round(100*sc.reduce((x,y)=>x+y,0)/24),note:"",t:c.endAt}); }); });
   S.coach={}; S.agents.forEach(a=>S.coach[a.id]={goal:"",sessions:[]});
@@ -723,7 +884,7 @@ function seedExtra(){
   S.coach.a3.sessions.push({t:-1800,note:"Andre explains well but repeats steps. Practiced a shorter explanation script.",actions:[{x:"Try the 3-sentence explanation on 5 calls",done:false}]});
   S.coachSel="a5"; S.coachSample="in"; S.acctSel=1; S.logDir="All"; S.logQ=""; S.logAgent="";
 }
-function logCall(c,seed){ if(!S.log) return; S.log.push({dir:"In",t:c.endAt-(c.dur||0),cust:c.cust.name,agentName:c.agentName,agent:c.agent,reason:c.topic,dur:c.dur,outcome:"Rated "+c.csat+"/5"+(c.fcr?" · resolved":" · follow-up needed"),callId:c.id}); if(!seed&&S.tab==="log"&&!Object.values(PLAY_ST).some(x=>x.on)) viewLog(); if(!seed){ const a=S.accounts&&S.accounts.find(x=>x.name===c.cust.name); if(a){ a.last=S.t; if(c.topic==="Renewal concerns"&&c.mood>=2){ a.status="Saved"; a.used=Math.min(a.seats,a.used+3); } } } }
+function logCall(c,seed){ if(!S.log) return; S.log.push({dir:c.chat?"Chat":"In",t:c.endAt-(c.dur||0),cust:c.cust.name,agentName:c.agentName,agent:c.agent,reason:c.topic,dur:c.dur,outcome:"Rated "+c.csat+"/5"+(c.fcr?" · resolved":" · follow-up needed"),callId:c.id}); if(!seed&&S.tab==="log"&&!Object.values(PLAY_ST).some(x=>x.on)) viewLog(); if(!seed){ const a=S.accounts&&S.accounts.find(x=>x.name===c.cust.name); if(a){ a.last=S.t; if(c.topic==="Renewal concerns"&&c.mood>=2){ a.status="Saved"; a.used=Math.min(a.seats,a.used+3); } } } }
 
 /* simulated outbound follow-up calls */
 function maybeOutbound(a){
@@ -747,7 +908,7 @@ function applyOutcome(acc,o){ if(o.includes("renewal confirmed")){ acc.status="S
 /* ---- Rep coaching ---- */
 const SKILLTIP=["Smile while you talk and use the caller's name — it changes your tone.","Ask for name plus one detail on every call, even regulars.","Name the feeling first: “I'd be frustrated too.” Then fix it.","Explain in three short sentences: what happened, what you did, what's next.","Offer two choices so the caller feels in control.","Always confirm the next step and ask “Is there anything else?”"];
 function repStats(id){
-  const d=S.done.filter(c=>c.agent===id), n=d.length, q=S.qa.filter(x=>x.agent===id);
+  const d=allDone().filter(c=>c.agent===id), n=d.length, q=S.qa.filter(x=>x.agent===id);
   return {n, aht:n?d.reduce((s,c)=>s+c.dur,0)/n:0, csat:n?d.reduce((s,c)=>s+c.csat,0)/n:0, fcr:n?Math.round(100*d.filter(c=>c.fcr).length/n):0,
     qa:q.length?Math.round(q.reduce((s,x)=>s+x.pct,0)/q.length):null, skills:CRIT.map((_,i)=>q.length?q.reduce((s,x)=>s+x.scores[i],0)/q.length:null), calls:d.slice(-5).reverse(),
     out:S.log.filter(l=>l.dir==="Out"&&l.agent===id).length};
@@ -842,20 +1003,21 @@ function viewCS(){
 function viewLog(){
   const q=(S.logQ||"").toLowerCase();
   const rows=[...S.log].reverse().filter(l=>(S.logDir==="All"||l.dir===S.logDir)&&(!S.logAgent||l.agent===S.logAgent)&&(!q||(l.cust+" "+l.reason+" "+l.outcome+" "+l.agentName).toLowerCase().includes(q)));
-  const nIn=S.log.filter(l=>l.dir==="In").length, nOut=S.log.length-nIn;
+  const nIn=S.log.filter(l=>l.dir==="In").length, nChat=S.log.filter(l=>l.dir==="Chat").length, nOut=S.log.length-nIn-nChat;
   const keepFocus=document.activeElement&&document.activeElement.id==="lq";
   main.innerHTML=`
-  <div class="intro"><div><h1>Call log</h1><p>Every incoming and outgoing call, with who handled it, why, how long it took and how it ended. New calls are added as they finish.</p></div>
+  <div class="intro"><div><h1>Call log</h1><p>Every incoming call, outgoing call and live chat, with who handled it, why, how long it took and how it ended. New ones are added as they finish.</p></div>
     <button class="btn ghost sm" id="csv">Download as spreadsheet (CSV)</button></div>
-  <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
-    <div class="kpi"><span>All calls</span><b>${S.log.length}</b><small>today</small></div>
+  <div class="kpis" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kpi"><span>All contacts</span><b>${S.log.length}</b><small>today</small></div>
     <div class="kpi"><span>↙ Incoming</span><b>${nIn}</b><small>customers who called in</small></div>
     <div class="kpi"><span>↗ Outgoing</span><b>${nOut}</b><small>follow-ups and retention</small></div>
+    <div class="kpi"><span>💬 Live chat</span><b>${nChat}</b><small>chats from the platform</small></div>
     <div class="kpi"><span>Avg length</span><b>${fmt(S.log.reduce((s,l)=>s+(l.dur||0),0)/(S.log.length||1))}</b><small>all calls</small></div>
   </div>
   <div class="card">
     <div class="row" style="margin-bottom:12px">
-      <div class="speed" role="group" aria-label="Direction" style="color:var(--ink)">${["All","In","Out"].map(d=>`<button class="btn sm ${S.logDir===d?"":"ghost"}" data-dir="${d}" aria-pressed="${S.logDir===d}">${d==="All"?"All":d==="In"?"↙ Incoming":"↗ Outgoing"}</button>`).join("")}</div>
+      <div class="speed" role="group" aria-label="Direction" style="color:var(--ink)">${["All","In","Out","Chat"].map(d=>`<button class="btn sm ${S.logDir===d?"":"ghost"}" data-dir="${d}" aria-pressed="${S.logDir===d}">${{All:"All",In:"↙ Incoming",Out:"↗ Outgoing",Chat:"💬 Chat"}[d]}</button>`).join("")}</div>
       <select class="input" id="lag" style="width:auto" aria-label="Agent"><option value="">All agents</option>${S.agents.map(a=>`<option value="${a.id}" ${S.logAgent===a.id?"selected":""}>${esc(a.name)}</option>`).join("")}</select>
       <input class="input" id="lq" placeholder="Search customer, reason or outcome" value="${esc(S.logQ||"")}" style="max-width:300px">
     </div>
@@ -863,11 +1025,11 @@ function viewLog(){
     <p class="small muted" style="margin:0 0 6px">Select any call to read or play its transcript. The two sample calls are pinned at the top.</p>
     <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Direction</th><th>Customer</th><th>Agent</th><th>Reason</th><th>Length</th><th>Outcome</th></tr></thead><tbody>
       ${["in","out"].filter(k=>S.logDir==="All"||SAMPLES[k].dir===S.logDir).map(k=>{ const m=SAMPLES[k]; return `<tr class="click sample${S.logSel==="sample-"+k?" sel":""}" data-lk="sample-${k}" tabindex="0"><td class="small"><b>Sample</b></td><td><span class="pill ${m.dir==="In"?"st-oncall":"st-available"}">${m.dir==="In"?"↙ In":"↗ Out"}</span></td><td>${esc(m.cust)}</td><td>${esc(m.agent)}</td><td>${esc(m.reason)}</td><td>${m.len}</td><td class="small">${esc(m.outcome)}</td></tr>`; }).join("")}
-      ${rows.slice(0,150).map(l=>`<tr class="click${S.logSel===l?" sel":""}" data-lk="${S.log.indexOf(l)}" tabindex="0"><td class="small">${clock(l.t)}</td><td><span class="pill ${l.dir==="In"?"st-oncall":"st-available"}">${l.dir==="In"?"↙ In":"↗ Out"}</span></td><td>${esc(l.cust)}${(()=>{ const ac=S.accounts.find(x=>x.name===l.cust); return ac?`<div class="small muted">${esc(ac.company)}</div>`:""; })()}</td><td>${esc(l.agentName)}</td><td>${esc(l.reason)}</td><td>${fmt(l.dur||0)}</td><td class="small">${esc(l.outcome)}</td></tr>`).join("")||'<tr><td colspan="7" class="muted">No calls match.</td></tr>'}
+      ${rows.slice(0,150).map(l=>`<tr class="click${S.logSel===l?" sel":""}" data-lk="${S.log.indexOf(l)}" tabindex="0"><td class="small">${clock(l.t)}</td><td><span class="pill ${{In:"st-oncall",Out:"st-available",Chat:"st-chat"}[l.dir]}">${{In:"↙ In",Out:"↗ Out",Chat:"💬 Chat"}[l.dir]}</span></td><td>${esc(l.cust)}${(()=>{ const ac=S.accounts.find(x=>x.name===l.cust); return ac?`<div class="small muted">${esc(ac.company)}</div>`:""; })()}</td><td>${esc(l.agentName)}</td><td>${esc(l.reason)}</td><td>${fmt(l.dur||0)}</td><td class="small">${esc(l.outcome)}</td></tr>`).join("")||'<tr><td colspan="7" class="muted">No calls match.</td></tr>'}
     </tbody></table></div></div>`;
   main.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{ S.logDir=b.dataset.dir; viewLog(); });
   const sel=S.logSel, isS=typeof sel==="string", key=isS?sel:"log-"+S.log.indexOf(sel);
-  const meta=isS?SAMPLES[sel.slice(7)]:(sel?{title:(sel.dir==="In"?"Incoming":"Outgoing")+" call · "+sel.reason,dir:sel.dir,cust:sel.cust,agent:sel.agentName,len:fmt(sel.dur||0),outcome:sel.outcome}:null);
+  const meta=isS?SAMPLES[sel.slice(7)]:(sel?{title:({In:"Incoming call",Out:"Outgoing call",Chat:"Live chat"}[sel.dir])+" · "+sel.reason,dir:sel.dir,cust:sel.cust,agent:sel.agentName,len:fmt(sel.dur||0),outcome:sel.outcome}:null);
   const lines=isS?SAMPLES[sel.slice(7)].lines:(sel?logLines(sel):[]);
   const lpRe=()=>{ const el=$("#lplayer"); if(!el) return; el.innerHTML=meta?player(key,meta,lines,isS):'<p class="muted small" style="margin:0">Select a call below to see its transcript.</p>'; if(meta) wirePlayer(el,key,lines,lpRe); };
   lpRe();
@@ -875,8 +1037,8 @@ function viewLog(){
   $("#lag").onchange=e=>{ S.logAgent=e.target.value; viewLog(); };
   $("#lq").oninput=e=>{ S.logQ=e.target.value; viewLog(); };
   if(keepFocus){ const i=$("#lq"); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
-  $("#csv").onclick=()=>{ const head=["Time","Direction","Customer","Agent","Reason","Length","Outcome"];
-    const lines=[head].concat(rows.map(l=>[clock(l.t),l.dir==="In"?"Incoming":"Outgoing",l.cust,l.agentName,l.reason,fmt(l.dur||0),l.outcome])).map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","));
+  $("#csv").onclick=()=>{ const head=["Time","Type","Customer","Agent","Reason","Length","Outcome"];
+    const lines=[head].concat(rows.map(l=>[clock(l.t),({In:"Incoming call",Out:"Outgoing call",Chat:"Live chat"})[l.dir],l.cust,l.agentName,l.reason,fmt(l.dur||0),l.outcome])).map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","));
     const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"})); a.download="basket-insights-call-log.csv"; a.click(); };
 }
 
@@ -923,7 +1085,7 @@ function outLines(l){
 }
 function logLines(l){
   if(l.sample) return SAMPLES[l.sample].lines;
-  if(l.dir==="In"){ const c=S.done.find(x=>x.id===l.callId); return c?c.lines.map(x=>[x.w,x.x]):[]; }
+  if(l.dir==="In"||l.dir==="Chat"){ const c=allDone().find(x=>x.id===l.callId); return c?c.lines.map(x=>[x.w,x.x]):[]; }
   return l.lines||(l.lines=outLines(l));
 }
 /* player: reveals a transcript line by line; can read it aloud with two voices */
@@ -934,7 +1096,7 @@ function player(key, meta, lines, withNotes){
   const canSpeak="speechSynthesis" in window;
   return `<div class="player" data-key="${key}">
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <div><b>${esc(meta.title||"Call transcript")}</b><div class="small muted">${meta.dir==="In"?"↙ Incoming":"↗ Outgoing"} · ${esc(meta.cust)} · ${esc(meta.agent)} · ${esc(meta.len)} · ${esc(meta.outcome)}</div></div>
+      <div><b>${esc(meta.title||"Call transcript")}</b><div class="small muted">${{In:"↙ Incoming",Out:"↗ Outgoing",Chat:"💬 Live chat"}[meta.dir]} · ${esc(meta.cust)} · ${esc(meta.agent)} · ${esc(meta.len)} · ${esc(meta.outcome)}</div></div>
       <div class="row"><button class="btn sm teal" data-pl="play">${st.on?"❚❚ Pause":st.i>=lines.length?"↺ Play again":"▶ Play call"}</button>
         <button class="btn sm ghost" data-pl="all">Show all</button>
         ${canSpeak?`<label class="small"><input type="checkbox" data-pl="voice" ${st.voice?"checked":""}> Read aloud</label>`:""}</div></div>
@@ -966,13 +1128,15 @@ const TOUR=[
  {tab:"agent",sel:".statusbar",say:"This is the agent call screen. A rep sets their status and takes the next call from the queue."},
  {tab:"agent",sel:"#prof",say:"When a call connects, the client's account shows here: contract, products and account notes. Reps verify the caller's name and company email first."},
  {tab:"agent",sel:"#ytx",say:"The rep reads the conversation and chooses how to respond. Every choice changes the caller's mood and the final rating."},
+ {tab:"dash",sel:"#chatcard",say:"Live chat runs alongside calls. This card shows chats waiting, active chats, how fast reps first reply, and the chat rating. Select any chat to watch it and whisper a tip."},
+ {tab:"chat",sel:".chat-wrap",act:()=>{ const y=agentById("you"); if(!y.chats.some(id=>S.live[id])&&S.chatQueue.length){ const c=S.chatQueue.shift(); assignChat(y,c); S.youChatSel=c.id; renderYouChat(); } },say:"On the Live chat screen, a rep can handle up to three chats at once. They use a quick reply or type their own, and the manager's tips show up beside the chat."},
  {tab:"qa",sel:"#clist",say:"The call quality scorecard lists finished calls. Calls a manager flagged come first."},
  {tab:"qa",sel:"#rub",act:()=>{ const b=$(".callitem"); if(b) b.click(); },say:"A manager reads the transcript and scores six skills from one to four. Hints show whether the transcript shows each skill. Scores feed the team table and the coaching log."},
  {tab:"coach",sel:".kpis",say:"Rep coaching compares each rep to team goals, like handle time, client rating and quality score."},
  {tab:"coach",sel:"#cplayer",say:"Managers can play a sample call during a one-on-one. Green notes show what went well. Amber notes show what to try next time. Below, they save notes and action items."},
  {tab:"cs",sel:".dash .card",say:"Client success ranks every account by a health score, built from seat usage, support tickets, ratings and renewal date."},
  {tab:"cs",sel:".coachbox",say:"Each account gets a suggested next step. Log outgoing calls and offers here, and they show up on the account timeline."},
- {tab:"log",sel:"#lplayer",say:"The call log records every incoming and outgoing call. Select any call to read or play its transcript. Two sample calls are pinned at the top. You can also download the log as a spreadsheet."},
+ {tab:"log",sel:"#lplayer",say:"The call log records every incoming call, outgoing call and live chat. Select any call to read or play its transcript. Two sample calls are pinned at the top. You can also download the log as a spreadsheet."},
  {tab:"train",sel:".mods",say:"New hire training has four short lessons with quick checks, then a practice call that gives feedback on every answer."},
  {tab:"train",sel:null,say:"That's the tour. Try any app on your own — everything works with sample data. Press the guided demo button anytime to hear it again."},
 ];
@@ -1011,7 +1175,7 @@ $("#tourNext").onclick=()=>{ TR.i++; tourShow(); }; $("#tourBack").onclick=()=>{
 $("#tourVoice").onchange=e=>{ TR.voice=e.target.checked; if(!TR.voice&&window.speechSynthesis) speechSynthesis.cancel(); else tourShow(); };
 if(!TR.voice) $("#tourVoice").disabled=true;
 document.addEventListener("keydown",e=>{ if(TR.on&&e.key==="Escape") tourStop(); });
-const hashTab=location.hash.replace("#",""); if(["dash","agent","qa","coach","cs","log","train"].includes(hashTab)) S.tab=hashTab;
+const hashTab=location.hash.replace("#",""); if(["dash","agent","chat","qa","coach","cs","log","train"].includes(hashTab)) S.tab=hashTab;
 render(); setSpeed(1);
 if(hashTab==="tour"){ history.replaceState(null,"","#dash"); tourStart(); }
 </script>
