@@ -292,8 +292,11 @@ function render(){
   const titles = {choose:"Darren D. Echols — Learning Design",home:BANDS[BAND].label+" portfolio",work:BANDS[BAND].label+" case studies",gallery:BANDS[BAND].label+" gallery",writing:BANDS[BAND].label+" writing samples",about:"About",contact:"Contact"};
   document.title = page==="choose" ? titles.choose : (page==="case" ? (CASES.find(c=>c.id===parts[1])||{}).title : (titles[page]||"")) + " — Darren D. Echols";
   const sw = toWork && document.getElementById("selected-work");
+  /* "#/3-5/case/tools/video" opens the case study scrolled to its video (the demos link back here) */
+  const vid = page==="case" && parts[2]==="video" && document.querySelector(".video-card");
   window.scrollTo(0,0);
   if(sw) requestAnimationFrame(() => sw.scrollIntoView());
+  if(vid) requestAnimationFrame(() => vid.scrollIntoView({block:"center"}));
   /* app links from the portfolio open in visitor mode: no class sign-in, and class locks don't apply */
   main.querySelectorAll('a[href^="'+B+'"]').forEach(l => {
     const h = l.getAttribute("href"); if(/\.pdf$|[?&]visitor\b/.test(h)) return;
