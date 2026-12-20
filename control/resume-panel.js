@@ -30,7 +30,9 @@
     else h += '<p class="note" style="margin:0"><b>No resume uploaded yet.</b> The Download button won\'t work until you upload one.</p>';
 
     if (!state.teacher) {
-      h += '<p class="note" style="margin:0">Type your teacher code in <b>Student access</b> above and press <b>Edit locks</b> to upload a new resume.</p>';
+      h += '<form class="links" id="rgate" style="align-items:center;flex-wrap:wrap"><label for="rcode" style="font-weight:700">Teacher code to upload</label>' +
+        '<input id="rcode" type="password" inputmode="numeric" autocomplete="off" style="font:inherit;padding:8px 10px;border:2px solid var(--line,#ccc);border-radius:10px;width:9em">' +
+        '<button type="submit" class="btn pri">Unlock</button></form>';
     } else {
       h += '<div class="links" style="align-items:center;flex-wrap:wrap">' +
         '<label for="rfile" style="font-weight:700">New resume (PDF)</label>' +
@@ -42,6 +44,15 @@
     h += '<p class="note" id="rmsg" aria-live="polite" style="margin:0">' + state.msg + '</p>';
     p.innerHTML = h;
 
+    var gf = p.querySelector("#rgate");
+    if (gf) gf.onsubmit = function (e) {
+      e.preventDefault();
+      GA.checkCode(p.querySelector("#rcode").value).then(function (r) {
+        if (r === "ok") { state.teacher = true; state.msg = ""; }
+        else state.msg = r === "wait" ? "Too many tries. Wait 10 minutes, then try again." : "That code is not right.";
+        draw();
+      });
+    };
     var c = p.querySelector("#rcopy");
     if (c) c.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(LIVE) : Promise.reject()).then(function () { state.msg = "Link copied."; draw(); }, function () { state.msg = "Your resume link: " + esc(LIVE); draw(); });
@@ -85,7 +96,7 @@
     var shaP = fetch(API + "?ref=" + BRANCH + "&t=" + Date.now(), { headers: headers(), cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { return j.sha || null; });
     Promise.all([shaP, readB64(state.file)]).then(function (a) {
-      var body = { message: "Control Center: replace resume PDF", content: a[1], branch: BRANCH };
+      var body = { message: "Binder: replace resume PDF", content: a[1], branch: BRANCH };
       if (a[0]) body.sha = a[0];
       return fetch(API, { method: "PUT", headers: headers(), body: JSON.stringify(body) });
     }).then(function (r) {
