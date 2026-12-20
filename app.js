@@ -59,70 +59,66 @@ function videoCard(v){
     <video controls preload="metadata" playsinline poster="${esc(v.poster)}" aria-label="${esc(v.title)}">
       <source src="${esc(v.src)}" type="video/mp4">
       ${v.captions?`<track kind="captions" src="${esc(v.captions)}" srclang="en" label="English">`:""}
-      ${v.captionsEs?`<track kind="subtitles" src="${esc(v.captionsEs)}" srclang="es" label="Español">`:""}
+      ${(v.langs||[]).map(l=>`<track kind="subtitles" src="${esc(l[2])}" srclang="${l[0]}" label="${esc(l[1])}">`).join("")}
       <a href="${esc(v.src)}">Download the video</a>
     </video>
     <figcaption><h4>${linkWords(v.title,v)}</h4><p>${linkWords(v.desc,v)}</p>
       ${v.chips?`<div class="case-meta">${v.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}
-      ${v.captionsEs?`<div class="vid-tools" role="group" aria-label="Video language and reading help">
-        <span class="vt-l">Voice / Voz:</span>
-        <button type="button" data-vo="en" aria-pressed="true">English</button><button type="button" data-vo="es" aria-pressed="false">Español</button>
-        <span class="vt-sep"></span>
-        <span class="vt-l">Captions / Subtítulos:</span>
-        <button type="button" data-cc="en" aria-pressed="false">English</button><button type="button" data-cc="es" aria-pressed="false">Español</button><button type="button" data-cc="off" aria-pressed="true">Off</button>
-        <span class="vt-sep"></span>
-        <button type="button" data-tr aria-expanded="false">📄 Transcript / Transcripción</button>
-      </div>
+      ${v.langs?(()=>{const L=[["en","English"],...v.langs.map(l=>[l[0],l[1]])],B=(a,l,on)=>L.map(x=>`<button type="button" data-${a}="${x[0]}" lang="${x[0]}" aria-pressed="${x[0]===on}">${x[1]}</button>`).join("");
+        return `<div class="vid-tools" role="group" aria-label="Video language and reading help">
+        <span class="vt-l">Voice:</span>${B("vo",L,"en")}</div><p class="vt-note" role="status" hidden></p>
+      <div class="vid-tools" role="group" aria-label="Captions"><span class="vt-l">Captions:</span>${B("cc",L,"off")}<button type="button" data-cc="off" aria-pressed="true">Off</button>
+        <span class="vt-sep"></span><button type="button" data-tr aria-expanded="false">📄 Transcript</button></div>
       <div class="vid-tr" hidden>
-        <div class="vt-row"><button type="button" data-trl="en" aria-pressed="true">English</button><button type="button" data-trl="es" aria-pressed="false">Español</button>
-          <span class="vt-sep"></span><button type="button" data-say>🔊 Read aloud</button><button type="button" data-easy aria-pressed="false">Aa Easy-read</button></div>
+        <div class="vt-row">${B("trl",L,"en")}<span class="vt-sep"></span><button type="button" data-say>🔊 Read aloud</button><button type="button" data-easy aria-pressed="false">Aa Easy-read</button></div>
         <div class="vt-text" lang="en"></div>
-      </div>`:""}
+      </div>`})():""}
 </figcaption>
   </figure>`;
 }
 
-/* video helpers: English/Spanish captions, a transcript in either language, read aloud and an easy-read view */
+/* video helpers: a voice, captions and a transcript in English, Spanish, French, Mandarin, Portuguese, German, Swahili or Japanese, plus read aloud and an easy-read view.
+   A voice other than English mutes the video's own sound and reads each line aloud (with the computer's voice for that language)
+   as the video reaches it; if a line takes longer to read than the English did, the video waits for it. */
+const SAY={en:"en-US",es:"es-US",fr:"fr-FR",zh:"zh-CN",pt:"pt-BR",de:"de-DE",sw:"sw-KE",ja:"ja-JP"}, SAYBTN={en:"🔊 Read aloud",es:"🔊 Leer en voz alta",fr:"🔊 Lire à voix haute",zh:"🔊 朗读",pt:"🔊 Ler em voz alta",de:"🔊 Vorlesen",sw:"🔊 Soma kwa sauti",ja:"🔊 読み上げ"};
+function pickVoice(l){const vs=speechSynthesis.getVoices(),w=SAY[l].toLowerCase();return vs.find(x=>x.lang.toLowerCase().replace("_","-")===w)||vs.find(x=>x.lang.toLowerCase().startsWith(l))}
 function wireVideo(card){
-  const vid=card.querySelector("video"), tools=card.querySelector(".vid-tools"); if(!vid||!tools) return;
-  const tr=card.querySelector(".vid-tr"), box=card.querySelector(".vt-text"), cues={};
-  const esT=[...vid.textTracks].find(t=>t.language==="es");
-  let cc="off", voice="en", speaking=false, cueEnd=0, heldBy=false;
-  const modes=()=>[...vid.textTracks].forEach(t=>t.mode=(t.language===cc?"showing":(voice==="es"&&t===esT?"hidden":"disabled")));
-  const setCC=l=>{cc=l;modes();tools.querySelectorAll("[data-cc]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cc===l)))};
-  /* Spanish voice: the English sound is muted and each Spanish line is read aloud as the video reaches it.
-     If a line takes longer to read than the English did, the video waits for it. */
-  const esVoice=()=>speechSynthesis.getVoices().find(x=>/^es[-_]/i.test(x.lang));
-  const setVoice=l=>{voice=l;speechSynthesis.cancel();speaking=false;lastCue=null;
-    if(heldBy){heldBy=false;vid.play()}
-    vid.muted=(l==="es");modes();
-    tools.querySelectorAll("[data-vo]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.vo===l)))};
-  tools.querySelectorAll("[data-vo]").forEach(b=>b.onclick=()=>setVoice(b.dataset.vo));
-  let lastCue=null;
-  const speakCue=c=>{lastCue=c;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(c.text);u.lang="es-US";u.rate=1.05;const v=esVoice();if(v)u.voice=v;
-    cueEnd=c.endTime;speaking=true;u.onend=()=>{if(lastCue!==c)return;speaking=false;if(heldBy){heldBy=false;vid.play()}};speechSynthesis.speak(u)};
-  const nowCue=()=>esT&&esT.activeCues&&esT.activeCues[0];
-  if(esT) esT.addEventListener("cuechange",()=>{if(voice!=="es"||vid.paused)return;const c=nowCue();if(c&&c!==lastCue)speakCue(c)});
-  vid.addEventListener("timeupdate",()=>{if(voice==="es"&&speaking&&!vid.paused&&vid.currentTime>=cueEnd-0.25){heldBy=true;vid.pause()}});
-  vid.addEventListener("pause",()=>{if(voice==="es"&&!heldBy)speechSynthesis.pause()});
-  vid.addEventListener("play",()=>{if(voice!=="es"||heldBy)return;const c=nowCue();
-    if(speaking)speechSynthesis.resume();else if(c&&c!==lastCue)speakCue(c)});
-  vid.addEventListener("seeking",()=>{if(voice==="es"){speechSynthesis.cancel();speaking=false;heldBy=false;lastCue=null}});
-  vid.addEventListener("volumechange",()=>{if(voice==="es"&&!vid.muted)setVoice("en")});
-  tools.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>setCC(b.dataset.cc));
-  const getText=l=>cues[l]?Promise.resolve(cues[l]):fetch([...vid.querySelectorAll("track")].find(t=>t.srclang===l).src)
-    .then(r=>r.text()).then(s=>cues[l]=s.split(/\n\s*\n/).map(b=>b.split("\n").filter(x=>x&&!/-->|^WEBVTT/.test(x)).join(" ")).filter(Boolean));
-  let lang="en";
-  const show=l=>{lang=l;speechSynthesis.cancel();getText(l).then(p=>{box.lang=l;box.innerHTML=p.map(x=>`<p>${esc(x)}</p>`).join("")});
-    tr.querySelectorAll("[data-trl]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.trl===l)));
-    tr.querySelector("[data-say]").textContent=l==="es"?"🔊 Leer en voz alta":"🔊 Read aloud"};
-  tools.querySelector("[data-tr]").onclick=e=>{const o=tr.hidden;tr.hidden=!o;e.currentTarget.setAttribute("aria-expanded",String(o));if(o)show(lang);else speechSynthesis.cancel()};
-  tr.querySelectorAll("[data-trl]").forEach(b=>b.onclick=()=>show(b.dataset.trl));
-  tr.querySelector("[data-say]").onclick=()=>{if(!("speechSynthesis" in window))return;
-    if(speechSynthesis.speaking){speechSynthesis.cancel();return}
-    getText(lang).then(p=>{const u=new SpeechSynthesisUtterance(p.join(" "));u.lang=lang==="es"?"es-US":"en-US";u.rate=.95;
-      const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;speechSynthesis.speak(u)})};
-  tr.querySelector("[data-easy]").onclick=e=>{const on=box.classList.toggle("easy");e.currentTarget.setAttribute("aria-pressed",String(on))};
+  const vid=card.querySelector("video"), tools=card.querySelector(".vid-tools"); if(!vid||!tools||!("speechSynthesis" in window)&&false) return;
+  const tr=card.querySelector(".vid-tr"), box=card.querySelector(".vt-text"), texts={};
+  const T=l=>[...vid.textTracks].find(t=>t.language===l);
+  let cc="off", voice="en", speaking=false, cueEnd=0, held=false, lastCue=null;
+  const modes=()=>[...vid.textTracks].forEach(t=>t.mode=(t.language===cc?"showing":(t.language===voice&&voice!=="en"?"hidden":"disabled")));
+  const press=(a,l)=>card.querySelectorAll(`[data-${a}]`).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[a]===l)));
+  const stop=()=>{try{speechSynthesis.cancel()}catch(e){}speaking=false;lastCue=null};
+  const setCC=l=>{cc=l;modes();press("cc",l)};
+  const note=card.querySelector(".vt-note");
+  const setVoice=l=>{const vs=speechSynthesis.getVoices();note.hidden=true;
+    if(l!=="en"&&vs.length&&!pickVoice(l)){const b=card.querySelector(`[data-vo="${l}"]`),n=b?b.textContent:"";
+      note.textContent="This computer has no "+n+" voice, so the video plays in English with "+n+" captions. (Microsoft Edge has the most voices.)";note.hidden=false;l2en(l);return}
+    voice=l;stop();if(held){held=false;vid.play()}vid.muted=(l!=="en");modes();press("vo",l);
+    const c=nowCue();if(l!=="en"&&!vid.paused&&c)speakCue(c)};
+  const l2en=l=>{voice="en";stop();vid.muted=false;press("vo","en");setCC(l)};
+  const nowCue=()=>{const t=voice!=="en"&&T(voice);return t&&t.activeCues&&t.activeCues[0]};
+  const speakCue=c=>{lastCue=c;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(c.text);u.lang=SAY[voice];u.rate=1.05;const v=pickVoice(voice);if(v)u.voice=v;
+    cueEnd=c.endTime;speaking=true;u.onend=()=>{if(lastCue!==c)return;speaking=false;if(held){held=false;vid.play()}};speechSynthesis.speak(u)};
+  [...vid.textTracks].forEach(t=>t.addEventListener("cuechange",()=>{if(t.language!==voice||voice==="en"||vid.paused)return;const c=nowCue();if(c&&c!==lastCue)speakCue(c)}));
+  vid.addEventListener("timeupdate",()=>{if(voice!=="en"&&speaking&&!vid.paused&&vid.currentTime>=cueEnd-0.25){held=true;vid.pause()}});
+  vid.addEventListener("pause",()=>{if(voice!=="en"&&!held)speechSynthesis.pause()});
+  vid.addEventListener("play",()=>{if(voice==="en"||held)return;const c=nowCue();if(speaking)speechSynthesis.resume();else if(c&&c!==lastCue)speakCue(c)});
+  vid.addEventListener("seeking",()=>{if(voice!=="en"){stop();held=false}});
+  vid.addEventListener("volumechange",()=>{if(voice!=="en"&&!vid.muted)setVoice("en")});
+  card.querySelectorAll("[data-vo]").forEach(b=>b.onclick=()=>setVoice(b.dataset.vo));
+  card.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>setCC(b.dataset.cc));
+  /* transcript */
+  const getText=l=>texts[l]?Promise.resolve(texts[l]):fetch([...vid.querySelectorAll("track")].find(t=>t.srclang===l).src)
+    .then(r=>r.text()).then(s=>texts[l]=s.split(/\n\s*\n/).map(b=>b.split("\n").filter(x=>x&&!/-->|^WEBVTT/.test(x)).join(" ")).filter(Boolean));
+  let tl="en";
+  const show=l=>{tl=l;speechSynthesis.cancel();getText(l).then(p=>{box.lang=l;box.innerHTML=p.map(x=>`<p>${esc(x)}</p>`).join("")});press("trl",l);tr.querySelector("[data-say]").textContent=SAYBTN[l]};
+  card.querySelector("[data-tr]").onclick=e=>{const o=tr.hidden;tr.hidden=!o;e.currentTarget.setAttribute("aria-expanded",String(o));if(o)show(tl);else speechSynthesis.cancel()};
+  card.querySelectorAll("[data-trl]").forEach(b=>b.onclick=()=>show(b.dataset.trl));
+  tr.querySelector("[data-say]").onclick=()=>{if(speechSynthesis.speaking){speechSynthesis.cancel();return}
+    getText(tl).then(p=>{const u=new SpeechSynthesisUtterance(p.join(" "));u.lang=SAY[tl];u.rate=.95;const v=pickVoice(tl);if(v)u.voice=v;speechSynthesis.speak(u)})};
+  card.querySelector("[data-easy]").onclick=e=>{const on=box.classList.toggle("easy");e.currentTarget.setAttribute("aria-pressed",String(on))};
 }
 
 function tile(g, show=true){const [bg,fg,glyph]=CAT[g.cat];return `
