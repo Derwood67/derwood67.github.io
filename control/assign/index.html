@@ -129,7 +129,7 @@ code{font-family:var(--ec-mono);font-size:.92em;background:#eef2f7;padding:1px 5
         .then(function(r){if(!r.ok)throw r;return r.json()}).then(function(j){sha=j.sha;return JSON.parse(unb64(j.content))})
         .catch(function(){sha=null;return fetchSite()})
       :fetchSite();
-    p.then(function(j){cfg=norm(j);saved=JSON.stringify(cfg);draw()})
+    p.then(function(j){cfg=norm(j);saved=JSON.stringify(cfg);draw();jump()})
   }
   function fetchSite(){return fetch("/"+PATH+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})}
 
@@ -141,17 +141,17 @@ code{font-family:var(--ec-mono);font-size:.92em;background:#eef2f7;padding:1px 5
     h+='<section class="sec master'+(cfg.lockAll?' on':'')+'"><div><b>'+(cfg.lockAll?'🔒 Every app is locked':'Apps follow the settings below')+'</b><p class="hint" style="margin:4px 0 0">'+
       (cfg.lockAll?'No student can open any app, even assigned ones. Turn this off to go back to the settings below; they are kept.':'Turn this on to lock every student app at once, for example during a test or at the end of the day.')+'</p></div>'+
       '<div class="row"><span style="font-weight:700">Lock all apps</span><button class="switch" id="lockAll" role="switch" aria-checked="'+cfg.lockAll+'" aria-label="Lock all apps"></button></div></section>';
-    h+='<section class="sec"><h2>My class</h2><p class="hint">First names, one per line or separated by commas. These become the buttons you tap to assign apps. <b>Only these names can sign in to student apps</b>, and each Chromebook keeps one name per day (the teacher code switches it). Leave the list empty to let any name in.</p>'+
+    h+='<section class="sec" id="sec-class"><h2>My class</h2><p class="hint">First names, one per line or separated by commas. These become the buttons you tap to assign apps. <b>Only these names can sign in to student apps</b>, and each Chromebook keeps one name per day (the teacher code switches it). Leave the list empty to let any name in.</p>'+
       '<textarea class="inp" id="roster" placeholder="Ravi&#10;Maya&#10;Jose">'+esc(cfg.roster.join("\n"))+'</textarea>'+
-      '<p class="hint" style="margin:10px 0 6px">Blocked from every app (already in place): '+(cfg.blocked.length?cfg.blocked.map(function(b){return '<span class="chip x">'+esc(tidy(b))+'</span>'}).join(" "):'nobody')+
+      '<p class="hint" id="sec-block" style="margin:10px 0 6px">Blocked from every app (already in place): '+(cfg.blocked.length?cfg.blocked.map(function(b){return '<span class="chip x">'+esc(tidy(b))+'</span>'}).join(" "):'nobody')+
       ' <button class="mini" id="editBlocked" type="button">Change</button></p></section>';
-    h+='<section class="sec"><div class="row" style="justify-content:space-between"><div><h2>Apps</h2><p class="hint" style="margin:0"><b class="ok">'+c.o+' open</b> · <b class="bad">'+c.l+' locked</b> · <b style="color:var(--warn)">'+c.a+' assigned</b></p></div>'+
+    h+='<section class="sec" id="sec-apps"><div class="row" style="justify-content:space-between"><div><h2>Apps</h2><p class="hint" style="margin:0"><b class="ok">'+c.o+' open</b> · <b class="bad">'+c.l+' locked</b> · <b style="color:var(--warn)">'+c.a+' assigned</b></p></div>'+
       '<div class="row"><button class="btn danger" id="allLock" type="button">Lock every app</button><button class="btn" id="allOpen" type="button">Open every app</button></div></div>'+
       '<p class="hint" style="margin-top:10px"><b>Open</b>: every student. <b>Locked</b>: nobody. <b>Assigned</b>: only the students you tap.</p>';
     SUBJ.forEach(function(s){var L=APPS.filter(function(a){return a.s===s[0]});if(!L.length)return;
       h+='<div class="grp" style="--c:'+s[2]+'"><i></i>'+esc(s[1])+'</div><div class="apps">'+L.map(appRow).join("")+'</div>'});
     h+='</section>';
-    h+='<section class="sec"><h2>Saving to your site</h2>'+
+    h+='<section class="sec" id="sec-key"><h2>Saving to your site (GitHub key)</h2>'+
       (key?'<p class="hint">Your GitHub key is saved in this browser. <b>Save changes</b> updates your site directly. <button class="mini" id="forget" type="button">Remove the key from this browser</button></p>'
           :'<p class="hint">To save straight from this page, add a GitHub key once on this computer. Without one, <b>Save changes</b> opens Claude with your settings filled in so Claude can push them.</p>')+
       '<details class="setup"'+(key?'':' open')+'><summary>'+(key?'Replace the GitHub key':'Set up the GitHub key (about 3 minutes, once)')+'</summary><ol>'+
@@ -175,6 +175,15 @@ code{font-family:var(--ec-mono);font-size:.92em;background:#eef2f7;padding:1px 5
         :'<p class="hint" style="margin:0">Add your class list above to tap names here, or type names: </p>')+
         '<div class="row"><input class="inp" data-add placeholder="Add a name" style="flex:1 1 180px;max-width:260px"><button class="btn" type="button" data-addbtn>Add</button></div></div>'}
     return h+'</article>'}
+
+  /* ---------- jump to a part of the page from Control Center (#assign, #remove, #block, #key) ---------- */
+  function jump(){var h=(location.hash||"").slice(1);if(!h)return;
+    var to={assign:"sec-apps",remove:"sec-class",block:"sec-block",key:"sec-key"}[h];var el=to&&$(to);if(!el)return;
+    if(h==="key"){var d=el.querySelector("details");if(d)d.open=true}
+    el.scrollIntoView({block:"start"});el.style.outline="3px solid var(--warn)";el.style.outlineOffset="4px";
+    setTimeout(function(){el.style.outline=""},2500);
+    setTimeout(function(){if(h==="remove"){$("roster").focus()}else if(h==="key"){var k=$("ghkey");if(k)k.focus()}else if(h==="block"){$("editBlocked").click()}},400)}
+  window.addEventListener("hashchange",function(){if(cfg)jump()});
 
   /* ---------- wiring ---------- */
   function setStu(id,list){cfg.apps[id].students=list.map(tidy).filter(function(n,i,a){return n&&a.map(first).indexOf(first(n))===i})}
