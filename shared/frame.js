@@ -18,8 +18,9 @@
     var hw=document.createElement("style");hw.textContent="html.ec-mode-wait .ec-demo-btn,html.ec-mode-wait .eca-btn,html.ec-mode-wait .ec-back,html.ec-mode-wait .ec-nav,html.ec-mode-wait .ec-pick{display:none!important}";(document.head||document.documentElement).appendChild(hw);
     var sm=document.createElement("script");sm.src="/shared/student-mode.js";(document.head||document.documentElement).appendChild(sm)}
   /* grades go to Control Center (shared/grades.js); every student app gets a required quiz (shared/required-quiz.js) and a Feedback tab (shared/feedback.js) */
+  /* corner-nav.js: small ⌂ Menu (top-left) and ‹ Previous / Next › page buttons (bottom corners) */
   /* live-watch.js: what each student is doing shows on Mr. Echols' Live Class screen (/control/live/) */
-  ["grades.js","required-quiz.js","feedback.js","live-watch.js"].forEach(function(f){if(document.querySelector('script[src*="/shared/'+f+'"]'))return;var g=document.createElement("script");g.src="/shared/"+f;(document.head||document.documentElement).appendChild(g)});
+  ["grades.js","required-quiz.js","feedback.js","live-watch.js","corner-nav.js"].forEach(function(f){if(document.querySelector('script[src*="/shared/'+f+'"]'))return;var g=document.createElement("script");g.src="/shared/"+f;(document.head||document.documentElement).appendChild(g)});
   function a(k,d){return (me&&me.getAttribute(k))||d||""}
   var APP=window.EC_APP_NAME||a("data-app",document.title), SUBJECT=a("data-subject","tool"),
       TAGS=a("data-tags").split("|").map(function(s){return s.trim()}).filter(Boolean),
