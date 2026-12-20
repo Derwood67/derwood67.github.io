@@ -91,9 +91,8 @@ code{font-family:var(--ec-mono);font-size:.92em;background:#eef2f7;padding:1px 5
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
-  var REPO="Derwood67/derwood67.github.io", PATH="classgate.json", BRANCH="main";
   var CODE_HASH="0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b";
-  var KEY_STORE="ec-assign-ghkey", OK_STORE="ec-assign-ok2";
+  
   var APPS=window.EC_STUDENT_APPS||[];
   var SUBJ=[["ela","Reading & Writing","var(--ela)"],["flu","Fluency & Phonics","var(--flu)"],["math","Math","var(--math)"],["sci","Science & Social Studies","var(--sci)"],["rev","Review & Test Prep","var(--rev)"]];
   var cfg=null, saved="", sha=null, open={}, liveStamp=null;
@@ -124,11 +123,7 @@ code{font-family:var(--ec-mono);font-size:.92em;background:#eef2f7;padding:1px 5
     return c}
   function load(){
     $("app").innerHTML='<p class="hint">Loading the current settings…</p>';
-    var key=null;
-    var p=key?fetch("https://api.github.com/repos/"+REPO+"/contents/"+PATH+"?ref="+BRANCH,{headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json"},cache:"no-store"})
-        .then(function(r){if(!r.ok)throw r;return r.json()}).then(function(j){sha=j.sha;return JSON.parse(unb64(j.content))})
-        .catch(function(){sha=null;return fetchSite()})
-      :fetchSite();
+    var p=fetchSite();
     p.then(function(j){cfg=norm(j);saved=JSON.stringify(cfg);draw();jump()})
   }
   var DEMO_NAMES=["Ava","Ben","Carlos","Dana","Eli","Fatima","Grace","Hiro","Imani","Jordan","Kai","Lena"];
@@ -138,7 +133,7 @@ code{font-family:var(--ec-mono);font-size:.92em;background:#eef2f7;padding:1px 5
   /* ---------- draw ---------- */
   function counts(){var o=0,l=0,a=0;APPS.forEach(function(x){var m=cfg.apps[x.id].mode;if(m==="locked")l++;else if(m==="assigned")a++;else o++});return {o:o,l:l,a:a}}
   function draw(){
-    var c=counts(), key=null;
+    var c=counts();
     var h='';
     h+='<section class="sec master'+(cfg.lockAll?' on':'')+'"><div><b>'+(cfg.lockAll?'🔒 Every app is locked':'Apps follow the settings below')+'</b><p class="hint" style="margin:4px 0 0">'+
       (cfg.lockAll?'No student can open any app, even assigned ones. Turn this off to go back to the settings below; they are kept.':'Turn this on to lock every student app at once, for example during a test or at the end of the day.')+'</p></div>'+
@@ -168,13 +163,13 @@ code{font-family:var(--ec-mono);font-size:.92em;background:#eef2f7;padding:1px 5
         '<div class="row"><input class="inp" data-add placeholder="Add a name" style="flex:1 1 180px;max-width:260px"><button class="btn" type="button" data-addbtn>Add</button></div></div>'}
     return h+'</article>'}
 
-  /* ---------- jump to a part of the page from Control Center (#assign, #remove, #block, #key) ---------- */
+  /* ---------- jump to a part of the page from Control Center (#class, #assign, #remove, #block) ---------- */
   function jump(){var h=(location.hash||"").slice(1);if(!h)return;
-    var to={class:"sec-class",assign:"sec-apps",remove:"sec-class",block:"sec-block",key:"sec-key"}[h];var el=to&&$(to);if(!el)return;
-    if(h==="key"){var d=el.querySelector("details");if(d)d.open=true}
+    var to={class:"sec-class",assign:"sec-apps",remove:"sec-class",block:"sec-block"}[h];var el=to&&$(to);if(!el)return;
+
     el.scrollIntoView({block:"start"});el.style.outline="3px solid var(--warn)";el.style.outlineOffset="4px";
     setTimeout(function(){el.style.outline=""},2500);
-    setTimeout(function(){if(h==="remove"){$("roster").focus()}else if(h==="key"){var k=$("ghkey");if(k)k.focus()}else if(h==="block"){$("editBlocked").click()}},400)}
+    setTimeout(function(){if(h==="remove"){$("roster").focus()}else if(h==="block"){$("editBlocked").click()}},400)}
   window.addEventListener("hashchange",function(){if(cfg)jump()});
 
   /* ---------- wiring ---------- */
@@ -196,16 +191,7 @@ code{font-family:var(--ec-mono);font-size:.92em;background:#eef2f7;padding:1px 5
       if(inp){var add=function(){var v=inp.value.split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean);if(!v.length)return;setStu(id,cfg.apps[id].students.concat(v));draw()};
         ab.onclick=add;inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();add()}}}
     });
-    var sk=$("saveKey");if(sk)sk.onclick=testKey;
-    var fg=$("forget");if(fg)fg.onclick=function(){ls(KEY_STORE,null);sha=null;draw();toast("Key removed from this browser.")};
-  }
-  function testKey(){var k=$("ghkey").value.trim();if(!k){$("km").textContent="Paste the key first.";return}
-    $("km").textContent="Checking the key…";
-    fetch("https://api.github.com/repos/"+REPO,{headers:{Authorization:"Bearer "+k,Accept:"application/vnd.github+json"}}).then(function(r){return r.ok?r.json():Promise.reject(r)}).then(function(j){
-      if(!j.permissions||!j.permissions.push){$("km").textContent="That key can see your site but can't save to it. Set Contents to Read and write.";return}
-      ls(KEY_STORE,k);sha=null;draw();toast("Key saved. You can save changes now.")})
-      .catch(function(){$("km").textContent="That key didn't work. Check that you copied all of it and picked derwood67.github.io."})}
-
+      }
   /* ---------- save ---------- */
   function dirty(){return cfg&&JSON.stringify(cfg)!==saved}
   function bar(){var b=$("sbar");if(!b){b=document.createElement("div");b.id="sbar";b.className="bar";document.body.appendChild(b)}
@@ -216,24 +202,7 @@ code{font-family:var(--ec-mono);font-size:.92em;background:#eef2f7;padding:1px 5
   function out(){var o={blocked:cfg.blocked.map(first).filter(Boolean),lockAll:cfg.lockAll,roster:cfg.roster,apps:{},updated:new Date().toISOString()};
     Object.keys(cfg.apps).forEach(function(k){var s=cfg.apps[k];o.apps[k]=s.mode==="assigned"?{mode:"assigned",students:s.students.map(first).filter(Boolean)}:{mode:s.mode}});
     if(cfg.tools)o.tools=cfg.tools;if(cfg.watchUrl)o.watchUrl=cfg.watchUrl;["meetUrl","meetOn","confUrl","confBooked","pause","units","teacherReset"].forEach(function(k){if(cfg[k]!=null)o[k]=cfg[k]});if(cfg.kick){var now=Date.now(),kk={};Object.keys(cfg.kick).forEach(function(n){if(+cfg.kick[n]>now)kk[n]=+cfg.kick[n]});if(Object.keys(kk).length)o.kick=kk}return o}
-  function save(){saved=JSON.stringify(cfg);liveStamp="Demo: in my real class, students would see this within a minute.";bar();toast("Saved (demo only, nothing real changed).");return;
-    var key=null, o=out(), text=JSON.stringify(o,null,2)+"\n";
-    if(!key){var q="Update classgate.json on my GitHub Pages site derwood67.github.io (Lock & Assign settings for my student apps) to exactly this, then push it live:\n\n"+text;
-      window.open("https://claude.ai/new?q="+encodeURIComponent(q),"_blank","noopener");toast("Opened Claude with your settings. Send the message to make them live.");return}
-    $("bt").textContent="Saving…";$("save").disabled=true;
-    var H={Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"};
-    var getSha=sha?Promise.resolve(sha):fetch("https://api.github.com/repos/"+REPO+"/contents/"+PATH+"?ref="+BRANCH,{headers:H,cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).then(function(j){return j.sha||null});
-    getSha.then(function(s){var body={message:"Lock & Assign: update student app access",content:b64(text),branch:BRANCH};if(s)body.sha=s;
-      return fetch("https://api.github.com/repos/"+REPO+"/contents/"+PATH,{method:"PUT",headers:H,body:JSON.stringify(body)})})
-    .then(function(r){if(r.status===409||r.status===422){sha=null;throw new Error("conflict")}if(r.status===401||r.status===403)throw new Error("key");if(!r.ok)throw new Error("other");return r.json()})
-    .then(function(j){sha=j.content&&j.content.sha;saved=JSON.stringify(cfg);liveStamp="Going live…";bar();waitLive(o.updated)})
-    .catch(function(e){var m=e.message==="key"?"GitHub turned the key down. It may have expired; make a new one below.":e.message==="conflict"?"The settings changed somewhere else. Press Save again.":"Couldn't save. Check the internet connection and try again.";
-      $("bt").innerHTML='<span style="color:#ffb4ab">'+esc(m)+'</span>';var s=$("save");if(s)s.disabled=false})}
-  /* GitHub Pages takes about a minute to publish; watch for the new settings on the live site. */
-  function waitLive(stamp){var tries=0;(function poll(){tries++;
-    fetch("/"+PATH+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).then(function(j){
-      if(j.updated===stamp){liveStamp="Live on students' Chromebooks now.";bar();toast("Live now.");return}
-      if(tries<40)setTimeout(poll,6000);else{liveStamp="Saved. GitHub is still publishing; it should be live in a few minutes.";bar()}}).catch(function(){if(tries<40)setTimeout(poll,6000)})})()}
+  function save(){saved=JSON.stringify(cfg);liveStamp="Demo: in my real class, students would see this within a minute.";bar();toast("Saved (demo only, nothing real changed).");return;}
   
 
   load();
