@@ -279,19 +279,25 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
       </div>
     </div></section>
     <section style="padding-top:0"><div class="wrap two">
-      <div class="panel"><h3 style="margin-bottom:16px">Experience</h3><ul>
-        <li><b>Elementary School Teacher</b> — Durham Public Schools (Morehead Montessori Elementary), Durham, NC · Aug 2026–present</li>
-        <li><b>Elementary School Teacher</b> — Wake County Public Schools (Smith Magnet &amp; Baccalaureate Elementary), Raleigh, NC · Nov 2024–Jun 2025</li>
-        <li><b>Graduate Research Assistant</b> — University of North Carolina at Greensboro, Greensboro, NC · Aug 2021–Jun 2022</li>
-        <li><b>Member Services Supervisor</b> — Thrive Market, Los Angeles, CA · Apr 2016–Mar 2017</li>
-        <li><b>English and British Literature, Key Stages 6–11</b> — Challney High School for Boys, Luton, England · Aug 2008–Dec 2009</li>
-        <li><b>Teacher and Reading Coach, Grades 7–12</b> — Jan Mann Alternative High School for Girls, Miami, FL · Feb 2008–Jun 2008</li>
-        <li><b>9th Grade ELA Teacher</b> — Orange County Public Schools (Colonial 9th Grade Center), Orlando, FL · Sep 2007–Dec 2007</li></ul></div>
-      <div class="panel"><h3 style="margin-bottom:16px">Education &amp; certification</h3><ul>
-        <li>MAT, Elementary Education — North Carolina A&amp;T State University</li>
-        <li>BA, English &amp; Comparative Literature (Classical Latin and French) — The City College of New York</li>
-        <li>LETRS: Language Essentials for Teachers of Reading and Spelling</li>
-        <li>North Carolina Professional Educator’s License — Elementary Education</li></ul></div>
+      <div class="panel"><h3 style="margin-bottom:16px">Experience</h3><ul class="cv">
+        <li><b>Elementary School Teacher</b> — Durham Public Schools (Morehead Montessori Elementary), Durham, NC · Aug 2026–Present<ul class="sub"><li>Built 30+ web-based learning tools with AI assistance, plus a live dashboard that tracks progress and sends scores to Google Sheets automatically</li><li>Designed 6-week small-group coaching plans that raised reading scores from 49 to as high as 150; every student met or beat their target, including all multilingual learners</li><li>Moved 78% of students (18 of 23) to near mastery or mastery of grade-level standards</li><li>Kept careful, rule-based records for individualized service plans (IEPs and 504 plans)</li></ul></li>
+        <li><b>Elementary School Teacher</b> — Wake County Public Schools (Smith Magnet &amp; Baccalaureate Elementary), Raleigh, NC · Nov 2024–Jun 2025<ul class="sub"><li>Taught 5th grade to NCDPI standards and prepared students for the EOG</li><li>Co-planned lessons and common assessments with grade-level colleagues in a weekly team meeting</li></ul></li>
+        <li><b>Graduate Research Assistant</b> — University of North Carolina at Greensboro, Greensboro, NC · Aug 2021–Jun 2022<ul class="sub"><li>Conducted qualitative research on social justice and diversity in education</li><li>Helped two professors create and update course syllabi</li></ul></li>
+        <li><b>Member Services Supervisor</b> — Thrive Market, Los Angeles, CA · Apr 2016–Mar 2017<ul class="sub"><li>Supervised 22 direct reports across two shifts and ran the full late shift of about 90 customer service reps</li><li>Coached 17 new hires after onboarding and held weekly one-on-one KPI reviews</li><li>Monitored call quality in Zendesk and managed customer accounts in Salesforce</li><li>Recognized for walking older customers through the website and app step by step and placing orders with or for them</li></ul></li>
+        <li><b>Earlier teaching</b><ul class="sub"><li>English and British Literature, Years 6–11 — Challney High School for Boys, Luton, England · Aug 2008–Dec 2009 · prepared students for GCSE exams</li><li>Teacher and Reading Coach, Grades 7–12 — Jan Mann Alternative High School for Girls, Miami, FL · Feb–Jun 2008 · reading credit recovery; 3 students graduated</li><li>9th Grade ELA Teacher — Orange County Public Schools (Colonial 9th Grade Center), Orlando, FL · Sep–Dec 2007</li></ul></li></ul></div>
+      <div class="panel"><h3 style="margin-bottom:16px">Education &amp; certifications</h3><ul class="cv">
+        <li><b>PhD Coursework, Educational Leadership &amp; Cultural Foundations</b> — University of North Carolina at Greensboro, Greensboro, NC · Aug 2021–Jun 2022</li>
+        <li><b>Master of Arts in Teaching, Elementary Education</b> — North Carolina A&amp;T State University, Greensboro, NC · Jan 2019–Dec 2020</li>
+        <li><b>Bachelor of Arts, English and Comparative Literature</b> — The City College of New York, CUNY, New York, NY · Sep 2002–Jun 2006<ul class="sub"><li>Studied Classical Latin and French</li></ul></li></ul>
+        <h4 style="margin:18px 0 8px">Certifications</h4><ul>
+        <li>LETRS (Language Essentials for Teachers of Reading &amp; Spelling)</li>
+        <li>North Carolina Professional Educator’s License — Elementary Education</li></ul>
+        <h4 style="margin:18px 0 8px">Honors</h4><ul>
+        <li>Irani Summerfield Fellow</li>
+        <li>Mellon Mays Fellow</li>
+        <li>Julius &amp; Betty Isaacs Scholar</li>
+        <li>Chi Alpha Epsilon National Honor Society</li>
+        <li>Golden Key International Honor Society</li></ul></div>
     </div></section>
     <section style="padding-top:0"><div class="wrap two">
       <div class="panel"><h3 style="margin-bottom:16px">What I bring</h3><ul>
