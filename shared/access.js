@@ -21,7 +21,7 @@
 (function(){
   if(window.ECAccess)return;
   var KEY="ec-access", rawGet=Storage.prototype.getItem, rawSet=Storage.prototype.setItem;
-  var DEF={read:false,rate:0.9,voice:"",caps:false,alerts:false,talk:false,font:false,space:false,big:false,ruler:false,tint:""};
+  var DEF={read:false,rate:0.9,voice:"",caps:false,alerts:false,talk:false,font:false,space:false,big:false,ruler:false,tint:"",es:false};
   var S=load();
   function load(){var o={};try{o=JSON.parse(rawGet.call(localStorage,KEY))||{}}catch(e){}var s={};for(var k in DEF)s[k]=(k in o)?o[k]:DEF[k];return s}
   function save(){try{rawSet.call(localStorage,KEY,JSON.stringify(S))}catch(e){}}
@@ -34,6 +34,7 @@
       if(w==="captions"||w==="caps")S.caps=true;else if(w==="alerts"||w==="flash")S.alerts=true;
       else if(w==="read"||w==="voice")S.read=true;else if(w==="talk"||w==="dictate"||w==="stt"||w==="speech")S.talk=true;else if(w==="font")S.font=true;else if(w==="space")S.space=true;
       else if(w==="big"||w==="bigger")S.big=true;else if(w==="ruler")S.ruler=true;
+      else if(w==="es"||w==="spanish"||w==="espanol"||w==="español")S.es=true;
       else if(/^tint-/.test(w))S.tint=w.slice(5)})
     save()}
   var LINK=/[?&]access=([^&#]*)/.exec(location.search);
@@ -148,7 +149,8 @@
       if(i>=parts.length){if(reading)reading.classList.remove("eca-reading");reading=null;if(HL)try{CSS.highlights.delete("eca-word")}catch(e){}
         setPlay(!!pageQueue);done&&done();return}
       var p=parts[i++];if(!p.t.trim())return next();
-      var u=new SpeechSynthesisUtterance(p.t);u._ecaSelf=true;if(v){u.voice=v;u.lang=v.lang}else u.lang="en-US";u.rate=+S.rate||0.9;
+      var u=new SpeechSynthesisUtterance(p.t);u._ecaSelf=true;var pv=v;if(window.ECSpanish&&ECSpanish.isEs(p.t)){pv=ECSpanish.voice();if(!pv)u.lang="es-US"}
+      if(pv){u.voice=pv;u.lang=pv.lang}else if(!u.lang)u.lang="en-US";u.rate=+S.rate||0.9;
       var fin=false,go=function(){if(fin)return;fin=true;clearTimeout(tm);next()};
       u.onend=go;u.onerror=go;var tm=setTimeout(go,p.t.split(/\s+/).length*900/(+S.rate||0.9)+5000);
       u.onboundary=function(e){if(!HL||!map||e.name&&e.name!=="word")return;var at=p.at+e.charIndex,len=e.charLength||((/^\S+/.exec(text.slice(at))||[""])[0].length);
@@ -298,6 +300,9 @@
     if(!S.ruler&&ruler){ruler.remove();ruler=null}
     if(!S.read){stopReading();if(chip)chip.classList.remove("on")}
     if(!S.caps&&capBox)capBox.classList.remove("on");
+    /* Español (teacher-assigned): shared/spanish.js shows the app in Spanish */
+    if(S.es){if(window.ECSpanish)ECSpanish.set(true);else if(!document.querySelector('script[src*="/shared/spanish.js"]')){var es=document.createElement("script");es.src="/shared/spanish.js";es.onload=function(){if(S.es&&window.ECSpanish)ECSpanish.set(true)};document.head.appendChild(es)}}
+    else if(window.ECSpanish)ECSpanish.set(false);
     if(S.talk&&document.body&&!demoOn()&&!document.querySelector("[data-eca-own-mic]"))micEl().classList.remove("off");else{if(listening)stopTalk();if(micBtn)micBtn.classList.add("off")}
     var btn=document.querySelector(".eca-btn");if(btn){var n=["read","talk","caps","alerts","font","space","big","ruler"].filter(function(k){return S[k]}).length+(S.tint?1:0);
       btn.classList.toggle("eca-has",n>0);var c=btn.querySelector(".eca-n");if(c)c.textContent=n?String(n):""}
