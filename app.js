@@ -157,12 +157,12 @@ const views = {
     return `<section class="hero"><div class="wrap">
       <p class="eyebrow">Core subjects educator · Curriculum development · Instructional design</p>
       <h1>Darren D. Echols designs learning and tools for <em>educators and students</em>.</h1>
-      <p class="lede" style="max-width:none">Choose a portfolio to see the work for that grade band, or go straight to the teacher tools.</p>
+      <p class="lede" style="max-width:none">Choose a portfolio to see the work for that grade band, or go straight to Teacher Tools.</p>
       <div class="cases picks">
         ${card("K-2","var(--gold)","var(--ink)",["Phonics aligned to your state and district K–2 standards","One-minute phonics sprints","Puente, a bilingual English and Spanish helper"])}
         ${card("3-5","var(--teal)","#fff",["Reading passages, questions and intervention data","30+ classroom apps for ELA, math and science","Novel studies built from one reusable template"])}
         ${card("6-12","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency, comprehension and English learners","Slide-by-slide course storyboards"])}
-        ${face("#/3-5/case/tools","Teacher tools","Teacher tools","See the teacher tools","⚙","var(--plum)","#fff",["Eight tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
+        ${face("#/3-5/case/tools","Teacher Tools","Teacher Tools","See the Teacher Tools","⚙","var(--plum)","#fff",["Eight tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
       </div>
     </div></section>`;
   },
@@ -274,7 +274,7 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
       <div class="prose">
         <p class="lede" style="margin-top:0">I teach a combined 4th/5th grade class at Morehead Montessori Elementary in Durham, North Carolina, where I plan and teach ELA across two grade levels and lead reading intervention groups. Earlier in my career I taught English in Florida and in England, where I prepared students for their GCSE exams.</p>
         <p>I write and edit practice passages and question sets for district CDAs, the MOY benchmark and the EOG, co-plan common assessments in our weekly PLC, and work with our MTSS, ESL and multilingual teachers on student supports. When my classroom needed tools that didn’t exist, I started building them — and found I love designing learning as much as delivering it.</p>
-        <p>That work grew into 20+ apps students use daily through Google Classroom, a reusable novel-study system and a set of teacher tools. Using what my Grade 4 and 5 data shows about the skills students carry forward, I also designed a 36-course ELA library for Grades 6–12.</p>
+        <p>That work grew into 20+ apps students use daily through Google Classroom, a reusable novel-study system and Teacher Tools. Using what my Grade 4 and 5 data shows about the skills students carry forward, I also designed a 36-course ELA library for Grades 6–12.</p>
         <p>I build with HTML, CSS and JavaScript, with Claude as a coding partner. I decide what to teach and how, write the content, and test every activity in my own classroom.</p>
       </div>
     </div></section>
