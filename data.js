@@ -1,6 +1,7 @@
 // Edit contact details here.
 const CONTACT = {
   linkedin: "https://www.linkedin.com/in/darrendechols",
+  email: "darrenechols1@gmail.com",
 };
 
 const B = "https://derwood67.github.io/";
@@ -326,9 +327,9 @@ const CASES = [
     payoff: "Students who are deaf or hard of hearing, have low vision or dyslexia, or are learning English use the same apps as everyone else.",
     eyebrow: "Case study 07 · Accessibility",
     title: "Built for every learner: English and Spanish, hearing, vision and dyslexia supports",
-    summary: "One set of reading and listening tools that follows each student into more than 70 classroom apps, so supports are switched on once and work everywhere.",
+    summary: "One set of reading and listening tools that follows each student into more than 60 classroom apps, so supports are switched on once and work everywhere.",
     chips: ["Grades K–12", "Deaf and hard of hearing", "Low vision", "Dyslexia", "English and Spanish"],
-    facts: [["Role","Designer and builder"],["Learners","Students with IEPs and 504 plans, English learners"],["Reach","More than 70 classroom apps"],["Format","Shared tools built into every app"]],
+    facts: [["Role","Designer and builder"],["Learners","Students with IEPs and 504 plans, English learners"],["Reach","More than 60 classroom apps"],["Format","Shared tools built into every app"]],
     links: [["Try Puente in English and Spanish", B + "puente/"], ["Try Active & Passive Voice", B + "active-passive-voice/"]],
     problem: "My class includes students with IEPs and 504 plans, students who are deaf or hard of hearing, students with dyslexia or low vision, and English learners. Too often an app works for most of the class while the rest wait for help, so I made every app work for every student from the start.",
     learnHead: "What each student gets",
@@ -433,7 +434,7 @@ const BANDS = {
     eyebrow: "Grades 3–5 portfolio · ELA, math and science",
     h1: "I design learning that <em>teachers trust</em> and students enjoy.",
     lede: "I’m Darren D. Echols, a Grade 4 and 5 teacher. I write standards-aligned reading passages and questions, build the apps my class uses every day, and track what students learn.",
-    stats: [["4 and 5","the grades I teach, write for and track data in"],["30+","learning apps students use through Google Classroom"],["3","complete novel studies from one reusable builder"],["6","original writing samples, free to read"]],
+    stats: [["4 and 5","the grades I teach, write for and track data in"],["60+","learning apps students use through Google Classroom"],["3","complete novel studies from one reusable builder"],["6","original writing samples, free to read"]],
   },
   "6-12": {
     label: "Grades 6–12",
