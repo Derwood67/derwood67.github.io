@@ -106,6 +106,27 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
 <script>try{ECDemoNames.wrapAdmin(window.GateAdmin)}catch(e){}</script>
 </head>
 <body>
+<!-- Teacher code screen: nothing on this page (class list, names, grades) shows until the code is entered -->
+<style>html.ccgate main,html.ccgate .savebar{display:none!important}
+#ccgate{max-width:380px;margin:12vh auto;padding:24px;background:#fff;border:1px solid #dde3ea;border-radius:18px;font-family:var(--ec-body,system-ui);text-align:center}
+#ccgate h1{margin:0 0 6px;font:800 26px/1.2 var(--ec-display,system-ui)}#ccgate p{color:#55627a;margin:0 0 14px}
+#ccgate input{font:inherit;font-size:20px;padding:10px 12px;border:2px solid #dde3ea;border-radius:12px;width:100%;box-sizing:border-box;text-align:center}
+#ccgate button{margin-top:12px;font:700 16px/1 var(--ec-body,system-ui);background:#14213a;color:#fff;border:0;border-radius:12px;padding:12px 18px;min-height:46px;width:100%;cursor:pointer}
+#ccgate .m{min-height:1.4em;color:#b3261e;margin:10px 0 0}</style>
+<script>
+(function(){var GA=window.GateAdmin;if(!GA||GA.teacher())return;
+  document.documentElement.classList.add("ccgate");
+  document.addEventListener("DOMContentLoaded",function(){
+    var f=document.createElement("form");f.id="ccgate";
+    f.innerHTML='<h1>Control Center</h1><p>For Mr. Echols only. Type the teacher code.</p><input id="cccode" type="password" inputmode="numeric" autocomplete="off" aria-label="Teacher code"><button type="submit">Open</button><p class="m" id="ccm" aria-live="polite"></p>';
+    var mn=document.querySelector("main");mn.parentNode.insertBefore(f,mn);document.getElementById("cccode").focus();
+    f.onsubmit=function(e){e.preventDefault();GA.checkCode(document.getElementById("cccode").value).then(function(r){
+      if(r==="ok"){location.reload();return}
+      document.getElementById("cccode").value="";
+      document.getElementById("ccm").textContent=r==="wait"?"Too many tries. Wait 10 minutes, then try again.":"That code is not right."})};
+  });
+})();
+</script>
 <main>
   <h1>Control Center</h1>
   <p class="lead">Your one place for every classroom app: open it, copy the link for Google Classroom, see a teacher dashboard, ask Claude for an update, and lock, open or assign it to students. Tap the ☆ to pin the apps you use most.</p>
