@@ -51,6 +51,9 @@ function sampleCard([tag,t,d,u]){
            : `<div class="item">${inner}<span class="go">Sample available on request</span></div>`;
 }
 
+/* v.link = ["words", url]: those words in the video's title and description become a link */
+function linkWords(s,v){s=esc(s);if(!v.link)return s;const w=esc(v.link[0]);
+  return s.split(w).join(`<a href="${esc(v.link[1])}" target="_blank" rel="noopener">${w}</a>`)}
 function videoCard(v){
   return `<figure class="video-card">
     <video controls preload="metadata" playsinline poster="${esc(v.poster)}" aria-label="${esc(v.title)}">
@@ -58,7 +61,7 @@ function videoCard(v){
       ${v.captions?`<track kind="captions" src="${esc(v.captions)}" srclang="en" label="English">`:""}
       <a href="${esc(v.src)}">Download the video</a>
     </video>
-    <figcaption><h4>${esc(v.title)}</h4><p>${esc(v.desc)}</p>
+    <figcaption><h4>${linkWords(v.title,v)}</h4><p>${linkWords(v.desc,v)}</p>
       ${v.chips?`<div class="case-meta">${v.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}
 </figcaption>
   </figure>`;
