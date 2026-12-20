@@ -288,8 +288,7 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
       <div class="panel"><h3 style="margin-bottom:16px">Education &amp; certification</h3><ul>
         <li>MAT, Elementary Education — North Carolina A&amp;T State University</li>
         <li>BA, English &amp; Comparative Literature (Classical Latin and French) — The City College of New York</li>
-        <li>AIG Certification Program — Duke University · in progress</li>
-        <li>LETRS: Language Essentials for Teachers of Reading and Spelling · in progress</li>
+        <li>LETRS: Language Essentials for Teachers of Reading and Spelling</li>
         <li>North Carolina Professional Educator’s License — Elementary Education</li></ul></div>
     </div></section>
     <section style="padding-top:0"><div class="wrap two">
