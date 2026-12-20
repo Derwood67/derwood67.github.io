@@ -85,7 +85,7 @@ const views = {
     const card=(k,bg,fg,items)=>face(`#/${k}/`,"Portfolio",BANDS[k].label,`See the ${BANDS[k].label} work`,k.replace("-","–"),bg,fg,items);
     return `<section class="hero"><div class="wrap">
       <p class="eyebrow">ELA educator · Curriculum development · Instructional design</p>
-      <h1>Darren D. Echols designs learning for <em>Grades K–12</em> and tools for their teachers.</h1>
+      <h1>Darren D. Echols designs learning and tools for <em>educators and students</em>.</h1>
       <p class="lede" style="max-width:none">Choose a portfolio to see the work for that grade band, or go straight to the teacher tools.</p>
       <div class="cases picks">
         ${card("K-2","var(--gold)","var(--ink)",["Phonics aligned to your state and district K–2 standards","One-minute phonics sprints","Puente, a bilingual English and Spanish helper"])}
