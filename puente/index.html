@@ -337,10 +337,10 @@ a{color:var(--accent)}
 <header>
   <div class="wrap">
     <div class="top">
-      <div class="brand">Puente <small>Math &amp; phonics for English learners · Grades 2–5</small></div>
+      <div class="brand">Puente <small>Math, phonics &amp; translation for English learners · Grades K–12</small></div>
       <div class="settings">
         <label for="grade">Grade
-          <select id="grade"><option value="2">2nd</option><option value="3" selected>3rd</option><option value="4">4th</option><option value="5">5th</option></select>
+          <select id="grade"><option value="K">K</option><option value="1">1st</option><option value="2">2nd</option><option value="3" selected>3rd</option><option value="4">4th</option><option value="5">5th</option><option value="6-8">6th–8th</option><option value="9-12">9th–12th</option></select>
         </label>
         <label for="order">Show first
           <select id="order"><option value="es">Español</option><option value="en">English</option></select>
@@ -581,18 +581,23 @@ const savedTab=store.get("tab","math");const tb=$(`nav button[data-tab="${savedT
 
 /* ---------- MATH ---------- */
 const STD={
+  K:"<b>NC.K.OA.5</b> Fluently add and subtract within 5. Problems stay within 5 at this grade.",
+  1:"<b>NC.1.OA.6</b> Add and subtract within 20, with fluency within 10. Addition and subtraction stay within 10 at this grade.",
   2:"<b>NC.2.OA.2</b> Add and subtract within 20 fluently. Use beside Eureka Math² fluency work.",
   3:"<b>NC.3.OA.7</b> Multiply and divide within 100. <b>NC.3.OA.1–2</b> groups and sharing. Use beside Eureka Math².",
   4:"Fact fluency for <b>NC.4.NBT.5–6</b> (multi-digit × and ÷ by one digit). Reteach the one-digit facts first.",
-  5:"Fact fluency for <b>NC.5.NBT.5–6</b> (multi-digit × and ÷). Reteach the one-digit facts first."
+  5:"Fact fluency for <b>NC.5.NBT.5–6</b> (multi-digit × and ÷). Reteach the one-digit facts first.",
+  "6-8":"Newcomer support: fact review behind <b>NC.6.NS.2–3</b> (multi-digit division and decimals). Use Translate below for word problems and directions.",
+  "9-12":"Newcomer support for students arriving with gaps: fact review behind NC Math 1, plus Translate below for directions, word problems and notes home."
 };
 const SYM={add:"+",sub:"−",mul:"×",div:"÷"};
 let op="add",A=3,B=4;
 function rnd(lo,hi){return lo+Math.floor(Math.random()*(hi-lo+1))}
 function answer(){return op==="add"?A+B:op==="sub"?A-B:op==="mul"?A*B:A/B}
 function newProblem(){
-  if(op==="add"){A=rnd(1,9);B=rnd(1,9)}
-  else if(op==="sub"){A=rnd(2,9);B=rnd(1,A)}
+  const g=$("#grade").value;
+  if(op==="add"){if(g==="K"){A=rnd(1,4);B=rnd(1,5-A)}else if(g==="1"){A=rnd(1,9);B=rnd(1,10-A)}else{A=rnd(1,9);B=rnd(1,9)}}
+  else if(op==="sub"){A=rnd(2,g==="K"?5:9);B=rnd(1,A)}
   else if(op==="mul"){A=rnd(2,9);B=rnd(2,9)}
   else{B=rnd(2,9);const q=rnd(1,9);A=B*q}
   renderMath();
@@ -827,7 +832,7 @@ renderSaved();renderPreset();
 
 /* ---------- settings ---------- */
 ["grade","order","rate"].forEach(id=>{const v=store.get("set-"+id,null);if(v)$("#"+id).value=v;
-  $("#"+id).addEventListener("change",()=>{store.set("set-"+id,$("#"+id).value);renderMath();renderLetter();renderCvc();renderPreset();renderSaved()})});
+  $("#"+id).addEventListener("change",()=>{store.set("set-"+id,$("#"+id).value);if(id==="grade")newProblem();renderMath();renderLetter();renderCvc();renderPreset();renderSaved()})});
 if(!("speechSynthesis" in window)){const n=$("#micNote");n.hidden=false;n.textContent="This browser can't read text aloud. Try Chrome or Edge."}
 setOp("add");
 })();

@@ -265,6 +265,107 @@ const CASES = [
       },
     ],
   },
+  {
+    id: "puente",
+    payoff: "English learners and their families get the same lesson in a language they understand.",
+    eyebrow: "Case study 01 · Multilingual learners",
+    title: "Puente: a bilingual English and Spanish helper for every grade",
+    summary: "One app that helps English learners from kindergarten to high school with letter sounds, word reading, math facts and everyday classroom language, in English and Spanish side by side.",
+    chips: ["Grades K–12", "English and Spanish", "Phonics · Math facts · Translation", "Read-aloud voice"],
+    facts: [["Role","Designer and builder"],["Learners","English learners, Grades K–12, and their families"],["Standards","NC.K.RF.3 · NC.1.RF.2–3 · NC.K.OA.5 through NC.5.NBT.5–6"],["Format","Web app for Chromebooks and phones"]],
+    links: [["Try Puente", B + "puente/"]],
+    problem: "English learners arrive in every grade, from kindergarten to high school, and many need help with the same foundations: letter sounds, reading short words, basic math facts and the everyday language of the classroom. Most practice tools assume a student already reads English, and teachers often lack a quick way to explain a step or send a note home in Spanish. I wanted one tool a teacher could open in seconds for any newcomer, whatever their grade.",
+    learnHead: "What students walk away with",
+    learn: [
+      "They hear each letter sound, say it back, and get a quick check from the teacher.",
+      "They blend consonant–vowel–consonant words sound by sound, then read the whole word.",
+      "They solve a math fact and hear how to solve it, step by step, in Spanish and English.",
+      "They understand directions and word problems because the teacher can translate and play them aloud.",
+    ],
+    decisions: [
+      ["Two languages on every screen","Spanish and English appear together, and the teacher chooses which shows first, so students lean on their strongest language while they build English."],
+      ["Fit the grade, keep the foundations","A grade picker from K to 12 sets the math range and the matching NC standard. Kindergarten facts stay within 5, first grade within 10, and older newcomers get fact review tied to their grade's work."],
+      ["Let them hear it, slowly","Every problem, sound and step can be read aloud, with a slow voice for new learners."],
+      ["Built for teachers, too","A translate box turns directions, word problems or notes home into Spanish and plays them aloud, and favorite phrases can be saved for daily use."],
+    ],
+    results: [],
+  },
+  {
+    id: "canyon",
+    payoff: "Students read, spell and solve together because the team can't move until everyone does their part.",
+    eyebrow: "Case study 05 · Game-based learning",
+    title: "Canyon to Reef Expedition: a live team game for reading, spelling, math and science",
+    summary: "Teams of three crack coded messages to escape a Grand Canyon maze and reach the Great Barrier Reef, rotating roles so every student reads, directs and spells.",
+    chips: ["Grades 4 and 5", "Teams of three", "Spelling · Math · Science", "Teacher dashboard"],
+    facts: [["Role","Designer and builder"],["Learners","Combined 4th/5th grade class"],["Standards","Grade 4 and 5 spelling, math, and NC science (Quarters 1–2)"],["Format","Live class game on Chromebooks, run from a teacher dashboard"]],
+    links: [["Try Canyon to Reef", B + "canyon-reef/"]],
+    problem: "Review days tend to reward the fastest student while others watch. I wanted a game where nobody could sit out: reading carefully, spelling correctly and solving problems would each be needed for the team to move forward, and the teacher could shape the content and pace while the game ran.",
+    learnHead: "What students practice",
+    learn: [
+      "Reading carefully: messages are written backwards or up and down, so the Reader has to slow down and decode.",
+      "Giving and following directions: the Navigator turns the message into moves through the maze.",
+      "Spelling: every message hides one misspelled word, and the Speller has to fix it.",
+      "Math and science review: a wrong spelling drops the team into a pit, and they climb out by solving 7 math problems, then science questions.",
+    ],
+    decisions: [
+      ["Roles that rotate","Reader, Navigator and Speller switch after every stone, so each student practices every skill and has to talk with the team."],
+      ["The teacher is in control","From the dashboard the teacher picks spelling words by grade, maze size, timer, number of stones, how messages are written, the math topics and the science units, and can change them mid-game."],
+      ["Keep everyone in the game","A progress board appears every few minutes, and teams keep their place and their cracked stones, so falling behind doesn't mean starting over."],
+      ["Support for every reader","Directions and rules can be read aloud, the teacher controls the voice, and playing alone is locked until the teacher allows it."],
+    ],
+    results: [],
+  },
+  {
+    id: "fractionsummit",
+    payoff: "Students climb only when they show they understand, not when the timer runs out.",
+    eyebrow: "Case study 06 · Math mastery",
+    title: "Fraction Summit: mastery-based practice for equivalent fractions",
+    summary: "Students climb a mountain in 15-step sections, and each section ends with a 10-question quiz they must pass to keep going. Two students can race each other from their own Chromebooks.",
+    chips: ["Grades 4 and 5", "NC.4.NF.1 · NC.5.NF.1", "Mastery gates", "Head-to-head play"],
+    facts: [["Role","Designer and builder"],["Learners","Combined 4th/5th grade class"],["Standards","NC.4.NF.1 and NC.5.NF.1"],["Format","Web app for Chromebooks with a teacher dashboard"]],
+    links: [["Try Fraction Summit", B + "fraction-summit/"]],
+    problem: "Equivalent fractions are the base for comparing, adding and subtracting fractions in Grades 4 and 5, and the same mistake shows up again and again: students add the same number to the top and bottom and think the fraction stays the same. Worksheets let students finish without fixing that idea. I wanted practice that would catch the mistake, explain it, and not let students move on until they had it.",
+    learnHead: "What students learn",
+    learn: [
+      "Multiplying or dividing the top and bottom by the same number keeps a fraction equal; adding to both does not.",
+      "Using bar models to check whether two fractions cover the same amount.",
+      "Comparing fractions to 0, ½ and 1 to estimate before solving.",
+      "Renaming fractions with a common denominator, including tenths as hundredths.",
+    ],
+    decisions: [
+      ["Mastery gates","Each 15-step section ends with a 10-question quiz. Students must pass to climb, and a retry brings fresh questions, so they can't memorize answers."],
+      ["Feedback that names the mistake","Wrong answers explain why, for example that adding to the top and bottom changes the amount, and point to a picture or a simpler step."],
+      ["Friendly competition","Two students can race from their own Chromebooks, which keeps practice going longer."],
+      ["Built to be read easily","The app uses Atkinson Hyperlegible, a font designed for readers with low vision, and only students on the class list can sign in."],
+    ],
+    results: [],
+  },
+  {
+    id: "access",
+    payoff: "Students who are deaf or hard of hearing, have low vision or dyslexia, or are learning English use the same apps as everyone else.",
+    eyebrow: "Case study 07 · Accessibility",
+    title: "Built for every learner: English and Spanish, hearing, vision and dyslexia supports",
+    summary: "One set of reading and listening tools that follows each student into more than 70 of my classroom apps, so a student's supports are switched on once and work everywhere.",
+    chips: ["Grades K–12", "Deaf and hard of hearing", "Low vision", "Dyslexia", "English and Spanish"],
+    facts: [["Role","Designer and builder"],["Learners","Students with IEPs and 504 plans, English learners"],["Reach","More than 70 classroom apps"],["Format","Shared tools built into every app"]],
+    links: [["Try Puente in English and Spanish", B + "puente/"], ["Try Active & Passive Voice", B + "active-passive-voice/"]],
+    problem: "My class includes students with IEPs and 504 plans, students who are deaf or hard of hearing, students with dyslexia or low vision, and English learners whose first language is Spanish. Too often an app works for most of the class and the rest get a printout or wait for help. Setting up supports app by app also wasted class time. I wanted every app to work for every student from the start, with each student's supports set once and carried everywhere.",
+    learnHead: "What each student gets",
+    learn: [
+      "Deaf or hard of hearing: captions show anything an app says out loud, and the screen edge flashes with a “sound” tag whenever the app plays a sound. Video lessons include captions and transcripts.",
+      "Low vision: bigger text, a highly readable font (Atkinson Hyperlegible) in many apps, read-aloud for any text on the page, and on-screen updates announced to screen readers.",
+      "Dyslexia: an easy-read font, extra space between letters, words and lines, a reading ruler that follows the pointer, a colored overlay, and words that light up as they're read aloud.",
+      "English and Spanish: Puente and several other apps give directions, steps and read-aloud in both languages, and teachers can translate a direction or note home and play it aloud.",
+      "Every student: talk to type, so they can say an answer or dictate their writing instead of typing it.",
+    ],
+    decisions: [
+      ["Build it once, use it everywhere","The tools live in one shared file that every app loads, so a fix or new feature reaches every app at the same time."],
+      ["Supports follow the student","Settings stay on the student's Chromebook and carry into every app. The teacher can switch on the right tools with one link, for example captions and sound alerts for a student who is deaf."],
+      ["The teacher decides","The teacher assigns each student's reading tools and unlocks languages beyond English, so supports match IEPs and 504 plans and nothing gets switched off by accident."],
+      ["Help without giving answers away","Read-aloud and captions can hide a word the student is supposed to spell, so the supports never give the answer away."],
+    ],
+    results: [],
+  },
 ];
 
 // Gallery: featured apps (true) show first; "All apps" shows every app.
@@ -298,7 +399,7 @@ const GALLERY = [
   ["Literacy","Minute Word Sprint","One-minute word-reading practice.","minute-word-sprint/"],
   ["Literacy","Spelling Studio","Grades 3–12 spelling with sentence writing; made-up words are rejected.","spelling/"],
   ["Literacy","Word Wise Bingo","Whole-class vocabulary bingo.","word-wise-bingo/"],
-  ["Literacy","Puente Learning Studio","A bilingual helper for letter sounds, words and math facts.","puente/"],
+  ["Literacy","Puente Learning Studio","A bilingual English and Spanish helper for letter sounds, words, math facts and classroom translation, Grades K–12.","puente/"],
   ["Writing","Story Trail","Stories, poems and articles with questions on theme and point of view.","story-trail/"],
   ["Writing","Note-Taking Lab","Teaches note-taking as finding the few words that matter.","note-taking-lab/"],
   ["Math","Fraction Hacktion","A fast-paced fraction practice game.","fraction-hacktion/"],
@@ -331,11 +432,11 @@ const WRITING = [
 const RESULTS = [];
 
 // Two portfolios. Each grade band picks its own case studies, apps and samples.
-const SIXTWELVE_APPS = ["science-showdown/","fluency-studio/","comprehension-studio/","english-learner-studio/","active-passive-voice/","active-passive-voice/course/","spelling/"];
+const SIXTWELVE_APPS = ["puente/","science-showdown/","fluency-studio/","comprehension-studio/","english-learner-studio/","active-passive-voice/","active-passive-voice/course/","spelling/"];
 const BANDS = {
   "K-2": {
     label: "Grades K–2",
-    cases: [],
+    cases: ["puente","access"],
     // NC standards (NCDPI) each app practices at Grades K–2
     gallery: [["puente/","NC.K.RF.3 · NC.1.RF.2 · NC.1.RF.3 · NC.2.OA.2"],["phonics-sprint/","NC.K.RF.3a · NC.1.RF.3"],["phonics-voice/","NC.K.RF.3a · NC.1.RF.3"]]
       .map(([p,std]) => ({...GALLERY.find(g => g.url === B + p), featured:true, std})),
@@ -347,8 +448,8 @@ const BANDS = {
   },
   "3-5": {
     label: "Grades 3–5",
-    cases: ["reading45","novel","math","science"],
-    gallery: GALLERY.filter(g => g.url === B + "spelling/" || !SIXTWELVE_APPS.some(p => g.url === B + p)),
+    cases: ["reading45","novel","math","science","canyon","fractionsummit","puente","access"],
+    gallery: GALLERY.filter(g => g.url === B + "spelling/" || g.url === B + "puente/" || !SIXTWELVE_APPS.some(p => g.url === B + p)),
     writing: WRITING,
     writingLede: "Original passages, assessments and differentiated classwork written for Grades 3–5.",
     eyebrow: "Grades 3–5 portfolio · ELA, math and science",
@@ -358,7 +459,7 @@ const BANDS = {
   },
   "6-12": {
     label: "Grades 6–12",
-    cases: ["ela"],
+    cases: ["ela","puente","access"],
     gallery: [
       ...GALLERY.filter(g => SIXTWELVE_APPS.some(p => g.url === B + p)).map(g => ({...g, featured:true})),
       {cat:"Literacy",title:"Theme Detectives",desc:"Grade 7 course: finding a story’s message beyond its topic.",url:C+"theme-detectives/",featured:true},

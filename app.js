@@ -107,10 +107,10 @@ const views = {
       <div class="stats">${b.stats.map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("")}</div>
     </div></section>
 ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>${["","Case study","Two case studies","Three case studies","Four case studies"][b.cases.length]}</h2></div>
+      <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>${["","Case study","Two case studies","Three case studies","Four case studies","Five case studies","Six case studies","Seven case studies","Eight case studies"][b.cases.length]||"Case studies"}</h2></div>
       <a href="#/${BAND}/gallery">Browse all apps →</a></div>
       ${caseCards()}
-    </div></section>` : `<section id="selected-work" style="padding-top:24px"><div class="wrap">
+    </div></section>${BAND==="K-2"?`<section style="padding-top:0"><div class="wrap"><div class="section-head"><div><p class="eyebrow">Apps</p><h2>Apps for beginning readers</h2></div></div><div class="gallery">${b.gallery.map(g=>tile(g)).join("")}</div></div></section>`:""}` : `<section id="selected-work" style="padding-top:24px"><div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>Apps for beginning readers</h2></div></div>
       <div class="gallery">${b.gallery.map(g=>tile(g)).join("")}</div>
     </div></section>`}
@@ -149,8 +149,9 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
         ${c.bridge.map(([st,f,s1,t1,s2,t2])=>`<div class="br-row" role="row"><span role="cell"><b>${esc(st)}</b></span><span role="cell">${esc(f)}</span><span role="cell"><a href="${C}${s1}/" ${ext}>${esc(t1)}</a><a href="${C}${s2}/" ${ext}>${esc(t2)}</a></span></div>`).join("")}
         </div>`;
     }
-    if(c.id==="reading45" && RESULTS.length){
-      pre += `<h2>What the data shows</h2><div class="results">${RESULTS.map(([m,v,n])=>`<div class="decision"><b>${esc(v)}</b><p><strong>${esc(m)}</strong><br>${esc(n)}</p></div>`).join("")}</div>`;
+    const RES = c.id==="reading45" ? RESULTS : (c.results||[]);
+    if(RES.length){
+      pre += `<h2>What the data shows</h2><div class="results">${RES.map(([m,v,n])=>`<div class="decision"><b>${esc(v)}</b><p><strong>${esc(m)}</strong><br>${esc(n)}</p></div>`).join("")}</div>`;
     }
     if(c.videos){
       pre += c.videos.map(v=>`<h2>See it in action</h2>${videoCard(v)}`).join("");
