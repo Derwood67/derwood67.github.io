@@ -277,7 +277,8 @@ function render(){
   const nav = document.querySelector(".nav nav");
   const inBand = !chooser && page!=="about" && page!=="contact" || (page==="about"||page==="contact") && sessionStorageGet();
   nav.innerHTML = (chooser||!inBand ? "" : `<span class="band-pill">${BANDS[BAND].label}</span>${NO_WORK_TAB.includes(BAND)?"":`<a href="#/${BAND}/work">Work</a>`}<a href="#/${BAND}/gallery">Gallery</a>${BANDS[BAND].writing.length?`<a href="#/${BAND}/writing">Writing</a>`:""}`)
-    + `<a href="business/">Business apps</a><a href="#/about">About</a><a href="${esc(CONTACT.linkedin)}" ${ext} class="btn btn-sm">Contact</a>`;
+    // Business apps link hidden (Dec 2026) while the customer service demos are fixed. To bring it back, add: <a href="business/">Business apps</a>
+    + `<a href="#/about">About</a><a href="${esc(CONTACT.linkedin)}" ${ext} class="btn btn-sm">Contact</a>`;
   if(!chooser && page!=="about" && page!=="contact") sessionStorageSet();
   document.querySelector(".brand").setAttribute("href", "#/");
   nav.querySelectorAll("a").forEach(a => {
