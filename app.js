@@ -84,7 +84,7 @@ const views = {
       <div class="case-art pick-art" style="background:${bg}" aria-hidden="true"><b style="color:${fg}">${art}</b></div></a>`;
     const card=(k,bg,fg,items)=>face(`#/${k}/`,"Portfolio",BANDS[k].label,`See the ${BANDS[k].label} work`,k.replace("-","–"),bg,fg,items);
     return `<section class="hero"><div class="wrap">
-      <p class="eyebrow">ELA educator · Curriculum development · Instructional design</p>
+      <p class="eyebrow">Core subjects educator · Curriculum development · Instructional design</p>
       <h1>Darren D. Echols designs learning and tools for <em>educators and students</em>.</h1>
       <p class="lede" style="max-width:none">Choose a portfolio to see the work for that grade band, or go straight to the teacher tools.</p>
       <div class="cases picks">
