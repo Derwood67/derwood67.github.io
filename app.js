@@ -72,7 +72,7 @@ function tile(g, show=true){const [bg,fg,glyph]=CAT[g.cat];return `
 
 function ctaBand(){
   return `<section><div class="wrap"><div class="cta-band">
-    <div><h2>Building learning that works for kids and teachers.</h2></div>
+    <div><h2>Building learning that works for the people who use it.</h2></div>
     <div class="hero-ctas"><a class="btn" href="${esc(CONTACT.linkedin)}" ${ext}>Get in touch</a></div></div></div></section>`;
 }
 
@@ -84,7 +84,7 @@ const views = {
       <div class="case-art pick-art" style="background:${bg}" aria-hidden="true"><b style="color:${fg}">${art}</b></div></a>`;
     const card=(k,bg,fg,items)=>face(`#/${k}/`,"Portfolio",BANDS[k].label,`See the ${BANDS[k].label} work`,k.replace("-","–"),bg,fg,items);
     return `<section class="hero"><div class="wrap">
-      <p class="eyebrow">ELA educator · Curriculum development · Instructional design</p>
+      <p class="eyebrow">Learning design · Customer success · Training &amp; onboarding</p>
       <h1>Darren D. Echols designs <em>learning experiences</em> and helps people succeed with the tools they use.</h1>
       <p class="lede" style="max-width:none">Choose a portfolio to see the work for that grade band, or go straight to the teacher tools.</p>
       <div class="cases picks">
