@@ -1,7 +1,7 @@
 /* Levels, worlds and the flat drawings used when a computer can't draw 3D. */
 {
 window.LEVEL={1:{w:'el',c:'#4aa3df',n:'Sky',g:'Grades K-1'},2:{w:'el',c:'#3fa45b',n:'Leaf',g:'Grade 2'},3:{w:'el',c:'#f0a818',n:'Sun',g:'Grade 3'},4:{w:'el',c:'#ea5a4a',n:'Coral',g:'Grade 4'},5:{w:'el',c:'#8a5bd0',n:'Violet',g:'Grade 5'},
-6:{w:'mid',c:'#e5482d',n:'Ember',g:'Grade 6'},7:{w:'mid',c:'#ee8a1c',n:'Amber',g:'Grade 7'},8:{w:'mid',c:'#3d7de0',n:'Blue Flame',g:'Grade 8'},
+6:{w:'mid',c:'#e5482d',n:'Ember',g:'Grade 6'},7:{w:'mid',c:'#ee8a1c',n:'Amber',g:'Grade 7'},8:{w:'mid',c:'#3d7de0',n:'Blue',g:'Grade 8'},
 9:{w:'hi',c:'#8fa9c4',n:'Slate',g:'Grade 9'},10:{w:'hi',c:'#9a8fd6',n:'Dusk',g:'Grade 10'},11:{w:'hi',c:'#69bcbf',n:'Tide',g:'Grades 11-12'}};
 window.WORLD={
 el:{school:'Elementary school',range:[1,5],start:3,title:'Paper Dragon',lead:'Get # right answers, then make a fold with your own hands. Eight folds make a dragon.',go:s=>`Fold a ${s} dragon`,thing:'dragon',shelf:'My dragons',color:'paper',choose:'Choose my paper',next:'Next fold',made:n=>`You folded ${/^[AEIOU]/.test(n)?'an':'a'} ${n} dragon!`,see:'See my dragon',fly:'Make it fly',one:'Fold',hand:'Slide to make the fold',auto:'Fold it for me',safe:'Your folds are safe.',toss:'The dragon flaps its wings and tosses out words.',steps:['Fold the body','Open the far wing','Open the near wing','Bend the neck','Pleat the belly','Curl the tail','Set the head','Draw the face'],done:'Your dragon is finished!'},
