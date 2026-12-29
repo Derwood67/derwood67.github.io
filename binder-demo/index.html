@@ -80,9 +80,9 @@ a{color:inherit}
       <li><b>One click, mid-lesson.</b> No hunting through bookmarks, emails or old Google Classroom posts while your class waits.</li>
       <li><b>Its own window.</b> It opens like an app, apart from your other tabs, so it doesn't get lost and stays up while you project.</li>
       <li><b>Everything in one place.</b> Every app sorted by subject behind tabs, with one search box across all of them.</li>
-      <li><b>Always current.</b> Each card opens the newest version of the app. There's nothing to download or reinstall.</li>
+      <li><b>Always current.</b> Each card opens the newest version of the app. You never have to download it again.</li>
     </ul>
-    <p class="how"><button type="button" id="install" hidden>Add to my desktop</button><span id="howto">To add it: in Chrome or Edge, click the install icon at the right end of the address bar (or the ⋮ menu → <b>Cast, save and share</b> → <b>Install page as app</b>). On a Mac in Safari, choose <b>File → Add to Dock</b>.</span></p>
+    <p class="how"><button type="button" id="install">Download to my desktop</button><span id="howto" hidden>To add it: in Chrome or Edge, click the install icon at the right end of the address bar (or the ⋮ menu → <b>Cast, save and share</b> → <b>Install page as app</b>). On a Mac in Safari, choose <b>File → Add to Dock</b>.</span></p>
   </div>
 </section>
 <style>
@@ -97,7 +97,7 @@ a{color:inherit}
 <script>
 (function(){var ev=null,b=document.getElementById('install'),h=document.getElementById('howto');
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;b.hidden=false;h.hidden=true});
-  b.onclick=function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){ev=null;b.hidden=true})};
+  b.onclick=function(){if(!ev){h.hidden=!h.hidden;return}ev.prompt();ev.userChoice.then(function(){ev=null;b.hidden=true})};
   addEventListener('appinstalled',function(){b.hidden=true;h.hidden=false;h.textContent='Added. Look for the Teacher Binder icon on your desktop or dock.'});
   if(matchMedia('(display-mode: standalone)').matches)document.querySelector('.why').hidden=true;
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
