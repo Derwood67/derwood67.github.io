@@ -9,9 +9,11 @@ const size=()=>{if(!ren)return;ren.setPixelRatio(Math.min(1.5,devicePixelRatio||
 $('#five').innerHTML=WORLDS.map(o=>`<button data-w="${o.id}" style="background-image:url(shots/${o.id}.jpg)!important"><span><strong>${o.name}</strong>${o.line}</span></button>`).join('');
 let sayT=0;const say=(s,ms=4200)=>{$('#say').textContent=s;$('#say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('#say').classList.remove('on'),ms)};
 function free(){if(!scene)return;scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});scene=null;w=null;rel=null}
+/* each world opens with its own tune; Next tune goes on from there */
+const TUNE={lake:'Late ballad',beach:'Soft bossa',roof:'Slow swing',cabin:'Quiet piano',garden:'Morning stroll'};
 function enter(id,quiet){def=WORLDS.find(o=>o.id===id)||WORLDS[0];free();home=false;$('#start').hidden=true;$('#top').hidden=$('#hud').hidden=false;scrollTo(0,0);
 if(!ren){say('This computer can’t show 3D, but the music still plays.',9000)}else{scene=new T.Scene();w=def.make(scene);w.note=w.note||(()=>{});seat(0,true);size();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
-if(!quiet){Jazz.onnote=(k,v)=>w&&w.note(k,v);try{Jazz.play();Jazz.air(def.air)}catch(e){say('The music couldn’t start on this computer.')}music();clock(min);say(`${def.name}. Drag to look around.`)}
+if(!quiet){Jazz.onnote=(k,v)=>w&&w.note(k,v);try{Jazz.style(Math.max(0,Jazz.styles.indexOf(TUNE[def.id])));Jazz.play();Jazz.air(def.air)}catch(e){say('The music couldn’t start on this computer.')}music();clock(min);say(`${def.name}. Drag to look around.`)}
 try{history.replaceState(null,'','?w='+def.id)}catch(e){}if(!quiet)$('#v').focus({preventScroll:true})}
 function leave(){home=true;free();cancelAnimationFrame(raf);Jazz.pause();Jazz.air(null);stopClock();breathe(false);$('#card').hidden=true;$('#start').hidden=false;$('#top').hidden=$('#hud').hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}$(`[data-w=${def.id}]`).focus()}
 function seat(n,snap){view=(n+w.views.length)%w.views.length;const[,p,l]=w.views[view];from=snap||still?null:[pos.clone(),look.clone()];go=from?0:1;pos.p=V(p);look.p=V(l);if(!from){pos.copy(pos.p);look.copy(look.p)}ty=tp=0;if(still||snap)yaw=pitch=0}
