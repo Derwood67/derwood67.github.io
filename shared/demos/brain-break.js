@@ -5,7 +5,7 @@ ECDemo.define([
   {at:".len",say:"Choose three, five or ten minutes, or turn the timer off."},
   {at:"[data-w=lake]",do:"click",say:"There are five worlds in 3D. Let's sit by the mountain lake.",wait:3200},
   {need:true,at:"[data-a=view]",do:"click",say:"Change seat moves you around. You can also drag to look in any direction.",wait:3400},
-  {need:true,at:"[data-a=tune]",do:"click",say:"The soft jazz is original music, made right in the page. There are three tunes.",wait:1500},
+  {need:true,at:"[data-a=tune]",do:"click",say:"The soft jazz is original music, made right in the page. There are six tunes.",wait:1500},
   {need:true,at:"[data-a=breathe]",do:"click",say:"Breathe with me guides slow breaths: in for four, out for six.",wait:7000},
   {need:true,at:"[data-a=breathe]",do:"click",say:"Tap it again to stop."},
   {need:true,at:"[data-a=let]",do:"click",say:"Let something go is for the thing on your mind.",wait:700},
