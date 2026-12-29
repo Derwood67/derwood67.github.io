@@ -216,7 +216,7 @@ const CASES = [
     title: "Tools for data-informed teaching",
     summary: "A connected set of tools that follow a teacher’s week: plan to standards, prepare texts, assess, then group students for support.",
     chips: ["Teacher workflow", "Standards", "Assessment", "Intervention"],
-    facts: [["Role","Designer & builder"],["Scope","10 tools"],["Audience","Classroom teachers"],["Deliverables","Live demos with sample data, plus a job aid video"]],
+    facts: [["Role","Designer & builder"],["Scope","11 tools"],["Audience","Classroom teachers"],["Deliverables","Live demos with sample data, plus a job aid video"]],
     problem: "Teachers spend hours moving between standards documents, grade books and spreadsheets to decide who needs help with what. I built small, focused tools for each step of my own week.",
     learnHead: "How these tools help students",
     learn: [
@@ -240,6 +240,7 @@ const CASES = [
       ["Respond","Weekly Behavior Log (Demo)","Track patterns across a week.", B + "behavior-log/?visitor"],
       ["Manage","Teacher Binder (Demo)","Every app sorted behind divider tabs, with one search box. Installs on the desktop like an app.", B + "binder-demo/"],
       ["Manage","Lock & Assign (Demo)","Lock every app at once, or assign an app to just the students who need it. Made-up students.", B + "lock-assign-demo/"],
+      ["Recharge","Take a Me Time Break","Five 3D worlds with original soft jazz, a timer and guided breathing. A short break for teachers.", B + "brain-break/"],
     ],
     videos: [
       {
@@ -360,6 +361,7 @@ const CASES = [
 
 // Gallery: featured apps (true) show first; "All apps" shows every app.
 const GALLERY = [
+  ["Review","Paper Dragon","Students answer reading and math questions, then fold a 3D paper dragon with their own hands. Grades 3–5 skills, a vocabulary word toss and a definition for every question.","paper-dragon/?w=el",true],
   ["Literacy","Fluency Studio","Grades 6–12 video-led fluency lessons with read-aloud practice.","fluency-studio/",true],
   ["Literacy","Comprehension Studio","Grades 6–12 video-led close-reading lessons with text-based questions.","comprehension-studio/",true],
   ["Literacy","English Learner Studio","Grades 6–12 video-led reading and language lessons built for multilingual learners.","english-learner-studio/",true],
@@ -428,13 +430,13 @@ const BANDS = {
     label: "Grades K–2",
     cases: ["puente","access"],
     // NC standards (NCDPI) each app practices at Grades K–2
-    gallery: [["puente/","NC.K.RF.3 · NC.1.RF.2 · NC.1.RF.3 · NC.2.OA.2"],["phonics-sprint/","NC.K.RF.3a · NC.1.RF.3"],["phonics-voice/","NC.K.RF.3a · NC.1.RF.3"]]
-      .map(([p,std]) => ({...GALLERY.find(g => g.url === B + p), featured:true, std})),
+    gallery: [["paper-dragon/?w=el&l=1","Reading and math skills for Grades K–2"],["puente/","NC.K.RF.3 · NC.1.RF.2 · NC.1.RF.3 · NC.2.OA.2"],["phonics-sprint/","NC.K.RF.3a · NC.1.RF.3"],["phonics-voice/","NC.K.RF.3a · NC.1.RF.3"]]
+      .map(([p,std]) => ({...(GALLERY.find(g => g.url === B + p) || {cat:"Review",title:"Paper Dragon",desc:"Beginning readers and counters answer questions, then fold a 3D paper dragon with their own hands. Every question can be read aloud.",url:B+p}), featured:true, std})),
     writing: [],
     eyebrow: "Grades K–2 portfolio · Early reading and math",
     h1: "I build practice that helps <em>beginning readers</em> find their footing.",
     lede: "Phonics practice and one-minute sprints aligned to your state and district K–2 standards, plus a bilingual English and Spanish helper for letter sounds, words and math facts.",
-    stats: [["3","apps for beginning readers"],["K and 1","phonics standards the apps practice (RF.3)"],["2","languages in Puente: English and Spanish"],["1 minute","timed phonics sprints"]],
+    stats: [["4","apps for beginning readers"],["K and 1","phonics standards the apps practice (RF.3)"],["2","languages in Puente: English and Spanish"],["1 minute","timed phonics sprints"]],
   },
   "3-5": {
     label: "Grades 3–5",
@@ -452,6 +454,8 @@ const BANDS = {
     cases: ["ela","puente","access"],
     gallery: [
       ...GALLERY.filter(g => SIXTWELVE_APPS.some(p => g.url === B + p)).map(g => ({...g, featured:true})),
+      {cat:"Review",title:"Phoenix Rising",desc:"Grades 6–8: reading and math answers raise a 3D phoenix from the ashes, with a vocabulary word toss and a definition for every question.",url:B+"paper-dragon/?w=mid",featured:true},
+      {cat:"Review",title:"Eye of the Storm",desc:"Grades 9–12: rhetoric, literary terms, algebra, geometry and more build a spinning 3D hurricane, stage by stage.",url:B+"paper-dragon/?w=hi",featured:true},
       {cat:"Literacy",title:"Theme Detectives",desc:"Grade 7 course: finding a story’s message beyond its topic.",url:C+"theme-detectives/",featured:true},
       {cat:"Writing",title:"Build the Case",desc:"Grade 9 course: claim, evidence and reasoning in argument writing.",url:C+"build-the-case/",featured:true},
       {cat:"Literacy",title:"The Power of the Podium",desc:"Grade 11 course: rhetoric in Douglass’s Fourth of July speech.",url:C+"power-of-the-podium/",featured:true},

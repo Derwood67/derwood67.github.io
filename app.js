@@ -10,7 +10,7 @@ const CAT = {
   "Review":["var(--gold-2)","#8a5a00","✓"],
   "Tools":["var(--plum-2)","var(--plum)","⚙"],
 };
-const STAGE = {Plan:"var(--sky)",Prepare:"var(--teal)",Assess:"var(--coral)",Respond:"var(--plum)",Manage:"#8a5a00",Fractions:"var(--sky)",Operations:"var(--coral)",Fluency:"var(--plum)",Review:"#8a5a00",Lab:"var(--teal)",Lesson:"var(--sky)",Games:"var(--coral)",Practice:"var(--plum)",Vocabulary:"#8a5a00"};
+const STAGE = {Plan:"var(--sky)",Prepare:"var(--teal)",Assess:"var(--coral)",Respond:"var(--plum)",Manage:"#8a5a00",Recharge:"var(--teal)",Fractions:"var(--sky)",Operations:"var(--coral)",Fluency:"var(--plum)",Review:"#8a5a00",Lab:"var(--teal)",Lesson:"var(--sky)",Games:"var(--coral)",Practice:"var(--plum)",Vocabulary:"#8a5a00"};
 
 function art(id){
   if(id==="reading45") return `<div class="case-art" style="background:var(--coral-2)"><div class="bridge-art" aria-hidden="true">
@@ -195,7 +195,7 @@ const views = {
         ${card("K-2","var(--gold)","var(--ink)",["Phonics aligned to your state and district K–2 standards","One-minute phonics sprints","Puente, a bilingual English and Spanish helper"])}
         ${card("3-5","var(--teal)","#fff",["Reading passages, questions and intervention data","60+ classroom apps for ELA, math and science","Novel studies built from one reusable template"])}
         ${card("6-12","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency, comprehension and English learners","Slide-by-slide course storyboards"])}
-        ${face("#/tools","Teacher Tools","Teacher Tools","See the Teacher Tools","⚙","var(--plum)","#fff",["Ten tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
+        ${face("#/tools","Teacher Tools","Teacher Tools","See the Teacher Tools","⚙","var(--plum)","#fff",["Eleven tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
       </div>
     </div></section>`;
   },
