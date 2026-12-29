@@ -436,6 +436,7 @@ const TRAINING = [
     { id:"teaching-every-learner", title:"Teaching every learner", desc:"Choose an approach, differentiate, adjust for each student and keep the class engaged.", still:"differentiate", chips:["4 lessons","About 35 minutes"], tool:"Lesson adjuster" },
     { id:"multilingual-learners", title:"Teaching multilingual learners", desc:"Teach English and content together: know learners, make lessons clear, and get everyone talking and writing.", still:"know", chips:["4 lessons","About 35 minutes"], tool:"Guide to five English levels" },
     { id:"fluency-comprehension", title:"Fluency and comprehension", desc:"Hear what readers need, build fluency, teach for meaning and match the help to the student.", still:"build", chips:["4 lessons","About 35 minutes"], tool:"One-minute reading check" },
+    { id:"partnering-with-families", title:"Partnering with families", desc:"Work well with every parent and guardian: the very involved, the upset and the hard to reach.", still:"involved", chips:["4 lessons","About 35 minutes"], tool:"Message helper with ready-to-copy messages" },
   ]},
 ];
 

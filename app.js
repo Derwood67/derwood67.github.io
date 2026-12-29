@@ -195,7 +195,7 @@ const views = {
     <section class="home-sec"><div class="wrap">
       <a class="case-card adult-card" href="#/adult">
         <div class="case-body"><p class="eyebrow">Adult training and learning</p><h2>Courses for the workplace and for teachers</h2>
-        <p class="muted">Five interactive courses with narrated videos, realistic practice and quizzes that check for mastery.</p>
+        <p class="muted">Six interactive courses with narrated videos, realistic practice and quizzes that check for mastery.</p>
         <span class="more">See the adult courses →</span></div>
         <div class="stills" aria-hidden="true">${[stills[1],stills[0],stills[3]].map(c=>`<img src="${TR}${c.id}/${c.still}.jpg" alt="" width="640" height="360">`).join("")}</div>
       </a>
@@ -220,7 +220,7 @@ const views = {
       <p class="eyebrow">Adult training and learning</p>
       <h1 style="max-width:900px">Training that adults practice, not just watch.</h1>
       <p class="lede" style="margin-top:20px">I set the goals, shape the lessons and build the courses with AI assistance. The companies, people and schools in them are fictional.</p>
-      <div class="stats" style="margin-top:44px">${[[all.length,"interactive courses"],["18","narrated video lessons with captions"],["270","original quiz questions"],["80%","needed to pass, with new questions on a retake"]].map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("")}</div>
+      <div class="stats" style="margin-top:44px">${[[all.length,"interactive courses"],["22","narrated video lessons with captions"],["330","original quiz questions"],["80%","needed to pass, with new questions on a retake"]].map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("")}</div>
     </div></section>
     ${TRAINING.map(g=>`<section class="course-sec"><div class="wrap"><h2>${esc(g.group)}</h2><p class="lede">${esc(g.lede)}</p><div class="courses n${g.courses.length}">${g.courses.map(course).join("")}</div></div></section>`).join("")}
     <section class="course-sec"><div class="wrap"><h2>How every course works</h2><div class="decisions">
@@ -343,7 +343,7 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
       <div class="prose">
         <p>I’m an educator and learning designer. I create interactive lessons, courses and training for primary, secondary and adult learners.</p>
         <p>My work starts in the classroom. I teach a combined 4th/5th grade class in Durham, North Carolina, and earlier taught English to middle and high school students in Florida. The apps I first made for my own students have grown into 60+ classroom apps, a 36-course ELA library for Grades 6–12 and a set of Teacher Tools.</p>
-        <p>I bring the same approach to adults. I coached new hires and led a customer service team of 22 at Thrive Market, and I now design courses for the workplace and for teachers. They cover onboarding, using AI safely, differentiation, multilingual learners, and reading fluency and comprehension.</p>
+        <p>I bring the same approach to adults. I coached new hires and led a customer service team of 22 at Thrive Market, and I now design courses for the workplace and for teachers. They cover onboarding, using AI safely, differentiation, multilingual learners, reading fluency and comprehension, and partnering with families.</p>
         <p>I have also studied and taught abroad. I studied in Paris, France, and taught in England: in London, in Guildford, Surrey, and in Luton, Bedfordshire. At Challney High School for Boys in Luton, I taught English and British literature to Years 6–11 and prepared students for their GCSE exams. Living and learning in another country taught me to design for people who bring different languages, cultures and school experiences.</p>
         <p>I hold a Master of Arts in Teaching. My PhD studies at the University of North Carolina at Greensboro were in Educational Leadership &amp; Cultural Foundations, with coursework that included critical pedagogy. As a graduate research assistant, I did qualitative research on social justice and diversity in education and helped two professors create and update their courses. That work still shapes how I design: learners bring knowledge with them, and they should question, decide and take part.</p>
         <p>I build with Claude as a coding partner, publish on GitHub and record demos in Camtasia. I decide what to teach and how, and I shape and approve the content.</p>
