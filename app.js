@@ -162,7 +162,7 @@ const views = {
         ${card("K-2","var(--gold)","var(--ink)",["Phonics aligned to your state and district K–2 standards","One-minute phonics sprints","Puente, a bilingual English and Spanish helper"])}
         ${card("3-5","var(--teal)","#fff",["Reading passages, questions and intervention data","60+ classroom apps for ELA, math and science","Novel studies built from one reusable template"])}
         ${card("6-12","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency, comprehension and English learners","Slide-by-slide course storyboards"])}
-        ${face("#/3-5/case/tools","Teacher Tools","Teacher Tools","See the Teacher Tools","⚙","var(--plum)","#fff",["Eight tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
+        ${face("#/3-5/case/tools","Teacher Tools","Teacher Tools","See the Teacher Tools","⚙","var(--plum)","#fff",["Ten tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
       </div>
     </div></section>`;
   },

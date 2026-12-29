@@ -216,7 +216,7 @@ const CASES = [
     title: "Tools for data-informed teaching",
     summary: "A connected set of tools that follow a teacher’s week: plan to standards, prepare texts, assess, then group students for support.",
     chips: ["Teacher workflow", "Standards", "Assessment", "Intervention"],
-    facts: [["Role","Designer & builder"],["Scope","8 tools"],["Audience","Classroom teachers"],["Deliverables","Live demos with sample data, plus a job aid video"]],
+    facts: [["Role","Designer & builder"],["Scope","10 tools"],["Audience","Classroom teachers"],["Deliverables","Live demos with sample data, plus a job aid video"]],
     problem: "Teachers spend hours moving between standards documents, grade books and spreadsheets to decide who needs help with what. I built small, focused tools for each step of my own week.",
     learnHead: "How these tools help students",
     learn: [
