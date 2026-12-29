@@ -163,7 +163,7 @@ function tile(g, show=true){const [bg,fg,glyph]=CAT[g.cat];return `
 
 function ctaBand(){
   return `<section><div class="wrap"><div class="cta-band">
-    <div><h2>Building learning that works for kids and teachers.</h2></div>
+    <div><h2>Building learning that works, from kindergarten to the workplace.</h2></div>
     <div class="hero-ctas"><a class="btn" href="${esc(CONTACT.linkedin)}" ${ext}>Get in touch</a>${CONTACT.email?`<a class="btn btn-ghost" href="mailto:${esc(CONTACT.email)}">Email me</a>`:""}</div></div></div></section>`;
 }
 
@@ -182,22 +182,54 @@ function toolsCard(){
 
 const views = {
   choose(){
-    const face=(href,eyebrow,title,more,art,bg,fg,items)=>`<a class="case-card pick" href="${href}">
-      <div class="case-body"><p class="eyebrow">${eyebrow}</p><h3>${title}</h3>
-      <ul class="pick-list">${items.map(i=>`<li>${i}</li>`).join("")}</ul><span class="more">${more} →</span></div>
-      <div class="case-art pick-art" style="background:${bg}" aria-hidden="true"><b style="color:${fg}">${art}</b></div></a>`;
-    const card=(k,bg,fg,items)=>face(`#/${k}/`,"Portfolio",BANDS[k].label,`See the ${BANDS[k].label} work`,k.replace("-","–"),bg,fg,items);
-    return `<section class="hero"><div class="wrap">
-      <p class="eyebrow">Core subjects educator · Curriculum development · Instructional design</p>
-      <h1>Darren D. Echols designs learning and tools for <em>educators and students</em>.</h1>
-      <p class="lede" style="max-width:none">Choose a portfolio to see the work for that grade band, or go straight to Teacher Tools.</p>
-      <div class="cases picks">
-        ${card("K-2","var(--gold)","var(--ink)",["Phonics aligned to your state and district K–2 standards","One-minute phonics sprints","Puente, a bilingual English and Spanish helper"])}
-        ${card("3-5","var(--teal)","#fff",["Reading passages, questions and intervention data","60+ classroom apps for ELA, math and science","Novel studies built from one reusable template"])}
-        ${card("6-12","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency, comprehension and English learners","Slide-by-slide course storyboards"])}
-        ${face("#/tools","Teacher Tools","Teacher Tools","See the Teacher Tools","⚙","var(--plum)","#fff",["Eleven tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
+    const card=(k,who,bg,fg,items)=>`<a class="case-card pick" href="#/${k}/">
+      <div class="case-body"><p class="eyebrow">${who}</p><h3>${BANDS[k].label}</h3>
+      <ul class="pick-list">${items.map(i=>`<li>${i}</li>`).join("")}</ul><span class="more">See the ${BANDS[k].label} work →</span></div>
+      <div class="case-art pick-art" style="background:${bg}" aria-hidden="true"><b style="color:${fg}">${k.replace("-","–")}</b></div></a>`;
+    const t = CASES.find(x => x.id === "tools"), stills = TRAINING.flatMap(g=>g.courses);
+    return `<section class="hero hero-home"><div class="wrap">
+      <p class="eyebrow">Interactive learning · Curriculum · Training</p>
+      <h1>Darren D. Echols designs interactive learning for <em>primary, secondary and adult learners</em>.</h1>
+      <p class="lede">Classroom apps, full courses and staff training that people learn from by doing.</p>
+    </div></section>
+    <section class="home-sec"><div class="wrap">
+      <a class="case-card adult-card" href="#/adult">
+        <div class="case-body"><p class="eyebrow">Adult training and learning</p><h2>Courses for the workplace and for teachers</h2>
+        <p class="muted">Five interactive courses with narrated videos, realistic practice and quizzes that check for mastery.</p>
+        <span class="more">See the adult courses →</span></div>
+        <div class="stills" aria-hidden="true">${[stills[1],stills[0],stills[3]].map(c=>`<img src="${TR}${c.id}/${c.still}.jpg" alt="" width="640" height="360">`).join("")}</div>
+      </a>
+      <div class="cases picks3">
+        ${card("K-2","Primary","var(--gold)","var(--ink)",["Phonics practice and one-minute sprints","Puente, a bilingual English and Spanish helper"])}
+        ${card("3-5","Primary","var(--teal)","#fff",["60+ classroom apps for ELA, math and science","Reading passages, questions and novel studies"])}
+        ${card("6-12","Secondary","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency and comprehension"])}
       </div>
-    </div></section>`;
+      <a class="tools-row" href="#/tools"><span class="tools-ic" aria-hidden="true">⚙</span><span><b>Teacher Tools</b><span class="muted">Eleven tools for planning, preparing, assessing and responding, with live demos and sample data.</span></span><span class="more">See the Teacher Tools →</span></a>
+    </div></section>${ctaBand()}`;
+  },
+  adult(){
+    const all = TRAINING.flatMap(g=>g.courses);
+    const course=c=>`<article class="course">
+      <img src="${TR}${c.id}/${c.still}.jpg" alt="A scene from the course video" width="1280" height="720" loading="lazy">
+      <div class="course-body"><h3>${esc(c.title)}</h3><p class="muted">${esc(c.desc)}</p>
+      <p class="payoff"><span aria-hidden="true">✓</span> ${esc(c.tool)}</p>
+      <div class="case-meta">${c.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>
+      <div class="hero-ctas course-go"><a class="btn btn-sm" href="${TR}${c.id}/?preview" ${ext} aria-label="Open the course: ${esc(c.title)}">Open the course ↗</a><button type="button" class="btn btn-sm btn-ghost" data-demo="${c.id}" aria-label="Demo: ${esc(c.title)}">▶ Demo</button></div></div></article>`;
+    return `<section class="cs-hero"><div class="wrap">
+      <a class="back" href="#/">← Home</a>
+      <p class="eyebrow">Adult training and learning</p>
+      <h1 style="max-width:900px">Training that adults practice, not just watch.</h1>
+      <p class="lede" style="margin-top:20px">I set the goals, shape the lessons and build the courses with AI assistance. The companies, people and schools in them are fictional.</p>
+      <div class="stats" style="margin-top:44px">${[[all.length,"interactive courses"],["18","narrated video lessons with captions"],["270","original quiz questions"],["80%","needed to pass, with new questions on a retake"]].map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("")}</div>
+    </div></section>
+    ${TRAINING.map(g=>`<section class="course-sec"><div class="wrap"><h2>${esc(g.group)}</h2><p class="lede">${esc(g.lede)}</p><div class="courses n${g.courses.length}">${g.courses.map(course).join("")}</div></div></section>`).join("")}
+    <section class="course-sec"><div class="wrap"><h2>How every course works</h2><div class="decisions">
+      <div class="decision"><b>Watch it</b><p>A one-minute animated video teaches one idea. Captions and a written version come with it.</p></div>
+      <div class="decision"><b>Try it</b><p>Learners make a real decision from the job, then see what happens and try again.</p></div>
+      <div class="decision"><b>Prove it</b><p>A five-question quiz checks for mastery. A retake brings different questions, so a pass means they understand it.</p></div></div>
+      <p class="muted" style="max-width:720px">Each course has a page called “How it was designed,” with the goals, the audience and how I would measure results.</p>
+    </div></section>${ctaBand()}
+    <dialog id="demo" aria-label="Course demo"><video controls playsinline></video><div class="demo-foot"><b></b><button type="button" class="btn btn-sm">Close</button></div></dialog>`;
   },
   home(){
     const b=BANDS[BAND];
@@ -304,12 +336,13 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
   },
   about(){
     return `<section class="cs-hero"><div class="wrap two">
-      <div><p class="eyebrow">About</p><h1>Teacher first. Designer by practice.</h1></div>
+      <div><p class="eyebrow">About</p><h1>I design interactive learning for every age.</h1></div>
       <div class="prose">
-        <p>I teach a combined 4th/5th grade class at Morehead Montessori Elementary in Durham, North Carolina, where I teach the core subjects, ELA, Math, Science, &amp; Social Studies, across two grade levels and lead reading intervention groups. Earlier in my career I taught English in Florida and in England, where I prepared students for their GCSE exams.</p>
-        <p>I write and edit practice passages and question sets for district CDAs, the MOY benchmark and the EOG, co-plan common assessments in our weekly PLC, and work with our MTSS, ESL and multilingual teachers on student supports. When my classroom needed tools that didn’t exist, I started building them — and found I love designing learning as much as delivering it.</p>
-        <p>That work grew into 60+ apps students use daily through Google Classroom, a reusable novel-study system and Teacher Tools. I also designed core subject interactive apps as learning companions to their traditional classwork.</p>
-        <p>I build with Claude as a coding partner, publish my apps on GitHub and record demos in Camtasia. I decide what to teach and how, write the content, and test every activity in my own classroom.</p>
+        <p>I’m an educator and learning designer. I create interactive lessons, courses and training for primary, secondary and adult learners.</p>
+        <p>My work starts in the classroom. I teach a combined 4th/5th grade class in Durham, North Carolina, and earlier taught English to middle and high school students in Florida and England. When my students needed tools that didn’t exist, I began building them. That work has grown into 60+ classroom apps, a 36-course ELA library for Grades 6–12 and a set of Teacher Tools.</p>
+        <p>I bring the same approach to adults. I coached new hires and led a customer service team of 22 at Thrive Market, and I now design courses for the workplace and for teachers. They cover onboarding, using AI safely, differentiation, multilingual learners, and reading fluency and comprehension.</p>
+        <p>I hold a Master of Arts in Teaching. My doctoral coursework in Educational Leadership &amp; Cultural Foundations included critical pedagogy, which shapes how I design: learners bring knowledge with them, and they should question, decide and take part.</p>
+        <p>I build with Claude as a coding partner, publish on GitHub and record demos in Camtasia. I decide what to teach and how, and I shape and approve the content.</p>
       </div>
     </div></section>
     <section style="padding-top:0"><div class="wrap two">
@@ -320,8 +353,8 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
         <li><b>Member Services Supervisor</b> — Thrive Market, Los Angeles, CA · Apr 2016–Mar 2017<ul class="sub"><li>Supervised 22 direct reports across two shifts and ran the full late shift of about 90 customer service reps</li><li>Coached 17 new hires after onboarding and held weekly one-on-one KPI reviews</li><li>Monitored call quality in Zendesk and managed customer accounts in Salesforce</li><li>Recognized for walking older customers through the website and app step by step and placing orders with or for them</li></ul></li>
         <li><b>Earlier teaching</b><ul class="sub"><li>English and British Literature, Years 6–11 — Challney High School for Boys, Luton, England · Aug 2008–Dec 2009 · prepared students for GCSE exams</li><li>Teacher and Reading Coach, Grades 7–12 — Jan Mann Alternative High School for Girls, Miami, FL · Feb–Jun 2008 · reading credit recovery; 3 students graduated</li><li>9th Grade ELA Teacher — Orange County Public Schools (Colonial 9th Grade Center), Orlando, FL · Sep–Dec 2007</li></ul></li></ul></div>
       <div class="panel"><h3 style="margin-bottom:16px">Education &amp; certifications</h3><ul class="cv">
-        <li><b>PhD Coursework, Educational Leadership &amp; Cultural Foundations</b> — University of North Carolina at Greensboro, Greensboro, NC · Aug 2021–Jun 2022</li>
-        <li><b>Master of Arts in Teaching, Elementary Education</b> — North Carolina A&amp;T State University, Greensboro, NC · Jan 2019–Dec 2020</li>
+        <li><b>PhD Coursework, Educational Leadership &amp; Cultural Foundations</b> — University of North Carolina at Greensboro, Greensboro, NC · Aug 2021–Jun 2022<ul class="sub"><li>Coursework included critical pedagogy</li></ul></li>
+        <li><b>Master of Arts in Teaching</b> — North Carolina A&amp;T State University, Greensboro, NC · Jan 2019–Dec 2020</li>
         <li><b>Bachelor of Arts, English and Comparative Literature</b> — The City College of New York, CUNY, New York, NY · Sep 2002–Jun 2006<ul class="sub"><li>Studied Classical Latin and French</li></ul></li></ul>
         <h4 style="margin:18px 0 8px">Certifications</h4><ul>
         <li>LETRS (Language Essentials for Teachers of Reading &amp; Spelling)</li>
@@ -335,6 +368,9 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
     </div></section>
     <section style="padding-top:0"><div class="wrap two">
       <div class="panel"><h3 style="margin-bottom:16px">What I bring</h3><ul>
+        <li>Interactive course design for primary, secondary and adult learners</li>
+        <li>Adult training: onboarding, workplace skills and professional development for teachers</li>
+        <li>Scenario-based practice, mastery quizzes and narrated video lessons</li>
         <li>ELA curriculum development, assessment item writing and interactive item design, aligned to NCDPI and Common Core</li>
         <li>Writing and editing student-facing content: passages, questions and feedback</li>
         <li>E-learning storyboarding for Articulate Storyline</li>
@@ -383,7 +419,7 @@ function render(){
   const tools = parts[0]==="tools";
   if(tools) parts = ["case", ...parts];
   else if(BANDS[parts[0]]){ BAND = parts.shift(); }
-  else if(parts.length && parts[0]!=="about" && parts[0]!=="contact"){
+  else if(parts.length && !["about","contact","adult"].includes(parts[0])){
     // Old links (#/gallery, #/case/ela) still work: send them to the right portfolio.
     BAND = (parts[0]==="case" && parts[1]==="ela") ? "6-12" : "3-5";
     location.replace("#/" + BAND + "/" + parts.join("/")); return;
@@ -395,17 +431,17 @@ function render(){
   if(page==="case" && !tools && !BANDS[BAND].cases.includes(parts[1])){ location.replace("#/" + BAND + "/work"); return; }
   main.innerHTML = `<div class="fade">${page==="case" ? views.case(parts[1]) : (views[page]||views.home)()}</div>`;
   const nav = document.querySelector(".nav nav");
-  const inBand = !chooser && !tools && page!=="about" && page!=="contact" || (page==="about"||page==="contact") && sessionStorageGet();
+  const inBand = !chooser && !tools && !["about","contact","adult"].includes(page) || (page==="about"||page==="contact") && sessionStorageGet();
   nav.innerHTML = (chooser||!inBand ? "" : `<span class="band-pill">${BANDS[BAND].label}</span>${NO_WORK_TAB.includes(BAND)?"":`<a href="#/${BAND}/work">Work</a>`}<a href="#/${BAND}/gallery">Gallery</a>${BANDS[BAND].writing.length?`<a href="#/${BAND}/writing">Writing</a>`:""}`)
     // Business apps link hidden (Dec 2026) while the customer service demos are fixed. To bring it back, add: <a href="business/">Business apps</a>
-    + `<a href="#/about">About</a><a href="${esc(CONTACT.linkedin)}" ${ext} class="btn btn-sm">Contact</a>`;
-  if(!chooser && !tools && page!=="about" && page!=="contact") sessionStorageSet();
+    + `<a href="#/adult">Adult training</a><a href="#/about">About</a><a href="${esc(CONTACT.linkedin)}" ${ext} class="btn btn-sm">Contact</a>`;
+  if(!chooser && !tools && !["about","contact","adult"].includes(page)) sessionStorageSet();
   document.querySelector(".brand").setAttribute("href", "#/");
   nav.querySelectorAll("a").forEach(a => {
     const p = a.getAttribute("href").split("/").pop();
     if(p === page || (page==="case" && p==="work")) a.setAttribute("aria-current","page");
   });
-  const titles = {choose:"Darren D. Echols — Learning Design",home:BANDS[BAND].label+" portfolio",work:BANDS[BAND].label+" case studies",gallery:BANDS[BAND].label+" gallery",writing:BANDS[BAND].label+" writing samples",about:"About",contact:"Contact"};
+  const titles = {choose:"Darren D. Echols — Learning Design",home:BANDS[BAND].label+" portfolio",work:BANDS[BAND].label+" case studies",gallery:BANDS[BAND].label+" gallery",writing:BANDS[BAND].label+" writing samples",adult:"Adult training and learning",about:"About",contact:"Contact"};
   document.title = page==="choose" ? titles.choose : (page==="case" ? (CASES.find(c=>c.id===parts[1])||{}).title : (titles[page]||"")) + " — Darren D. Echols";
   const sw = toWork && document.getElementById("selected-work");
   /* "#/tools/video" opens Teacher Tools scrolled to its video (the demos link back here) */
@@ -419,11 +455,21 @@ function render(){
     const [u, hash=""] = h.split("#"); l.setAttribute("href", u + (u.includes("?") ? "&" : "?") + "visitor" + (hash ? "#" + hash : ""));
   });
   if(page==="gallery") wireFilters();
+  if(page==="adult") wireDemos();
   main.querySelectorAll(".video-card").forEach(wireVideo);
   if(location.hash) main.focus({preventScroll:true});
 }
 function sessionStorageGet(){ try{ const b=sessionStorage.getItem("band"); if(BANDS[b]){BAND=b; return true;} }catch(e){} return false; }
 function sessionStorageSet(){ try{ sessionStorage.setItem("band", BAND); }catch(e){} }
+
+/* the small Demo button on each adult course plays one lesson video here, without leaving the page */
+function wireDemos(){
+  const d=document.getElementById("demo"), v=d.querySelector("video"), all=TRAINING.flatMap(g=>g.courses);
+  main.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{const c=all.find(x=>x.id===b.dataset.demo);
+    v.poster=TR+c.id+"/"+c.still+".jpg"; v.src=TR+c.id+"/"+c.still+".mp4"; v.setAttribute("aria-label","Sample lesson from "+c.title);
+    d.querySelector("b").textContent=c.title+": sample lesson"; d.showModal(); v.play().catch(()=>{})});
+  d.querySelector("button").onclick=()=>d.close(); d.onclick=e=>{if(e.target===d)d.close()}; d.onclose=()=>v.pause();
+}
 
 function wireFilters(){
   const btns = document.querySelectorAll(".filters button");

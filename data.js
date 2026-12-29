@@ -425,6 +425,20 @@ const RESULTS = [];
 
 // Two portfolios. Each grade band picks its own case studies, apps and samples.
 const SIXTWELVE_APPS = ["puente/","science-showdown/","fluency-studio/","comprehension-studio/","english-learner-studio/","active-passive-voice/","active-passive-voice/course/","spelling/"];
+/* Courses for adult learners. Each lives in /training/; "?preview" opens every lesson for portfolio visitors. */
+const TR = "training/";
+const TRAINING = [
+  { group: "Workplace training", lede: "For new hires, support teams and any staff who use AI.", courses: [
+    { id:"ai-safety", title:"Using AI safely at work", desc:"Staff practice protecting private data, checking what AI writes, and making safe choices under pressure.", still:"protect", chips:["3 lessons","About 20 minutes"], tool:"Four workplace decisions with consequences" },
+    { id:"first-week", title:"Your first week", desc:"Onboarding for customer support: meet the team, manage a queue and take a first call with an upset customer.", still:"welcome", chips:["3 lessons","About 25 minutes"], tool:"A practice call and a first-week checklist" },
+  ]},
+  { group: "Professional development for teachers", lede: "For new and experienced teachers, student teachers and mentors.", courses: [
+    { id:"teaching-every-learner", title:"Teaching every learner", desc:"Choose an approach, differentiate, adjust for each student and keep the class engaged.", still:"differentiate", chips:["4 lessons","About 35 minutes"], tool:"Lesson adjuster" },
+    { id:"multilingual-learners", title:"Teaching multilingual learners", desc:"Teach English and content together: know learners, make lessons clear, and get everyone talking and writing.", still:"know", chips:["4 lessons","About 35 minutes"], tool:"Guide to five English levels" },
+    { id:"fluency-comprehension", title:"Fluency and comprehension", desc:"Hear what readers need, build fluency, teach for meaning and match the help to the student.", still:"build", chips:["4 lessons","About 35 minutes"], tool:"One-minute reading check" },
+  ]},
+];
+
 const BANDS = {
   "K-2": {
     label: "Grades K–2",
