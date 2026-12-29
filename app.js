@@ -102,6 +102,12 @@ function wireVideo(card){
   /* picking a language anywhere on the card changes the words around the video and the transcript too */
   const setWords=l=>{if(!V||l==="off")return;videoWords(card,V,l);tl=l;press("trl",l);if(!tr.hidden)show(l);else tr.querySelector("[data-say]").textContent=SAYBTN[l]};
   let tl="en";
+  /* the Spanish video plays in the same player while Español is the voice or the captions; the place in the video is kept */
+  let pic="en";
+  const setPic=()=>{const l=voice==="es"||cc==="es"?"es":"en";if(l===pic||!V||!V.es||!V.es.src)return;pic=l;
+    const w=l==="es"?V.es:V,at=vid.currentTime,go=!vid.paused||held;held=false;stop();
+    vid.poster=w.poster;vid.querySelector("source").src=w.src;
+    vid.addEventListener("loadedmetadata",()=>{modes();if(at>0)vid.currentTime=at;if(go)vid.play().catch(()=>{})},{once:true});vid.load();modes()};
   const T=l=>[...vid.textTracks].find(t=>t.language===l);
   let cc="off", voice="en", speaking=false, cueEnd=0, held=false, lastCue=null;
   const modes=()=>[...vid.textTracks].forEach(t=>t.mode=(t.language===cc?"showing":(t.language===voice&&voice!=="en"?"hidden":"disabled")));
@@ -123,9 +129,9 @@ function wireVideo(card){
   vid.addEventListener("pause",()=>{if(voice!=="en"&&!held)speechSynthesis.pause()});
   vid.addEventListener("play",()=>{if(voice==="en"||held)return;const c=nowCue();if(speaking)speechSynthesis.resume();else if(c&&c!==lastCue)speakCue(c)});
   vid.addEventListener("seeking",()=>{if(voice!=="en"){stop();held=false}});
-  vid.addEventListener("volumechange",()=>{if(voice!=="en"&&!vid.muted)setVoice("en")});
-  card.querySelectorAll("[data-vo]").forEach(b=>b.onclick=()=>{setWords(b.dataset.vo);setVoice(b.dataset.vo)});
-  card.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>{setWords(b.dataset.cc);setCC(b.dataset.cc)});
+  vid.addEventListener("volumechange",()=>{if(voice!=="en"&&!vid.muted){setVoice("en");setPic()}});
+  card.querySelectorAll("[data-vo]").forEach(b=>b.onclick=()=>{setWords(b.dataset.vo);setVoice(b.dataset.vo);setPic()});
+  card.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>{setWords(b.dataset.cc);setCC(b.dataset.cc);setPic()});
   /* transcript */
   const getText=l=>texts[l]?Promise.resolve(texts[l]):fetch([...vid.querySelectorAll("track")].find(t=>t.srclang===l).src)
     .then(r=>r.text()).then(s=>{const sec=x=>x.trim().split(":").reduce((a,b)=>a*60+parseFloat(b),0);
@@ -147,7 +153,7 @@ function wireVideo(card){
      (captions turn on if they were off), and the highlighted, spaced-out transcript */
   const setEasy=on=>{box.classList.toggle("easy",on);card.classList.toggle("easycc",on);
     card.querySelectorAll("[data-easy]").forEach(b=>b.setAttribute("aria-pressed",String(on)));
-    if(on){if(cc==="off")setCC(voice==="en"?"en":voice);mark(true)}else{box.querySelectorAll(".now").forEach(x=>x.classList.remove("now"));curP=null}};
+    if(on){if(cc==="off"){setCC(voice==="en"?"en":voice);setPic()}mark(true)}else{box.querySelectorAll(".now").forEach(x=>x.classList.remove("now"));curP=null}};
   card.querySelectorAll("[data-easy]").forEach(b=>b.onclick=()=>setEasy(!card.classList.contains("easycc")));
 }
 

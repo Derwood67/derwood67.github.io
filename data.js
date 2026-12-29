@@ -255,7 +255,9 @@ const CASES = [
         es: {
           title: "Video guía: asignar una aplicación a estudiantes en el Centro de control",
           audience: "Para maestros de todos los grados",
-          desc: "Una guía narrada de 90 segundos que escribí, grabé y edité en Camtasia. Muestra a los maestros cómo dar una aplicación solo a los estudiantes que la necesitan y cómo esos estudiantes la encuentran en su página Mis aplicaciones.",
+          desc: "Versión en español de mi guía narrada de 90 segundos. Muestra a los maestros cómo dar una aplicación solo a los estudiantes que la necesitan y cómo esos estudiantes la encuentran en su página Mis aplicaciones.",
+          src: "portfolio/media/assign-an-app-demo.es.mp4",
+          poster: "portfolio/media/assign-an-app-demo.es.webp",
           link: ["Centro de control", B + "lock-assign-demo/"],
         },
       },
