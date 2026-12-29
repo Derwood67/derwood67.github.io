@@ -70,6 +70,10 @@
   var UI={en:{pause:"⏸ Pause",resume:"▶ Resume",on:"🔊 Voice on",off:"🔇 Voice off",next:"⏭ Next",end:"✕ End",part:"Part",of:"of",student:"Student view",teacher:"Teacher view",lang:"🌐 Español",tap:"🔊 Tap to hear the voice",back:"Putting everything back…"},
           es:{pause:"⏸ Pausa",resume:"▶ Seguir",on:"🔊 Voz sí",off:"🔇 Voz no",next:"⏭ Siguiente",end:"✕ Salir",part:"Parte",of:"de",student:"Vista del estudiante",teacher:"Vista del maestro",lang:"🌐 English",tap:"🔊 Toca para oír la voz",back:"Dejando todo como estaba…"}};
   function L(k){return UI[LANG][k]}
+  /* the guide is a recorded male voice (/shared/demo-voice.js); the computer's voice is only the backup */
+  var voiceJS=null;
+  function loadVoice(){return voiceJS||(voiceJS=new Promise(function(r){if(window.ECVoice)return r();var sc=document.createElement("script");sc.src="/shared/demo-voice.js";sc.onload=r;sc.onerror=r;document.head.appendChild(sc);setTimeout(r,4000)})
+    .then(function(){pickVoice();return window.ECVoice&&ECVoice.ready()}))}
   function tr(t){return LANG==="es"&&window.ECDemoES&&window.ECDemoES[t]||t}
   function loadES(){return window.ECDemoES?Promise.resolve():new Promise(function(r){var sc=document.createElement("script");sc.src="/shared/demos/es.js";sc.onload=r;sc.onerror=r;document.head.appendChild(sc);setTimeout(r,3000)})}
   function pickEs(vs){var want=["Google español de Estados Unidos","Paulina","Mónica","Monica","Microsoft Sabina","Microsoft Dalia","Microsoft Paloma","Google español"];
@@ -77,6 +81,7 @@
     for(j=0;j<vs.length;j++)if(/^es[-_](US|MX)/i.test(vs[j].lang)){esVoice=vs[j];return}
     for(j=0;j<vs.length;j++)if(/^es/i.test(vs[j].lang)){esVoice=vs[j];return}}
   function pickVoice(){if(!synth)return;var vs=synth.getVoices()||[];if(!vs.length)return;pickEs(vs);
+    var mv=window.ECVoice&&ECVoice.male(vs);if(mv){voice=mv;return}
     var want=["Google US English","Samantha","Microsoft Aria Online (Natural) - English (United States)","Microsoft Jenny Online (Natural) - English (United States)","Microsoft Aria","Microsoft Jenny","Microsoft Zira","Karen","Google UK English Female","Moira","Tessa"];
     for(var i=0;i<want.length;i++)for(var j=0;j<vs.length;j++)if(vs[j].name.indexOf(want[i])===0){voice=vs[j];return}
     for(j=0;j<vs.length;j++)if(/^en[-_]US/i.test(vs[j].lang)){voice=vs[j];return}
@@ -88,6 +93,13 @@
   function speak(text){
     var id=++speakId;
     var ms=window.ECDemoFast?150:Math.max(1400,words(text)*360+600);
+    if(!muted&&!window.ECDemoFast&&window.ECVoice){
+      var es=LANG==="es"&&tr(text)!==text,line=es?tr(text):text,lg=es?"es":"en";
+      if(ECVoice.has(line,lg))return ECVoice.say(line,lg,{onstart:function(){heard=true;tapVoice(false)}},function(){return id===speakId}).then(function(r){
+        if(r==="blocked"&&id===speakId){tapVoice(true);return sleep(ms)}
+        if(r==="failed"&&id===speakId)return deviceSpeak(text,id,ms)})}
+    return deviceSpeak(text,id,ms)}
+  function deviceSpeak(text,id,ms){
     /* Spanish lines need a Spanish voice; a computer without one reads the English line (captions stay Spanish) */
     var v=voice;if(LANG==="es"&&esVoice){v=esVoice;text=tr(text)}
     if(muted||!synth||!v||window.ECDemoFast)return sleep(ms);
@@ -96,7 +108,7 @@
       if(id!==speakId||!part.trim())return;
       return new Promise(function(res){var u=new SpeechSynthesisUtterance(part.trim()),done=false;
         function fin(){if(!done){done=true;res()}}
-        u.voice=v;u.lang=v.lang;u.rate=0.98;u.pitch=1.05;u.__ecdGuide=1;u.onend=fin;u.onstart=function(){heard=true;tapVoice(false)};
+        u.voice=v;u.lang=v.lang;u.rate=0.98;u.pitch=1;u.__ecdGuide=1;u.onend=fin;u.onstart=function(){heard=true;tapVoice(false)};
         u.onerror=function(e){if(e&&e.error==="not-allowed")tapVoice(true);fin()};
         setTimeout(function(){if(!heard&&id===speakId&&!muted&&!paused)tapVoice(true)},2500);
         setTimeout(fin,words(part)*700+4000);
@@ -104,7 +116,7 @@
   }
   /* some browsers won't speak until the page is tapped (the demo reloads the page); offer a button to turn the voice on */
   var heard=false;function tapVoice(on){var t=document.getElementById("ecd-tap");if(t)t.hidden=!on}
-  function hush(){speakId++;try{synth&&synth.cancel()}catch(e){}}
+  function hush(){speakId++;if(window.ECVoice)ECVoice.stop();try{synth&&synth.cancel()}catch(e){}}
 
   /* ---------- finding things on the page ---------- */
   function shown(e){if(!e||!e.getBoundingClientRect)return false;var r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;
@@ -279,13 +291,23 @@
       {need:true,at:"#cg-form button[type=submit], #cg-form button",do:"click",wait:900}]}};
 
   /* one reader for the whole demo: anything the app itself reads aloud while the demo runs
-     (prompts, read-to-me, game hosts) uses the same voice, speed and pitch as the guide */
+     (prompts, read-to-me) uses the same recorded voice as the guide. Characters keep their own voices. */
+  var OWN_VOICES=["word-parts","tomb-of-world-treasures"];
   function oneReader(){if(!synth||synth.__ecdOne)return;var raw=synth.speak.bind(synth);
-    synth.speak=function(u){try{if(window.ECDemoRunning&&voice&&u&&!u.__ecdGuide){u.voice=voice;u.lang=voice.lang;u.rate=0.98;u.pitch=1.05}}catch(e){}return raw(u)};
+    synth.speak=function(u){
+      if(window.ECDemoRunning&&u&&!u.__ecdGuide&&OWN_VOICES.indexOf(SLUG)<0&&u.volume!==0){
+        if(window.ECVoice&&!window.ECDemoFast&&ECVoice.has(u.text,"en")&&!/^es/i.test(u.lang||"")){
+          var ev=function(n){try{var e=new Event(n);if(typeof u["on"+n]==="function")u["on"+n](e)}catch(x){}};
+          var id=speakId;ECVoice.say(u.text,"en",{onstart:function(){ev("start")}},function(){return id===speakId})
+            .then(function(r){if(r==="failed"||r==="blocked")raw(u);else ev("end")});return}
+        try{if(voice&&!/^es/i.test(u.lang||"")){u.voice=voice;u.lang=voice.lang;u.rate=0.98;u.pitch=1}}catch(e){}
+        if(window.ECVoice){ECVoice.quiet().then(function(){raw(u)});return}}
+      return raw(u)};
     synth.__ecdOne=true}
   async function play(){
     oneReader();
     if(LANG==="es")await loadES();
+    await loadVoice();
     window.ECDemoRunning=true;document.documentElement.classList.add("ecd-on");buildUI();
     caption("Getting the demo ready…");
     if(!steps){await new Promise(function(r){loaded=r;var sc=document.createElement("script");sc.src="/shared/demos/"+SLUG+".js";sc.onerror=r;document.head.appendChild(sc)})}

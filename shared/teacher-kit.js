@@ -480,15 +480,24 @@
   function tkMuted() { try { return localStorage.getItem("ec-demo-muted") === "1"; } catch (e) { return false; } }
   function tkMute(m) { try { if (m) localStorage.setItem("ec-demo-muted", "1"); else localStorage.removeItem("ec-demo-muted"); } catch (e) {} }
   function tkPick() { if (!tkSynth) return; var vs = tkSynth.getVoices() || []; if (!vs.length) return;
+    var mv = window.ECVoice && ECVoice.male(vs); if (mv) { tkVoice = mv; return; }
     var want = ["Google US English", "Samantha", "Microsoft Aria", "Microsoft Jenny", "Microsoft Zira", "Karen", "Google UK English Female"];
     for (var i = 0; i < want.length; i++) for (var j = 0; j < vs.length; j++) if (vs[j].name.indexOf(want[i]) === 0) { tkVoice = vs[j]; return; }
     for (j = 0; j < vs.length; j++) if (/^en[-_]US/i.test(vs[j].lang)) { tkVoice = vs[j]; return; } }
   if (tkSynth) { tkPick(); try { tkSynth.addEventListener("voiceschanged", tkPick); } catch (e) {} }
-  function tkHush() { try { tkSynth && tkSynth.cancel(); } catch (e) {} }
-  function tkSay(text) { tkHush(); if (!tkSynth || tkMuted() || !text) return;
+  function tkVoiceJS() { return tkVoiceJS.p || (tkVoiceJS.p = new Promise(function (r) { if (window.ECVoice) return r(); var sc = document.createElement("script"); sc.src = "/shared/demo-voice.js"; sc.onload = r; sc.onerror = r; document.head.appendChild(sc); setTimeout(r, 4000); })
+    .then(function () { tkPick(); return window.ECVoice && ECVoice.ready(); })); }
+  var tkTalk = 0;
+  function tkHush() { tkTalk++; if (window.ECVoice) ECVoice.stop(); try { tkSynth && tkSynth.cancel(); } catch (e) {} }
+  /* the walkthrough speaks in the recorded demo voice; the computer's voice is only the backup */
+  function tkSay(text) { tkHush(); if (tkMuted() || !text) return; var id = tkTalk;
+    tkVoiceJS().then(function () { if (id !== tkTalk) return;
+      if (!window.ECVoice || !ECVoice.has(text, "en")) return tkDevice(text);
+      ECVoice.play(text, "en").then(function (r) { if (r === "failed" && id === tkTalk) tkDevice(text); }); }); }
+  function tkDevice(text) { if (!tkSynth) return;
     var parts = String(text).match(/[^.!?]+[.!?]*\s*/g) || [text];
     parts.forEach(function (p) { if (!p.trim()) return; var u = new SpeechSynthesisUtterance(p.trim()); u._ecaSelf = true;
-      if (tkVoice) { u.voice = tkVoice; u.lang = tkVoice.lang; } else u.lang = "en-US"; u.rate = 0.98; u.pitch = 1.05;
+      if (tkVoice) { u.voice = tkVoice; u.lang = tkVoice.lang; } else u.lang = "en-US"; u.rate = 0.98; u.pitch = 1;
       try { tkSynth.speak(u); } catch (e) {} }); }
   function defaultSteps() {
     var s = (CFG.demo && CFG.demo.steps) || [];
@@ -629,6 +638,8 @@
     classCode: function () { return state.joined ? state.joined.code : ""; },
     openTeacher: function (t) { needTeacher(function () { openPanel(t); }); },
     startDemo: function () { needTeacher(startTour); },
+    /* every line the walkthrough speaks (used when its voice is recorded) */
+    tourLines: function () { return defaultSteps().map(function (st) { return st.title + ". " + st.text; }); },
     rng: rng,
     shuffle: function (arr, r) { var a = arr.slice(); r = r || Math.random; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; },
     pick: function (arr, r) { return arr[Math.floor((r || Math.random)() * arr.length)]; },

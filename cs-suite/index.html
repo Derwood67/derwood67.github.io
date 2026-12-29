@@ -1141,7 +1141,7 @@ const TOUR=[
  {tab:"train",sel:".mods",say:"New hire training has four short lessons with quick checks, then a practice call that gives feedback on every answer."},
  {tab:"train",sel:null,say:"That's the tour. Try any app on your own — everything works with sample data. Press the guided demo button anytime to hear it again."},
 ];
-const TR={on:false,i:0,voice:"speechSynthesis" in window};
+const TR={on:false,i:0,voice:true};
 const MALE=/\b(Guy|Davis|Andrew|Brian|Christopher|Eric|Roger|Steffan|David|Mark|Daniel|Alex|Aaron|Arthur|Fred|Gordon|Rishi|Reed|Eddy|Tom|Evan|Nathan|Oliver|Thomas|George|Ryan|James|Male)\b/i;
 function maleVoice(){ const vs=speechSynthesis.getVoices().filter(v=>/^en/.test(v.lang)); return vs.find(v=>/^en-US/.test(v.lang)&&MALE.test(v.name)&&/Natural|Online|Enhanced|Premium/i.test(v.name))||vs.find(v=>/^en-US/.test(v.lang)&&MALE.test(v.name))||vs.find(v=>MALE.test(v.name))||null; }
 if("speechSynthesis" in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices(); }
@@ -1149,9 +1149,9 @@ function tourStart(){
   const first=S.tab==="dash"?0:TOUR.findIndex(s=>s.tab===S.tab); stopPlayers();
   TR.on=true; TR.i=Math.max(0,first); tourShow();
 }
-function tourStop(){ TR.on=false; clearTimeout(TR.t); if(window.speechSynthesis) speechSynthesis.cancel(); document.querySelectorAll(".tour-hi").forEach(e=>e.classList.remove("tour-hi")); $("#tour").hidden=true; }
+function tourStop(){ TR.on=false; clearTimeout(TR.t); if(window.ECVoice) ECVoice.stop(); if(window.speechSynthesis) speechSynthesis.cancel(); document.querySelectorAll(".tour-hi").forEach(e=>e.classList.remove("tour-hi")); $("#tour").hidden=true; }
 function tourShow(){
-  clearTimeout(TR.t); if(window.speechSynthesis) speechSynthesis.cancel();
+  clearTimeout(TR.t); if(window.ECVoice) ECVoice.stop(); if(window.speechSynthesis) speechSynthesis.cancel();
   const st=TOUR[TR.i]; if(!st){ tourStop(); return; }
   if(S.tab!==st.tab){ S.tab=st.tab; history.replaceState(null,"","#"+S.tab); render(); }
   if(st.act) st.act();
@@ -1164,19 +1164,27 @@ function tourShow(){
   $("#tourBack").disabled=TR.i===0; $("#tourNext").textContent=TR.i===TOUR.length-1?"Finish":"Next →";
   $("#tourVoice").checked=TR.voice;
   const next=()=>{ if(TR.on&&TOUR[TR.i]===st){ TR.i++; tourShow(); } };
-  if(TR.voice&&window.speechSynthesis){
+  const device=()=>{ if(!window.speechSynthesis) return;
     const u=new SpeechSynthesisUtterance(st.say); u.rate=1; const v=maleVoice(); if(v) u.voice=v; else u.pitch=0.85;
     u.onend=()=>{ TR.t=setTimeout(next,900); }; speechSynthesis.speak(u);
+  };
+  /* recorded voice first (/shared/demo-voice.js); this computer's voice is the backup */
+  if(TR.voice){ const here=TR.i;
+    if(!window.ECVoice) device();
+    else ECVoice.ready().then(()=>{ if(!TR.on||TR.i!==here||!TR.voice) return;
+      if(!ECVoice.has(st.say,"en")) return device();
+      return ECVoice.play(st.say,"en").then(r=>{ if(r==="ended") TR.t=setTimeout(next,900); else if(r!=="stopped"&&TR.on&&TR.i===here) device(); }); });
   }
 }
 /* ---------- start ---------- */
+if(!window.ECVoice){ const vs=document.createElement("script"); vs.src="../shared/demo-voice.js"; document.head.appendChild(vs); }
 freshState(); seedExtra();
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ stopPlayers(); if(TR.on) tourStop(); S.tab=b.dataset.tab; history.replaceState(null,"","#"+S.tab); window.scrollTo(0,0); render(); });
 main.addEventListener("click", e=>{ if(S.tab==="dash") dashClick(e); });
 document.querySelectorAll(".speed button").forEach(b=>b.onclick=()=>setSpeed(+b.dataset.sp));
 $("#tourGo").onclick=tourStart; $("#tourStop").onclick=tourStop;
 $("#tourNext").onclick=()=>{ TR.i++; tourShow(); }; $("#tourBack").onclick=()=>{ TR.i=Math.max(0,TR.i-1); tourShow(); };
-$("#tourVoice").onchange=e=>{ TR.voice=e.target.checked; if(!TR.voice&&window.speechSynthesis) speechSynthesis.cancel(); else tourShow(); };
+$("#tourVoice").onchange=e=>{ TR.voice=e.target.checked; if(!TR.voice){ if(window.ECVoice) ECVoice.stop(); if(window.speechSynthesis) speechSynthesis.cancel(); } else tourShow(); };
 if(!TR.voice) $("#tourVoice").disabled=true;
 document.addEventListener("keydown",e=>{ if(TR.on&&e.key==="Escape") tourStop(); });
 const hashTab=location.hash.replace("#",""); if(["dash","agent","chat","qa","coach","cs","log","train"].includes(hashTab)) S.tab=hashTab;
