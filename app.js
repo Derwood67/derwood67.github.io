@@ -336,10 +336,13 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
   },
   about(){
     return `<section class="cs-hero"><div class="wrap two">
-      <div><p class="eyebrow">About</p><h1>I design interactive learning for every age.</h1></div>
+      <div><p class="eyebrow">About</p><h1>I design interactive learning for every age.</h1>
+        <div class="why"><h2>Why I teach and design learning apps</h2>
+        <p>I teach because people learn best when someone meets them where they are. I began designing apps when my students needed tools that didn’t exist, and I found that I love designing learning as much as delivering it.</p>
+        <p>A fourth grader learning fractions, a teacher trying a new strategy and a new hire taking a first call all need the same thing: clear teaching, real practice and a fair chance to get it right. That is what I build.</p></div></div>
       <div class="prose">
         <p>I’m an educator and learning designer. I create interactive lessons, courses and training for primary, secondary and adult learners.</p>
-        <p>My work starts in the classroom. I teach a combined 4th/5th grade class in Durham, North Carolina, and earlier taught English to middle and high school students in Florida. When my students needed tools that didn’t exist, I began building them. That work has grown into 60+ classroom apps, a 36-course ELA library for Grades 6–12 and a set of Teacher Tools.</p>
+        <p>My work starts in the classroom. I teach a combined 4th/5th grade class in Durham, North Carolina, and earlier taught English to middle and high school students in Florida. The apps I first made for my own students have grown into 60+ classroom apps, a 36-course ELA library for Grades 6–12 and a set of Teacher Tools.</p>
         <p>I bring the same approach to adults. I coached new hires and led a customer service team of 22 at Thrive Market, and I now design courses for the workplace and for teachers. They cover onboarding, using AI safely, differentiation, multilingual learners, and reading fluency and comprehension.</p>
         <p>I have also studied and taught abroad. I studied in Paris, France, and taught in England: in London, in Guildford, Surrey, and in Luton, Bedfordshire. At Challney High School for Boys in Luton, I taught English and British literature to Years 6–11 and prepared students for their GCSE exams. Living and learning in another country taught me to design for people who bring different languages, cultures and school experiences.</p>
         <p>I hold a Master of Arts in Teaching. My PhD studies at the University of North Carolina at Greensboro were in Educational Leadership &amp; Cultural Foundations, with coursework that included critical pedagogy. As a graduate research assistant, I did qualitative research on social justice and diversity in education and helped two professors create and update their courses. That work still shapes how I design: learners bring knowledge with them, and they should question, decide and take part.</p>
