@@ -1,6 +1,6 @@
 /* The paper dragon, drawn in eight folds. dragonSVG(level, folds, animateLast) */
 {
-const HUE={1:['#4aa3df','Sky'],2:['#3fa45b','Leaf'],3:['#f0a818','Sun'],4:['#ea5a4a','Coral'],5:['#8a5bd0','Violet'],6:['#34436b','Midnight']};
+const HUE={1:['#4aa3df','Sky'],2:['#3fa45b','Leaf'],3:['#f0a818','Sun'],4:['#ea5a4a','Coral'],5:['#8a5bd0','Violet'],6:['#4d62a3','Midnight']};
 const mix=(c,w,p)=>{const f=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),a=f(c),b=f(w);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*p).toString(16).padStart(2,'0')).join('')};
 const P=(pts,fill)=>`<polygon points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="${fill}" stroke="${fill}" stroke-width=".8" stroke-linejoin="round"/>`;
 const fan=(ox,oy,a0,a1,n,len,c1,c2,c3)=>{let s='';for(let i=0;i<n;i++){const at=k=>{const t=(a0+(a1-a0)*k/n)*Math.PI/180,r=len(k/n)-(k%2?9:0);return[ox+r*Math.cos(t),oy+r*Math.sin(t)]};s+=P([[ox,oy],at(i),at(i+1)],i%2?c1:i%4===0?c2:c3)}return s};
