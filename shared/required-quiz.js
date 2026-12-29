@@ -60,7 +60,7 @@
   /* ---------- styles ---------- */
   var css = document.createElement("style");
   css.textContent =
-    ".rq-pill{position:fixed;left:10px;bottom:10px;z-index:2147483300;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:999px;border:1.5px solid #14213a;background:#ffcc33;color:#14213a;font:700 12px/1 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer;opacity:.92;box-shadow:0 3px 10px rgba(0,0,0,.2)}.rq-pill:hover{opacity:1}" +
+    "body:has(.rq-pill){padding-bottom:max(56px,var(--ec-pb,0px))}.rq-pill{position:fixed;left:10px;bottom:10px;z-index:2147483300;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:999px;border:1.5px solid #14213a;background:#ffcc33;color:#14213a;font:700 12px/1 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer;opacity:.92;box-shadow:0 3px 10px rgba(0,0,0,.2)}.rq-pill:hover{opacity:1}" +
     ".rq-pill small{font-weight:700;background:#fff;border-radius:999px;padding:2px 6px;font-size:11px}.rq-pill.ok{background:#2f9e44;color:#fff;border-color:#1b5e29}.rq-pill.ok small{color:#1b5e29}" +
     ".rq-pill:focus-visible,.rq-box button:focus-visible{outline:4px solid #4dabf7;outline-offset:2px}" +
     ".rq-ov{position:fixed;inset:0;z-index:2147483560;background:rgba(10,14,25,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(16px,4vh) 12px}" +

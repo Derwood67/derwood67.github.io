@@ -55,7 +55,12 @@
         if(r.bottom>0){var f=b.querySelector(".ec-bar-in>*"),room=f?f.getBoundingClientRect().left:0,w=m.offsetWidth||70;
           /* wide screen: the empty left end of the top bar; narrow screen: just under the bar */
           t=room>=w+20?Math.max(4,r.top+(Math.min(r.height,46)-(m.offsetHeight||26))/2):Math.max(10,r.bottom+8)}}
-      m.style.top=t+"px"}
+      m.style.top=t+"px";
+      /* never sit on top of one of the app's own buttons (for example its own Menu): slide down until clear */
+      for(var k=0;k<14;k++){var r2=m.getBoundingClientRect(),hit=false;
+        [[r2.left+6,r2.top+r2.height/2],[r2.left+r2.width/2,r2.top+r2.height/2],[r2.right-6,r2.top+r2.height/2]].forEach(function(pt){
+          (document.elementsFromPoint?document.elementsFromPoint(pt[0],pt[1]):[]).forEach(function(e){if(e!==m&&!m.contains(e)&&e.closest&&e.closest("button,a[href],input,select,[role=button],[role=tab]")&&!e.closest(".ec-cn"))hit=true})});
+        if(!hit)break;t+=r2.height+6;m.style.top=t+"px"}}
     place();addEventListener("scroll",place,{passive:true});addEventListener("resize",place);setTimeout(place,600);}
 
   /* ---------- Previous / Next (bottom corners) ---------- */

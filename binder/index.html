@@ -36,17 +36,30 @@ a{color:inherit}
 .find{position:relative;flex:1 1 280px;max-width:420px}
 .find input{width:100%;font:16px Nunito,sans-serif;padding:12px 14px 12px 40px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);min-height:48px}
 .find svg{position:absolute;left:13px;top:50%;translate:0 -50%;width:18px;height:18px;stroke:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex:1 1 280px;justify-content:flex-end}
+.inst{font:700 15px Nunito,sans-serif;min-height:48px;padding:0 16px;border-radius:12px;border:2px solid var(--c);background:var(--c);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.inst[hidden]{display:none}
+.insthelp{max-width:1240px;margin:12px auto 0;padding:0 max(4vw,16px)}.insthelp div{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:12px 16px}
+.insthelp ol{margin:6px 0 0;padding-left:20px}
 </style>
 <header class="top">
   <div>
     <h1>Mr. Echols' Binder</h1>
     <p>Every app, worksheet and doc, sorted behind tabs. Tap a card to open it.</p>
   </div>
+  <div class="tools">
+  <button class="inst" id="inst" type="button" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Put on my desktop</button>
   <label class="find">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
     <input id="q" type="search" placeholder="Search all tabs (e.g. fractions, Thunder Rose)" aria-label="Search all tabs">
   </label>
+  </div>
 </header>
+<div class="insthelp" id="insthelp" hidden><div><b>Put the Binder on your desktop</b>
+<ol><li>Open this page in <b>Google Chrome</b> (or Microsoft Edge) at derwood67.github.io/binder/.</li>
+<li>Click the <b>install icon</b> at the right end of the address bar (a small screen with a down arrow). If you don't see it, click the <b>⋮</b> menu, then <b>Cast, save and share</b>, then <b>Install page as app</b>.</li>
+<li>Click <b>Install</b>. The Binder opens in its own window and gets an icon on your desktop, in your Start menu or Launchpad, and on a Chromebook's shelf.</li></ol>
+<p style="margin:6px 0 0">On an iPad: tap Share, then <b>Add to Home Screen</b>.</p></div></div>
 
 <style>
 .tabs{max-width:1240px;margin:22px auto 0;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;gap:6px 6px;align-items:flex-end}
@@ -99,6 +112,9 @@ const T=[
    ['Resume Tailor','5GenewibVAZyqpERcGUqCG','A','Updates your resume for each job'],['Resume – Curriculum Design','NazQ9MZaiLDhhJ1uhYfg94','D']]],
   ['Portfolio',[
    ['Darren D. Echols — Learning Design','VSy3pCRprPXMFMd7niBjkJ','A'],['Darren Echols Portfolio','6dvz67v9ZfdeLiFaspRDv3','A'],['Portfolio Picks','YSQR9oSwsHAgkPrMG6GagE','A'],['Portfolio Apps Log','6vNxfMRvbCqHZtcoq164Wp','S'],['Grades 3–5 portfolio draft','6ZW1vV26N9fbTY5o7w62uU','A','Saved draft, not live'],['Grades 6–12 portfolio draft','S1LgiPZkLaQtxyd9rG9F5h','A','Saved draft, not live'],['Original Portfolio (archived)','D1pNLM1ALEjCNKSYpgoSmj','A','Old version, not live']]]]},
+ {id:'control',name:'Control Center',color:'#14213a',lede:'Run your class apps: lock, open and assign apps, pause or kick students, grades, progress charts and the data sheet.',groups:[
+  ['Control Center',[
+   ['Control Center','/control/','A','Lock, open, assign, grades & charts'],['Live Class view','/control/live/','A','See who is working right now'],['Class list & assigning','/control/assign/','A','Roster, assign, remove, block'],['My Apps (student page)','/my-apps/','A','What students see']]]]},
  {id:'recent',name:'Recent',color:'#6b4f2a',lede:'The 12 things you changed most recently, newest first (as of Dec 6). Ask Claude to refresh this tab.',groups:[
   ['This week',[
    ['Darren D. Echols — Learning Design','VSy3pCRprPXMFMd7niBjkJ','A','Dec 5'],['Reading Quiz: Short Passages','UhSuAk7JABE3wiAB5AUYhJ','D','Dec 5'],['The Lighthouse Keeper’s Cat (Grade 5)','XLSHEcPw8r1ZtuMpsxAA3q','D','Dec 5'],['Grade 5 Sample: Learning from Failure','8fMskwZpiw8442woPWeYbc','D','Dec 5'],['Grade 4 Sample: Sea Turtles','QQAiMKzRw95RdxZ8NWLwV7','D','Dec 5'],['Grade 3 Sample: Seeds','DcePuzRJ3pzbyjiTSQvejP','D','Dec 5'],['Orange Logic Application','KRAdcLPTwhAZFvG1qiDy2d','D','Dec 5'],['Skill Elevator: Grades 3–12','Lp6hsxfvrUadowfEpqZLmR','A','Dec 4'],['Interactive Learning in Grades 3–12','W3mjqaeofievZn8ot9j6k3','D','Dec 4'],['Weather and Water Cycle','AMxYHmoXU1R2K7m3jCZFJC','A','Dec 3'],['Grade 5 Module 1 Review – Practice CDA','YN6BivvERSPqAPCZtrhYYk','D','Dec 3'],['Grade 5 Module 2 Review – Practice CDA','VQBzKEeJCBFbbsHcPf36EV','D','Dec 3']]]]},
@@ -200,6 +216,15 @@ q.addEventListener('input',()=>search(q.value));
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(T.some(t=>t.id===h)&&h!==cur){q.value='';show(h)}});
 show(cur);
 }
+</script>
+<script>
+(function(){var b=document.getElementById("inst"),h=document.getElementById("insthelp"),ev=null;
+ var app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ if(!app&&b){b.hidden=false}
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;if(b)b.hidden=false});
+ addEventListener("appinstalled",function(){if(b)b.hidden=true;if(h)h.hidden=true});
+ if(b)b.onclick=function(){if(ev){ev.prompt();ev.userChoice.finally(function(){ev=null})}else if(h){h.hidden=!h.hidden;if(!h.hidden)h.scrollIntoView({block:"nearest"})}};
+})();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body>
