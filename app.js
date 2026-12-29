@@ -54,6 +54,19 @@ function sampleCard([tag,t,d,u]){
 /* v.link = ["words", url]: those words in the video's title and description become a link */
 function linkWords(s,v){s=esc(s);if(!v.link)return s;const w=esc(v.link[0]);
   return s.split(w).join(`<a href="${esc(v.link[1])}" target="_blank" rel="noopener">${w}</a>`)}
+/* the words around the video, in Spanish (used when a visitor picks Español) */
+const VT_ES={"Voice:":"Voz:","Captions:":"Subtítulos:","Off":"No","Aa Easy-read":"Aa Lectura fácil","📄 Transcript":"📄 Transcripción",
+  "See it in action":"Véalo en acción","Video language and reading help":"Idioma del video y ayuda de lectura","Captions":"Subtítulos"};
+function videoWords(card,v,l){
+  const es=l==="es"&&v.es, w=es?{...v,...v.es}:v, cap=card.querySelector("figcaption"), h=card.previousElementSibling;
+  const put=(el,x)=>{if(el)el.innerHTML=x};
+  put(cap.querySelector("h4"),linkWords(w.title,w)); put(cap.querySelector(".vid-aud"),esc(w.audience||"")); put(cap.querySelector(".vid-desc"),linkWords(w.desc,w));
+  card.querySelector("video").setAttribute("aria-label",w.title);
+  const tx=(el,get,set)=>{if(!el.dataset.w)el.dataset.w=get();const k=el.dataset.w;set(es?(VT_ES[k]||k):k)};
+  [...card.querySelectorAll(".vt-l,[data-easy],[data-tr],[data-cc=off]"),...(h&&h.tagName==="H2"?[h]:[])].forEach(el=>{tx(el,()=>el.textContent,x=>el.textContent=x);el.lang=es?"es":"en"});
+  card.querySelectorAll('.vid-tools[role=group]').forEach(el=>tx(el,()=>el.getAttribute("aria-label"),x=>el.setAttribute("aria-label",x)));
+  cap.lang=es?"es":"en";
+}
 function videoCard(v){
   return `<figure class="video-card">
     <video controls preload="metadata" playsinline poster="${esc(v.poster)}" aria-label="${esc(v.title)}">
@@ -62,7 +75,7 @@ function videoCard(v){
       ${(v.langs||[]).map(l=>`<track kind="subtitles" src="${esc(l[2])}" srclang="${l[0]}" label="${esc(l[1])}">`).join("")}
       <a href="${esc(v.src)}">Download the video</a>
     </video>
-    <figcaption><h4>${linkWords(v.title,v)}</h4>${v.audience?`<p class="vid-aud">${esc(v.audience)}</p>`:""}<p>${linkWords(v.desc,v)}</p>
+    <figcaption><h4>${linkWords(v.title,v)}</h4>${v.audience?`<p class="vid-aud">${esc(v.audience)}</p>`:""}<p class="vid-desc">${linkWords(v.desc,v)}</p>
       ${v.chips?`<div class="case-meta">${v.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}
       ${v.langs?(()=>{const L=[["en","English"],...v.langs.map(l=>[l[0],l[1]])],B=(a,l,on)=>L.map(x=>`<button type="button" data-${a}="${x[0]}" lang="${x[0]}" aria-pressed="${x[0]===on}">${x[1]}</button>`).join("");
         return `<div class="vid-tools" role="group" aria-label="Video language and reading help">
@@ -85,6 +98,10 @@ function pickVoice(l){const vs=speechSynthesis.getVoices(),w=SAY[l].toLowerCase(
 function wireVideo(card){
   const vid=card.querySelector("video"), tools=card.querySelector(".vid-tools"); if(!vid||!tools||!("speechSynthesis" in window)&&false) return;
   const tr=card.querySelector(".vid-tr"), box=card.querySelector(".vt-text"), texts={};
+  const V=CASES.flatMap(c=>c.videos||[]).find(v=>v.src===card.querySelector("source").getAttribute("src"));
+  /* picking a language anywhere on the card changes the words around the video and the transcript too */
+  const setWords=l=>{if(!V||l==="off")return;videoWords(card,V,l);tl=l;press("trl",l);if(!tr.hidden)show(l);else tr.querySelector("[data-say]").textContent=SAYBTN[l]};
+  let tl="en";
   const T=l=>[...vid.textTracks].find(t=>t.language===l);
   let cc="off", voice="en", speaking=false, cueEnd=0, held=false, lastCue=null;
   const modes=()=>[...vid.textTracks].forEach(t=>t.mode=(t.language===cc?"showing":(t.language===voice&&voice!=="en"?"hidden":"disabled")));
@@ -94,7 +111,7 @@ function wireVideo(card){
   const note=card.querySelector(".vt-note");
   const setVoice=l=>{const vs=speechSynthesis.getVoices();note.hidden=true;
     if(l!=="en"&&vs.length&&!pickVoice(l)){const b=card.querySelector(`[data-vo="${l}"]`),n=b?b.textContent:"";
-      note.textContent="This computer has no "+n+" voice, so the video plays in English with "+n+" captions. (Microsoft Edge has the most voices.)";note.hidden=false;l2en(l);return}
+      note.textContent=l==="es"?"Esta computadora no tiene una voz en español, así que el video se reproduce en inglés con subtítulos en español. (Microsoft Edge tiene más voces.)":"This computer has no "+n+" voice, so the video plays in English with "+n+" captions. (Microsoft Edge has the most voices.)";note.hidden=false;l2en(l);return}
     voice=l;stop();if(held){held=false;vid.play()}vid.muted=(l!=="en");modes();press("vo",l);
     const c=nowCue();if(l!=="en"&&!vid.paused&&c)speakCue(c)};
   const l2en=l=>{voice="en";stop();vid.muted=false;press("vo","en");setCC(l)};
@@ -107,14 +124,13 @@ function wireVideo(card){
   vid.addEventListener("play",()=>{if(voice==="en"||held)return;const c=nowCue();if(speaking)speechSynthesis.resume();else if(c&&c!==lastCue)speakCue(c)});
   vid.addEventListener("seeking",()=>{if(voice!=="en"){stop();held=false}});
   vid.addEventListener("volumechange",()=>{if(voice!=="en"&&!vid.muted)setVoice("en")});
-  card.querySelectorAll("[data-vo]").forEach(b=>b.onclick=()=>setVoice(b.dataset.vo));
-  card.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>setCC(b.dataset.cc));
+  card.querySelectorAll("[data-vo]").forEach(b=>b.onclick=()=>{setWords(b.dataset.vo);setVoice(b.dataset.vo)});
+  card.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>{setWords(b.dataset.cc);setCC(b.dataset.cc)});
   /* transcript */
   const getText=l=>texts[l]?Promise.resolve(texts[l]):fetch([...vid.querySelectorAll("track")].find(t=>t.srclang===l).src)
     .then(r=>r.text()).then(s=>{const sec=x=>x.trim().split(":").reduce((a,b)=>a*60+parseFloat(b),0);
       return texts[l]=s.split(/\n\s*\n/).map(b=>{const L=b.split("\n"),tm=L.find(x=>/-->/.test(x));if(!tm)return null;const [a,z]=tm.split("-->");
         return {t:L.filter(x=>x&&!/-->|^WEBVTT/.test(x)).join(" "),a:sec(a),z:sec(z)}}).filter(Boolean)});
-  let tl="en";
   const show=l=>{tl=l;speechSynthesis.cancel();getText(l).then(p=>{box.lang=l;box.innerHTML=p.map(x=>`<p data-a="${x.a}" data-z="${x.z}">${esc(x.t)}</p>`).join("");mark(true)});press("trl",l);tr.querySelector("[data-say]").textContent=SAYBTN[l]};
   /* Easy-read: the direction the video is on right now is highlighted, and the transcript keeps it in view */
   let curP=null;
@@ -126,7 +142,7 @@ function wireVideo(card){
   card.querySelector("[data-tr]").onclick=e=>{const o=tr.hidden;tr.hidden=!o;e.currentTarget.setAttribute("aria-expanded",String(o));if(o)show(tl);else speechSynthesis.cancel()};
   tr.querySelector("[data-say]").onclick=()=>{if(speechSynthesis.speaking){speechSynthesis.cancel();return}
     getText(tl).then(p=>{const u=new SpeechSynthesisUtterance(p.map(x=>x.t).join(" "));u.lang=SAY[tl];u.rate=.95;const v=pickVoice(tl);if(v)u.voice=v;speechSynthesis.speak(u)})};
-  card.querySelectorAll("[data-trl]").forEach(b=>b.onclick=()=>show(b.dataset.trl));
+  card.querySelectorAll("[data-trl]").forEach(b=>b.onclick=()=>setWords(b.dataset.trl));
   /* Easy-read (both buttons do the same thing): big, spaced-out captions on a yellow strip over the video
      (captions turn on if they were off), and the highlighted, spaced-out transcript */
   const setEasy=on=>{box.classList.toggle("easy",on);card.classList.toggle("easycc",on);

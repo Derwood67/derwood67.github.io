@@ -251,6 +251,13 @@ const CASES = [
         captions: "portfolio/media/assign-an-app-demo.vtt",
         langs: [["es","Español","portfolio/media/assign-an-app-demo.es.vtt"]],
         link: ["Control Center", B + "lock-assign-demo/"],
+        // Shown in place of the English words when a visitor picks Español
+        es: {
+          title: "Video guía: asignar una aplicación a estudiantes en el Centro de control",
+          audience: "Para maestros de todos los grados",
+          desc: "Una guía narrada de 90 segundos que escribí, grabé y edité en Camtasia. Muestra a los maestros cómo dar una aplicación solo a los estudiantes que la necesitan y cómo esos estudiantes la encuentran en su página Mis aplicaciones.",
+          link: ["Centro de control", B + "lock-assign-demo/"],
+        },
       },
     ],
   },
