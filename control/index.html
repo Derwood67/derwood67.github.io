@@ -141,6 +141,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
       <div class="links"><a class="btn gh" href="/control/assign/#key">🔑 GitHub key</a></div>
       <p class="note" style="margin:0">Post <b>My Apps</b> in Google Classroom once. Students see only the apps you open or assign to them.</p>
     </section>
+    <section class="panel" aria-label="Update apps, quick settings and archive" id="toolsp" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Kick out students" id="kickp" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Class Stories for Note-Taking Lab" id="storiesp" style="grid-column:1/-1"></section>
     <section class="panel" aria-label="Video recorder on or off" id="videop" style="grid-column:1/-1"></section>
@@ -203,6 +204,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
   /* ---------- student access (class gate) ---------- */
   var GATE=null, SAVED="", editing=GA&&GA.teacher(), live="", TCODE="";  /* TCODE: teacher code typed on this page, kept in memory only (reads the Teacher Watch list) */
   function norm(j){j=j||{};var c={blocked:Array.isArray(j.blocked)?j.blocked:[],lockAll:!!j.lockAll,roster:Array.isArray(j.roster)?j.roster:[],apps:{}};if(j.watchUrl)c.watchUrl=String(j.watchUrl);if(j.confUrl)c.confUrl=String(j.confUrl);if(j.meetUrl)c.meetUrl=String(j.meetUrl);if(j.meetOn)c.meetOn=true;if(Array.isArray(j.confBooked))c.confBooked=j.confBooked.slice();if(j.tools&&typeof j.tools==="object")c.tools=JSON.parse(JSON.stringify(j.tools));if(j.kick&&typeof j.kick==="object")c.kick=JSON.parse(JSON.stringify(j.kick));if(j.pause&&typeof j.pause==="object")c.pause=JSON.parse(JSON.stringify(j.pause));
+    ["quiz","names","gradesFrom","archives"].forEach(function(k){if(j[k]!=null)c[k]=JSON.parse(JSON.stringify(j[k]))});
     Object.keys(j.apps||{}).forEach(function(k){var s=j.apps[k]||{};c.apps[k]={mode:/^(open|locked|assigned)$/.test(s.mode)?s.mode:"open",students:Array.isArray(s.students)?s.students.slice():[]}});return c}
   /* the Parent conferences panel saves its sheet address on its own; keep this page's copy in step so a lock save never drops it */
   window.EC_KICK_SAVED=function(k){var sv=JSON.parse(SAVED||"{}");[GATE,sv].forEach(function(o){if(!o)return;if(k&&Object.keys(k).length)o.kick=JSON.parse(JSON.stringify(k));else delete o.kick});SAVED=JSON.stringify(sv)};
@@ -215,7 +217,10 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
   function modeOf(a){var id=gid(a);if(!id)return a.s==="tool"?"tool":"none";if(!GATE)return "";if(GATE.lockAll)return "locked";return sOf(id).mode}
   function dirty(){return GATE&&JSON.stringify(GATE)!==SAVED}
   window.ECCtl={url:function(){return GATE&&GATE.watchUrl||""},code:function(){return TCODE},setCode:function(v){TCODE=v;watchPanel();if(GATE&&GATE.watchUrl&&!W.rows)wfetch(false)},roster:function(){return GATE&&GATE.roster||[]}};
-  function load(){if(!GA)return;GA.load().then(function(j){GATE=norm(j);SAVED=JSON.stringify(GATE);render();watchPanel();if(window.ECGradesPanel)ECGradesPanel.refresh();if(TCODE&&GATE.watchUrl&&!W.rows)wfetch(false)})}
+  function applyNames(){var N=(GATE&&GATE.names)||{};APPS.forEach(function(a){if(!a._t){a._t=a.t;a._d=a.d}var id=gid(a),o=id&&N[id];a.t=o&&o.t||a._t;a.d=o&&o.d||a._d});SA.forEach(function(a){if(!a._t){a._t=a.t;a._d=a.d}var o=N[a.id];a.t=o&&o.t||a._t;a.d=o&&o.d||a._d})}
+  window.EC_GATE_ID=function(a){return gid(a)};
+  window.EC_TOOLS_SAVED=function(ch){var sv=JSON.parse(SAVED||"{}");[GATE,sv].forEach(function(o){if(!o)return;Object.keys(ch).forEach(function(k){if(ch[k]==null)delete o[k];else o[k]=JSON.parse(JSON.stringify(ch[k]))})});SAVED=JSON.stringify(sv);applyNames();render();if(window.ECGradesPanel)ECGradesPanel.refresh()};
+  function load(){if(!GA)return;GA.load().then(function(j){GATE=norm(j);SAVED=JSON.stringify(GATE);applyNames();render();watchPanel();if(window.ECGradesPanel)ECGradesPanel.refresh();if(TCODE&&GATE.watchUrl&&!W.rows)wfetch(false)})}
 
   /* Pause everyone: sets pause["*"] in classgate.json; every student app shows a Paused screen until it is cleared (or for 12 hours at most). Saves right away. */
   var PZ={busy:false};
@@ -470,6 +475,7 @@ input[type=search]{font:16px var(--ec-body);border:2px solid var(--line);border-
 <script src="/conferences/config.js"></script>
 <script src="/control/conferences-panel.js"></script>
 <script src="/control/grades-panel.js"></script>
+<script src="/control/tools-panel.js"></script>
 <script>
 /* Demo names button: shows made-up students here and on My Apps (this computer only); real settings never change */
 (function(){var D=window.ECDemoNames,b=document.getElementById("demoNames");if(!D||!b)return;

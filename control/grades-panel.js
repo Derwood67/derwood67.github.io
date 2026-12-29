@@ -4,7 +4,7 @@
    who passed which app's required quiz, every grade with the app name, and a Copy-for-spreadsheet button. */
 (function () {
   var P = document.getElementById("grades"), GA = window.GateAdmin; if (!P) return;
-  var G = { rows: null, err: "", busy: false, who: "", app: "", view: "student", t: 0, gate: null, cw: "" };
+  var G = { per: "current", all: null, rows: null, err: "", busy: false, who: "", app: "", view: "student", t: 0, gate: null, cw: "" };
   var HOOKED = ["lemonade-war", "love-amalia", "word-parts", "story-trail", "place-value-power", "check-in-challenge",
     "reading-level-check", "math-test-prep-4", "math-test-prep-5", "fraction-summit", "water-cycle-practice", "weather-watchers", "science-moy-review", "science-showdown", "multiply-divide-showdown", "canyon-reef", "measure-convert"];
   function C() { return window.ECCtl || { url: function () { return ""; }, code: function () { return ""; }, setCode: function () {}, roster: function () { return []; } }; }
@@ -19,16 +19,30 @@
     var u = C().url(), code = C().code();
     if (!u || !code || G.busy) return;
     G.busy = true; G.err = ""; draw();
-    if (GA && GA.load) GA.load().then(function (j) { G.gate = j || {}; draw(); }, function () {});
+    if (GA && GA.load) GA.load().then(function (j) { G.gate = j || {}; period(); draw(); }, function () {});
     fetch(u + "?kind=grades&code=" + encodeURIComponent(code) + "&t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); })
       .then(function (j) {
         G.busy = false;
         if (!j.ok) { G.err = j.wait ? "Too many wrong codes. Wait 10 minutes." : "The sheet did not accept that teacher code, or it still has the old script. Paste the new script (button below) and deploy a new version."; G.rows = null; }
-        else { var all = (j.rows || []).sort(function (a, b) { return b.at - a.at; }); G.rows = all.filter(function (r) { return r.kind !== "feedback"; }); G.fb = all.filter(function (r) { return r.kind === "feedback"; }); G.t = Date.now(); }
+        else { G.all = (j.rows || []).sort(function (a, b) { return b.at - a.at; }); period(); G.t = Date.now(); }
         draw();
       })
       .catch(function () { G.busy = false; G.err = "Could not reach the Grades sheet. Check that the web app was deployed with access for Anyone."; draw(); });
   }
+
+
+  /* Grade periods: "current" = since the last archive, an archive's index, or "all" (archives saved in classgate.json by the Tools panel) */
+  function range() { var g = G.gate || {}, A = g.archives || [];
+    if (G.per === "all") return [0, Infinity];
+    if (G.per !== "current" && A[+G.per]) return [A[+G.per].from || 0, A[+G.per].to];
+    return [+g.gradesFrom || 0, Infinity]; }
+  function period() { if (!G.all) return; var r = range(), all = G.all.filter(function (x) { return x.at >= r[0] && x.at < r[1]; });
+    G.rows = all.filter(function (x) { return x.kind !== "feedback"; }); G.fb = all.filter(function (x) { return x.kind === "feedback"; }); }
+  function perSel() { var g = G.gate || {}, A = g.archives || [];
+    return '<label class="note" style="margin:0">Showing <select id="g-per" style="font:15px var(--ec-body);border:2px solid var(--line);border-radius:8px;padding:6px;min-height:38px">' +
+      '<option value="current"' + (G.per === "current" ? " selected" : "") + '>' + (g.gradesFrom ? "Since " + esc(when(g.gradesFrom)) : "This period") + '</option>' +
+      A.map(function (a, i) { return '<option value="' + i + '"' + (G.per === String(i) ? " selected" : "") + '>Archive: ' + esc(a.name) + '</option>'; }).reverse().join("") +
+      '<option value="all"' + (G.per === "all" ? " selected" : "") + '>All grades ever</option></select></label>'; }
 
   /* best required-quiz result per student per app */
   function bestMap() {
@@ -185,7 +199,7 @@
   function draw() {
     var u = C().url(), code = C().code(), n = G.rows ? G.rows.length : 0;
     var h = '<div class="mrow"><h2>Grades</h2>' + (n ? '<span class="tag">' + n + ' quiz results</span>' : "") + '</div>' +
-      '<p class="note" style="margin:0">Every student app has a <b>required quiz</b> (10 questions, 8 to pass). Apps with their own quiz send that score instead. Each score arrives here with the student\'s name and the app name.</p>';
+      '<p class="note" style="margin:0">Every student app has a <b>required quiz</b> (' + ((G.gate && G.gate.quiz && G.gate.quiz.len) || 10) + ' questions, ' + ((G.gate && G.gate.quiz && G.gate.quiz.pass) || 8) + ' to pass). Apps with their own quiz send that score instead. Each score arrives here with the student\'s name and the app name.</p>';
     if (!u) { P.innerHTML = h + '<p style="margin:8px 0 0"><b>Not connected yet.</b> Grades use the same Google Sheet as <b>Teacher-code watch</b> below. Follow the set-up steps there once and grades start arriving. <a href="/control/teacher-watch/Code.gs" target="_blank" rel="noopener">View the script</a></p>'; return; }
     if (!code) {
       P.innerHTML = h + '<form class="row" id="g-cf" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><input id="g-code" type="password" autocomplete="off" placeholder="Teacher code" aria-label="Teacher code" style="font:15px var(--ec-body);border:2px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0"><button class="btn pri" type="submit">Show grades</button></form><p class="note" id="g-msg" style="margin:4px 0 0">' + esc(G.err) + '</p>';
@@ -205,7 +219,7 @@
       '<button class="btn gh" id="g-ref">' + (G.busy ? "Loading…" : "Refresh") + '</button>' +
       '<button class="btn gh" id="g-csv"' + (n ? "" : " disabled") + '>Copy for a spreadsheet</button>' +
       '<button class="btn gh" id="g-copyrq">Copy the new sheet script</button></div>' +
-      (G.t ? '<p class="note" style="margin:0">Updated ' + esc(when(G.t)) + '. Refreshes every minute.</p>' : "");
+      '<div style="margin-top:6px">' + perSel() + '</div>' + (G.t ? '<p class="note" style="margin:0">Updated ' + esc(when(G.t)) + '. Refreshes every minute.</p>' : "");
     if (G.err) h += '<p class="note" style="color:#a83226;font-weight:700">' + esc(G.err) + '</p>';
     if (G.rows) h += G.view === "charts" ? viewCharts() : G.view === "sheet" ? viewSheet() : G.view === "feedback" ? viewFeedback() : G.view === "app" ? viewApp() : G.who ? viewOne(G.who) : viewStudents();
     P.innerHTML = h;
@@ -221,8 +235,8 @@
     else if (b.id === "g-copyrq") fetch("/control/teacher-watch/Code.gs", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) { return navigator.clipboard.writeText(t); })
       .then(function () { toast("Script copied. In Apps Script: paste, Save, then Deploy → Manage deployments → New version."); }, function () { window.open("/control/teacher-watch/Code.gs", "_blank", "noopener"); });
   });
-  P.addEventListener("change", function (e) { if (e.target.id === "g-app") { G.app = e.target.value; draw(); } else if (e.target.id === "g-cw") { G.cw = e.target.value; draw(); } });
-  window.ECGradesPanel = { refresh: function () { draw(); if (C().code() && C().url() && !G.rows) fetchRows(); } };
+  P.addEventListener("change", function (e) { if (e.target.id === "g-app") { G.app = e.target.value; draw(); } else if (e.target.id === "g-cw") { G.cw = e.target.value; draw(); } else if (e.target.id === "g-per") { G.per = e.target.value; period(); draw(); } });
+  window.ECGradesPanel = { period: function (v) { G.per = String(v); period(); draw(); }, refresh: function () { if (GA && GA.load && G.rows) GA.load().then(function (j) { G.gate = j || {}; period(); draw(); }); draw(); if (C().code() && C().url() && !G.rows) fetchRows(); } };
   setInterval(function () { if (C().code() && C().url() && !document.hidden) fetchRows(); }, 60000);
   draw();
 })();

@@ -118,6 +118,7 @@ h2{font:800 20px/1.2 var(--ec-display);margin:28px 0 12px;display:flex;align-ite
     return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
       if(j&&DEMO)j=ECDemoNames.view(j);
       if(j&&Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);if(!DEMO){try{localStorage.setItem(ROSTER_KEY,JSON.stringify(ROSTER))}catch(e){}}}
+      if(j&&j.names&&typeof j.names==="object"){APPS.forEach(function(a){if(!a._t){a._t=a.t;a._d=a.d}var o=j.names[a.id];a.t=o&&o.t||a._t;a.d=o&&o.d||a._d})}
       if(j){CFG={blocked:Array.isArray(j.blocked)?j.blocked:CFG.blocked,lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}}}
       loaded=true;if(ssGet(NAME_KEY))render()}).catch(function(){loaded=true;if(ssGet(NAME_KEY))render()})}
   render();ready=refresh();setInterval(refresh,30000);

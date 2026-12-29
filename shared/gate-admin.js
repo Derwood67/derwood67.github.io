@@ -41,6 +41,13 @@ window.GateAdmin=(function(){
     /* Pause (teacher dashboards): {"app-folder" or "*": time it was paused}; a pause older than 12 hours is dropped */
     if(c.pause&&typeof c.pause==="object"){var pnow=Date.now(),pz={};Object.keys(c.pause).forEach(function(a){var t=+c.pause[a]||0;if(/^[\w:*-]+$/.test(a)&&t>0&&pnow-t<43200000)pz[a]=t});if(Object.keys(pz).length)o.pause=pz}
     if(Array.isArray(c.confBooked))o.confBooked=c.confBooked.filter(function(k){return typeof k==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(k)}).filter(function(k,i,a){return a.indexOf(k)===i}).sort();  /* taken parent-conference times (/conferences/) */
+    /* Quick settings: required quiz length and passing score (shared/required-quiz.js) */
+    if(c.quiz&&typeof c.quiz==="object"){var qL=Math.max(5,Math.min(20,Math.round(+c.quiz.len)||10)),qP=Math.round(+c.quiz.pass)||Math.ceil(qL*.8);o.quiz={len:qL,pass:Math.max(1,Math.min(qL,qP))}}
+    /* App names and descriptions changed in Control Center: {"app-id":{t,d}} */
+    if(c.names&&typeof c.names==="object"){var nm={};Object.keys(c.names).forEach(function(id){if(!/^[\w:-]+$/.test(id))return;var x=c.names[id]||{},e={};if(x.t)e.t=String(x.t).slice(0,80);if(x.d)e.d=String(x.d).slice(0,600);if(e.t||e.d)nm[id]=e});if(Object.keys(nm).length)o.names=nm}
+    /* Grade archives: grades before gradesFrom belong to a saved period [{name,from,to}] */
+    if(+c.gradesFrom>0)o.gradesFrom=+c.gradesFrom;
+    if(Array.isArray(c.archives)){var ar=c.archives.filter(function(a){return a&&+a.to>0}).map(function(a){return {name:String(a.name||"Archive").slice(0,60),from:+a.from||0,to:+a.to}});if(ar.length)o.archives=ar.slice(-40)}
     Object.keys(c.apps||{}).forEach(function(k){var s=c.apps[k]||{};o.apps[k]=s.mode==="assigned"?{mode:"assigned",students:(s.students||[]).map(first).filter(Boolean)}:{mode:s.mode==="locked"?"locked":"open"}});
     /* Unit assignments inside an app (MOY & Science Review): {"app-folder":{"unit-id":["firstname",...]}} */
     if(c.units&&typeof c.units==="object"){var un={};Object.keys(c.units).forEach(function(a){if(!/^[\w:-]+$/.test(a))return;var m=c.units[a]||{},o2={};

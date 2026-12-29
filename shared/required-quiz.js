@@ -43,9 +43,10 @@
     return bankP;
   }
   var rosterP = null;
+  setTimeout(function () { try { roster(); } catch (e) {} }, 0);
   function roster() {
     if (!rosterP) rosterP = fetch("/classgate.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; })
-      .then(function (j) { return Array.isArray(j.roster) ? j.roster : []; }).catch(function () { return []; });
+      .then(function (j) { if (j && j.quiz) { LEN = Math.max(5, Math.min(20, +j.quiz.len || 10)); PASS = Math.max(1, Math.min(LEN, +j.quiz.pass || 8)); } return Array.isArray(j.roster) ? j.roster : []; }).catch(function () { return []; });
     return rosterP;
   }
   function who() { return (window.ECGrades && ECGrades.who()) || cap((function () { try { return sessionStorage.getItem("ec-rq-name"); } catch (e) { return ""; } })()); }
@@ -199,7 +200,7 @@
   function myList() {
     var n = who(), list = (window.EC_STUDENT_APPS || []);
     shell('<div class="rq-top"><h2>My required quizzes</h2><button class="gh" data-x="close">Close</button></div>' +
-      (n ? "<p>Signed in as <b>" + esc(n) + "</b>. Pass each quiz with " + PASS + " of 10 or better.</p>" : "<p>Sign in with your first name on My Apps first, or start a quiz and type your name.</p>") +
+      (n ? "<p>Signed in as <b>" + esc(n) + "</b>. Pass each quiz with " + PASS + " of " + LEN + " or better.</p>" : "<p>Sign in with your first name on My Apps first, or start a quiz and type your name.</p>") +
       '<div class="rq-list">' + list.map(function (a) {
         if (HOOKED.indexOf(a.id) > -1) return '<div><span><b>' + esc(a.t) + '</b></span><span class="rq-s in">Quiz inside the app</span></div>';
         var st = n ? status(n, a.id) : null;
