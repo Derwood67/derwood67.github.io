@@ -71,9 +71,10 @@ window.MATH={
 };
 /* value used to make sure no wrong answer is secretly right */
 const val=s=>{s=String(s).trim();let m;if(m=s.match(/^(\d+) (\d+)\/(\d+)$/))return+m[1]+m[2]/m[3]+'';if(m=s.match(/^(\d+)\/(\d+)$/))return Math.round(m[1]/m[2]*1e9)/1e9+'';if(m=s.match(/^([−-]?)(\$?)([\d,]*\.?\d+)(.*)$/)&&!/[:R]/.test(s)?s.match(/^([−-]?)(\$?)([\d,]*\.?\d+)(.*)$/):null)return(m[1]?'-':'')+Number(m[3].replace(/,/g,''))+m[4];return s};
-window.mathQuestion=(level,skill)=>{const L=MATH[level],e=L.find(x=>x[0]===skill)||pick(L),q=e[1](),a=String(q.a),seen=new Set([val(a)]),w=[];
+const make=(level,skill)=>{const L=MATH[level],e=L.find(x=>x[0]===skill)||pick(L),q=e[1](),a=String(q.a),seen=new Set([val(a)]),w=[];
 for(const o of q.w.map(String))if(!seen.has(val(o))&&!/NaN|undefined/.test(o)&&w.length<3){seen.add(val(o));w.push(o)}
 for(let k=1;w.length<3&&k<40;k++){let o=a;const m=a.match(/^([−-]?\$?)([\d,]*\.?\d+)(.*)$/);if(!m)break;const frac=a.match(/^(\d+)\/(\d+)$/);o=frac?`${+frac[1]+k}/${frac[2]}`:m[1]+(m[2].includes('.')?(+m[2].replace(/,/g,'')+k/10).toFixed(m[2].split('.')[1].length):N(+m[2].replace(/,/g,'')+k))+m[3];if(!seen.has(val(o))){seen.add(val(o));w.push(o)}}
 return{s:e[0],q:q.q,a,w,h:q.h,x:q.x,v:q.v||'',say:q.say||''}};
+window.mathQuestion=(l,s)=>{let q,n=0;do q=make(l,s);while(q.w.length<3&&++n<60);return q};
 window.mathVal=val;
 }
