@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Dragon</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Answer reading and math questions to fold a paper dragon. Six levels, from first grade skills to middle school.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--desk:#0d5257;--desk2:#0a4146;--ink:#122b2d;--soft:#4b6466;--line:#cddcdb;--card:#fff;--go:#157347;--no:#b3261e;--pri:#d8432f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font-size:18px;line-height:1.5;min-height:100vh;overflow-x:clip}
+#game h1,#game h2{font-family:"Baloo 2",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+#game p{margin:8px 0}#game svg{display:block}
+#game button{font:inherit;font-weight:700;min-height:48px;padding:8px 18px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#game button.pri{background:var(--pri);border-color:var(--pri);color:#fff}#game button:disabled{cursor:default;opacity:.5}#game button[aria-pressed=true]{background:#ffe08a}
+#game :focus-visible{outline:4px solid #f5c542;outline-offset:2px}#game h1:focus{outline:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.gold{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.sheet{width:30px;height:30px;display:inline-block;background:linear-gradient(135deg,color-mix(in srgb,var(--p) 65%,#fff) 50%,var(--p) 50%);border-radius:3px;box-shadow:0 1px 3px #0005}
+#game{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,34px) max(16px,3vw) 90px}
+.home{display:grid;gap:20px 40px;align-items:center;color:#fff}@media(min-width:900px){.home{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:calc(100vh - 190px)}}
+.home h1{font-size:clamp(40px,6vw,66px)}.lead{font-size:20px;max-width:52ch}.art svg{width:100%;height:auto;max-height:62vh}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:18px 0}.subs article{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;display:grid;gap:10px}.subs h2{font-size:28px}.tiny{font-size:16px;color:var(--soft);margin:0!important}
+.links .gold{margin-left:auto}
+.page{background:var(--card);border-radius:16px;padding:clamp(18px,3vw,36px)}.page h1{font-size:clamp(32px,4vw,44px)}.page h2{font-size:26px;margin-top:22px!important}.page>.row{margin-top:24px}
+.papers{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}.shelf figure{margin:0;background:#e8f1f0;border-radius:12px;padding:12px;text-align:center}.shelf svg{width:100%;height:auto}.shelf figcaption{font-weight:700}
+.real{padding-left:26px}.real li{margin:12px 0;max-width:70ch}.real b{display:block}
+.miss{border-top:2px solid var(--line);padding:10px 0}
+.play{display:grid;gap:20px;align-items:start}@media(min-width:900px){.play{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}.play.has-p{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.desk{color:#fff}.dragon svg{width:100%;height:auto;max-height:52vh}.step{text-align:center;font-weight:700;font-size:20px}
+.has-p .dragon svg{max-height:190px}@media(max-width:899px){.play .dragon svg{max-height:170px}.play .step{margin:0!important}}.passage{background:#fffdf6;color:var(--ink);border-radius:12px;padding:18px 20px;margin-bottom:12px}.passage .row{justify-content:space-between}.passage h2{font-size:26px}.passage p{max-width:60ch}
+.ask{background:var(--card);border-radius:16px;padding:20px clamp(16px,2vw,28px)}.ask .top{justify-content:space-between;font-weight:700;color:var(--soft)}
+.folds{display:flex;gap:6px;margin:10px 0 14px}.folds i{flex:1;height:14px;background:#dfe9e8;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)}.folds i.on{background:var(--p)}
+.prog{height:10px;border-radius:5px;background:#dfe9e8;margin:10px 0 14px;overflow:hidden}.prog i{display:block;height:100%;background:var(--desk)}
+.ask h1{font-size:clamp(24px,2.6vw,32px);margin-bottom:12px!important}.pic{margin:14px 0}.pic svg{width:100%;height:auto;max-height:180px}
+#game .opts{display:grid;gap:10px;margin:14px 0}@media(min-width:560px){#game .opts{grid-template-columns:1fr 1fr}}#game .opts button{justify-content:flex-start;text-align:left;font-weight:400;font-size:19px;min-height:58px;padding:8px 14px;border-color:#9fb6b4}
+.opts b{flex:none;width:32px;height:32px;border-radius:7px;background:#dfe9e8;display:grid;place-items:center}
+#game .opts .yes{border-color:var(--go);background:#ddf3e6;opacity:1}#game .opts .yes::after{content:"✓";margin-left:auto;font-weight:700;color:var(--go)}#game .opts .no{border-color:var(--no);opacity:.75}#game .opts .no::after{content:"✕";margin-left:auto;font-weight:700;color:var(--no)}#game .opts .sel{background:#ffe08a;border-color:var(--ink)}
+.msg{min-height:28px;margin-bottom:12px}
+@keyframes unfold{from{transform:scale(.2) rotate(-25deg);opacity:0}70%{transform:scale(1.06) rotate(3deg);opacity:1}to{transform:none}}.new{animation:unfold .55s ease-out;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body{background:#fff}.ec-bar,.ec-cn,#game button,#cg-badge,[class^="ecf"],[class^="ecq"]{display:none!important}.page{padding:0}}
+</style>
+<!-- Class sign-in gate: first-name sign-in (class list names only, one name per Chromebook each day), blocked names, locked and assigned apps, teacher unlock. Live settings: /classgate.json (edited from Control Center → Lock & Assign). Source: /shared/classgate-block.html -->
+<style>
+#cg-ov{position:fixed;inset:0;z-index:2147483000;background:#141c24;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-ov *{box-sizing:border-box}
+#cg-pz{position:fixed;inset:0;z-index:2147483600;background:rgba(20,28,36,.97);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#cg-pz .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:440px;width:100%;padding:28px 24px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:19px;line-height:1.45}
+#cg-pz h2{margin:0;font-size:1.7rem}#cg-pz p{margin:0}#cg-pz .cg-saved{background:#eaf6ef;border-radius:10px;padding:10px 12px;font-size:.95rem}
+#cg-ov .cg-card{background:#fff;color:#1b2420;border-radius:14px;max-width:420px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:18px;line-height:1.45}
+#cg-ov h2{margin:0;font-size:1.45rem;line-height:1.2}
+#cg-ov p{margin:0}
+#cg-ov a{color:#0b6b4a;font-weight:700}
+#cg-ov label{font-weight:700}
+#cg-ov input{font:inherit;width:100%;padding:12px;border:2px solid #c9d1cc;border-radius:8px;background:#f6f8f6;color:#1b2420}
+#cg-ov input:focus{outline:3px solid #f2c230;outline-offset:1px}
+#cg-ov button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:#0b6b4a;color:#fff;cursor:pointer}
+#cg-ov button.cg-alt{background:#e7ece9;color:#1b2420}
+#cg-ov .cg-icon{font-size:2.2rem;line-height:1}
+#cg-ov .cg-msg{min-height:1.4em;color:#a83226;font-size:.95rem}
+#cg-ov .cg-small{font-size:.9rem;color:#55625b}
+#cg-ov details{border-top:1px solid #e1e6e2;padding-top:10px}
+#cg-ov summary{cursor:pointer;font-size:.9rem;color:#55625b}
+#cg-ov form{display:flex;flex-direction:column;gap:10px;margin:0}
+#cg-badge{position:fixed;right:10px;bottom:10px;z-index:2147482000;background:#1b2430;color:#fff;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cg-badge button{font:inherit;background:#f2c230;color:#1b1b1b;border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+</style>
+<script data-login>
+(function(){
+  var BLOCKED=[];          /* fallback list; /classgate.json on the site replaces it when it loads */
+  var CFG={lockAll:false,apps:{}}; /* locked and assigned apps; filled in from /classgate.json */
+  /* Class list: only these first names can sign in (the "My class" list in Control Center → Lock & Assign, saved as "roster" in /classgate.json).
+     The last list seen is kept on the Chromebook so the check still works offline. An empty list lets any name in. */
+  var ROSTER_KEY="echols-classgate-roster", ROSTER=(function(){try{var r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"[]");return Array.isArray(r)?r:[]}catch(e){return []}})();
+  /* One name per Chromebook: the first name that signs in today is the only name any app on this Chromebook accepts until tomorrow.
+     Mr. Echols can switch it with the teacher code. */
+  var DEV_KEY="echols-classgate-device";
+  var CODE_HASH="0f0350dc833c324318cc2a4bd84837526c70fb9c44d91449a3d837311a7b9f1b";  /* scrambled teacher code; the code itself is not stored in this page */
+  var TRY_KEY="echols-classgate-tries";
+  function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  /* Checks a teacher code. Three wrong tries locks code entry on this device for 10 minutes. Resolves "ok", "wrong" or "wait". */
+  function checkCode(code){var t={};try{t=JSON.parse(lsGet(TRY_KEY))||{}}catch(x){}
+    if(t.until&&Date.now()<t.until)return Promise.resolve("wait");
+    return sha("echols-room2:"+String(code||"").trim()).then(function(h){
+      if(h===CODE_HASH){lsSet(TRY_KEY,null);return "ok"}
+      t.n=(t.n||0)+1;if(t.n>=3){t={n:0,until:Date.now()+600000};lsSet(TRY_KEY,JSON.stringify(t));return "wait"}
+      lsSet(TRY_KEY,JSON.stringify(t));return "wrong"},function(){return "wrong"})}
+  var CODE_MSG={wrong:"That code is not right.",wait:"Too many tries. Wait 10 minutes and try again."};
+  /* wrong teacher codes on the student side: say "You do not have access to the teacher code." and tell Mr. Echols (shared/teacher-watch.js) */
+  function watch(r){var go=function(){try{if(r==="ok"){if(window.ECWatch.note)window.ECWatch.note(APP,"teacher code used (teacher mode on)")}else window.ECWatch.flag(APP,r==="wait"?"teacher code (too many tries)":"wrong teacher code")}catch(e){}};
+    if(window.ECWatch)return go();var s=document.createElement("script");s.src="/shared/teacher-watch.js";s.onload=go;(document.head||document.documentElement).appendChild(s)}
+  var checkCode0=checkCode;checkCode=function(c){return checkCode0(c).then(function(r){watch(r);return r})};
+  var LOCK_KEY="echols-classgate-lock", NAME_KEY="echols-classgate-name", TEACH_KEY="echols-classgate-tmode";
+  var me=document.currentScript, needLogin=!!(me&&me.getAttribute("data-login")!==null);
+  function attr(a){return (me&&me.getAttribute(a))||""}
+  /* data-watch: name inputs of an app's own sign-in. data-pick: buttons whose text is a name. data-session: saved sign-ins (s:key or l:key:prop). data-app: app id (default: first folder of the address). */
+  var WATCH=attr("data-watch"), PICK=attr("data-pick"), SESS=attr("data-session").split(",").filter(Boolean);
+  var APP=attr("data-app")||(function(){var p=decodeURIComponent(location.pathname).split("/").filter(Boolean)[0]||"";
+    return p.replace(/\.html?$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})();
+  var BOOK=(function(){try{return new URLSearchParams(location.search).get("book")||""}catch(e){return ""}})();
+  var current="", locked=false, shown="", denied="";
+  function first(n){return String(n||"").trim().split(/[\s\-_]+/)[0].toLowerCase().replace(/[^a-z]/g,"")}
+  function isBlocked(n){if(teacher())return false;return BLOCKED.indexOf(first(n))>-1}
+  function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function bound(){var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||"null")}catch(e){}return b&&b.day===today()&&b.n?b.n:""}
+  function bind(n){var f=first(n);if(!f||teacher()||demoOn())return;try{localStorage.setItem(DEV_KEY,JSON.stringify({n:f,day:today(),name:tidy(String(n).trim().split(/\s+/)[0])}))}catch(e){}}
+  function boundName(){try{var b=JSON.parse(localStorage.getItem(DEV_KEY)||"null");if(b&&b.day===today())return b.name||tidy(b.n)}catch(e){}return ""}
+  function notOnRoster(n){if(teacher()||demoOn()||!n||!ROSTER.length)return false;return ROSTER.indexOf(first(n))<0}
+  function otherName(n){if(teacher()||demoOn()||!n)return false;var b=bound();return !!(b&&first(n)!==b)}
+  /* Mr. Echols (teacher preview) and portfolio guests (?visitor) are not held by app locks or assignments; guest work never reaches class records. */
+  /* Teacher mode: the teacher code opens EVERY app on this browser for 1 hour (locked, assigned, blocked device, kicked). "Turn off" on the badge ends it. */
+  var TEACH_UNTIL="echols-classgate-tmode-until";function teachLs(){var u=+(lsGet(TEACH_UNTIL)||0);if(u-Date.now()>36e5){u=Date.now()+36e5;lsSet(TEACH_UNTIL,String(u))}if(u&&TRESET&&u-36e5<TRESET){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);u=0}return u>Date.now()}
+  /* Sign out everywhere: teacher mode started before "teacherReset" in /classgate.json ends on every computer */
+  var TRESET=+(lsGet("echols-classgate-treset")||0);
+  function teacher(){return teachLs()||ssGet(TEACH_KEY)==="1"||ssGet("ec-guest")==="1"||ssGet("ec-visitor")==="1"||/[?&]visitor\b/.test(location.search)}
+  /* This app's setting: {mode:"open"|"locked"|"assigned", students:[first names]} */
+  function setting(){var a=CFG.apps||{};return (BOOK&&a[APP+":"+BOOK])||a[APP]||{mode:"open"}}
+  /* a demo that is playing can run in a locked app (it puts everything back when it ends) */
+  function demoOn(){try{var r=JSON.parse(localStorage.getItem("ec-demo-run")||"null");return !!(r&&Date.now()-r.t<1200000)}catch(e){return false}}
+  function appLocked(){if(teacher()||demoOn())return false;return !!CFG.lockAll||setting().mode==="locked"}
+  function notAssigned(n){if(teacher()||demoOn()||!n)return false;var s=setting();if(s.mode!=="assigned")return false;
+    return (s.students||[]).map(first).indexOf(first(n))<0}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function tidy(n){return String(n).replace(/\s+/g," ").trim().split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+  function overlay(html){var o=document.getElementById("cg-ov");if(!o){o=document.createElement("div");o.id="cg-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}o.innerHTML='<div class="cg-card">'+html+'</div>';var i=o.querySelector("input:not([type=password])");if(i)setTimeout(function(){i.focus()},30);return o}
+  function close(){var o=document.getElementById("cg-ov");if(o)o.remove();shown=""}
+  function badge(){var b=document.getElementById("cg-badge");if(b)b.remove();if(teachLs()){b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>Teacher mode · all apps</span><button type="button">Turn off</button>';b.querySelector("button").onclick=function(){lsSet(TEACH_UNTIL,null);ssSet(TEACH_KEY,null);location.reload()};document.body.appendChild(b);return}var n=ssGet(NAME_KEY);if(!needLogin||!n)return;b=document.createElement("div");b.id="cg-badge";b.innerHTML='<span>'+esc(n)+'</span><button type="button">Sign out</button>';b.querySelector("button").onclick=function(){ssSet(NAME_KEY,null);location.reload()};document.body.appendChild(b)}
+  function showBlocked(){shown="blocked";
+    var o=overlay('<h2>You have been locked out until further notice.</h2>'+
+      '<details><summary>Teacher unlock</summary><form id="cg-unlock" style="margin-top:10px"><label for="cg-code">Teacher code</label><input id="cg-code" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Unlock this device</button><p class="cg-msg" id="cg-umsg"></p></form></details>');
+    o.querySelector("#cg-unlock").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-code");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(LOCK_KEY,null);ssSet(NAME_KEY,null);location.reload();return}
+        c.value="";o.querySelector("#cg-umsg").textContent=CODE_MSG[r]})};
+  }
+  /* Locked app or not assigned: no device lock, and the page opens again by itself when Mr. Echols opens it. */
+  function teacherPreview(o){var f=o.querySelector("#cg-tp");if(!f)return;f.onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-tcode");
+    checkCode(c.value).then(function(r){if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}c.value="";o.querySelector("#cg-tmsg").textContent=CODE_MSG[r]})}}
+  var TP='<details><summary>Teacher preview</summary><form id="cg-tp" style="margin-top:10px"><label for="cg-tcode">Teacher code</label><input id="cg-tcode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Open for this tab</button><p class="cg-msg" id="cg-tmsg"></p></form></details>';
+  var MY='<p class="cg-small"><a href="/my-apps/">See my apps</a></p>';
+  function showAppLocked(){if(shown==="applocked")return;shown="applocked";var b=document.getElementById("cg-badge");if(b)b.remove();
+    teacherPreview(overlay('<div class="cg-icon" aria-hidden="true">🔒</div><h2>This app is locked</h2><p>Mr. Echols has locked this app for now. It will open again when he unlocks it.</p>'+MY+TP))}
+  function showNotAssigned(n){if(shown==="notassigned")return;shown="notassigned";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📋</div><h2>Not assigned to you</h2><p>'+(n?esc(tidy(first(n)))+', this':'This')+' app is not on your list right now. Check with Mr. Echols.</p>'+MY+
+      '<button type="button" class="cg-alt" id="cg-other">I typed the wrong name</button>'+TP);
+    o.querySelector("#cg-other").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showNotRoster(n){if(shown==="notroster")return;shown="notroster";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">📝</div><h2>Name not on the class list</h2><p>'+(n?'“'+esc(String(n).trim().slice(0,30))+'” is':'That name is')+' not on Mr. Echols’ class list. Only students in Room 2 can use this app. Type your own first name the way Mr. Echols spells it.</p>'+
+      '<button type="button" id="cg-again">Try again</button>'+TP);
+    o.querySelector("#cg-again").onclick=function(){ssSet(NAME_KEY,null);location.reload()};teacherPreview(o)}
+  function showOneName(n){if(shown==="onename")return;shown="onename";denied=String(n||"");var b=document.getElementById("cg-badge");if(b)b.remove();var who=boundName();
+    var o=overlay('<div class="cg-icon" aria-hidden="true">👤</div><h2>One name per Chromebook</h2><p>This Chromebook is signed in as <b>'+esc(who)+'</b> today. Only '+esc(who)+' can use the apps on it until tomorrow.</p>'+
+      '<button type="button" id="cg-me">I am '+esc(who)+'</button>'+
+      '<details><summary>Teacher: switch the name</summary><form id="cg-sw" style="margin-top:10px"><label for="cg-scode">Teacher code</label><input id="cg-scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Switch name on this Chromebook</button><p class="cg-msg" id="cg-smsg"></p></form></details>');
+    o.querySelector("#cg-me").onclick=function(){ssSet(NAME_KEY,who);clearSaved();location.reload()};
+    o.querySelector("#cg-sw").onsubmit=function(e){e.preventDefault();var c=o.querySelector("#cg-scode");
+      checkCode(c.value).then(function(r){if(r==="ok"){lsSet(DEV_KEY,null);ssSet(NAME_KEY,null);clearSaved();location.reload();return}c.value="";o.querySelector("#cg-smsg").textContent=CODE_MSG[r]})}}
+  /* signs another student out of an app's own saved sign-in (data-session) */
+  function clearSaved(){SESS.forEach(function(s){var p=s.split(":");try{(p[0]==="l"?localStorage:sessionStorage).removeItem(p[1])}catch(e){}})}
+  function lock(){if(locked)return;locked=true;lsSet(LOCK_KEY,"1");ssSet(NAME_KEY,null);var b=document.getElementById("cg-badge");if(b)b.remove();showBlocked()}
+  /* One name check for every sign-in path: false when the name may not use this app. */
+  function allow(n){if(isBlocked(n)){lock();return false}if(notOnRoster(n)){showNotRoster(n);return false}if(otherName(n)){showOneName(n);return false}
+    if(appLocked()){showAppLocked();return false}if(notAssigned(n)){showNotAssigned(n);return false}bind(n);return true}
+  function showLogin(){shown="login";
+    var o=overlay('<h2>Sign in</h2><p class="cg-small">Mr. Echols’ Room 2</p><form id="cg-form"><label for="cg-name">Type your first name</label><span class="cg-small">Mr. Echols: type your teacher code here to open every app.</span><input id="cg-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="First name"><button type="submit">Start</button><p class="cg-msg" id="cg-msg"></p></form>'+TP);
+    teacherPreview(o);
+    var bn=boundName();if(bn)o.querySelector("#cg-name").value=bn;
+    var busy=false;
+    o.querySelector("#cg-form").onsubmit=function(e){e.preventDefault();if(busy)return;
+      var raw=o.querySelector("#cg-name").value.replace(/\s+/g," ").trim(),msg=o.querySelector("#cg-msg");
+      /* the teacher code typed in the name box turns on teacher mode for every app (same as Teacher preview) */
+      if(/^\d{3,8}$/.test(raw)){busy=true;checkCode(raw).then(function(r){busy=false;if(r==="ok"){ssSet(TEACH_KEY,"1");lsSet(TEACH_UNTIL,String(Date.now()+36e5));location.reload();return}o.querySelector("#cg-name").value="";msg.textContent=CODE_MSG[r]||"That code is not right."});return}
+      if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]{0,29}$/.test(raw)){msg.textContent="Please type your first name using letters.";return}
+      busy=true;msg.textContent="";
+      /* wait for the class list (up to 5 seconds) so a made-up name can't slip in before it loads */
+      Promise.race([ready,new Promise(function(r){setTimeout(r,5000)})]).then(function(){busy=false;
+        if(notOnRoster(raw)){msg.textContent="That name is not on Mr. Echols’ class list. Type your own first name the way Mr. Echols spells it.";o.querySelector("#cg-name").select();return}
+        if(!allow(raw))return;
+        var n=tidy(raw.split(" ")[0]);current=n;ssSet(NAME_KEY,n);close();badge();
+        try{document.dispatchEvent(new CustomEvent("classgate:signin",{detail:{name:n}}))}catch(err){}});
+    };
+  }
+  window.ClassGate={
+    /* Apps with their own sign-in call this; returns false for a blocked name (and locks the device), a locked app, or a student this app isn't assigned to. */
+    check:function(n){if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){showBlocked();return false}if(!allow(n))return false;current=String(n||"");return true},
+    name:function(){return ssGet(NAME_KEY)||""},
+    app:function(){return APP},
+    /* Teacher code check for in-app teacher tools: resolves "ok", "wrong" or "wait". */
+    checkCode:checkCode, codeMsg:function(r){return CODE_MSG[r]||""}, watch:watch, who:function(){return ssGet(NAME_KEY)||current||""}
+  };
+  function saved(){var out=[];SESS.forEach(function(s){var p=s.split(":"),v=null;try{v=(p[0]==="l"?localStorage:sessionStorage).getItem(p[1])}catch(e){}
+    if(v&&p[2]){try{v=(JSON.parse(v)||{})[p[2]]}catch(e){v=null}}if(v)out.push(String(v))});return out}
+  function watched(){var out=[];if(!WATCH)return out;try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(i!==document.activeElement&&i.value)out.push(i.value)})}catch(e){}return out}
+  /* Signs a blocked student out of anything already open, and closes the app when it is locked or not assigned. */
+  /* Kick out (Control Center → Kick out): classgate.json "kick" = {"firstname": until-time, "*": until-time for everyone}.
+     A kicked student is signed out of every app and can't sign back in until that time. Mr. Echols (teacher preview) is never kicked. */
+  var KICK={}, KICKED_KEY="echols-classgate-kicked";
+  function kickUntil(n){var f=first(n),now=Date.now(),u=0;if(!f)return 0;[KICK["*"],KICK[f]].forEach(function(t){t=+t||0;if(t>now&&t>u)u=t});return u}
+  function kickCheck(){if(teacher()||demoOn())return false;
+    var names=[ssGet(NAME_KEY),current,ssGet(KICKED_KEY)].concat(saved(),watched()),u=0,who="";
+    for(var i=0;i<names.length;i++){var t=kickUntil(names[i]);if(t>u){u=t;who=names[i]}}
+    if(!u){if(shown==="kicked"){ssSet(KICKED_KEY,null);location.reload()}return false}
+    if(shown!=="kicked"){shown="kicked";ssSet(KICKED_KEY,who);ssSet(NAME_KEY,null);try{clearSaved()}catch(e){}current="";
+      var left=Math.ceil((u-Date.now())/60000),txt=left>180?"tomorrow":left>=60?"after "+new Date(u).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"in about "+left+" minute"+(left===1?"":"s");
+      var o=overlay('<div class="cg-icon" aria-hidden="true">🚪</div><h2>Mr. Echols signed you out</h2><p><b>Mr. Echols signed you out.</b> You can\'t use the apps right now. You can try again '+txt+'.</p>'+TP);teacherPreview(o);var bg=document.getElementById("cg-badge");if(bg)bg.remove()}
+    return true}
+  /* Pause (Control Center → Pause everyone): {"*" or app folder: time paused} in /classgate.json; a pause older than 12 hours is ignored.
+     The Paused screen sits on top of the app and lifts by itself, so nothing the student was doing is lost. */
+  var PAUSE={},OWN_PAUSE=["math-module-review","tomb-of-world-treasures"];
+  function pzLive(t){t=+t||0;return t>0&&Date.now()-t<43200000}
+  function pausedNow(){if(teacher()||demoOn()||OWN_PAUSE.indexOf(APP)>-1)return false;return pzLive(PAUSE["*"])||pzLive(PAUSE[APP])||(!!BOOK&&pzLive(PAUSE[APP+":"+BOOK]))}
+  function pzBlock(e){if(document.getElementById("cg-pz")){e.preventDefault();e.stopImmediatePropagation()}}
+  function pauseCheck(){var p=document.getElementById("cg-pz"),on=pausedNow();
+    if(on&&!p){p=document.createElement("div");p.id="cg-pz";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-live","assertive");
+      p.innerHTML='<div class="cg-card"><div style="font-size:3rem;line-height:1" aria-hidden="true">⏸️</div><h2>Paused</h2><p><b>Mr. Echols paused the apps.</b> Eyes up front, please!</p><p class="cg-saved">✅ Your work is saved. This screen goes away by itself when Mr. Echols starts the apps again.</p></div>';
+      document.body.appendChild(p);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}
+      Array.prototype.forEach.call(document.querySelectorAll("audio,video"),function(m){try{m.pause()}catch(x){}});try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(x){}}
+    else if(!on&&p)p.remove()}
+  function sweep(){pauseCheck();if(locked)return;if(kickCheck())return;
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    if(appLocked()){showAppLocked();return}
+    var sv=saved(),all=[ssGet(NAME_KEY),current,denied].concat(sv,watched());
+    for(var i=0;i<all.length;i++)if(all[i]&&isBlocked(all[i])){lock();return}
+    /* an app that still remembers a different student (or a name not on the class list) signs that student out */
+    for(i=0;i<sv.length;i++)if(notOnRoster(sv[i])||otherName(sv[i])){
+      var last=+(ssGet("echols-classgate-cleared")||0);if(Date.now()-last<15000){if(otherName(sv[i]))showOneName(sv[i]);else showNotRoster(sv[i]);return}
+      ssSet("echols-classgate-cleared",String(Date.now()));clearSaved();ssSet(NAME_KEY,null);location.reload();return}
+    var mine=[ssGet(NAME_KEY),current,denied];
+    for(i=0;i<mine.length;i++)if(mine[i]&&notOnRoster(mine[i])){showNotRoster(mine[i]);return}
+    for(i=0;i<mine.length;i++)if(mine[i]&&otherName(mine[i])){showOneName(mine[i]);return}
+    for(i=0;i<all.length;i++)if(all[i]&&notAssigned(all[i])){showNotAssigned(all[i]);return}
+    /* reopened by the teacher while the lock screen was up */
+    if(shown==="applocked"||shown==="notassigned")location.reload()}
+  function refresh(){if(!window.fetch)return Promise.resolve();
+    return fetch("/classgate.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(Array.isArray(j.blocked))BLOCKED=j.blocked.map(first).filter(Boolean);
+      if(Array.isArray(j.roster)){ROSTER=j.roster.map(first).filter(Boolean);lsSet(ROSTER_KEY,JSON.stringify(ROSTER))}
+      var tr=+j.teacherReset||0;if(tr!==TRESET){var was=teachLs();TRESET=tr;lsSet("echols-classgate-treset",String(tr));if(was&&!teachLs()){location.reload();return}}
+      CFG={lockAll:!!j.lockAll,apps:(j.apps&&typeof j.apps==="object")?j.apps:{}};KICK=(j.kick&&typeof j.kick==="object")?j.kick:{};PAUSE=(j.pause&&typeof j.pause==="object")?j.pause:{};sweep()}).catch(function(){})}
+  var ready=Promise.resolve();
+  function guard(e){if(locked||shown==="applocked"||shown==="notassigned")return;var bad=null;
+    var test=function(v){if(isBlocked(v))return "b";if(notOnRoster(v))return {r:v};if(otherName(v))return {o:v};if(notAssigned(v))return v;return null};
+    /* the app's own name box is checked when the student starts (Enter, a button, or the form), not while still typing */
+    var starting=e.type==="submit"||e.type==="keydown"||(e.type==="click"&&e.target.closest&&!!e.target.closest("button,[role=button],input[type=submit],input[type=button],a[href]"));
+    if(WATCH&&starting){try{Array.prototype.forEach.call(document.querySelectorAll(WATCH),function(i){if(!i.value||!i.value.trim()||bad)return;bad=test(i.value);if(!bad){current=i.value;bind(i.value)}})}catch(x){}}
+    if(!bad&&PICK&&e.type==="click"&&e.target.closest){var b=e.target.closest(PICK);if(b){var nm=b.getAttribute("data-n")||b.textContent;bad=test(nm);if(!bad){current=nm;bind(nm)}}}
+    if(!bad&&(WATCH||PICK)&&appLocked())bad="l";
+    if(bad){e.preventDefault();e.stopImmediatePropagation();if(bad==="b")lock();else if(bad==="l")showAppLocked();else if(bad.r)showNotRoster(bad.r);else if(bad.o)showOneName(bad.o);else showNotAssigned(bad)}}
+  function start(){
+    if(!teacher()&&lsGet(LOCK_KEY)&&BLOCKED.length){locked=true;showBlocked();return}
+    var n=ssGet(NAME_KEY);
+    if(n&&isBlocked(n)){lock();return}
+    if(n&&!otherName(n)&&!notOnRoster(n))bind(n);
+    if(needLogin&&!n&&!teacher())showLogin();else badge();
+    ["keydown","keypress","click","submit","input","pointerdown","mousedown","touchstart"].forEach(function(t){document.addEventListener(t,pzBlock,true)});
+    if(WATCH||PICK){["submit","click","change"].forEach(function(t){document.addEventListener(t,guard,true)});
+      document.addEventListener("keydown",function(e){if(e.key==="Enter")guard(e)},true)}
+    sweep();ready=refresh();setInterval(sweep,2000);setInterval(refresh,15000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  }
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<!-- /Class sign-in gate -->
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Paper Dragon" data-subject="rev" data-tags="All levels|Reading|Math" data-standards="off"></script>
+</head>
+<body>
+<main id="game"></main>
+<script src="reading.js"></script>
+<script src="math.js"></script>
+<script src="dragon.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

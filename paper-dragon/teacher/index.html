@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Paper Dragon: teacher page</title>
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#f4f6f8;color:#14213a;font-size:17px;line-height:1.5}
+main{max-width:1000px;margin:0 auto;padding:26px 16px 90px}h1{font-size:38px;line-height:1.1;margin:0 0 8px}h2{font-size:24px;margin:0 0 8px}p{max-width:70ch;margin:8px 0}
+.c{background:#fff;border:1px solid #dde3ea;border-radius:16px;padding:20px;margin-top:16px}
+button,select{font:inherit;min-height:44px;border:2px solid #14213a;border-radius:10px;background:#fff;color:#14213a;padding:6px 14px}button{font-weight:700;cursor:pointer}.pri{background:#14213a;color:#fff}
+.r{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{font-weight:700;display:grid;gap:4px}#lk{overflow-wrap:anywhere;background:#eef2f6;border-radius:8px;padding:10px 12px;margin:12px 0}
+.sw{width:16px;height:16px;border-radius:3px;display:inline-block;vertical-align:-2px;margin-right:6px}dl{margin:0}dt{font-weight:700;border-top:1px solid #dde3ea;padding-top:10px;margin-top:10px}dd{margin:2px 0 0}
+.q{border-top:1px solid #dde3ea;padding:10px 0}.q p{margin:3px 0}.q svg{width:100%;height:auto;display:block;margin:8px 0}.pas{background:#eef2f6;border-radius:10px;padding:12px 16px;margin-top:14px}
+html.tg main{display:none}#tg{max-width:380px;margin:12vh auto;padding:24px;background:#fff;border:1px solid #dde3ea;border-radius:18px;text-align:center}#tg input{font:inherit;font-size:20px;padding:10px;border:2px solid #dde3ea;border-radius:10px;width:100%;text-align:center}#tg button{margin-top:12px;width:100%}#tg p{min-height:1.4em}
+</style>
+<link rel="stylesheet" href="/shared/brand.css">
+<script src="/shared/frame.js" data-app="Paper Dragon: teacher page" data-subject="tool" data-standards="off"></script>
+<script src="/shared/gate-admin.js"></script>
+</head><body>
+<script>if(!GateAdmin.teacher())document.documentElement.classList.add('tg')</script>
+<main><h1>Paper Dragon</h1><p>Students see only a paper color, never a grade level. If you do nothing, the game finds each student's level in the first four questions and moves it as they go.</p>
+<div class="c"><h2>Send a set level</h2><p>Use this when you want a student or group on one level, such as for an IEP goal or an AIG challenge. Paste the link in Google Classroom.</p>
+<div class="r"><label for="s">Subject<select id="s"><option value="">Reading and math</option><option value="read">Reading</option><option value="math">Math</option></select></label><label for="l">Level<select id="l"></select></label><button class="pri" id="cp">Copy link</button><a id="op" target="_blank" rel="noopener">Open it</a></div><p id="lk"></p></div>
+<div class="c"><h2>What each level covers</h2><dl id="lv"></dl></div>
+<div class="c"><h2>Questions and answers</h2><p>These are all the reading questions. Math makes new numbers every time, so you see one sample of each kind.</p><div class="r"><label for="qs">Subject<select id="qs"><option value="read">Reading</option><option value="math">Math</option></select></label><label for="ql">Level<select id="ql"></select></label></div><div id="qa"></div></div>
+</main>
+<script src="../reading.js"></script><script src="../math.js"></script><script src="../dragon.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),H=DRAGON.HUE,GR={1:'Kindergarten to Grade 1 skills',2:'Grade 2 skills',3:'Grade 3 skills',4:'Grade 4 skills',5:'Grade 5 skills',6:'Grade 6 skills and beyond'};
+if(!GateAdmin.teacher()){const f=document.createElement('form');f.id='tg';f.innerHTML='<h2>Paper Dragon teacher page</h2><label for="tc">Teacher code</label><input id="tc" type="password" inputmode="numeric" autocomplete="off"><button class="pri">Open</button><p role="alert"></p>';document.body.prepend(f);f.onsubmit=e=>{e.preventDefault();GateAdmin.checkCode($('#tc').value).then(r=>{if(r==='ok')location.reload();else{$('#tc').value='';f.querySelector('p').textContent=r==='wait'?'Too many tries. Wait 10 minutes, then try again.':'That code is not right.'}})}}
+else{
+const o=Object.keys(H).map(l=>`<option value="${l}">${l}. ${H[l][1]}: ${GR[l]}</option>`).join('');$('#l').innerHTML='<option value="">Let the game pick</option>'+o;$('#ql').innerHTML=o;$('#ql').value='4';
+const link=()=>{const q=[$('#s').value&&'s='+$('#s').value,$('#l').value&&'l='+$('#l').value].filter(Boolean).join('&'),u=location.origin+'/paper-dragon/'+(q?'?'+q:'');$('#lk').textContent=u;$('#op').href=u;return u};$('#s').onchange=$('#l').onchange=link;link();
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('#cp').textContent='Copied'}catch(e){$('#cp').textContent='Select the link and copy it'}setTimeout(()=>$('#cp').textContent='Copy link',2000)};
+$('#lv').innerHTML=Object.keys(H).map(l=>`<dt><i class="sw" style="background:${H[l][0]}"></i>Level ${l}, ${H[l][1]}: ${GR[l]}</dt><dd><b>Reading:</b> ${[...new Set([...READ[l].k,...READ[l].p.flatMap(p=>p.q)].map(q=>q[0].toLowerCase()))].join(', ')}.</dd><dd><b>Math:</b> ${MATH[l].map(m=>m[0].toLowerCase()).join(', ')}.</dd>`).join('');
+const one=(s,q,a,x,v)=>`<div class="q"><p class="s">${esc(s)}</p><p><b>${esc(q)}</b></p>${v||''}<p>Answer: <b>${esc(a)}</b>. ${esc(x)}</p></div>`;
+const qa=()=>{const l=$('#ql').value;$('#qa').innerHTML=$('#qs').value==='math'?MATH[l].map(m=>{const q=mathQuestion(l,m[0]);return one(q.s,q.q,q.a,q.x,q.v)}).join(''):READ[l].p.map(p=>`<div class="pas"><h3 style="margin:0">${esc(p.t)}</h3>${p.x.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`+p.q.map(q=>one(q[0],q[1],q[2],q[7])).join('')).join('')+READ[l].k.map(q=>one(q[0],q[1],q[2],q[7])).join('')};$('#qs').onchange=$('#ql').onchange=qa;qa()}
+}
+</script></body></html>
