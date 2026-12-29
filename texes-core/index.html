@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TExES Core Subjects EC-6 (391)</title>
-<meta name="claude:search" content="A study and practice app for the Texas teacher certification exam TExES Core Subjects EC-6 (391). Read competency lessons, practice questions with explanations, take timed mock exams set up like the computer-based test, write timed constructed responses with scored feedback, and track readiness and weak spots on a progress dashboard. Like a test-prep course or exam simulator.">
+<meta name="claude:search" content="A study and practice app for the Texas teacher certification exam TExES Core Subjects EC-6 (391), with unit pretests. Read competency lessons, practice questions with explanations, take timed mock exams set up like the computer-based test, write timed constructed responses with scored feedback, and track readiness and weak spots on a progress dashboard. Like a test-prep course or exam simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +29,7 @@ select{min-height:44px;font-size:16px;padding:0 10px;border-radius:8px;border:1p
 .nav a[aria-current=page]{background:rgba(255,255,255,.2)}
 .sync{font-size:13px;opacity:.85}
 </style>
-<header class="top"><div class="wrap"><a class="brand" href="#home">TExES Core Subjects EC-6 (391)</a><nav class="nav" id="nav"><a href="#home">Path</a><a href="#learn">Learn</a><a href="#practice">Practice</a><a href="#mock">Mock exam</a><a href="#progress">Progress</a></nav><span class="sync" id="sync">Loading progress…</span></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="#home">TExES Core Subjects EC-6 (391)</a><nav class="nav" id="nav"><a href="#home">Path</a><a href="#pretest">Pretest</a><a href="#learn">Learn</a><a href="#practice">Practice</a><a href="#mock">Mock exam</a><a href="#progress">Progress</a></nav><span class="sync" id="sync">Loading progress…</span></div></header>
 <style>
 main{padding:28px 0 60px}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 20px}.pills button{border-radius:999px}.pills button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -333,6 +333,8 @@ function bindPills(fn){M.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>
 
 function nextAction(ex){
  const w=weak(ex,1)[0],s=seen(ex);
+ const E=EX[ex],todo=E.domains.filter(d=>E.comps.some(c=>c.d===d.k&&cQs(ex,c.k).length)&&!preDone(ex,d.k));
+ if(todo.length)return{t:'Take the pretest for '+todo[0].t+' to find your starting point',go:'#pretest'};
  if(s<.3)return{t:'Work through the lessons and practice for each competency',go:'#learn'};
  if(ex==='str'&&!crBest())return{t:'Try your first timed written response',go:'#write'};
  if(w&&w.m<.7)return{t:'Practice your weakest area: '+w.c.k+' '+w.c.t,go:'#practice',comp:w.c.k};
@@ -374,6 +376,40 @@ function learn(){
   <div class="row">${n?`<button class="p" id="pr">Practice these ${n} questions</button>`:`<button class="p" id="pw">Open the written response trainer</button>`}</div>`;
   if(n)$('#pr').onclick=()=>{PRE={ex,focus:c.k};location.hash='#practice'};else $('#pw').onclick=()=>location.hash='#write'}
 }
+
+
+/* PRETEST: one per unit (domain or subtest), 2 questions per competency, no feedback until the end */
+let PT=null;
+function preDone(ex,dk){return P.pre&&P.pre[ex]&&P.pre[ex][dk]}
+function pretest(){
+ if(PT)return PT.done?ptResults():ptq();
+ const ex=P.ex,E=EX[ex];
+ const units=E.domains.filter(d=>E.comps.some(c=>c.d===d.k&&cQs(ex,c.k).length));
+ M.innerHTML=`<h1>Pretests</h1>${examPills(ex)}<p class="mut" style="margin-top:0;max-width:760px">Take a short pretest for each unit before you study it. You get 2 questions from every competency in the unit, with no feedback until the end. Your results show where to start and set your first readiness numbers.</p>
+ <div class="grid">${units.map(d=>{const r=preDone(ex,d.k),n=E.comps.filter(c=>c.d===d.k&&cQs(ex,c.k).length).length*2;return`<div class="card"><span class="tag">${d.w}% of the exam</span><h3 style="margin-top:8px">${esc(d.t)}</h3><p class="sm mut">${n} questions · about ${Math.round(n*1.5)} minutes</p>${r?`<p style="margin:6px 0"><b>${r.pct}%</b> on ${new Date(r.d).toLocaleDateString()}</p><div class="bar mark"><i style="width:${r.pct}%"></i></div>`:'<p class="sm" style="margin:6px 0">Not taken yet</p>'}<div class="row" style="margin-top:10px"><button class="${r?'':'p'}" data-pt="${d.k}">${r?'Retake pretest':'Start pretest'}</button>${r?`<button data-ptv="${d.k}">See results</button>`:''}</div></div>`}).join('')}</div>
+ ${ex==='str'?'<p class="sm mut" style="margin-top:16px">The written response (Domain IV) has no pretest. Use the Written response trainer for it.</p>':''}`;
+ bindPills(pretest);
+ M.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{const dk=b.dataset.pt;const qs=[];E.comps.filter(c=>c.d===dk).forEach(c=>qs.push(...shuffle(cQs(ex,c.k)).slice(0,2)));
+  PT={ex,dk,qs,ord:qs.map(q=>shuffle(q.o.map((_,i)=>i))),ans:qs.map(()=>null),i:0,done:false};ptq()});
+ M.querySelectorAll('[data-ptv]').forEach(b=>b.onclick=()=>ptSaved(b.dataset.ptv));
+}
+function ptq(){const q=PT.qs[PT.i],E=EX[PT.ex];
+ M.innerHTML=`<div class="cat"><div class="cathead"><span>Pretest · ${esc(E.D[PT.dk].t)}</span><span>Question ${PT.i+1} of ${PT.qs.length}</span></div><div class="catbody"><p class="stem" style="margin-top:0">${esc(q.q)}</p><div role="radiogroup">${PT.ord[PT.i].map((oi,j)=>`<label class="opt"><input type="radio" name="o" value="${oi}" ${PT.ans[PT.i]===oi?'checked':''}><span><b>${'ABCD'[j]}.</b> ${esc(q.o[oi])}</span></label>`).join('')}</div><p class="sm mut">Not sure? Pick your best guess. A pretest is only for finding your starting point.</p></div>
+ <div class="catfoot"><button id="pp" ${PT.i?'':'disabled'}>Previous</button><button class="p" id="pn">${PT.i+1<PT.qs.length?'Next':'Finish pretest'}</button></div></div>`;
+ M.querySelectorAll('input[name=o]').forEach(r=>r.onchange=()=>{PT.ans[PT.i]=+r.value});
+ $('#pp').onclick=()=>{PT.i--;ptq()};
+ $('#pn').onclick=()=>{if(PT.i+1<PT.qs.length){PT.i++;ptq()}else{PT.done=true;const by={};let c=0;PT.qs.forEach((q,i)=>{const ok=PT.ans[i]===q.a;if(ok)c++;rec(q,ok,0,null);by[q.c]=by[q.c]||[0,0];by[q.c][1]++;if(ok)by[q.c][0]++});
+  P.pre=P.pre||{};P.pre[PT.ex]=P.pre[PT.ex]||{};P.pre[PT.ex][PT.dk]={d:Date.now(),pct:Math.round(c/PT.qs.length*100),by};P.hist.push({ex:PT.ex,mode:'pretest',d:Date.now(),n:PT.qs.length,c,secs:0,by});P.hist=P.hist.slice(-60);save();ptResults()}};
+}
+function ptReport(ex,dk,by,pct){const E=EX[ex];const rows=Object.entries(by).map(([k,v])=>({c:E.C[k],p:v[0]/v[1],v})).sort((a,b)=>a.p-b.p);
+ const start=rows.filter(r=>r.p<1);
+ return`<h1>${pct}% on the ${esc(E.D[dk].t)} pretest</h1><p class="mut" style="margin-top:0">${pct>=80?'Strong start. Review lightly, then go straight to practice and a mock exam.':pct>=50?'A solid base with clear gaps. Start with the competencies below.':'This unit needs full study. Work through each lesson below in order.'}</p>
+ <div class="hero"><div class="card"><h3>By competency</h3>${rows.map(r=>`<div class="comp" style="grid-template-columns:minmax(0,1fr) 100px 50px"><span>${r.c.k} ${esc(r.c.t)}</span><div class="bar mark"><i style="width:${pct===0&&!r.v[0]?0:Math.round(r.p*100)}%"></i></div><span class="sm">${r.v[0]}/${r.v[1]}</span></div>`).join('')}</div>
+ <div class="card"><h3>Where to start</h3>${start.length?`<ol>${start.map(r=>`<li style="margin-bottom:10px"><b>${r.c.k} ${esc(r.c.t)}</b> (${r.v[0]}/${r.v[1]})<br><span class="sm">${esc(r.c.fix)}</span><div class="row" style="margin-top:6px"><button class="sm" data-ls="${r.c.k}">Lesson</button><button class="sm" data-pr="${r.c.k}">Practice</button></div></li>`).join('')}</ol>`:'<p>You answered every question correctly. Take a mock exam to confirm.</p>'}</div></div>
+ <div class="row" style="margin-top:18px"><button class="p" id="ptb">Back to pretests</button></div>`}
+function bindPt(ex){M.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>{PT=null;P.ex=ex;OPEN=b.dataset.ls;location.hash='#learn'});M.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{PT=null;PRE={ex,focus:b.dataset.pr};location.hash='#practice'});$('#ptb').onclick=()=>{PT=null;pretest()}}
+function ptResults(){const r=P.pre[PT.ex][PT.dk];M.innerHTML=ptReport(PT.ex,PT.dk,r.by,r.pct)+`<h2 style="margin-top:28px">Review your answers</h2>`+PT.qs.map((q,i)=>{const ok=PT.ans[i]===q.a;return`<div class="card" style="margin:10px 0"><div class="row" style="justify-content:space-between"><span class="tag">${q.c}</span><span class="sm" style="font-weight:600;color:${ok?'var(--ok)':'var(--bad)'}">${ok?'Correct':PT.ans[i]==null?'Unanswered':'Missed'}</span></div><p>${esc(q.q)}</p><p class="sm"><b>Correct:</b> ${esc(q.o[q.a])}</p><p class="sm mut">${esc(q.x)}</p></div>`}).join('');bindPt(PT.ex);scrollTo(0,0)}
+function ptSaved(dk){const ex=P.ex,r=preDone(ex,dk);PT={ex,dk,saved:true,done:true};M.innerHTML=ptReport(ex,dk,r.by,r.pct);bindPt(ex)}
 
 /* PRACTICE */
 let PS=null,PRE=null;
@@ -566,10 +602,11 @@ function progress(){
   catch(e){out.textContent=e&&e.code==='rate_limited'?'The coach is busy. Try again in a minute.':'The coach couldn\'t write a plan right now.'}}}
 
 /* ROUTER */
-const VIEWS={home,learn,practice,mock,write,progress};
+const VIEWS={home,pretest,learn,practice,mock,write,progress};
 function route(){const h=(location.hash||'#home').slice(1),v=VIEWS[h]?h:'home';
  if(v!=='mock'&&MK&&!MK.done){location.hash='#mock';return}
  if(v!=='practice'&&PS){PS=null}
+ if(v!=='pretest'&&PT){PT=null}
  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  VIEWS[v]();scrollTo(0,0)}
 addEventListener('hashchange',route);
