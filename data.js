@@ -244,6 +244,7 @@ const CASES = [
     videos: [
       {
         title: "Job aid video: assign an app to students in Control Center",
+        audience: "For teachers of all grades",
         desc: "A 90-second narrated walkthrough I wrote, recorded and edited in Camtasia. It shows teachers how to give one app to only the students who need it, then how those students find it on their My Apps page.",
         src: "portfolio/media/assign-an-app-demo.mp4",
         poster: "portfolio/media/assign-an-app-demo.webp",

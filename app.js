@@ -62,7 +62,7 @@ function videoCard(v){
       ${(v.langs||[]).map(l=>`<track kind="subtitles" src="${esc(l[2])}" srclang="${l[0]}" label="${esc(l[1])}">`).join("")}
       <a href="${esc(v.src)}">Download the video</a>
     </video>
-    <figcaption><h4>${linkWords(v.title,v)}</h4><p>${linkWords(v.desc,v)}</p>
+    <figcaption><h4>${linkWords(v.title,v)}</h4>${v.audience?`<p class="vid-aud">${esc(v.audience)}</p>`:""}<p>${linkWords(v.desc,v)}</p>
       ${v.chips?`<div class="case-meta">${v.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}
       ${v.langs?(()=>{const L=[["en","English"],...v.langs.map(l=>[l[0],l[1]])],B=(a,l,on)=>L.map(x=>`<button type="button" data-${a}="${x[0]}" lang="${x[0]}" aria-pressed="${x[0]===on}">${x[1]}</button>`).join("");
         return `<div class="vid-tools" role="group" aria-label="Video language and reading help">
@@ -147,6 +147,19 @@ function ctaBand(){
     <div class="hero-ctas"><a class="btn" href="${esc(CONTACT.linkedin)}" ${ext}>Get in touch</a>${CONTACT.email?`<a class="btn btn-ghost" href="mailto:${esc(CONTACT.email)}">Email me</a>`:""}</div></div></div></section>`;
 }
 
+/* Teacher Tools belongs to every grade band, so it has its own address (#/tools) and a card on the Grades 6–12 home page */
+function toolsCard(){
+  const c = CASES.find(x => x.id === "tools");
+  return `<section style="padding-top:0"><div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">For teachers of all grades</p><h2>Teacher Tools</h2></div><a href="#/tools/video">Watch the 90-second video →</a></div>
+      <div class="cases"><a class="case-card" href="#/tools">
+        <div class="case-body"><p class="eyebrow">Teacher Tools</p><h3>${esc(c.title)}</h3><p class="muted">${esc(c.summary)}</p>
+        <p class="payoff"><span aria-hidden="true">✓</span> Includes a job aid video: assign an app to only the students who need it.</p>
+        <div class="case-meta">${c.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>
+        <span class="more">See the Teacher Tools →</span></div>${art("tools")}
+      </a></div></div></section>`;
+}
+
 const views = {
   choose(){
     const face=(href,eyebrow,title,more,art,bg,fg,items)=>`<a class="case-card pick" href="${href}">
@@ -162,7 +175,7 @@ const views = {
         ${card("K-2","var(--gold)","var(--ink)",["Phonics aligned to your state and district K–2 standards","One-minute phonics sprints","Puente, a bilingual English and Spanish helper"])}
         ${card("3-5","var(--teal)","#fff",["Reading passages, questions and intervention data","60+ classroom apps for ELA, math and science","Novel studies built from one reusable template"])}
         ${card("6-12","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency, comprehension and English learners","Slide-by-slide course storyboards"])}
-        ${face("#/3-5/case/tools","Teacher Tools","Teacher Tools","See the Teacher Tools","⚙","var(--plum)","#fff",["Ten tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
+        ${face("#/tools","Teacher Tools","Teacher Tools","See the Teacher Tools","⚙","var(--plum)","#fff",["Ten tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
       </div>
     </div></section>`;
   },
@@ -185,6 +198,7 @@ ${b.cases.length ? `    <section id="selected-work" style="padding-top:24px"><di
       <div class="section-head"><div><p class="eyebrow">Selected work</p><h2>Apps for beginning readers</h2></div></div>
       <div class="gallery">${b.gallery.map(g=>tile(g)).join("")}</div>
     </div></section>`}
+    ${BAND==="6-12"?toolsCard():""}
     ${ctaBand()}`;
   },
   work(){
@@ -343,7 +357,12 @@ function render(){
   let chooser = false;
   // Old "#/contact" links go straight to the LinkedIn profile.
   if(parts[0]==="contact"){ location.replace(CONTACT.linkedin); return; }
-  if(BANDS[parts[0]]){ BAND = parts.shift(); }
+  // Teacher Tools has one address for all grades. Older links (#/3-5/case/tools, #/case/tools/video) still work.
+  const ct = BANDS[parts[0]] ? parts.slice(1) : parts;
+  if(ct[0]==="case" && ct[1]==="tools"){ location.replace("#/tools" + (ct[2]==="video" ? "/video" : "")); return; }
+  const tools = parts[0]==="tools";
+  if(tools) parts = ["case", ...parts];
+  else if(BANDS[parts[0]]){ BAND = parts.shift(); }
   else if(parts.length && parts[0]!=="about" && parts[0]!=="contact"){
     // Old links (#/gallery, #/case/ela) still work: send them to the right portfolio.
     BAND = (parts[0]==="case" && parts[1]==="ela") ? "6-12" : "3-5";
@@ -353,14 +372,14 @@ function render(){
   // Portfolios without a Work tab: "work" shows the home page, scrolled to the case studies.
   const toWork = page==="work" && NO_WORK_TAB.includes(BAND);
   if(toWork) page = "home";
-  if(page==="case" && parts[1]!=="tools" && !BANDS[BAND].cases.includes(parts[1])){ location.replace("#/" + BAND + "/work"); return; }
+  if(page==="case" && !tools && !BANDS[BAND].cases.includes(parts[1])){ location.replace("#/" + BAND + "/work"); return; }
   main.innerHTML = `<div class="fade">${page==="case" ? views.case(parts[1]) : (views[page]||views.home)()}</div>`;
   const nav = document.querySelector(".nav nav");
-  const inBand = !chooser && page!=="about" && page!=="contact" || (page==="about"||page==="contact") && sessionStorageGet();
+  const inBand = !chooser && !tools && page!=="about" && page!=="contact" || (page==="about"||page==="contact") && sessionStorageGet();
   nav.innerHTML = (chooser||!inBand ? "" : `<span class="band-pill">${BANDS[BAND].label}</span>${NO_WORK_TAB.includes(BAND)?"":`<a href="#/${BAND}/work">Work</a>`}<a href="#/${BAND}/gallery">Gallery</a>${BANDS[BAND].writing.length?`<a href="#/${BAND}/writing">Writing</a>`:""}`)
     // Business apps link hidden (Dec 2026) while the customer service demos are fixed. To bring it back, add: <a href="business/">Business apps</a>
     + `<a href="#/about">About</a><a href="${esc(CONTACT.linkedin)}" ${ext} class="btn btn-sm">Contact</a>`;
-  if(!chooser && page!=="about" && page!=="contact") sessionStorageSet();
+  if(!chooser && !tools && page!=="about" && page!=="contact") sessionStorageSet();
   document.querySelector(".brand").setAttribute("href", "#/");
   nav.querySelectorAll("a").forEach(a => {
     const p = a.getAttribute("href").split("/").pop();
@@ -369,7 +388,7 @@ function render(){
   const titles = {choose:"Darren D. Echols — Learning Design",home:BANDS[BAND].label+" portfolio",work:BANDS[BAND].label+" case studies",gallery:BANDS[BAND].label+" gallery",writing:BANDS[BAND].label+" writing samples",about:"About",contact:"Contact"};
   document.title = page==="choose" ? titles.choose : (page==="case" ? (CASES.find(c=>c.id===parts[1])||{}).title : (titles[page]||"")) + " — Darren D. Echols";
   const sw = toWork && document.getElementById("selected-work");
-  /* "#/3-5/case/tools/video" opens the case study scrolled to its video (the demos link back here) */
+  /* "#/tools/video" opens Teacher Tools scrolled to its video (the demos link back here) */
   const vid = page==="case" && parts[2]==="video" && document.querySelector(".video-card");
   window.scrollTo(0,0);
   if(sw) requestAnimationFrame(() => sw.scrollIntoView());
