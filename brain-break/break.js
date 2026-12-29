@@ -1,12 +1,12 @@
-import {T} from './kit.js';
-import {WORLDS} from './worlds.js';
+import {T} from './kit.js?v=3';
+import {WORLDS} from './worlds.js?v=3';
 const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let ren=null,cam,scene,w=null,def=null,view=0,yaw=0,pitch=0,ty=0,tp=0,from=null,go=1,last=0,raf=0,t=0,min=5,end=0,tick=0,rel=null,relT=0,br=0,home=true,keys={};
 const V=(a)=>new T.Vector3(...a),pos=new T.Vector3(),look=new T.Vector3();
 try{ren=new T.WebGLRenderer({canvas:$('#v'),antialias:true,powerPreference:'high-performance'})}catch(e){}
 cam=new T.PerspectiveCamera(58,1,.05,900);
 const size=()=>{if(!ren)return;ren.setPixelRatio(Math.min(1.5,devicePixelRatio||1));const c=$('#v'),W=c.clientWidth||innerWidth,H=c.clientHeight||innerHeight;ren.setSize(W,H,false);cam.aspect=W/H;cam.fov=cam.aspect<.8?74:58;cam.updateProjectionMatrix()};
-$('#five').innerHTML=WORLDS.map(o=>`<button data-w="${o.id}" style="background-image:url(shots/${o.id}.jpg)!important"><span><strong>${o.name}</strong>${o.line}</span></button>`).join('');
+$('#five').innerHTML=WORLDS.map(o=>`<button data-w="${o.id}" style="background-image:url(shots/${o.id}.jpg?v=3)!important"><span><strong>${o.name}</strong>${o.line}</span></button>`).join('');
 let sayT=0;const say=(s,ms=4200)=>{$('#say').textContent=s;$('#say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('#say').classList.remove('on'),ms)};
 function free(){if(!scene)return;scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});scene=null;w=null;rel=null}
 /* each world opens with its own tune; Next tune goes on from there */
@@ -37,7 +37,7 @@ let bT=0;function breathe(on){br=on?1:0;clearTimeout(bT);$('#br').hidden=!on;$('
 function music(){const b=$('[data-a=music]');b.setAttribute('aria-pressed',Jazz.on);b.textContent=Jazz.on?'Music on':'Music off'}
 let airOn=true;
 $('#app').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.m!==undefined){min=+d.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}if(d.w)return enter(d.w);
-({home:leave,view(){if(!w)return;seat(view+1);say(w.views[view][0])},breathe(){breathe(!br)},music(){Jazz.on?Jazz.pause():Jazz.play();music()},tune(){const n=(Jazz.now+1)%Jazz.styles.length;Jazz.style(n);if(!Jazz.on){Jazz.play();music()}say('Now playing: '+Jazz.styles[n])},air(){airOn=!airOn;Jazz.airOn(airOn);b.setAttribute('aria-pressed',airOn)},
+({home:leave,view(){if(!w)return;seat(view+1);say(w.views[view][0])},band(){if(!w)return;seat(w.views.length-1);say(w.views[view][0])},breathe(){breathe(!br)},music(){Jazz.on?Jazz.pause():Jazz.play();music()},tune(){const n=(Jazz.now+1)%Jazz.styles.length;Jazz.style(n);if(!Jazz.on){Jazz.play();music()}say('Now playing: '+Jazz.styles[n])},air(){airOn=!airOn;Jazz.airOn(airOn);b.setAttribute('aria-pressed',airOn)},
 let(){dialog(`<h2 id="ct">Let something go</h2><label for="tx">Write one thing you want to put down for now. Nobody sees it, and it isn’t saved.</label><textarea id="tx" maxlength="110"></textarea><div class="r"><button class="go" data-a="send">${esc(def.let)}</button><button data-a="shut">Never mind</button></div>`)},
 send(){const v=$('#tx').value.trim();if(!v)return $('#tx').focus();shut();if(!w)return say(def.done);if(rel)while(!rel(relT+=1));seat(0);const run=()=>{if(!w)return;relT=0;rel=w.release(v);const id=def.id;setTimeout(()=>{if(!home&&def.id===id)say(def.done,5000)},def.id==='beach'?11500:9000)};setTimeout(run,still?100:1500)},shut,
 more(){Jazz.volume($('#vol').value/100);clock(2);shut()},stay(){Jazz.volume($('#vol').value/100);shut()}})[d.a]?.()};

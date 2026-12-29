@@ -59,7 +59,7 @@ if(bar%8===0&&bar%32!==8)motif=null;if(bar===0)rest=0;else if(bar%2===0)rest=bar
 if(!rest){const shapes=slow?[[0,2],[.5,1.5,3],[0,1.5]]:[[.5,1,1.5,3],[0,1.5,2.5],[1,1.5,2,2.5],[0,.5,1.5],[1.5,2,3]];const sh=motif&&Math.random()<.65?motif:(motif=pick(shapes));
 sh.forEach((x,i)=>{const set=cd(x)[2],up=[];for(let m=66;m<=86;m++)if(set.includes(m%12))up.push(m);const near=up.filter(m=>Math.abs(m-last)<=(i?5:7)&&m!==last);last=near.length?pick(near.length>3&&(last>80||last<69)?near.filter(m=>last>80?m<last:m>last).concat(near[0]):near):76;const d=(sh[i+1]??3.8)-x,v=rnd(.45,.75)*(x%1?.85:1);b[S.lead](at(x)+j(),last+k+(S.oct||0),Math.min(d,1.6)*q,v);say(at(x),'vibes',v)})}
 /* drums */
-if(solo);else if(bossa){for(let x=0;x<4;x+=.5)b.hit(at(x),6800,.8,.05,x%1?.028:.045);for(const x of bar%2?[1,2.5]:[0,1.5,3])b.hit(at(x),1700,6,.05,.11)}
+if(solo);else if(bossa){for(let x=0;x<4;x+=.5){b.hit(at(x),6800,.8,.05,x%1?.028:.045);say(at(x),'drums',.2)}for(const x of bar%2?[1,2.5]:[0,1.5,3])b.hit(at(x),1700,6,.05,.11)}
 else{for(let x=0;x<4;x++){b.hit(at(x)-.02,3400,.6,q*.62,.03,q*.22);say(at(x),'drums',.3)}for(const x of[1,3])b.hit(at(x),7600,1.4,.06,.035);if(!slow)for(const x of[0,1,1.5,2,3,3.5])b.hit(at(x)+j(),8200,2.2,.32,x%1?.012:.02)}
 return 4*q}}
 let ctx,out,b,tb,gate=null,write,bar=0,when=0,tm=0,on=false,vol=.6,sty=0,air=null,airOut=true;const waits=new Set();
