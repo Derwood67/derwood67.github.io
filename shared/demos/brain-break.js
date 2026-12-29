@@ -2,7 +2,7 @@
 ECDemo.teacherAt=false;
 ECDemo.define([
   {at:"#start h1",say:"This is Take a Me Time Break, a short rest for teachers. Pick a place, sit back and listen."},
-  {at:".len",say:"Choose three, five or ten minutes, or turn the timer off."},
+  {at:".len",say:"Choose three, five, ten or fifteen minutes, or turn the timer off."},
   {at:"[data-w=lake]",do:"click",say:"There are five worlds in 3D. Let's sit by the mountain lake.",wait:3200},
   {need:true,at:"[data-a=view]",do:"click",say:"Change seat moves you around. You can also drag to look in any direction.",wait:3400},
   {need:true,at:"[data-a=tune]",do:"click",say:"The soft jazz is original music, made right in the page. There are six tunes.",wait:1500},
