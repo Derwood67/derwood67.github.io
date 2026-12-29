@@ -257,6 +257,7 @@ const CASES = [
           audience: "Para maestros de todos los grados",
           desc: "Versión en español de mi guía narrada de 90 segundos. Muestra a los maestros cómo dar una aplicación solo a los estudiantes que la necesitan y cómo esos estudiantes la encuentran en su página Mis aplicaciones.",
           src: "portfolio/media/assign-an-app-demo.es.mp4",
+          read: "portfolio/media/assign-an-app-demo.es.m4a",
           poster: "portfolio/media/assign-an-app-demo.es.webp",
           link: ["Centro de control", B + "lock-assign-demo/"],
         },
