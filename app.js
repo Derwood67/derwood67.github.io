@@ -182,30 +182,25 @@ function toolsCard(){
 
 const views = {
   choose(){
-    const card=(k,who,bg,fg,items)=>`<a class="case-card pick" href="#/${k}/">
-      <div class="case-body"><p class="eyebrow">${who}</p><h3>${BANDS[k].label}</h3>
-      <ul class="pick-list">${items.map(i=>`<li>${i}</li>`).join("")}</ul><span class="more">See the ${BANDS[k].label} work →</span></div>
-      <div class="case-art pick-art" style="background:${bg}" aria-hidden="true"><b style="color:${fg}">${k.replace("-","–")}</b></div></a>`;
-    const t = CASES.find(x => x.id === "tools"), stills = TRAINING.flatMap(g=>g.courses);
+    const face=(href,eyebrow,title,more,art,bg,fg,items)=>`<a class="case-card pick" href="${href}">
+      <div class="case-body"><p class="eyebrow">${eyebrow}</p><h3>${title}</h3>
+      <ul class="pick-list">${items.map(i=>`<li>${i}</li>`).join("")}</ul><span class="more">${more} →</span></div>
+      <div class="case-art pick-art" style="background:${bg}" aria-hidden="true"><b style="color:${fg}">${art}</b></div></a>`;
+    const card=(k,who,bg,fg,items)=>face(`#/${k}/`,who,BANDS[k].label,`See the ${BANDS[k].label} work`,k.replace("-","–"),bg,fg,items);
     return `<section class="hero hero-home"><div class="wrap">
       <p class="eyebrow">Interactive learning · Curriculum · Training</p>
       <h1>Darren D. Echols designs interactive learning for <em>primary, secondary and adult learners</em>.</h1>
       <p class="lede">Classroom apps, full courses and staff training that people learn from by doing.</p>
     </div></section>
     <section class="home-sec"><div class="wrap">
-      <a class="case-card adult-card" href="#/adult">
-        <div class="case-body"><p class="eyebrow">Adult training and learning</p><h2>Courses for the workplace and for teachers</h2>
-        <p class="muted">Six interactive courses with narrated videos, realistic practice and quizzes that check for mastery.</p>
-        <span class="more">See the adult courses →</span></div>
-        <div class="stills" aria-hidden="true">${[stills[1],stills[0],stills[3]].map(c=>`<img src="${TR}${c.id}/${c.still}.jpg" alt="" width="640" height="360">`).join("")}</div>
-      </a>
-      <div class="cases picks3">
-        ${card("K-2","Primary","var(--gold)","var(--ink)",["Phonics practice and one-minute sprints","Puente, a bilingual English and Spanish helper"])}
-        ${card("3-5","Primary","var(--teal)","#fff",["60+ classroom apps for ELA, math and science","Reading passages, questions and novel studies"])}
-        ${card("6-12","Secondary","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency and comprehension"])}
+      <div class="cases picks">
+        ${card("K-2","Primary","var(--gold)","var(--ink)",["Phonics aligned to your state and district K–2 standards","One-minute phonics sprints","Puente, a bilingual English and Spanish helper"])}
+        ${card("3-5","Primary","var(--teal)","#fff",["Reading passages, questions and intervention data","60+ classroom apps for ELA, math and science","Novel studies built from one reusable template"])}
+        ${card("6-12","Secondary","var(--ink)","var(--gold)",["A 36-course ELA library across six strands","Video-led studios for fluency, comprehension and English learners","Slide-by-slide course storyboards"])}
+        ${face("#/adult","Adult","Adult Learning","See the adult courses","18+","#7a5f45","#fff",["Six interactive courses for the workplace and for teachers","Narrated video lessons with realistic practice","Quizzes that check for mastery"])}
+        ${face("#/tools","Teacher Tools","Teacher Tools","See the Teacher Tools","⚙","var(--plum)","#fff",["Eleven tools that follow a teacher’s week: plan, prepare, assess, respond","Live demos with sample data, no logins","A 90-second job aid video for Control Center"])}
       </div>
-      <a class="tools-row" href="#/tools"><span class="tools-ic" aria-hidden="true">⚙</span><span><b>Teacher Tools</b><span class="muted">Eleven tools for planning, preparing, assessing and responding, with live demos and sample data.</span></span><span class="more">See the Teacher Tools →</span></a>
-    </div></section>${ctaBand()}`;
+    </div></section>`;
   },
   adult(){
     const all = TRAINING.flatMap(g=>g.courses);
